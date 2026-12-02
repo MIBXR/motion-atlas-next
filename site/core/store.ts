@@ -51,6 +51,31 @@ const sidebarStore = makeStore<boolean>(() => localStorage.getItem(SIDEBAR_KEY) 
 export const useSidebarCollapsed = sidebarStore.use;
 export function setSidebarCollapsed(v: boolean) { localStorage.setItem(SIDEBAR_KEY, v ? "collapsed" : "expanded"); sidebarStore.emit(); }
 
+/* 列表浏览偏好：布局、排序方式与方向在案例 / 巧思 / 素材间共享，URL 显式传参时仍以 URL 为准 */
+export type ListSort = "order" | "title";
+export type ListDir = "asc" | "desc";
+export type ListView = "grid" | "list";
+export interface ListPrefs { sort: ListSort; dir: ListDir; view: ListView }
+const LIST_PREFS_KEY = "atlas-workbench-list-prefs";
+const DEFAULT_LIST_PREFS: ListPrefs = { sort: "order", dir: "asc", view: "grid" };
+const listPrefsStore = makeStore<ListPrefs>(() => {
+  try {
+    const raw = JSON.parse(localStorage.getItem(LIST_PREFS_KEY) || "null");
+    if (!raw || typeof raw !== "object") return DEFAULT_LIST_PREFS;
+    return {
+      sort: raw.sort === "title" ? "title" : "order",
+      dir: raw.dir === "desc" ? "desc" : "asc",
+      view: raw.view === "list" ? "list" : "grid",
+    };
+  } catch { return DEFAULT_LIST_PREFS; }
+}, () => [LIST_PREFS_KEY]);
+export const useListPrefs = listPrefsStore.use;
+export function setListPrefs(patch: Partial<ListPrefs>) {
+  const next: ListPrefs = { ...listPrefsStore.get(), ...patch };
+  localStorage.setItem(LIST_PREFS_KEY, JSON.stringify(next));
+  listPrefsStore.emit();
+}
+
 /* 收藏：存储格式按各库原站约定（CONTENT.md 第 7 节） */
 let favFormat: FavoritesFormat;
 let known: Record<Kind, Set<string>>;
