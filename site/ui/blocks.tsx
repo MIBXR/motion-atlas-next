@@ -1,5 +1,5 @@
 // 详情页与列表共用的展示块。字段缺失时组件返回 null，调用方无需判断。
-import { Children, isValidElement, useEffect, useRef, type ReactNode } from "react";
+import { Children, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { allowScroll } from "../core/scroll-guard";
 import { CopyButton } from "./CopyButton";
 import { Button } from "@/registry/components/button/button";
@@ -245,9 +245,105 @@ export function CompareButton({ id, compact }: { id: string; compact?: boolean }
   );
 }
 
+/** 列表视图单行标签条：量出每个标签的自然宽度，放不下时自动折叠尾部为 "+N"，防止多行撑高列表项。 */
+function SingleLineChips({ chips }: { chips: string[] }) {
+  const rowRef = useRef<HTMLDivElement>(null);
+  const widthsRef = useRef<{ key: string; widths: number[] }>({ key: "", widths: [] });
+  const key = chips.join("\0");
+  const [measureTick, setMeasureTick] = useState(0);
+  const [state, setState] = useState(() => ({ key, tick: 0, count: chips.length, truncate: false }));
+  const effective = state.key === key && state.tick === measureTick ? state : { key, tick: measureTick, count: chips.length, truncate: false };
+
+  useEffect(() => {
+    if (!chips.length || !document.fonts || document.fonts.status === "loaded") return;
+    let alive = true;
+    document.fonts.ready.then(() => {
+      if (!alive) return;
+      widthsRef.current = { key: "", widths: [] };
+      setMeasureTick(t => t + 1);
+    });
+    return () => { alive = false; };
+  }, [key, chips.length]);
+
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    if (!row || !chips.length) return;
+
+    const compute = () => {
+      const available = row.clientWidth;
+      if (available <= 0) return;
+
+      const measureKey = `${key}#${measureTick}`;
+      if (widthsRef.current.key !== measureKey) {
+        const nodes = [...row.children].filter(el => !el.classList.contains("card-chip-more"));
+        if (nodes.length !== chips.length) return;
+        widthsRef.current = {
+          key: measureKey,
+          widths: nodes.map(el => Math.ceil(el.getBoundingClientRect().width)),
+        };
+      }
+
+      const widths = widthsRef.current.widths;
+      const gap = parseFloat(getComputedStyle(row).columnGap || "4") || 4;
+      const totalAll = widths.reduce((sum, w) => sum + w, 0) + gap * Math.max(0, widths.length - 1);
+      if (totalAll <= available + 0.5) {
+        setState(prev => (prev.key === key && prev.tick === measureTick && prev.count === chips.length && !prev.truncate
+          ? prev
+          : { key, tick: measureTick, count: chips.length, truncate: false }));
+        return;
+      }
+
+      // "+N" 徽章宽约 36~40px（12px 字号 + 20px 内边距 + 2px 边框），预留 42px 余量。
+      const moreWidth = 42;
+      let used = 0;
+      let fit = 0;
+      for (let i = 0; i < widths.length - 1; i++) {
+        const nextUsed = used + widths[i]! + (i > 0 ? gap : 0);
+        if (nextUsed + gap + moreWidth <= available + 0.5) {
+          used = nextUsed;
+          fit = i + 1;
+        } else {
+          break;
+        }
+      }
+
+      if (fit === 0) {
+        setState(prev => (prev.key === key && prev.tick === measureTick && prev.count === 1 && prev.truncate
+          ? prev
+          : { key, tick: measureTick, count: 1, truncate: true }));
+      } else {
+        setState(prev => (prev.key === key && prev.tick === measureTick && prev.count === fit && !prev.truncate
+          ? prev
+          : { key, tick: measureTick, count: fit, truncate: false }));
+      }
+    };
+
+    compute();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(compute);
+    ro.observe(row);
+    return () => ro.disconnect();
+  }, [key, chips.length, measureTick]);
+
+  if (!chips.length) return null;
+  const shown = chips.slice(0, effective.count);
+  const hidden = chips.slice(effective.count);
+  return (
+    <div ref={rowRef} className="card-chips card-chips-single" data-truncate={effective.truncate || undefined}>
+      {shown.map(c => <Badge key={c}>{c}</Badge>)}
+      {hidden.length > 0 ? (
+        <Badge className="card-chip-more" title={hidden.join("、")} aria-label={`还有 ${hidden.length} 个标签：${hidden.join("、")}`}>
+          +{hidden.length}
+        </Badge>
+      ) : null}
+    </div>
+  );
+}
+
 export function EntryCard({ kind, e, layout }: { kind: Kind; e: Entry; layout: "grid" | "list" }) {
   const { cardMeta } = useAtlas();
   const meta = cardMeta(kind, e);
+  const chips = [...new Set(meta.chips.filter(Boolean))].slice(0, 4);
   return (
     <a className={`card card-${layout}`} href={href(`/${kind}/${e.id}`)}>
       <div className="card-cover">
@@ -255,10 +351,10 @@ export function EntryCard({ kind, e, layout }: { kind: Kind; e: Entry; layout: "
         <span className="card-order mono">{String(e.order).padStart(3, "0")}</span>
       </div>
       <div className="card-body">
-        <h3>{e.title}</h3>
-        {meta.subtitle ? <p className="card-sub">{meta.subtitle}</p> : null}
-        <p className="card-summary">{e.summary}</p>
-        <div className="card-chips">{meta.chips.slice(0, 4).map(c => <Badge key={c}>{c}</Badge>)}</div>
+        <h3 title={layout === "list" ? e.title : undefined}>{e.title}</h3>
+        {meta.subtitle ? <p className="card-sub" title={layout === "list" ? meta.subtitle : undefined}>{meta.subtitle}</p> : null}
+        <p className="card-summary" title={layout === "list" ? e.summary : undefined}>{e.summary}</p>
+        {layout === "list" ? <SingleLineChips chips={chips} /> : <div className="card-chips">{chips.map(c => <Badge key={c}>{c}</Badge>)}</div>}
       </div>
       <div className="card-actions">
         <FavButton kind={kind} id={e.id} compact />

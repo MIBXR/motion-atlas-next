@@ -101,7 +101,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <Brand />
       </header>
       <Drawer open={open} onOpenChange={setOpen}>
-        <DrawerContent title="导航" side="left" className="nav-drawer">
+        <DrawerContent title="导航" side="left" className="nav-drawer" aria-describedby={undefined}>
           <Nav collapsed={false} />
           <div className="sidebar-foot"><ThemeControl compact={false} /></div>
         </DrawerContent>

@@ -1,14 +1,33 @@
 import { LinkButton } from "@/ui/LinkButton";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Badge } from "@/registry/components/badge/badge";
+import { Button } from "@/registry/components/button/button";
 import { SearchField } from "@/registry/components/search-field/search-field";
-import { BookOpen, ChevronRight } from "./icons";
+import { BookOpen, ChevronRight, RefreshCw } from "./icons";
 import { href, navigate, useRoute, withParams } from "../core/router";
 import { matches, terms } from "../core/search";
 import { useFavorites } from "../core/store";
-import { KINDS, KIND_NAME } from "../core/types";
+import { KINDS, KIND_NAME, type Entry, type Kind } from "../core/types";
 import { EntryCard } from "./blocks";
 import { useAtlas } from "./context";
+
+function shuffle<T>(arr: readonly T[]): T[] {
+  const out = arr.slice();
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j]!, out[i]!];
+  }
+  return out;
+}
+
+function pickRandomCovers(pool: readonly Entry[], count: number, excludeIds: readonly string[] = []): Entry[] {
+  if (pool.length <= count) return pool.slice();
+  const exclude = new Set(excludeIds);
+  const fresh = pool.filter(e => !exclude.has(e.id));
+  if (fresh.length >= count) return shuffle(fresh).slice(0, count);
+  const rest = pool.filter(e => exclude.has(e.id));
+  return [...shuffle(fresh), ...shuffle(rest).slice(0, count - fresh.length)];
+}
 
 export function HomePage() {
   const { data, name, tagline, facets, tools } = useAtlas();
@@ -19,6 +38,19 @@ export function HomePage() {
     const ts = terms(q);
     return ts.length ? KINDS.map(k => ({ kind: k, items: data[k].filter(e => matches(e, ts)) })) : null;
   }, [q, data]);
+  const coverPools = useMemo(
+    () => Object.fromEntries(KINDS.map(k => [k, data[k].filter(e => e.$.preview)])) as Record<Kind, Entry[]>,
+    [data],
+  );
+  const [featured, setFeatured] = useState<Record<Kind, Entry[]>>(() =>
+    Object.fromEntries(KINDS.map(k => [k, pickRandomCovers(coverPools[k], 3)])) as Record<Kind, Entry[]>,
+  );
+  const shuffleKind = (k: Kind) => {
+    setFeatured(prev => ({
+      ...prev,
+      [k]: pickRandomCovers(coverPools[k], 3, prev[k].map(e => e.id)),
+    }));
+  };
   const guides = data.docs.filter(d => d.path.startsWith("docs/") && !d.path.slice(5).includes("/")).slice(0, 6);
   const favEntries = KINDS.flatMap(k => fav[k].slice(-4).map(id => ({ kind: k, e: data[k].find(x => x.id === id) }))).filter(x => x.e).slice(0, 8);
 
@@ -51,14 +83,27 @@ export function HomePage() {
             {KINDS.map(k => {
               const f = facets[k][0]!;
               const values = [...new Set(data[k].flatMap(f.values))];
+              const covers = featured[k];
               return (
                 <article key={k} className="kind-tile">
-                  <a className="kind-tile-main" href={`#/${k}`}>
-                    <div className="kind-covers">
-                      {data[k].filter(e => e.$.preview).slice(0, 3).map(e => <img key={e.id} src={e.$.preview!} alt="" loading="lazy" />)}
-                    </div>
-                    <h2>{KIND_NAME[k]} <span className="muted">{data[k].length}</span></h2>
-                  </a>
+                  <div className="kind-covers">
+                    {covers.map(e => (
+                      <a key={e.id} className="kind-cover-link" href={href(`/${k}/${e.id}`)} title={e.title} aria-label={`${e.title} — 查看详情`}>
+                        <img src={e.$.preview!} alt={e.title} loading="lazy" />
+                      </a>
+                    ))}
+                  </div>
+                  <div className="kind-tile-head">
+                    <a className="kind-tile-title" href={`#/${k}`}>
+                      <h2>{KIND_NAME[k]} <span className="muted">{data[k].length}</span></h2>
+                    </a>
+                    {coverPools[k].length > 3 ? (
+                      <Button type="button" variant="ghost" size="sm" className="kind-refresh" onClick={() => shuffleKind(k)}>
+                        <RefreshCw aria-hidden="true" />
+                        <span>换一批</span>
+                      </Button>
+                    ) : null}
+                  </div>
                   <p className="muted">按{f.label}</p>
                   <div className="tile-chips">
                     {values.slice(0, 8).map(v => <a key={v} className="badge-link" href={href(`/${k}`, { [f.key]: v })}><Badge size="md">{f.display(v)}</Badge></a>)}

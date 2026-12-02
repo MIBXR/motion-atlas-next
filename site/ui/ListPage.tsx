@@ -10,7 +10,7 @@ import { Drawer, DrawerContent, DrawerTrigger } from "@/registry/components/draw
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Filter, LayoutGrid, List, Star } from "./icons";
 import { navigate, paramList, useRoute, withParams } from "../core/router";
 import { matches, terms } from "../core/search";
-import { useFavorites } from "../core/store";
+import { setListPrefs, useFavorites, useListPrefs, type ListDir, type ListSort, type ListView } from "../core/store";
 import { KIND_NAME, type Entry, type Facet, type Kind } from "../core/types";
 import { EntryCard } from "./blocks";
 import { useAtlas } from "./context";
@@ -18,15 +18,20 @@ import { useFitTop } from "./use-fit-top";
 
 const collator = new Intl.Collator("zh-CN");
 
-/** 列表状态全部在 URL：q 搜索、各筛选字段、sort/dir 排序、fav 只看收藏、view 布局。 */
+/** 列表状态在 URL 中维护，布局与排序同时记住并在三类列表间共享（URL 显式传参时优先）。 */
 export function useListState(kind: Kind) {
   const { data, facets } = useAtlas();
   const route = useRoute();
   const fav = useFavorites();
+  const prefs = useListPrefs();
   const p = route.params;
   const q = p.get("q") ?? "";
-  const sort = p.get("sort") === "title" ? "title" : "order";
-  const dir = p.get("dir") === "desc" ? "desc" : "asc";
+  const urlSort = p.get("sort");
+  const sort: ListSort = urlSort === "title" || urlSort === "order" ? urlSort : prefs.sort;
+  const urlDir = p.get("dir");
+  const dir: ListDir = urlDir === "desc" || urlDir === "asc" ? urlDir : prefs.dir;
+  const urlView = p.get("view");
+  const view: ListView = urlView === "list" || urlView === "grid" ? urlView : prefs.view;
   const favOnly = p.get("fav") === "1";
   const selected = Object.fromEntries(facets[kind].map(f => [f.key, paramList(p, f.key)])) as Record<string, string[]>;
 
@@ -47,7 +52,7 @@ export function useListState(kind: Kind) {
     return { items, counts };
   }, [data, kind, q, sort, dir, favOnly, fav, route.params.toString()]);
 
-  return { route, q, sort, dir, favOnly, selected, ...result };
+  return { route, q, sort, dir, view, favOnly, selected, ...result };
 }
 
 function FacetGroup({ facet, counts, selected, onToggle }: { facet: Facet; counts: Map<string, number>; selected: string[]; onToggle: (v: string) => void }) {
@@ -92,7 +97,7 @@ export function ListPage({ kind }: { kind: Kind }) {
     return () => ro.disconnect();
   }, []);
   useFitTop(facetColumn);
-  const view = s.route.params.get("view") === "list" ? "list" : "grid";
+  const view = s.view;
   const set = (patch: Record<string, string | string[] | null>, replace = false) => navigate(withParams(s.route, patch), { replace });
   const toggle = (key: string, v: string) => {
     const cur = s.selected[key]!;
@@ -109,8 +114,8 @@ export function ListPage({ kind }: { kind: Kind }) {
     />
   );
   const sortControls = <>
-    <SegmentedControl label="排序" value={s.sort} onValueChange={v => set({ sort: v === "order" ? null : v })} options={[{ value: "order", label: "编号" }, { value: "title", label: "名称" }]} />
-    <Button variant="secondary" size="md" aria-label={s.dir === "asc" ? "正序，点按切换为反序" : "反序，点按切换为正序"} title={s.dir === "asc" ? "正序" : "反序"} onClick={() => set({ dir: s.dir === "asc" ? "desc" : null })}>
+    <SegmentedControl label="排序" value={s.sort} onValueChange={v => { const next: ListSort = v === "title" ? "title" : "order"; setListPrefs({ sort: next }); set({ sort: next === "order" ? null : next }); }} options={[{ value: "order", label: "编号" }, { value: "title", label: "名称" }]} />
+    <Button variant="secondary" size="md" aria-label={s.dir === "asc" ? "正序，点按切换为反序" : "反序，点按切换为正序"} title={s.dir === "asc" ? "正序" : "反序"} onClick={() => { const next: ListDir = s.dir === "asc" ? "desc" : "asc"; setListPrefs({ dir: next }); set({ dir: next === "asc" ? null : next }); }}>
       {s.dir === "asc" ? <ArrowUpNarrowWide /> : <ArrowDownWideNarrow />}
     </Button>
   </>;
@@ -120,7 +125,7 @@ export function ListPage({ kind }: { kind: Kind }) {
     </Button>
   );
   const viewSwitch = (
-    <SegmentedControl className="view-switch" label="布局" value={view} onValueChange={v => set({ view: v === "grid" ? null : "list" })} options={[
+    <SegmentedControl className="view-switch" label="布局" value={view} onValueChange={v => { const next: ListView = v === "list" ? "list" : "grid"; setListPrefs({ view: next }); set({ view: next === "grid" ? null : next }); }} options={[
       { value: "grid", label: "", accessory: <><LayoutGrid aria-hidden="true" /><span className="visually-hidden">网格</span></> },
       { value: "list", label: "", accessory: <><List aria-hidden="true" /><span className="visually-hidden">列表</span></> },
     ]} />
