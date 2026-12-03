@@ -278,7 +278,7 @@ git ls-files --others --ignored --exclude-standard
 - **播放与加载**：案例与巧思使用时间轴播放器，提供播放暂停、拖动定位、节拍跳转、横竖屏、声音、全屏和键盘快捷键。声音偏好保存在本地；浏览器尚未允许播放时显示虚线的“已开启、待激活”状态，工作台内点按或按键后再次请求出声。加载进度在总字节未知时按已完成文件数计算，加载失败提供重试。素材 Demo 使用自身播放器，宿主提供样例选择、重载与新标签页打开。
 - **侧栏**：侧栏可收起为图标，悬停显示 Tooltip，收起状态保存在本地；手机导航使用抽屉。
 - **设计语言**：使用 Arc UI foundation token 定义颜色、圆角、间距和阴影，提供浅色、深色、跟随系统三种主题；浅深切换采用 split 变体，由页面正中的细缝向两侧展开，减少动态时直接切换。使用 Button、Theme switch、Tooltip、Scroll area、Combobox、Segmented control、Search field、Drawer、Badge、Empty state、Skeleton、Progress、Slider、Switch、Number field、Code block、Toast stack、Textarea、Accordion、Checkbox、Input、Breadcrumb、Filter toolbar、Dialog、Carousel；站点链接和复制操作使用 `site/ui/LinkButton.tsx`、`site/ui/CopyButton.tsx`。复制成功由按钮显示“已复制”，复制失败和其他操作反馈通过 `site/ui/notifications.tsx` 显示在页面根部的 Toast stack。页面无原生下拉，网站图标来自 lucide-react。网站正文、导航、标签、辅助信息与控件的最终字号至少 12px，Demo 画面文字按作品需要确定。
-- **组件源码**：Arc UI 按 registry 复制在 `site/registry/`、`site/lib/`，只改过界面中文文字，MIT 许可证随附于 `site/registry/ARC-UI-LICENSE`；更新组件时同样整文件复制。
+- **组件源码**：Arc UI 按 registry 复制在 `site/registry/`、`site/lib/`，包含界面中文文字和轮播布局修正，MIT 许可证随附于 `site/registry/ARC-UI-LICENSE`；更新组件时同样整文件复制。
 - **说明与资料**：自有说明写机制、用法与实际条件，收录判断用于选库。研究和复刻文档保留设计分析与当前对照结论；临时调试和阶段过程留在工作区或提交说明。版权、许可与实际能力说明按事实保留。
 
 ## 姊妹站

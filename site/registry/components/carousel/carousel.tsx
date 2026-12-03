@@ -132,11 +132,12 @@ export function Carousel({ label, children, index: controlledIndex, defaultIndex
 
   const measure = useEffectEvent(() => {
     const track = trackRef.current, viewport = viewportRef.current;
-    const [first, second] = Array.from(track?.children ?? []) as HTMLElement[];
+    const first = track?.firstElementChild;
     if (!track || !viewport || !first) return;
-    // Centers are unaffected by each slide's scale, and rects keep the sub-pixel step that offsetLeft would round away.
-    const center = (node: HTMLElement) => { const rect = node.getBoundingClientRect(); return rect.left + rect.width / 2; };
-    const step = second ? center(second) - center(first) : first.offsetWidth;
+    // Layout widths preserve fractional pixels without including an ancestor's scale.
+    const trackStyle = getComputedStyle(track);
+    const direction = trackStyle.direction === "rtl" ? -1 : 1;
+    const step = direction * (parseFloat(getComputedStyle(first).width) + parseFloat(trackStyle.columnGap));
     const changed = step !== metrics.current.step;
     metrics.current = { step, width: viewport.clientWidth };
     // The server positions the start slide with CSS; from here on the motion value owns the track.
