@@ -15,6 +15,10 @@
 html, body { margin: 0; }
 /* 页面只有一个滚动容器：文档本身。横向一律裁掉，不出现横向滚动条。 */
 html { scrollbar-gutter: stable; }
+@supports (scrollbar-gutter: stable) {
+  /* 根元素已预留滚动条空间，覆盖弹窗滚动锁的额外右边距。 */
+  html > body[data-scroll-locked] { margin-right: 0 !important; }
+}
 #root { overflow-x: clip; }
 /* 全站细滚动条：平时很淡，和界面同色系。 */
 * { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--foreground) 22%, transparent) transparent; }
