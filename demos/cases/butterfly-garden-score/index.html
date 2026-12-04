@@ -10,8 +10,22 @@
   <main id="stage" class="stage" aria-label="蝶の舞う庭曲式赏析影片"></main>
   <script src="motion-kit.js"></script>
   <script type="module">
-    await MotionKit.load.prepare({ styles: ['film/style.css'] });
-    const film = await MotionKit.load.module('./film/scene.js');
+    const load = MotionKit.load;
+    const scene = 'film/scene.js';
+    const audio = { src: 'audio/film.m4a', mime: 'audio/mp4' };
+    const icons = ['instrument-01-ob', 'instrument-02-va', 'instrument-03-hn', 'instrument-04-cl', 'instrument-05-hn', 'instrument-06-fl', 'instrument-07-ob', 'instrument-08-cl', 'instrument-09-cl'];
+    const imageNames = ['official-white', 'official-intro-red', 'giraffe-medallion-black', 'giraffe-medallion-white', ...icons.flatMap(name => ['black', 'red', 'white'].map(color => name + '-' + color))];
+    const images = imageNames.map(name => 'assets/' + name + '.png');
+    const data = ['notes', 'timeline', 'bars', 'shots', 'annotations', 'rowStates', 'titleGlyphs'].map(name => 'film/data/' + name + '.json');
+    const fonts = ['fonts/ShipporiMincho-Bold.ttf', 'fonts/CormorantGaramond-Italic.ttf', 'fonts/NotoSerifSC.ttf'];
+    const prepared = load.prepare({ styles: ['film/style.css'], modules: [scene], images, data: [...data, ...fonts], audio: [audio.src] });
+    const [film, scoreData, textures] = await Promise.all([
+      load.module(scene),
+      Promise.all(data.map(async url => (await load.fetch(url)).json())),
+      Promise.all(images.map(url => load.image(url))),
+      prepared
+    ]);
+    await film.initialize(scoreData, Object.fromEntries(imageNames.map((name, i) => [name, textures[i]])), icons);
     MotionKit.mountFilm({
       film,
       root: '#stage',
@@ -19,7 +33,7 @@
       orients: ['landscape'],
       background: '#ffffff',
       accent: '#e80827',
-      audio: { src: 'audio/film.m4a', mime: 'audio/mp4' },
+      audio,
       markers: [
         { t: 0, label: '序幕' },
         { t: 4.8, label: '第一場' },

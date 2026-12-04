@@ -2,7 +2,8 @@ const data = await (await MotionKit.load.fetch('demo/data/motif.json')).json();
 const VF = Vex.Flow;
 const app = document.querySelector('#app');
 const audio = document.querySelector('#audio');
-const mode = new URLSearchParams(location.search).get('demo') || 'tracks';
+const query = new URLSearchParams(location.search);
+const mode = query.get('demo') || 'tracks';
 const labels = data.intro.evidenceLabels;
 const palette = getComputedStyle(document.documentElement);
 const white = palette.getPropertyValue('--white').trim();
@@ -135,8 +136,16 @@ function drawNotation(host, score, degrees) {
   }
 }
 
-let selectedTrack, clipIndex = 0, playRequest = 0;
+let selectedTrack, clipIndex = 0, playRequest = 0, retryTime = null;
 const audioFiles = new Map();
+function preserveEmbedLinks(root) {
+  if (!query.has('embed')) return;
+  for (const link of root.querySelectorAll('a[href^="?demo="]')) {
+    const url = new URL(link.href);
+    url.searchParams.set('embed', '1');
+    link.href = url.href;
+  }
+}
 const notationJobs = [];
 function watchNotation(host, score, degrees) {
   notationJobs.push({ host, score, degrees });
@@ -158,6 +167,7 @@ function groupScores(scores) {
 
 function selectTrack(no) {
   playRequest++;
+  retryTime = null;
   audio.pause();
   selectedTrack = data.tracks.find(t => t.no === no);
   clipIndex = 0;
@@ -180,6 +190,10 @@ function selectTrack(no) {
     playAt(t);
   });
   detail.querySelector('#toggle-play').addEventListener('click', toggleAudio);
+  const status = document.createElement('span');
+  status.className = 'audio-status';
+  status.setAttribute('role', 'status');
+  detail.querySelector('.transport').append(status);
   const list = detail.querySelector('.score-list');
   for (const group of groupScores(selectedTrack.scores)) {
     const score = group[0];
@@ -200,6 +214,7 @@ function selectTrack(no) {
   }
   resize.disconnect();
   resize.observe(detail);
+  preserveEmbedLinks(detail);
   updatePosition();
 }
 
@@ -208,25 +223,50 @@ async function playAt(time) {
   if (i < 0) throw new Error('时刻不在收录片段内');
   const clip = selectedTrack.clips[i];
   const request = ++playRequest;
+  const status = document.querySelector('.audio-status');
+  retryTime = time;
+  status.textContent = '正在加载音频…';
   audio.pause();
-  if (!audioFiles.has(clip.file)) audioFiles.set(clip.file, MotionKit.load.fetch(clip.file).then(r => r.blob()).then(blob => URL.createObjectURL(blob)));
-  const url = await audioFiles.get(clip.file);
-  if (request !== playRequest) return;
-  clipIndex = i;
-  if (audio.src !== url) {
-    audio.src = url;
-    audio.dataset.clip = clip.file;
-    audio.load();
-    await new Promise(resolve => audio.addEventListener('loadedmetadata', resolve, { once: true }));
+  if (!audioFiles.has(clip.file)) {
+    audioFiles.set(clip.file, fetch(clip.file).then(response => {
+      if (!response.ok) throw new Error(String(response.status));
+      return response.blob();
+    }).then(blob => URL.createObjectURL(blob)).catch(error => {
+      audioFiles.delete(clip.file);
+      throw error;
+    }));
   }
-  if (request !== playRequest) return;
-  audio.currentTime = Math.max(0, time - clip.trackT0);
-  await audio.play();
-  updatePosition();
+  try {
+    const url = await audioFiles.get(clip.file);
+    if (request !== playRequest) return;
+    clipIndex = i;
+    if (audio.src !== url) {
+      audio.src = url;
+      audio.dataset.clip = clip.file;
+    }
+    audio.currentTime = Math.max(0, time - clip.trackT0);
+    await audio.play();
+    if (request !== playRequest) return;
+    retryTime = null;
+    status.textContent = '';
+    updatePosition();
+  } catch {
+    if (request !== playRequest) return;
+    if (audio.error && audio.dataset.clip === clip.file) {
+      audioFiles.delete(clip.file);
+      URL.revokeObjectURL(audio.src);
+      audio.removeAttribute('src');
+      audio.load();
+    }
+    status.textContent = '音频加载失败，请重试';
+  }
 }
 function toggleAudio() {
-  if (!audio.getAttribute('src')) playAt(selectedTrack.clips[clipIndex].trackT0);
-  else if (audio.paused) audio.play();
+  if (retryTime !== null || !audio.getAttribute('src')) playAt(retryTime ?? selectedTrack.clips[clipIndex].trackT0);
+  else if (audio.paused) {
+    const clip = selectedTrack.clips[clipIndex];
+    playAt(audio.ended ? clip.trackT0 : Math.min(clip.trackT0 + audio.currentTime, clip.trackT1 - .001));
+  }
   else audio.pause();
 }
 function updatePosition() {
@@ -356,6 +396,7 @@ if (mode === 'tracks') {
   document.querySelector('#play-all').addEventListener('click', () => { if (synthPlaying) stopSynth(); else { lastCell = null; playCells(data.cells); } });
   if (location.hash) requestAnimationFrame(() => document.querySelector(location.hash)?.scrollIntoView());
 }
+preserveEmbedLinks(document);
 document.addEventListener('keydown', event => {
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(event.target.tagName)) return;
   if (event.code === 'Space') {

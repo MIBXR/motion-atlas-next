@@ -431,8 +431,10 @@ window.renderAt=async(t0)=>{const t=SHW(t0),C=cam(t),W=worldM(t,C);
  dotsEl.style.opacity=clamp((C.z-.3)/.35);
  for(const f of U)f(t,C,W);};
 await document.fonts.ready;
-for(const w of ['500','700','900'])await document.fonts.load(`${w} 60px "Alibaba PuHuiTi"`,'一部手机藏着多少种元素');
-for(const w of ['500','600','700','800','900'])await document.fonts.load(`${w} 60px "Inter"`,'0123456789/ABC');
+await Promise.all([
+  ...['500','700','900'].map(w => document.fonts.load(`${w} 60px "Alibaba PuHuiTi"`,'一部手机藏着多少种元素')),
+  ...['500','600','700','800','900'].map(w => document.fonts.load(`${w} 60px "Inter"`,'0123456789/ABC')),
+]);
 await Promise.all([...document.images].map(i=>i.decode()));
 await window.renderAt(7.2);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
 await window.renderAt(0);

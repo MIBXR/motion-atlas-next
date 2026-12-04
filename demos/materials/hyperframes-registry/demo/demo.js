@@ -3,10 +3,28 @@ import '../vendor/@hyperframes/player@0.8.231/dist/hyperframes-player.global.js'
 const base = new URL('../', import.meta.url);
 const file = name => new URL(name, base).href;
 const scrollbars = file('../../../site/runtime/demo-scrollbars.css');
-const load = name => fetch(file('demo/' + name)).then(response => response.json());
+const load = name => fetch(file('demo/' + name)).then(response => {
+  if (!response.ok) throw new Error(`${response.status} ${name}`);
+  return response.json();
+});
 
 export async function mountRegistry(root) {
-  const [catalog, playable, labels] = await Promise.all([load('catalog-index.json'), load('local-items.json'), load('labels.json')]);
+  let loading;
+  function setPhase(phase, error) {
+    document.documentElement.dataset.motionLoading = phase === 'ready' ? 'done' : phase;
+    loading = phase === 'ready' ? { type: 'motion:ready' } : { type: 'motion:loading', phase, error };
+    if (window.parent !== window) window.parent.postMessage(loading, '*');
+  }
+  setPhase('download');
+  window.addEventListener('message', event => {
+    if (event.source === window.parent && event.data?.type === 'motion:query') window.parent.postMessage(loading, '*');
+  });
+  const catalogFiles = await Promise.all([load('catalog-index.json'), load('local-items.json'), load('labels.json')]).catch(error => {
+    setPhase('error', error.message);
+    return null;
+  });
+  if (!catalogFiles) return;
+  const [catalog, playable, labels] = catalogFiles;
   root.innerHTML = `<div class="hf-layout">
     <aside class="hf-aside">
       <button type="button" class="hf-toggle" aria-expanded="false" aria-controls="hf-tree"></button>
@@ -27,7 +45,7 @@ export async function mountRegistry(root) {
   const standalone = location.pathname.startsWith(base.pathname);
   const initial = standalone && catalog.find(item => item.name === new URL(location.href).searchParams.get('demo'));
   slider.value = initial?.kind === 'template' ? 1 : initial && !initial.local ? 2 : 0;
-  let selection;
+  let selection, sampleRequest = 0;
 
   function updateToggle() {
     const open = aside.classList.contains('open');
@@ -76,6 +94,10 @@ export async function mountRegistry(root) {
     }
   }
   async function show(name) {
+    const request = ++sampleRequest;
+    const current = () => request === sampleRequest && root.isConnected;
+    const fail = error => { if (current()) setPhase('error', error); };
+    setPhase('download');
     selection = name;
     for (const button of tree.querySelectorAll('button')) button.setAttribute('aria-current',String(button.dataset.name === name));
     updateToggle();
@@ -119,10 +141,17 @@ export async function mountRegistry(root) {
     link.textContent = item.kind === 'template' ? '查看模板源码' : '查看官网示例';
     actions.append(link);
     info.append(meta,actions);
-    if (!spec) return;
+    if (!spec) {
+      setPhase('ready');
+      return;
+    }
     const src = file(spec.src);
-    const html = await fetch(src).then(response => response.text());
-    if (selection !== name || !root.isConnected) return;
+    const html = await fetch(src).then(response => {
+      if (!response.ok) throw new Error(`${response.status} ${src}`);
+      return response.text();
+    }).catch(error => { fail(error.message); return null; });
+    if (html === null || !current()) return;
+    setPhase('frame');
     const player = document.createElement('hyperframes-player');
     player.setAttribute('controls','');
     player.setAttribute('muted','');
@@ -130,7 +159,12 @@ export async function mountRegistry(root) {
     player.setAttribute('height',spec.height);
     player.setAttribute('runtime-src',file('vendor/@hyperframes/core@0.8.231/dist/hyperframe.runtime.iife.js'));
     player.setAttribute('srcdoc',html.replace(/<head\b[^>]*>/i, tag => tag + '<base href="' + src + '"><link rel="stylesheet" href="' + scrollbars + '">'));
-    if (!matchMedia('(prefers-reduced-motion:reduce)').matches) player.addEventListener('ready',() => player.play(),{once:true});
+    player.addEventListener('error', event => fail(event.detail?.message), { once: true });
+    player.addEventListener('ready', () => {
+      if (!current()) return;
+      if (!matchMedia('(prefers-reduced-motion:reduce)').matches) player.play();
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (current()) setPhase('ready'); }));
+    }, { once: true });
     stage.replaceChildren(player);
   }
   toggle.onclick = () => { aside.classList.toggle('open'); updateToggle(); };

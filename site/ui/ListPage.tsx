@@ -108,19 +108,22 @@ export function ListPage({ kind }: { kind: Kind }) {
   const search = (
     <SearchField
       label={`搜索${KIND_NAME[kind]}`}
-      placeholder="多个词用空格分隔，需全部命中"
+      placeholder="搜索关键词，空格分隔"
       value={s.q}
       onValueChange={v => set({ q: v }, true)}
     />
   );
-  const sortControls = <>
+  const sortSwitch = (
     <SegmentedControl label="排序" value={s.sort} onValueChange={v => { const next: ListSort = v === "title" ? "title" : "order"; setListPrefs({ sort: next }); set({ sort: next === "order" ? null : next }); }} options={[{ value: "order", label: "编号" }, { value: "title", label: "名称" }]} />
-    <Button variant="secondary" size="md" aria-label={s.dir === "asc" ? "正序，点按切换为反序" : "反序，点按切换为正序"} title={s.dir === "asc" ? "正序" : "反序"} onClick={() => { const next: ListDir = s.dir === "asc" ? "desc" : "asc"; setListPrefs({ dir: next }); set({ dir: next === "asc" ? null : next }); }}>
+  );
+  const directionButton = (size: "sm" | "md") => (
+    <Button variant="secondary" size={size} aria-label={s.dir === "asc" ? "正序，点按切换为反序" : "反序，点按切换为正序"} title={s.dir === "asc" ? "正序" : "反序"} onClick={() => { const next: ListDir = s.dir === "asc" ? "desc" : "asc"; setListPrefs({ dir: next }); set({ dir: next === "asc" ? null : next }); }}>
       {s.dir === "asc" ? <ArrowUpNarrowWide /> : <ArrowDownWideNarrow />}
+      {size === "sm" ? <span>{s.dir === "asc" ? "正序" : "反序"}</span> : null}
     </Button>
-  </>;
-  const favoritesButton = (
-    <Button variant={s.favOnly ? "primary" : "secondary"} size="md" aria-pressed={s.favOnly} onClick={() => set({ fav: s.favOnly ? null : "1" })}>
+  );
+  const favoritesButton = (size: "sm" | "md") => (
+    <Button variant={s.favOnly ? "primary" : "secondary"} size={size} aria-pressed={s.favOnly} onClick={() => set({ fav: s.favOnly ? null : "1" })}>
       <Star fill={s.favOnly ? "currentColor" : "none"} /><span>只看收藏</span>
     </Button>
   );
@@ -151,10 +154,12 @@ export function ListPage({ kind }: { kind: Kind }) {
           </DrawerTrigger>
           <DrawerContent title={`筛选${KIND_NAME[kind]}`} side="right" className="list-filter-drawer" aria-describedby={undefined}>
             <div className="list-filter-body">
-              {search}
+              <div className="search-wrap">{search}</div>
+              <div className="list-filter-controls">
+                <div className="list-filter-row">{sortSwitch}{directionButton("sm")}</div>
+                <div className="list-filter-row">{favoritesButton("sm")}{viewSwitch}</div>
+              </div>
               {selectedFilters}
-              <div className="toolbar-row">{sortControls}</div>
-              <div className="toolbar-row">{favoritesButton}<span className="toolbar-spacer" />{viewSwitch}</div>
               {filterPanel}
             </div>
           </DrawerContent>
@@ -163,8 +168,9 @@ export function ListPage({ kind }: { kind: Kind }) {
       <div ref={bar} className="toolbar">
         <div className="search-wrap">{search}</div>
         <div className="toolbar-row">
-          {sortControls}
-          {favoritesButton}
+          {sortSwitch}
+          {directionButton("md")}
+          {favoritesButton("md")}
           <span className="toolbar-spacer" />
           {viewSwitch}
         </div>

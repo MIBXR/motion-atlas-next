@@ -11,7 +11,6 @@ export const ROWS = [
   ['Vln. I', 630], ['Vln. II', 662], ['Va.', 694], ['Vc.', 726], ['Cb.', 758]
 ];
 const NAMES = ['Ob.', 'Va.', 'Hn.', 'Cl.', 'Hn.', 'Fl.', 'Ob.', 'Cl.', 'Cl.'];
-const ICONS = ['instrument-01-ob', 'instrument-02-va', 'instrument-03-hn', 'instrument-04-cl', 'instrument-05-hn', 'instrument-06-fl', 'instrument-07-ob', 'instrument-08-cl', 'instrument-09-cl'];
 const ICON_BOXES = [[1187,926,1209,965],[1230,926,1253,965],[1266,926,1304,965],[1314,926,1340,965],[1352,926,1390,965],[1395,930,1432,956],[1443,926,1470,965],[1486,926,1513,965],[1529,926,1556,965]];
 const ICON_X = [1198,1241,1284,1327,1370,1413,1456,1499,1542];
 const SCENES = [
@@ -22,19 +21,20 @@ const SCENES = [
   { t: 43.466667, ja: '第三場', en: 'Scene III — Sections C–D · bars 23–42', keyJa: 'イ長調', keyEn: 'A major' },
   { t: 81.016667, ja: '第四場', en: 'Scene IV — Sections E–F · bars 43–57', keyJa: 'ホ長調', keyEn: 'E major' }
 ];
-const getJSON = async path => (await MotionKit.load.fetch(new URL(path, import.meta.url).href)).json();
-const [score, timeline, bars, shots, annotations, rowStates, titleGlyphs] = await Promise.all(['notes', 'timeline', 'bars', 'shots', 'annotations', 'rowStates', 'titleGlyphs'].map(name => getJSON(`./data/${name}.json`)));
-await Promise.all([
-  document.fonts.load('700 62px Shippori', '蝶の舞う庭第一場第二場第三場第四場間奏'),
-  document.fonts.load('italic 500 26px Cormorant', 'Scene I Section A Fl. Ob. Cl. 0123456789'),
-  document.fonts.load('italic 600 111px Cormorant', '0123456789'),
-  document.fonts.load('500 25px NotoSerif', '马林巴与钢琴'),
-  document.fonts.load('700 38px NotoSerif', '曲式赏析')
-]);
-await document.fonts.ready;
-const images = {};
-const imageNames = ['official-white', 'official-intro-red', 'giraffe-medallion-black', 'giraffe-medallion-white', ...ICONS.flatMap(name => ['black', 'red', 'white'].map(color => `${name}-${color}`))];
-await Promise.all(imageNames.map(async name => { images[name] = await MotionKit.load.image(new URL(`../assets/${name}.png`, import.meta.url).href); }));
+let score, timeline, bars, shots, annotations, rowStates, titleGlyphs, images, instrumentIcons;
+export async function initialize(data, textures, icons) {
+  [score, timeline, bars, shots, annotations, rowStates, titleGlyphs] = data;
+  images = textures;
+  instrumentIcons = icons;
+  await Promise.all([
+    document.fonts.load('700 62px Shippori', '蝶の舞う庭第一場第二場第三場第四場間奏'),
+    document.fonts.load('italic 500 26px Cormorant', 'Scene I Section A Fl. Ob. Cl. 0123456789'),
+    document.fonts.load('italic 600 111px Cormorant', '0123456789'),
+    document.fonts.load('500 25px NotoSerif', '马林巴与钢琴'),
+    document.fonts.load('700 38px NotoSerif', '曲式赏析')
+  ]);
+  await document.fonts.ready;
+}
 
 const canvas = document.createElement('canvas');
 canvas.setAttribute('aria-label', '蝶の舞う庭，前57小节滚动总谱');
@@ -344,11 +344,11 @@ function caption(t, q, alpha) {
   } else {
     const latest = shots.captions.findLast(e => t >= e.t); draw(latest?.new, 1, 0);
   }
-  const selected = t < 116.9 ? annotations.motifs.findLastIndex(m => t >= m.t) : ICONS.length;
-  for (let i = 0; i < ICONS.length; i++) {
+  const selected = t < 116.9 ? annotations.motifs.findLastIndex(m => t >= m.t) : instrumentIcons.length;
+  for (let i = 0; i < instrumentIcons.length; i++) {
     const box = ICON_BOXES[i], rect = [box[0], box[1], box[2] - box[0], box[3] - box[1]], isCurrent = i === selected, isPast = selected >= 0 && i < selected;
-    image(`${ICONS[i]}-${isCurrent ? 'red' : 'black'}`, ...rect, isCurrent || isPast ? 1 : .54);
-    if (q > 0) image(`${ICONS[i]}-${isPast || isCurrent ? 'white' : 'black'}`, ...rect, q * (isPast || isCurrent ? 1 : .61));
+    image(`${instrumentIcons[i]}-${isCurrent ? 'red' : 'black'}`, ...rect, isCurrent || isPast ? 1 : .54);
+    if (q > 0) image(`${instrumentIcons[i]}-${isPast || isCurrent ? 'white' : 'black'}`, ...rect, q * (isPast || isCurrent ? 1 : .61));
     ctx.fillStyle = isCurrent ? accent(q) : isPast ? ink(q) : rgb(mix(C.muted, [30, 0, 5], q));
     text(NAMES[i], ICON_X[i], 984, 22, 'Cormorant', 500, 0, 'center');
     if (isCurrent) { ctx.fillStyle = accent(q); ctx.fillRect(ICON_X[i] - 12, 990, 24, 3); }

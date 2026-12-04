@@ -10,8 +10,14 @@
 
   const VERSION = '2.0.0';
   const hasDOM = typeof document !== 'undefined';
+  const sharedStoreOnly = hasDOM && document.currentScript?.hasAttribute('data-shared-store-only');
+  const inFrame = hasDOM && global.parent && global.parent !== global;
+  const sharedStore = (() => {
+    if (inFrame) { try { if (global.parent.MotionKit) return global.parent.MotionKit.load._store; } catch {} }
+    return new Map();
+  })();
   const atlasRoot = hasDOM && document.currentScript?.src.match(/^(.*\/)demos\/(?:cases|patterns|materials)\/[^/]+\/motion-kit\.js(?:\?.*)?$/)?.[1];
-  const assetCacheReady = Promise.race([global.AtlasAssetCache?.ready || (atlasRoot ? new Promise(resolve => {
+  const assetCacheReady = sharedStoreOnly ? null : Promise.race([global.AtlasAssetCache?.ready || (atlasRoot ? new Promise(resolve => {
     const script = document.createElement('script');
     script.src = new URL('site/runtime/asset-cache.js', atlasRoot);
     script.onload = () => resolve(global.AtlasAssetCache.ready);
@@ -296,7 +302,9 @@
     stage: null, // 当前舞台（stage() 创建）
     timeline: null, // 当前暴露的时间轴（expose() 设置）
     hostOrient: null, // 舞台创建前收到的宿主画幅请求
-    preloads: [], // 已登记的预加载 Promise
+    preloads: [],
+    expectedStages: 0,
+    startedStages: 0,
     resources: new Map(),
     sources: new Map(),
     decoding: 0,
@@ -306,7 +314,6 @@
     usesSound: false, // 用到了声音（sound() / audio.play / attach / controls 的声音开关），站点据此显示开关
     events: emitter(),
   };
-  const inFrame = (() => { try { return hasDOM && global.parent && global.parent !== global; } catch (e) { return false; } })();
   function post(msg) {
     if (!inFrame) return;
     global.parent.postMessage(msg, '*');
@@ -469,6 +476,7 @@
       if (!previous || item.loaded > previous.loaded) resources.set(item.url, item);
     }
     const list = [...resources.values()];
+    const filesDone = list.filter(r => r.downloaded).length;
     const loadedBytes = list.reduce((n, r) => n + r.loaded, 0);
     const totalBytes = list.reduce((n, r) => n + Math.max(r.total, r.loaded), 0);
     const unknownTotal = list.some(r => !r.known);
@@ -476,13 +484,26 @@
     samples.push([now, loadedBytes]);
     while (samples.length > 1 && samples[1][0] < now - 3000) samples.shift();
     const speed = samples.length > 1 ? Math.max(0, (loadedBytes - samples[0][1]) / Math.max(.001, (now - samples[0][0]) / 1000)) : 0;
-    const downloading = !list.length || list.some(r => !r.downloaded);
     const children = [...KIT.sources.values()];
-    const phase = KIT.error ? 'error' : KIT.readyState ? 'ready' : downloading || children.some(s => s.phase === 'download') ? 'download' : KIT.decoding || children.some(s => s.phase === 'decode') ? 'decode' : 'frame';
-    const unknownPending = list.some(r => !r.known && !r.downloaded) || children.some(s => !s.filesTotal && s.phase !== 'ready');
-    KIT.progress = KIT.readyState ? 1 : Math.max(KIT.progress, Math.min(.99, !unknownPending && totalBytes ? loadedBytes / totalBytes : 0));
+    const pending = KIT.preloads.filter(item => !item.done);
+    const stagesLeft = Math.max(0, KIT.expectedStages - KIT.startedStages);
+    const downloading = !loadingStarted || filesDone < list.length || stagesLeft ||
+      pending.some(item => item.phase === 'download') || children.some(s => s.phase === 'download');
+    const decoding = KIT.decoding || pending.some(item => item.phase === 'decode') || children.some(s => s.phase === 'decode');
+    const phase = KIT.error ? 'error' : KIT.readyState ? 'ready' : downloading ? 'download' : decoding ? 'decode' : 'frame';
+
+    const fileProgress = unknownTotal ? filesDone / list.length : totalBytes ? loadedBytes / totalBytes : filesDone ? 1 : 0;
+    const taskWeight = KIT.preloads.reduce((n, item) => n + item.weight, children.length);
+    const childProgress = children.reduce((n, state) => n + (state.progress ?? 0), 0);
+    const taskProgress = taskWeight ? KIT.preloads.reduce((n, item) =>
+      n + item.weight * (item.done ? 1 : clamp(item.progress?.() ?? 0)), childProgress) / taskWeight : 0;
+    const workProgress = list.length && taskWeight ? .75 * fileProgress + .25 * taskProgress : list.length ? fileProgress : taskProgress;
+    const stageShare = stagesLeft ? KIT.startedStages / KIT.expectedStages : 1;
+    const limit = !KIT.timeline && !KIT.expectedStages ? .7 : phase === 'download' ? .88 : phase === 'decode' ? .94 : .97;
+    const progress = workProgress * stageShare * limit;
+    KIT.progress = KIT.readyState ? 1 : Math.max(KIT.progress, progress);
     return { progress: KIT.progress, loadedBytes, totalBytes, unknownTotal, bytesPerSecond: speed,
-      filesDone: list.filter(r => r.downloaded).length, filesTotal: list.length, phase,
+      filesDone, filesTotal: list.length, phase,
       error: KIT.error?.message || null, resources: list.map(({ url, loaded, total, known, downloaded }) => ({ url, loaded, total, known, downloaded })) };
   }
   const samples = [];
@@ -543,10 +564,6 @@
   let resolveExposed;
   const exposed = new Promise(resolve => { resolveExposed = resolve; });
 
-  const sharedStore = (() => {
-    if (inFrame) { try { if (global.parent.MotionKit) return global.parent.MotionKit.load._store; } catch {} }
-    return new Map();
-  })();
   const absolute = (url, base = document.baseURI) => new URL(url, base).href;
   const fetchResource = global.fetch.bind(global);
   const assetKey = url => global.MotionAtlasAssets?.resolve(url) || url;
@@ -593,7 +610,11 @@
         r.downloaded = true;
         reportLoading();
       } finally { clearTimeout(timer); }
-    })().catch(error => { failLoading(error); throw error; });
+    })().catch(error => {
+      if (sharedStore.get(r.url) === r) sharedStore.delete(r.url);
+      failLoading(error);
+      throw error;
+    });
     await r.promise;
     const response = new Response(r.body, { headers: r.headers });
     Object.defineProperty(response, 'url', { value: r.src });
@@ -711,22 +732,18 @@
     fail: failLoading,
     source: (id, state) => { KIT.sources.set(id, state); if (state.error) failLoading(new Error(state.error)); reportLoading(); },
     get state() { return loadingState(); },
+    expectStages(n) { KIT.expectedStages = n; },
     async prepare({ styles = [], modules = [], images = [], data = [], audio = [], fontText }) {
       loadingStarted = true;
-      register([...styles, ...modules, ...images, ...data, ...audio]); reportLoading();
+      KIT.startedStages++;
+      register([...styles, ...modules, ...images, ...data, ...audio]);
       const ready = Promise.all([...styles.map(url => loadStyle(url, { fontText })), ...modules.map(moduleURL), ...images.map(loadImage), ...data.map(url => countedFetch(url)), ...audio.map(url => countedFetch(url))]);
       preload([ready]);
       await ready;
     },
   };
-  if (hasDOM) {
-    const heartbeat = setInterval(() => { if (KIT.readyState || KIT.error) clearInterval(heartbeat); reportLoading(); }, 200);
-    global.addEventListener('unhandledrejection', e => { if (!KIT.readyState) failLoading(e.reason); });
-    document.addEventListener('DOMContentLoaded', () => { if (!KIT.readyState) reportLoading(); }, { once: true });
-  }
-
   /**
-   * 预加载：tasks 为返回 Promise 的函数（或 Promise、或 { run, weight, label }）。
+   * 预加载：任务为函数、Promise 或 { run, weight, label, progress, phase }。progress 返回 0–1。
    * 必需任务失败或超时会拒绝 ready。
    */
   function preload(tasks, { onProgress, timeout = 3600000 } = {}) {
@@ -734,24 +751,26 @@
     const list = (Array.isArray(tasks) ? tasks : [tasks]).filter(Boolean).map((x, i) => {
       if (typeof x === 'function') return { run: x, weight: 1, label: x.label || `task ${i + 1}` };
       if (x && typeof x.then === 'function') return { run: () => x, weight: 1, label: `promise ${i + 1}` };
-      return { run: x.run, weight: x.weight ?? 1, label: x.label || `task ${i + 1}` };
+      return { ...x, weight: x.weight ?? 1, label: x.label || `task ${i + 1}` };
     });
     const total = list.reduce((s, x) => s + x.weight, 0);
     let done = 0;
-    reportLoading();
+    KIT.preloads.push(...list);
     const promise = Promise.all(list.map((item) => {
       let timer = 0;
       const guard = new Promise((_, rej) => { timer = setTimeout(() => rej(new Error(item.label + ' 超时')), timeout); });
-      return Promise.race([Promise.resolve().then(item.run), guard])
+      item.promise = Promise.race([Promise.resolve().then(item.run), guard])
         .then((v) => {
           clearTimeout(timer);
+          item.done = true;
           done += item.weight;
           try { onProgress && onProgress(total ? done / total : 1, done, total); } catch (err) { console.error(err); }
           reportLoading();
           return v;
         }).catch(err => { failLoading(err); throw err; }).finally(() => clearTimeout(timer));
+      return item.promise;
     }));
-    KIT.preloads.push(promise);
+    reportLoading();
     promise.catch(() => {});
     return promise;
   }
@@ -786,7 +805,7 @@
     let n;
     do {
       n = KIT.preloads.length + KIT.resources.size;
-      await Promise.race([Promise.all([...KIT.preloads, ...[...KIT.resources.values()].map(r => r.promise)]), loadingFailed]);
+      await Promise.race([Promise.all([...KIT.preloads.map(item => item.promise), ...[...KIT.resources.values()].map(r => r.promise)]), loadingFailed]);
     } while (KIT.preloads.length + KIT.resources.size !== n);
   }
 
@@ -2372,12 +2391,11 @@
       KIT.sources.set(url.href, { phase: 'download', resources: [] });
       frame.src = url.href;
       const track = segment.nativeAudio ? null : loadMediaTrack({ src: segment.audio || `../../cases/${segment.caseId}/audio/film.m4a` });
-      records.set(segment.source, { frame, loaded, segment, track, progress: 0 });
+      records.set(segment.source, { frame, loaded, segment, track });
     }
     global.addEventListener('message', event => {
       const record = [...records.values()].find(item => item.frame.contentWindow === event.source);
       if (!record || event.data?.type !== 'motion:loading') return;
-      record.progress = event.data.progress;
       load.source(record.frame.src, event.data);
     });
     const prepared = Promise.all([...records.values()].map(async record => {
@@ -2389,7 +2407,6 @@
       record.window.MotionKit.audio.disable();
       await record.window.__motion.setOrient(st.orient);
       if (record.track) await record.track.ready;
-      record.progress = 1;
       await new Promise(requestAnimationFrame);
     }));
     preload([{ label: '原作画面与同段音轨', run: () => prepared }]);
@@ -2649,7 +2666,7 @@
   /* =====================================================================
    * 宿主消息（同源 iframe 的父页面 → Demo）
    * ===================================================================== */
-  if (inFrame) {
+  if (inFrame && !sharedStoreOnly) {
     global.addEventListener('message', (e) => {
       if (e.source !== global.parent) return;
       const d = e.data;
@@ -2714,12 +2731,19 @@
     };
   }
 
+  if (sharedStoreOnly) {
+    global.MotionKit = { audio, bezier, load: { _store: sharedStore } };
+    return;
+  }
   global.MotionKit = {
     version: VERSION,
     clamp, lerp, invLerp, bezier, ease, seg, env, keyframes, rng, chars, typeText, scramble, count, pad, beats,
     timeline, params, prefersReducedMotion, expose, controls, start, stage, preload, load, mountFilm, replay, audio, sound, tween, follow, icons: ICON,
   };
   if (hasDOM) {
+    const heartbeat = setInterval(() => { if (KIT.readyState || KIT.error) clearInterval(heartbeat); reportLoading(); }, 200);
+    global.addEventListener('unhandledrejection', e => { if (!KIT.readyState) failLoading(e.reason); });
+    document.addEventListener('DOMContentLoaded', () => { if (!KIT.readyState) reportLoading(); }, { once: true });
     const ready = Promise.race([exposed, loadingFailed]).then(tl => tl.ready);
     ready.catch(() => {});
     global.__motion = {

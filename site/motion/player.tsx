@@ -2,9 +2,8 @@ import { StageToolbar } from "@/ui/StageToolbar";
 import { LinkButton } from "@/ui/LinkButton";
 import { Button } from "@/registry/components/button/button";
 // Motion Demo 播放器：通过同源 iframe 的 window.__motion 与 motion:* 消息控制时间轴（CONTENT.md 6.2）。
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from "react";
-import { Progress } from "@/registry/components/progress/progress";
-import { ExternalLink, Keyboard, Maximize, Minimize, Pause, Play, RectangleHorizontal, RectangleVertical, RotateCcw, SkipBack, SkipForward, TriangleAlert, Volume2, VolumeX } from "@/ui/icons";
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode, type RefObject } from "react";
+import { ExternalLink, Keyboard, Maximize, Minimize, Pause, Play, RectangleHorizontal, RectangleVertical, RotateCcw, SkipBack, SkipForward, Volume2, VolumeX } from "@/ui/icons";
 import { navigate, useRoute, withParams } from "@/core/router";
 
 export interface Beat { t: number; label: string; note?: string }
@@ -15,6 +14,188 @@ interface MotionApi {
   duration: number; time: number; playing: boolean; markers?: Beat[]; orients?: string[]; orient?: string | null;
   ready: Promise<unknown>; on: (cb: (t: number, p: boolean) => void) => () => void;
   seek: (t: number) => Promise<number>; play: () => void; pause: () => void; toggle: () => void;
+}
+
+type LoadPhase = "connecting" | "download" | "decode" | "frame" | "ready" | "error" | "timeout";
+interface StageLoad {
+  phase: LoadPhase;
+  visible: boolean;
+  slow: boolean;
+  unknownTotal: boolean;
+  progress: number;
+  loadedBytes: number;
+  totalBytes: number;
+  filesDone: number;
+  filesTotal: number;
+}
+
+type MotionMessage = Partial<Pick<StageLoad, "phase" | "unknownTotal" | "progress" | "loadedBytes" | "totalBytes" | "filesDone" | "filesTotal">> & {
+  type: string;
+  markers?: Beat[];
+  orients?: string[];
+  orient?: Orient;
+  supported?: string[];
+  sound?: boolean;
+  state?: Sound;
+};
+
+const initialLoad: StageLoad = {
+  phase: "connecting", visible: false, slow: false, unknownTotal: true,
+  progress: 0, loadedBytes: 0, totalBytes: 0, filesDone: 0, filesTotal: 0,
+};
+
+function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, reload: number, mode: "timeline" | "material", {
+  onConnect, onReady, onMessage,
+}: {
+  onConnect?: (motion: MotionApi) => () => void;
+  onReady?: (motion: MotionApi) => void;
+  onMessage?: (message: MotionMessage) => void;
+} = {}) {
+  const [state, setState] = useState(initialLoad);
+  const connectMotion = useEffectEvent((motion: MotionApi) => onConnect?.(motion));
+  const readyMotion = useEffectEvent((motion: MotionApi) => onReady?.(motion));
+  const receive = useEffectEvent((message: MotionMessage) => onMessage?.(message));
+
+  useLayoutEffect(() => {
+    const iframe = frame.current!;
+    const origin = new URL(src, document.baseURI).origin;
+    const timeout = mode === "timeline" ? 60_000 : 30_000;
+    const childWindow = () => iframe.contentDocument?.defaultView as (Window & { __motion?: MotionApi; MotionKit?: unknown }) | null;
+    let loading = initialLoad;
+    let startedAt = 0;
+    let lastProgressAt = 0;
+    let delay = 0;
+    let poll = 0;
+    let query = 0;
+    let gotSignal = false;
+    let active = true;
+    let motion: MotionApi | undefined;
+    let unsubscribe: (() => void) | undefined;
+
+    const update = (next: Partial<StageLoad>) => {
+      loading = { ...loading, ...next };
+      setState(loading);
+    };
+    const finish = (phase: "ready" | "error" | "timeout") => {
+      window.clearInterval(poll);
+      window.clearTimeout(delay);
+      if (loading.phase !== phase) update({ phase, visible: phase === "ready" ? loading.visible : true });
+    };
+    const connect = () => {
+      const candidate = childWindow()?.__motion;
+      if (candidate === motion || !candidate?.ready || (mode === "timeline" && !candidate.duration)) return;
+      unsubscribe?.();
+      motion = candidate;
+      unsubscribe = connectMotion(candidate);
+      void candidate.ready.then(() => {
+        if (!active || motion !== candidate) return;
+        readyMotion(candidate);
+        finish("ready");
+      }, () => { if (active && motion === candidate) finish("error"); });
+    };
+    const start = () => {
+      startedAt = lastProgressAt = performance.now();
+      update(initialLoad);
+      delay = window.setTimeout(() => update({ visible: true }), 150);
+      poll = window.setInterval(() => {
+        connect();
+        const now = performance.now();
+        if (now - lastProgressAt > timeout) finish("timeout");
+        else if (!loading.slow && now - startedAt >= 8000) update({ slow: true });
+      }, 200);
+    };
+    const onLoad = () => {
+      if (iframe.contentDocument?.URL === "about:blank") return;
+      connect();
+      if (gotSignal) return;
+      if (mode === "material" && !motion && !childWindow()?.MotionKit && !iframe.contentDocument?.documentElement.hasAttribute("data-motion-loading")) {
+        finish("ready");
+        return;
+      }
+      window.clearTimeout(query);
+      query = window.setTimeout(() => {
+        if (!gotSignal) iframe.contentWindow?.postMessage({ type: "motion:query" }, origin === "null" ? "*" : origin);
+      }, 1000);
+    };
+    const onMsg = (ev: MessageEvent<MotionMessage>) => {
+      if (ev.source !== iframe.contentWindow || !ev.data?.type) return;
+      const d = ev.data;
+      if (d.type === "motion:loading" || d.type === "motion:ready" || d.type === "motion:error") {
+        gotSignal = true;
+        window.clearTimeout(query);
+        if (d.type === "motion:ready" || d.phase === "ready") {
+          connect();
+          finish("ready");
+        } else if (d.type === "motion:error" || d.phase === "error") {
+          if (loading.phase === "ready") start();
+          finish("error");
+        } else if (loading.phase !== "error" && loading.phase !== "timeout") {
+          if (loading.phase === "ready") start();
+          const next = {
+            phase: d.phase ?? "connecting", progress: d.progress ?? 0, unknownTotal: d.unknownTotal ?? !d.totalBytes,
+            loadedBytes: d.loadedBytes ?? 0, totalBytes: d.totalBytes ?? 0, filesDone: d.filesDone ?? 0, filesTotal: d.filesTotal ?? 0,
+          };
+          const advanced = next.phase !== loading.phase || next.progress > loading.progress || next.loadedBytes > loading.loadedBytes || next.filesDone > loading.filesDone;
+          if (advanced) lastProgressAt = performance.now();
+          if (advanced || next.progress !== loading.progress || next.loadedBytes !== loading.loadedBytes ||
+              next.totalBytes !== loading.totalBytes || next.unknownTotal !== loading.unknownTotal ||
+              next.filesDone !== loading.filesDone || next.filesTotal !== loading.filesTotal) update(next);
+        }
+      }
+      receive(d);
+    };
+
+    iframe.addEventListener("load", onLoad);
+    window.addEventListener("message", onMsg);
+    start();
+    iframe.src = src;
+    return () => {
+      active = false;
+      window.clearTimeout(delay);
+      window.clearTimeout(query);
+      window.clearInterval(poll);
+      iframe.removeEventListener("load", onLoad);
+      window.removeEventListener("message", onMsg);
+      unsubscribe?.();
+    };
+  }, [frame, src, reload, mode]);
+
+  return state;
+}
+
+function StageLoadOverlay({ state, src, onRetry }: { state: StageLoad; src: string; onRetry: () => void }) {
+  const ready = state.phase === "ready";
+  const [mounted, setMounted] = useState(!ready);
+  useEffect(() => {
+    if (!ready) { setMounted(true); return; }
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setMounted(false); return; }
+    const timer = window.setTimeout(() => setMounted(false), 240);
+    return () => window.clearTimeout(timer);
+  }, [ready]);
+  if (!mounted) return null;
+  const { phase, slow, unknownTotal, progress, loadedBytes, totalBytes, filesDone, filesTotal } = state;
+  const failed = phase === "error" || phase === "timeout";
+  const message = phase === "error" ? "页面未能加载" : phase === "timeout" ? "页面加载超时" : slow ? "页面仍在加载" : "正在准备页面";
+  const indeterminate = unknownTotal || !totalBytes;
+  const width = Math.min(100, Math.max(0, progress * 100));
+  const mb = (bytes: number) => (bytes / 1_000_000).toFixed(totalBytes < 1_000_000 ? 2 : 1);
+  return <div className="stage-load-overlay" data-leaving={ready ? "" : undefined}>
+    <div className="stage-load-panel" data-hidden={!state.visible ? "" : undefined}>
+      <p role="status">{message}</p>
+      {!failed ? <>
+        <div className="stage-load-track" role="progressbar" aria-label={message} aria-valuenow={indeterminate ? undefined : Math.round(width)}>
+          <span data-indeterminate={indeterminate || undefined} style={indeterminate ? undefined : { width: `${width}%` }} />
+        </div>
+        {slow ? <p className="stage-load-note">资源较大或网络较慢，可重试或在新标签页打开</p> :
+          !indeterminate ? <p className="stage-load-note mono">{mb(loadedBytes)} / {mb(totalBytes)} MB{filesTotal ? ` · ${filesDone} / ${filesTotal}` : ""}</p> :
+          filesTotal ? <p className="stage-load-note mono">{filesDone} / {filesTotal} 项资源</p> : null}
+      </> : null}
+      {slow || failed ? <div className="stage-load-actions">
+        <Button size="sm" className="arc-button" onClick={onRetry}>重试</Button>
+        <LinkButton href={src} target="_blank" rel="noopener">新标签页</LinkButton>
+      </div> : null}
+    </div>
+  </div>;
 }
 
 export interface PlayerProps {
@@ -28,7 +209,11 @@ export interface PlayerProps {
   orients?: string[];
 }
 
-const fmt = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
+const fmt = (t: number) => {
+  const sec = Math.max(0, Math.floor(t));
+  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+};
+const fmtTimeline = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
 
 /** 声音开关是用户偏好：跨条目、跨页面、刷新后保持。 */
 const SOUND_KEY = "atlas-workbench-sound";
@@ -48,9 +233,6 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
   const box = useRef<HTMLDivElement>(null);
   const api = useRef<MotionApi | null>(null);
   const [reload, setReload] = useState(0);
-  const [phase, setPhase] = useState<"loading" | "ready" | "error">("loading");
-  const [error, setError] = useState("");
-  const [progress, setProgress] = useState(0);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -60,56 +242,44 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
   const [sound, setSound] = useState<Sound>("pending");
   const [full, setFull] = useState(false);
   const [help, setHelp] = useState(false);
+  const soundRequests = useRef(0);
 
   // iframe 地址只在首次与重试时确定；之后的画幅切换走消息，不重新加载。
   const src = useMemo(() => {
-    const q = new URLSearchParams({ embed: "1" });
+    const url = new URL(demo, document.baseURI);
+    const q = url.searchParams;
+    q.set("embed", "1");
     if (orientParam) q.set("orient", orientParam);
     if (startT > 0) q.set("t", String(startT));
     if (soundPref()) q.set("sound", "1");
-    return `${demo}?${q}`;
+    return url.href;
   }, [demo, reload]);
 
   const post = useCallback((msg: Record<string, unknown>) => {
     frame.current?.contentWindow?.postMessage(msg, location.origin === "null" ? "*" : location.origin);
   }, []);
 
-  // 连接：轮询 __motion，duration>0 表示已 expose；订阅时间并等待 ready。
-  useEffect(() => {
-    setPhase("loading"); setProgress(0); setTime(0); setDuration(0); setSound("pending"); setError("");
+  useLayoutEffect(() => {
+    setTime(0); setDuration(0); setPlaying(false); setRuntimeBeats([]); setSound("pending");
     api.current = null;
-    let unsub: (() => void) | null = null;
-    let lastProgressAt = performance.now();
-    let asked = 0;
-    const fail = (msg: string) => { setPhase("error"); setError(msg); };
-    const poll = window.setInterval(() => {
-      const win = frame.current?.contentWindow as (Window & { __motion?: MotionApi }) | null;
-      const m = win?.__motion;
-      if (m && !api.current && m.duration > 0) {
-        api.current = m;
-        setDuration(m.duration);
-        if (m.markers?.length) setRuntimeBeats(m.markers);
-        unsub = m.on((t, p) => { setTime(t); setPlaying(p); });
-        m.ready.then(() => {
-          setPhase("ready"); setProgress(1);
-          setDuration(m.duration);
-          if (m.orients?.length) setOrients(m.orients);
-          if (m.orient) setOrient(m.orient as Orient);
-          if (startT > 0) void m.seek(startT);
-        }, err => fail(String(err?.message ?? err ?? "加载失败")));
-      }
-      if (!api.current && performance.now() - lastProgressAt > 60000) fail("加载超时：60 秒内没有进度");
-    }, 200);
-    const onMsg = (ev: MessageEvent) => {
-      if (ev.source !== frame.current?.contentWindow) return;
-      const d = ev.data;
-      if (!d || typeof d.type !== "string") return;
-      if (d.type === "motion:loading") {
-        lastProgressAt = performance.now();
-        // 总字节未知时 Demo 的 progress 恒为 0，改按已完成文件数估算
-        setProgress(d.unknownTotal && d.filesTotal ? d.filesDone / d.filesTotal : d.progress ?? 0);
-        if (d.phase === "error") fail(d.error || "资源加载失败");
-      } else if (d.type === "motion:ready") {
+    soundRequests.current = 0;
+  }, [src, reload]);
+
+  const load = useStageLoad(frame, src, reload, "timeline", {
+    onConnect(m) {
+      api.current = m;
+      setDuration(m.duration);
+      if (m.markers?.length) setRuntimeBeats(m.markers);
+      return m.on((t, p) => { setTime(t); setPlaying(p); });
+    },
+    onReady(m) {
+      setDuration(m.duration);
+      if (m.orients?.length) setOrients(m.orients);
+      if (m.orient) setOrient(m.orient as Orient);
+      if (startT > 0) void m.seek(startT);
+    },
+    onMessage(d) {
+      if (d.type === "motion:ready") {
         if (d.markers?.length) setRuntimeBeats(d.markers);
         if (d.orients?.length) setOrients(d.orients);
         if (d.orient) setOrient(d.orient);
@@ -119,15 +289,15 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
       } else if (d.type === "motion:orient") {
         if (d.orient) setOrient(d.orient);
         if (d.supported) setOrients(d.supported);
-      } else if (d.type === "motion:sound") {
+      } else if (d.type === "motion:sound" && d.state) {
         // 偏好为开启时，Demo 回报的 off 只是尚未接管，再请求一次；blocked 保持“已开启、待激活”。
-        if (d.state === "off" && soundPref() && asked++ < 3) post({ type: "motion:sound", on: true });
-        else setSound(s => (s === "none" ? s : d.state));
+        const state = d.state;
+        if (state === "off" && soundPref() && soundRequests.current++ < 3) post({ type: "motion:sound", on: true });
+        else setSound(s => (s === "none" ? s : state));
       }
-    };
-    window.addEventListener("message", onMsg);
-    return () => { window.clearInterval(poll); window.removeEventListener("message", onMsg); unsub?.(); };
-  }, [src]);
+    },
+  });
+  const ready = load.phase === "ready";
 
   const beats = useMemo(() => {
     const own = normBeats(entryBeats, duration);
@@ -209,46 +379,35 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
 
   return (
     <div className="player" ref={box} data-full={full || undefined}>
-      <div className="player-screen" data-orient={orient}>
-        <iframe key={src + reload} ref={frame} src={src} title={title} allow="autoplay; fullscreen" />
-        {phase !== "ready" ? (
-          <div className="player-overlay" role="status">
-            {phase === "loading" ? (
-              <div className="player-loading">
-                <span>正在加载 {Math.round(progress * 100)}%</span>
-                <Progress value={Math.round(progress * 100)} label="Demo 加载进度" />
-              </div>
-            ) : (
-              <div className="player-error">
-                <TriangleAlert aria-hidden="true" />
-                <strong>Demo 加载失败</strong>
-                <span>{error}</span>
-                <Button variant="secondary" size="sm" className="arc-button" onClick={() => setReload(n => n + 1)}><RotateCcw /><span>重试</span></Button>
-              </div>
-            )}
-          </div>
-        ) : null}
+      <div className="player-screen" data-orient={orient} data-loading={!ready || undefined}>
+        <iframe key={src + reload} ref={frame} title={title} allow="autoplay; fullscreen" inert={!ready} />
+        <StageLoadOverlay state={load} src={demo} onRetry={() => setReload(n => n + 1)} />
       </div>
       <Timeline duration={duration} time={time} beats={beats} current={current} energy={energy} onSeek={seek} />
       <div className="player-bar">
-        <Button variant="secondary" size="sm" className="arc-button player-play" onClick={toggle} disabled={phase !== "ready"} aria-label={playing ? "暂停（空格）" : "播放（空格）"} title={playing ? "暂停" : "播放"}>{playing ? <Pause /> : <Play />}</Button>
-        <Button variant="secondary" size="sm" className="arc-button" onClick={() => jumpBeat(-1)} disabled={!beats.length || phase !== "ready"} aria-label="上一个节拍（[）" title="上一个节拍"><SkipBack /></Button>
-        <Button variant="secondary" size="sm" className="arc-button" onClick={() => jumpBeat(1)} disabled={!beats.length || phase !== "ready"} aria-label="下一个节拍（]）" title="下一个节拍"><SkipForward /></Button>
-        <span className="player-time mono">{fmt(time)} / {fmt(duration)}</span>
-        {current >= 0 && beats[current] ? <span className="player-beat">{beats[current]!.label}</span> : null}
-        <span className="toolbar-spacer" />
-        {multi ? (
-          <div className="view-toggle" role="group" aria-label="画幅">
-            <Button variant={!portrait ? "primary" : "secondary"} size="sm" className="arc-button" aria-pressed={!portrait} aria-label="横屏" title="横屏（O）" onClick={() => setOrientTo("landscape")}><RectangleHorizontal /></Button>
-            <Button variant={portrait ? "primary" : "secondary"} size="sm" className="arc-button" aria-pressed={portrait} aria-label="竖屏" title="竖屏（O）" onClick={() => setOrientTo("portrait")}><RectangleVertical /></Button>
-          </div>
-        ) : null}
-        <Button variant={sound === "on" || sound === "blocked" ? "primary" : "secondary"} size="sm" className="arc-button" onClick={toggleSound} disabled={sound === "none" || sound === "pending"} aria-pressed={sound === "on" || sound === "blocked"} aria-label={sound === "none" ? "此 Demo 无声音" : sound === "off" ? "打开声音（M）" : "关闭声音（M）"} data-pending={sound === "blocked" || undefined} title={sound === "blocked" ? "声音已开启，等待浏览器允许播放：点按画面或任意控件后出声" : sound === "none" ? "无声音" : "声音"}>
-          {sound === "on" || sound === "blocked" ? <Volume2 /> : <VolumeX />}
-        </Button>
-        <Button variant="secondary" size="sm" className="arc-button" onClick={toggleFull} aria-label={full ? "退出全屏（F）" : "全屏（F）"} title="全屏">{full ? <Minimize /> : <Maximize />}</Button>
-        <Button variant={help ? "primary" : "secondary"} size="sm" className="arc-button" aria-pressed={help} onClick={() => setHelp(!help)} aria-label="键盘快捷键" title="键盘快捷键（?）"><Keyboard /></Button>
-        <LinkButton variant="secondary" size="sm" href={demo} target="_blank" rel="noopener" aria-label="新标签页打开" title="新标签页打开"><ExternalLink /></LinkButton>
+        <div className="player-bar-left">
+          <Button variant="secondary" size="sm" className="arc-button player-play" onClick={toggle} disabled={!ready} aria-label={playing ? "暂停（空格）" : "播放（空格）"} title={playing ? "暂停" : "播放"}>{playing ? <Pause /> : <Play />}</Button>
+          <Button variant="secondary" size="sm" className="arc-button" onClick={() => jumpBeat(-1)} disabled={!beats.length || !ready} aria-label="上一个节拍（[）" title="上一个节拍"><SkipBack /></Button>
+          <Button variant="secondary" size="sm" className="arc-button" onClick={() => jumpBeat(1)} disabled={!beats.length || !ready} aria-label="下一个节拍（]）" title="下一个节拍"><SkipForward /></Button>
+        </div>
+        <div className="player-meta" data-has-beats={beats.length > 0 || undefined}>
+          <span className="player-time mono">{fmt(Math.min(time, duration))} / {fmt(duration)}</span>
+          {beats.length > 0 ? <span className="player-beat" data-empty={!(current >= 0 && beats[current]) || undefined}>{current >= 0 && beats[current] ? beats[current]!.label : "\u00A0"}</span> : null}
+        </div>
+        <div className="player-bar-right">
+          {multi ? (
+            <div className="view-toggle" role="group" aria-label="画幅">
+              <Button variant={!portrait ? "primary" : "secondary"} size="sm" className="arc-button" aria-pressed={!portrait} aria-label="横屏" title="横屏（O）" onClick={() => setOrientTo("landscape")}><RectangleHorizontal /></Button>
+              <Button variant={portrait ? "primary" : "secondary"} size="sm" className="arc-button" aria-pressed={portrait} aria-label="竖屏" title="竖屏（O）" onClick={() => setOrientTo("portrait")}><RectangleVertical /></Button>
+            </div>
+          ) : null}
+          <Button variant={sound === "on" || sound === "blocked" ? "primary" : "secondary"} size="sm" className="arc-button" onClick={toggleSound} disabled={sound === "none" || sound === "pending"} aria-pressed={sound === "on" || sound === "blocked"} aria-label={sound === "none" ? "此 Demo 无声音" : sound === "off" ? "打开声音（M）" : "关闭声音（M）"} data-pending={sound === "blocked" || undefined} title={sound === "blocked" ? "声音已开启，等待浏览器允许播放：点按画面或任意控件后出声" : sound === "none" ? "无声音" : "声音"}>
+            {sound === "on" || sound === "blocked" ? <Volume2 /> : <VolumeX />}
+          </Button>
+          <Button variant="secondary" size="sm" className="arc-button" onClick={toggleFull} aria-label={full ? "退出全屏（F）" : "全屏（F）"} title="全屏">{full ? <Minimize /> : <Maximize />}</Button>
+          <Button variant={help ? "primary" : "secondary"} size="sm" className="arc-button player-shortcuts-btn" aria-pressed={help} onClick={() => setHelp(!help)} aria-label="键盘快捷键" title="键盘快捷键（?）"><Keyboard /></Button>
+          <LinkButton variant="secondary" size="sm" href={demo} target="_blank" rel="noopener" aria-label="新标签页打开" title="新标签页打开"><ExternalLink /></LinkButton>
+        </div>
       </div>
       {help ? (
         <dl className="shortcuts">
@@ -284,7 +443,7 @@ function Timeline({ duration, time, beats, current, energy, onSeek }: { duration
       aria-valuemin={0}
       aria-valuemax={Math.round(duration * 10) / 10}
       aria-valuenow={Math.round(time * 10) / 10}
-      aria-valuetext={`${fmt(time)}${beats[current] ? `，${beats[current]!.label}` : ""}`}
+      aria-valuetext={`${fmtTimeline(time)}${beats[current] ? `，${beats[current]!.label}` : ""}`}
       onPointerDown={ev => { if (!duration) return; dragging.current = true; ev.currentTarget.setPointerCapture(ev.pointerId); onSeek(at(ev)); }}
       onPointerMove={ev => { if (dragging.current) onSeek(at(ev)); }}
       onPointerUp={() => { dragging.current = false; }}
@@ -302,7 +461,7 @@ function Timeline({ duration, time, beats, current, energy, onSeek }: { duration
           className="beat-tick"
           data-current={i === current || undefined}
           style={{ left: `${(b.t / duration) * 100}%` }}
-          title={`${fmt(b.t)} ${b.label}${b.note ? `：${b.note}` : ""}`}
+          title={`${fmtTimeline(b.t)} ${b.label}${b.note ? `：${b.note}` : ""}`}
           aria-label={`跳到节拍 ${b.label}`}
           tabIndex={-1}
           onPointerDown={ev => { ev.stopPropagation(); onSeek(b.t); }}
@@ -315,14 +474,23 @@ function Timeline({ duration, time, beats, current, energy, onSeek }: { duration
 
 /** 素材 Demo（Registry、乐谱播放器）有自己的播放器，不暴露标准时间轴，只提供嵌入、重载与新标签页。 */
 export function MaterialFrame({ src, title, tools }: { src: string; title: string; tools?: ReactNode }) {
+  const frame = useRef<HTMLIFrameElement>(null);
   const [reload, setReload] = useState(0);
+  const url = new URL(src, document.baseURI);
+  url.searchParams.set("embed", "1");
+  const load = useStageLoad(frame, url.href, reload, "material");
+  const ready = load.phase === "ready";
+  const retry = () => setReload(n => n + 1);
   return (
     <div className="stage">
       <StageToolbar content={tools} items={[
-        { id: "replay", label: "重新加载", icon: <RotateCcw aria-hidden="true" />, onSelect: () => setReload(n => n + 1) },
+        { id: "replay", label: "重新加载", icon: <RotateCcw aria-hidden="true" />, onSelect: retry },
         { id: "open", label: "新标签页", icon: <ExternalLink aria-hidden="true" />, onSelect: () => window.open(src, "_blank", "noopener") },
       ]} />
-      <div className="material-frame"><iframe key={src + reload} src={src} title={title} allow="autoplay; fullscreen" /></div>
+      <div className="material-frame" data-loading={!ready || undefined}>
+        <iframe key={url.href + reload} ref={frame} title={title} allow="autoplay; fullscreen" inert={!ready} />
+        <StageLoadOverlay state={load} src={src} onRetry={retry} />
+      </div>
     </div>
   );
 }

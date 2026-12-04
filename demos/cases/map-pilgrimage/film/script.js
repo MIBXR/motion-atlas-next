@@ -1139,7 +1139,7 @@
     pump(BUF.gen);
     if (was) { BUF.stalled = true; BUF.stallCount++; BUF.stallAt = performance.now(); }
   }
-  const loadingEl = (() => {
+  const loadingEl = P.embed ? null : (() => {
     const el = document.createElement('div');
     el.className = 'loading';
     el.innerHTML = '<div class="ld-box"><p class="ld-k">MAP PRELOAD</p><p class="ld-t"></p><i class="ld-bar"><i></i></i><p class="ld-p">0%</p></div>';
@@ -1147,12 +1147,13 @@
     return el;
   })();
   function showLoading(p, label) {
+    if (!loadingEl) return;
     loadingEl.classList.add('on');
     txt($('.ld-t', loadingEl), label);
     sty($('.ld-bar i', loadingEl), 'transform', `scaleX(${clamp(p).toFixed(3)})`);
     txt($('.ld-p', loadingEl), `${Math.round(clamp(p) * 100)}%`);
   }
-  function hideLoading() { loadingEl.classList.remove('on'); }
+  function hideLoading() { loadingEl?.classList.remove('on'); }
   const bufEl = (() => {
     const el = document.createElement('div');
     el.className = 'buffering';
@@ -1206,6 +1207,8 @@
 
   const plateRoot = $('#plates');
   const plates = new Map();
+  const plateLoads = new Map();
+  let patternFrame = 0;
   if (PC) stageEl.dataset.pattern = PC.id;
   let patternBar = null;
   let attributionOrient = null;
@@ -1380,6 +1383,8 @@
   }
   function renderPattern(t) {
     if(isLive)return renderLive(t);
+    const frame = ++patternFrame, pending = preloadPlates(O);
+    if (pending) return pending.then(() => { if (frame === patternFrame) return renderPattern(t); });
     renderPlates(t);
     const caseT=PC.frameTimes ? PC.frameTimes[PC.segments.indexOf(segmentAt(t))] : caseTime(t);
     const result=drawPattern(caseT,{grainT:PC.frameTimes?t:caseT});
@@ -1393,13 +1398,22 @@
     return result && null;
   }
   const film = PC?.createFilm?.({MK, C, stage, plateRoot, sceneCanvas});
-  async function preloadPlates() {
-    MK.load.register(PC.segments.flatMap(s => ['landscape','portrait'].map(orient => platePath(s, orient))).filter(Boolean));
-    for(const s of PC.segments)for(const orient of ['landscape','portrait']) {
-      const src=platePath(s,orient);if(!src || plates.has(src))continue;
-      const img=await MK.load.image(src);img.className='plate';img.dataset.orient=orient;plates.set(src,img);plateRoot.appendChild(img);
+  function preloadPlates(orient) {
+    if (!plateLoads.has(orient)) {
+      const urls = [...new Set(PC.segments.map(s => platePath(s, orient)).filter(Boolean))];
+      MK.load.register(urls);
+      const pending = Promise.all(urls.map(async src => {
+        const img = (await MK.load.image(src)).cloneNode();
+        img.className = 'plate';
+        img.dataset.orient = orient;
+        img.style.display = orient === O ? 'block' : 'none';
+        img.style.opacity = '0';
+        plates.set(src, img);
+        plateRoot.appendChild(img);
+      })).then(() => { plateLoads.set(orient, null); });
+      plateLoads.set(orient, pending);
     }
-    for(const [key,img] of plates)img.style.display=img.dataset.orient===O?'block':'none';
+    return plateLoads.get(orient);
   }
   function startPattern() {
     maskPattern();
@@ -1411,7 +1425,7 @@
       {label:'案例场景与固定底图',run:async()=>{
         MAP.scenes=true;layout(O);maskPattern();
         film?.build();
-        if(isLive)await initPatternMap();else await preloadPlates();
+        if(isLive)await initPatternMap();else await preloadPlates(O);
         measureMarkerLabels();
       }},
       {label:'案例声音事件',run:()=>scoreTask},
@@ -1422,7 +1436,6 @@
       maskPattern();
       film?.build();
       for(const img of plates.values())img.style.display=img.dataset.orient===O?'block':'none';
-      tl.seek(tl.time);
     });
     MK.start(tl,{t:0,reduced:0});
   }
@@ -2633,55 +2646,44 @@
   Object.defineProperty(window, '__mapStats', { get: () => MAP.stats });
   if (!layerMode) MK.controls(tl, { accent: C.palette.accent });
 
-  // 预加载：字体、场景画面、地图（实时模式加上全部镜头的瓦片预取）
-  // 预加载：字体、场景画面、地图。实时模式分三段登记（地图库与样式 1 · 扫描 1 · 开头 ${BUF_CFG.gate} 秒的瓦片 4），
-  // 站点据 motion:loading 显示进度；其余瓦片在播放中由缓冲泵在后台继续预取
-  const defer = () => { let r; const p = new Promise((res) => (r = res)); p.resolve = r; return p; };
-  const stMap = defer(), stPlan = defer(), stGate = [defer(), defer(), defer(), defer()];
+  let mapProgress = 0;
   const mapTask = async () => {
     showLoading(0, '连接地图');
     await initMap();
     MAP.t0 = performance.now();
     console.info(`[地图巡礼] 地图库与样式就绪：页面打开后 ${Math.round(performance.now())}ms`);
-    stMap.resolve();
     if (P.render) {
       // 渲染模式：每帧都等瓦片，这里只预热第一帧
       applyCamera(cameraAt(P.t ?? 0));
       await nextRender(MAP.map);
       await tilesSettled(MAP.map, 20000);
-      stPlan.resolve(); stGate.forEach((d) => d.resolve());
     } else {
       // 改过图层后数据源处于“暂停、等下一帧重载”的状态：先渲染一帧（不等瓦片），并等两个基础数据源的元数据就绪，
       // 扫描结果才与播放时一致（实测在第一帧之前扫描，DEM 与矢量瓦片的清单都会算错）
-      showLoading(0.15, '规划缓冲');
+      mapProgress = 0.15;
+      showLoading(mapProgress, '规划缓冲');
       applyCamera(cameraAt(0));
       await nextRender(MAP.map);
       for (let k = 0; k < 100 && !BASE_SOURCES.every((id) => { const sc = MAP.map.style.sourceCaches[id]; return !sc || (sc._sourceLoaded && !sc._paused); }); k++) await new Promise((r) => setTimeout(r, 30));
       planBuffer(O);
       installDefer();
       applyCamera(cameraAt(tl.time));
-      stPlan.resolve();
       pump(BUF.gen);
       MAP.map.triggerRepaint();
       await untilGate((p) => {
-        showLoading(0.2 + 0.8 * p, '缓冲开头');
-        stGate.forEach((d, i) => { if (p >= (i + 1) / stGate.length) d.resolve(); });
+        mapProgress = 0.2 + 0.8 * p;
+        showLoading(mapProgress, '缓冲开头');
       });
-      stGate.forEach((d) => d.resolve());
       MAP.readyMs = Math.round(performance.now() - MAP.t0);
       console.info(`[地图巡礼] 开头 ${BUF_CFG.gate}s 已缓冲：地图就绪后 ${MAP.readyMs}ms，已解析 ${BUF.loads} 块`);
     }
     MAP.started = true;
     hideLoading();
   };
-  const mapReady = mapTask();
   MK.preload([
-    { label: '地图开头缓冲', run: () => mapReady },
+    { label: '地图开头缓冲', run: mapTask, phase: 'download', weight: 4, progress: () => mapProgress },
     { label: 'document.fonts.ready', run: () => MK.preload.fonts()().then((result) => { measureMarkerLabels(); return result; }) },
     { label: '场景画面', weight: 1, run: () => new Promise((res) => { requestAnimationFrame(() => { const a = performance.now(); MAP.scenes = true; layout(O); console.info(`[地图巡礼] 场景画面 ${Math.round(performance.now() - a)}ms`); res(true); }); }) },
-    { label: '地图库与样式', weight: 1, run: () => stMap },
-    { label: '缓冲计划', weight: 1, run: () => stPlan },
-    ...stGate.map((d, i) => ({ label: `开头瓦片 ${i + 1}/${stGate.length}`, weight: 1, run: () => d })),
   ]);
   tl.on('pause', () => onUserPause());
   // 统计（验证脚本读取）
