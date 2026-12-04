@@ -145,28 +145,32 @@ html[data-theme-transition="split"]::view-transition-new(root) { animation: them
 .card:hover .card-cover img { transform: scale(1.03); }
 .card-cover-ph { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-muted); font-size: 13px; }
 .card-order { position: absolute; left: 10px; top: 10px; padding: 1px 8px; border-radius: 99px; background: oklch(0% 0 0 / .55); color: #fff; font-size: var(--ui-xs); backdrop-filter: blur(6px); }
-.card-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: var(--space-3) var(--space-4) var(--space-4); align-content: start; flex: 1; min-width: 0; }
+.card-body { display: flex; flex-direction: column; gap: 6px; padding: var(--space-3) var(--space-4) var(--space-4); flex: 1; min-width: 0; }
 .card-body h3 { font-size: 15px; }
 .card-sub { font-size: 13px; color: var(--text-secondary); }
 .card-summary { font-size: 13px; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card-grid .card-body h3 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card-grid .card-sub { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .card-chips { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 2px; min-width: 0; }
-.card-chips-single { flex-wrap: nowrap; overflow: hidden; align-items: center; }
+.card-grid .card-chips { margin-top: auto; padding-top: 2px; }
+.card-chips-single { width: 100%; flex-wrap: nowrap; overflow: hidden; align-items: center; }
 .card-chips-single > :not(.card-chip-more) { flex: 0 0 auto; }
 .card-chips-single[data-truncate] > :not(.card-chip-more) { flex: 0 1 auto; min-width: 0; max-width: 100%; }
 .card-chips-single[data-truncate] > :not(.card-chip-more) > span,
 .card-chips-single[data-truncate] > :not(.card-chip-more) > span > span,
 .card-chips-single[data-truncate] > :not(.card-chip-more) > span > span > span { width: auto; max-width: 100%; min-width: 0; }
 .card-chips-single[data-truncate] > :not(.card-chip-more) > span > span > span > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.card-chip-more { flex: none; font-variant-numeric: tabular-nums; }
+.card-chip-more { display: inline-flex; flex: none; font-variant-numeric: tabular-nums; }
 .card-actions { display: flex; gap: 4px; }
 .card-grid .card-actions { position: absolute; top: 10px; right: 10px; }
 .card-list .card { flex-direction: row; align-items: stretch; border-radius: 16px; }
 .card-list .card-cover { width: 168px; aspect-ratio: auto; min-height: 105px; flex: none; }
 .card-list .card-cover img { position: absolute; inset: 0; }
-.card-list .card-body { padding: var(--space-3) var(--space-4); align-content: center; }
+.card-list .card-body { padding: var(--space-3) var(--space-4); justify-content: center; }
 .card-list .card-body h3 { padding-right: 0; line-height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card-list .card-sub { line-height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card-list .card-summary { display: block; -webkit-line-clamp: unset; line-height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-list .card-chips { margin-top: 2px; padding-top: 0; }
 .card-list .card-actions { align-self: center; padding-right: var(--space-3); flex: none; }
 
 /* 总览 */

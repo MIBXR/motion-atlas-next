@@ -5,6 +5,7 @@ import { CopyButton } from "./CopyButton";
 import { Button } from "@/registry/components/button/button";
 import { LinkButton } from "./LinkButton";
 import Badge from "@/registry/components/badge/badge";
+import { Tooltip } from "@/registry/components/tooltip/tooltip";
 import { ExternalLink, GitCompareArrows, Star } from "./icons";
 import { href } from "../core/router";
 import { openText, TEXT_FILE } from "../core/open-text";
@@ -246,7 +247,7 @@ export function CompareButton({ id, compact }: { id: string; compact?: boolean }
   );
 }
 
-/** 列表视图单行标签条：量出每个标签的自然宽度，放不下时自动折叠尾部为 "+N"，防止多行撑高列表项。 */
+/** 卡片单行标签条（网格与列表共用）：量出每个标签的自然宽度，放不下时自动折叠尾部为 "+N"，悬浮显示剩余标签。 */
 function SingleLineChips({ chips }: { chips: string[] }) {
   const rowRef = useRef<HTMLDivElement>(null);
   const widthsRef = useRef<{ key: string; widths: number[] }>({ key: "", widths: [] });
@@ -294,8 +295,7 @@ function SingleLineChips({ chips }: { chips: string[] }) {
         return;
       }
 
-      // "+N" 徽章宽约 36~40px（12px 字号 + 20px 内边距 + 2px 边框），预留 42px 余量。
-      const moreWidth = 42;
+      const moreWidth = 44;
       let used = 0;
       let fit = 0;
       for (let i = 0; i < widths.length - 1; i++) {
@@ -333,9 +333,11 @@ function SingleLineChips({ chips }: { chips: string[] }) {
     <div ref={rowRef} className="card-chips card-chips-single" data-truncate={effective.truncate || undefined}>
       {shown.map(c => <Badge key={c}>{c}</Badge>)}
       {hidden.length > 0 ? (
-        <Badge className="card-chip-more" title={hidden.join("、")} aria-label={`还有 ${hidden.length} 个标签：${hidden.join("、")}`}>
-          +{hidden.length}
-        </Badge>
+        <Tooltip content={hidden.join("、")} side="top">
+          <span className="card-chip-more" aria-label={`还有 ${hidden.length} 个标签：${hidden.join("、")}`}>
+            <Badge>+{hidden.length}</Badge>
+          </span>
+        </Tooltip>
       ) : null}
     </div>
   );
@@ -344,7 +346,7 @@ function SingleLineChips({ chips }: { chips: string[] }) {
 export function EntryCard({ kind, e, layout }: { kind: Kind; e: Entry; layout: "grid" | "list" }) {
   const { cardMeta } = useAtlas();
   const meta = cardMeta(kind, e);
-  const chips = [...new Set(meta.chips.filter(Boolean))].slice(0, 4);
+  const chips = [...new Set(meta.chips.filter(Boolean))];
   return (
     <a className={`card card-${layout}`} href={href(`/${kind}/${e.id}`)}>
       <div className="card-cover">
@@ -354,8 +356,8 @@ export function EntryCard({ kind, e, layout }: { kind: Kind; e: Entry; layout: "
       <div className="card-body">
         <h3 title={layout === "list" ? e.title : undefined}>{e.title}</h3>
         {meta.subtitle ? <p className="card-sub" title={layout === "list" ? meta.subtitle : undefined}>{meta.subtitle}</p> : null}
-        <p className="card-summary" title={layout === "list" ? e.summary : undefined}>{e.summary}</p>
-        {layout === "list" ? <SingleLineChips chips={chips} /> : <div className="card-chips">{chips.map(c => <Badge key={c}>{c}</Badge>)}</div>}
+        {e.summary ? <p className="card-summary" title={layout === "list" ? e.summary : undefined}>{e.summary}</p> : null}
+        <SingleLineChips chips={chips} />
       </div>
       <div className="card-actions">
         <FavButton kind={kind} id={e.id} compact />
