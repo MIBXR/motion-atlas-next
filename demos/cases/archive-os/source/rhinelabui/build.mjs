@@ -30,11 +30,20 @@ const entry = path.join(app, 'index.html');
 let html = fs.readFileSync(entry, 'utf8');
 const scripts = [...html.matchAll(/<script type="module"[^>]*src="([^"]+)"[^>]*><\/script>/g)].map(m => m[1]);
 const styles = [...html.matchAll(/<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/g)].map(m => m[1]);
+const models = walk(app).filter(rel => /\.glb$/i.test(rel)).sort().map(rel => './' + rel.replaceAll('\\', '/'));
 html = html.replace(/<script type="module"[^>]*src="[^"]+"[^>]*><\/script>/g, '').replace(/<link rel="stylesheet"[^>]*href="[^"]+"[^>]*>/g, '');
-const bootstrap = '<script type="module">' +
-  'const load = parent.MotionKit.load;' +
-  'window.__filmStylesheets = ' + JSON.stringify(styles) + '.map(url => new URL(url, document.baseURI).href);' +
-  'await Promise.all(__filmStylesheets.map(url => load.stylesheet(url, {document, fonts:false})));' +
-  'for (const url of ' + JSON.stringify(scripts) + ') await import(await load.moduleURL(new URL(url, document.baseURI).href));' +
-  '</script>';
+const bootstrap = [
+  '<script>',
+  'const load = parent.MotionKit.load;',
+  'const abs = url => new URL(url, document.baseURI).href;',
+  `const styles = ${JSON.stringify(styles)}.map(abs);`,
+  `const scripts = ${JSON.stringify(scripts)}.map(abs);`,
+  `const models = ${JSON.stringify(models)}.map(abs);`,
+  'window.__filmStylesheets = styles;',
+  'const prepared = load.prepare({ data: [...styles, ...models], modules: scripts });',
+  'const boot = Promise.all([...styles.map(url => load.stylesheet(url, { document, fonts: false })), Promise.all(scripts.map(url => load.moduleURL(url)))]).then(async (parts) => { for (const mod of parts.at(-1)) await import(mod); });',
+  'window.__filmBoot = Promise.all([prepared, boot]);',
+  'window.__filmBoot.catch(load.fail);',
+  '</script>',
+].join('\n');
 fs.writeFileSync(entry, html.replace('</body>', bootstrap + '</body>'));
