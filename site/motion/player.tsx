@@ -28,7 +28,11 @@ export interface PlayerProps {
   orients?: string[];
 }
 
-const fmt = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
+const fmt = (t: number) => {
+  const sec = Math.max(0, Math.floor(t));
+  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+};
+const fmtTimeline = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
 
 /** 声音开关是用户偏好：跨条目、跨页面、刷新后保持。 */
 const SOUND_KEY = "atlas-workbench-sound";
@@ -231,24 +235,29 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
       </div>
       <Timeline duration={duration} time={time} beats={beats} current={current} energy={energy} onSeek={seek} />
       <div className="player-bar">
-        <Button variant="secondary" size="sm" className="arc-button player-play" onClick={toggle} disabled={phase !== "ready"} aria-label={playing ? "暂停（空格）" : "播放（空格）"} title={playing ? "暂停" : "播放"}>{playing ? <Pause /> : <Play />}</Button>
-        <Button variant="secondary" size="sm" className="arc-button" onClick={() => jumpBeat(-1)} disabled={!beats.length || phase !== "ready"} aria-label="上一个节拍（[）" title="上一个节拍"><SkipBack /></Button>
-        <Button variant="secondary" size="sm" className="arc-button" onClick={() => jumpBeat(1)} disabled={!beats.length || phase !== "ready"} aria-label="下一个节拍（]）" title="下一个节拍"><SkipForward /></Button>
-        <span className="player-time mono">{fmt(time)} / {fmt(duration)}</span>
-        {current >= 0 && beats[current] ? <span className="player-beat">{beats[current]!.label}</span> : null}
-        <span className="toolbar-spacer" />
-        {multi ? (
-          <div className="view-toggle" role="group" aria-label="画幅">
-            <Button variant={!portrait ? "primary" : "secondary"} size="sm" className="arc-button" aria-pressed={!portrait} aria-label="横屏" title="横屏（O）" onClick={() => setOrientTo("landscape")}><RectangleHorizontal /></Button>
-            <Button variant={portrait ? "primary" : "secondary"} size="sm" className="arc-button" aria-pressed={portrait} aria-label="竖屏" title="竖屏（O）" onClick={() => setOrientTo("portrait")}><RectangleVertical /></Button>
-          </div>
-        ) : null}
-        <Button variant={sound === "on" || sound === "blocked" ? "primary" : "secondary"} size="sm" className="arc-button" onClick={toggleSound} disabled={sound === "none" || sound === "pending"} aria-pressed={sound === "on" || sound === "blocked"} aria-label={sound === "none" ? "此 Demo 无声音" : sound === "off" ? "打开声音（M）" : "关闭声音（M）"} data-pending={sound === "blocked" || undefined} title={sound === "blocked" ? "声音已开启，等待浏览器允许播放：点按画面或任意控件后出声" : sound === "none" ? "无声音" : "声音"}>
-          {sound === "on" || sound === "blocked" ? <Volume2 /> : <VolumeX />}
-        </Button>
-        <Button variant="secondary" size="sm" className="arc-button" onClick={toggleFull} aria-label={full ? "退出全屏（F）" : "全屏（F）"} title="全屏">{full ? <Minimize /> : <Maximize />}</Button>
-        <Button variant={help ? "primary" : "secondary"} size="sm" className="arc-button" aria-pressed={help} onClick={() => setHelp(!help)} aria-label="键盘快捷键" title="键盘快捷键（?）"><Keyboard /></Button>
-        <LinkButton variant="secondary" size="sm" href={demo} target="_blank" rel="noopener" aria-label="新标签页打开" title="新标签页打开"><ExternalLink /></LinkButton>
+        <div className="player-bar-left">
+          <Button variant="secondary" size="sm" className="arc-button player-play" onClick={toggle} disabled={phase !== "ready"} aria-label={playing ? "暂停（空格）" : "播放（空格）"} title={playing ? "暂停" : "播放"}>{playing ? <Pause /> : <Play />}</Button>
+          <Button variant="secondary" size="sm" className="arc-button" onClick={() => jumpBeat(-1)} disabled={!beats.length || phase !== "ready"} aria-label="上一个节拍（[）" title="上一个节拍"><SkipBack /></Button>
+          <Button variant="secondary" size="sm" className="arc-button" onClick={() => jumpBeat(1)} disabled={!beats.length || phase !== "ready"} aria-label="下一个节拍（]）" title="下一个节拍"><SkipForward /></Button>
+        </div>
+        <div className="player-meta" data-has-beats={beats.length > 0 || undefined}>
+          <span className="player-time mono">{fmt(Math.min(time, duration))} / {fmt(duration)}</span>
+          {beats.length > 0 ? <span className="player-beat" data-empty={!(current >= 0 && beats[current]) || undefined}>{current >= 0 && beats[current] ? beats[current]!.label : "\u00A0"}</span> : null}
+        </div>
+        <div className="player-bar-right">
+          {multi ? (
+            <div className="view-toggle" role="group" aria-label="画幅">
+              <Button variant={!portrait ? "primary" : "secondary"} size="sm" className="arc-button" aria-pressed={!portrait} aria-label="横屏" title="横屏（O）" onClick={() => setOrientTo("landscape")}><RectangleHorizontal /></Button>
+              <Button variant={portrait ? "primary" : "secondary"} size="sm" className="arc-button" aria-pressed={portrait} aria-label="竖屏" title="竖屏（O）" onClick={() => setOrientTo("portrait")}><RectangleVertical /></Button>
+            </div>
+          ) : null}
+          <Button variant={sound === "on" || sound === "blocked" ? "primary" : "secondary"} size="sm" className="arc-button" onClick={toggleSound} disabled={sound === "none" || sound === "pending"} aria-pressed={sound === "on" || sound === "blocked"} aria-label={sound === "none" ? "此 Demo 无声音" : sound === "off" ? "打开声音（M）" : "关闭声音（M）"} data-pending={sound === "blocked" || undefined} title={sound === "blocked" ? "声音已开启，等待浏览器允许播放：点按画面或任意控件后出声" : sound === "none" ? "无声音" : "声音"}>
+            {sound === "on" || sound === "blocked" ? <Volume2 /> : <VolumeX />}
+          </Button>
+          <Button variant="secondary" size="sm" className="arc-button" onClick={toggleFull} aria-label={full ? "退出全屏（F）" : "全屏（F）"} title="全屏">{full ? <Minimize /> : <Maximize />}</Button>
+          <Button variant={help ? "primary" : "secondary"} size="sm" className="arc-button player-shortcuts-btn" aria-pressed={help} onClick={() => setHelp(!help)} aria-label="键盘快捷键" title="键盘快捷键（?）"><Keyboard /></Button>
+          <LinkButton variant="secondary" size="sm" href={demo} target="_blank" rel="noopener" aria-label="新标签页打开" title="新标签页打开"><ExternalLink /></LinkButton>
+        </div>
       </div>
       {help ? (
         <dl className="shortcuts">
@@ -284,7 +293,7 @@ function Timeline({ duration, time, beats, current, energy, onSeek }: { duration
       aria-valuemin={0}
       aria-valuemax={Math.round(duration * 10) / 10}
       aria-valuenow={Math.round(time * 10) / 10}
-      aria-valuetext={`${fmt(time)}${beats[current] ? `，${beats[current]!.label}` : ""}`}
+      aria-valuetext={`${fmtTimeline(time)}${beats[current] ? `，${beats[current]!.label}` : ""}`}
       onPointerDown={ev => { if (!duration) return; dragging.current = true; ev.currentTarget.setPointerCapture(ev.pointerId); onSeek(at(ev)); }}
       onPointerMove={ev => { if (dragging.current) onSeek(at(ev)); }}
       onPointerUp={() => { dragging.current = false; }}
@@ -302,7 +311,7 @@ function Timeline({ duration, time, beats, current, energy, onSeek }: { duration
           className="beat-tick"
           data-current={i === current || undefined}
           style={{ left: `${(b.t / duration) * 100}%` }}
-          title={`${fmt(b.t)} ${b.label}${b.note ? `：${b.note}` : ""}`}
+          title={`${fmtTimeline(b.t)} ${b.label}${b.note ? `：${b.note}` : ""}`}
           aria-label={`跳到节拍 ${b.label}`}
           tabIndex={-1}
           onPointerDown={ev => { ev.stopPropagation(); onSeek(b.t); }}

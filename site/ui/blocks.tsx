@@ -211,12 +211,13 @@ export function Sources({ items }: { items?: Record<string, any>[] }) {
   return <SourceList items={items!.map(s => ({ tag: s.type ?? evidence(s.evidence), title: s.title ?? s.label ?? s.url, url: s.url, note: s.note }))} />;
 }
 
-export function FavButton({ kind, id, compact }: { kind: Kind; id: string; compact?: boolean }) {
+export function FavButton({ kind, id, compact, className }: { kind: Kind; id: string; compact?: boolean; className?: string }) {
   const fav = useFavorites();
   const on = fav[kind].includes(id);
   return (
     <Button
       variant={on ? "primary" : "secondary"} size="sm"
+      className={className}
       aria-pressed={on}
       aria-label={on ? "取消收藏" : "收藏"}
       title={on ? "取消收藏" : "收藏"}
