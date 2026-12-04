@@ -38,9 +38,11 @@ h1 { font: 700 36px/1.5 'Noto Serif JP', serif; margin: 0; overflow-wrap: anywhe
 .clip-range { position: absolute; height: 8px; padding: 0; top: 0; border: 0; background: var(--white); border-radius: 0; min-width: 1px; }
 .clip-range:hover { background: var(--gold); }
 .playhead { position: absolute; left: 0; top: -6px; height: 20px; width: 2px; background: var(--gold); pointer-events: none; transition: left .08s linear; }
-.transport { display: flex; gap: 16px; align-items: center; margin-bottom: 28px; }
+.transport { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 28px; }
 .icon-button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 42px; }
 .transport time { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.audio-status { font-size: 13px; color: var(--muted); }
+.audio-status:empty { display: none; }
 .score-list { display: grid; gap: 20px; }
 .score-card, .rhythm-card { min-width: 0; padding: 20px 24px; border-radius: 12px; background: var(--card); border: 2px solid transparent; transition: border-color .18s; }
 .score-card.is-playing { border-color: var(--gold); }

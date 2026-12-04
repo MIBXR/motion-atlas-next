@@ -715,7 +715,7 @@ window.render = t => {
 window.TEXTS = t => { window.render(t); return TXT; };
 window.SHOT = t => { const s = shot(t); return { ls: s.ls, R: s.R, S: s.S, ic: s.ic, z: s.cam.z, c: s.cam.c, on: s.on, A: s.A }; };
 async function load() {
-  for (const f of ['400 20px SC', '500 20px SC', '600 20px SS', '400 20px PM', '500 20px PM', '400 20px PS', '500 20px PS']) await document.fonts.load(f);
+  await Promise.all(['400 20px SC', '500 20px SC', '600 20px SS', '400 20px PM', '500 20px PM', '400 20px PS', '500 20px PS'].map(f => document.fonts.load(f)));
   const names = ['p1', 'p1_mask', 'p1_bg', 'p1_fly', 'p1_wil', 'p2', 'p2_mask', 'p3', 'p3_mask', 'tg', 'news'];
   const files = { p1: 'p1.jpg', p1_mask: 'p1_mask.png', p1_bg: 'p1_bg.jpg', p1_fly: 'p1_fly.png', p1_wil: 'p1_wil.png', p2: 'p2.jpg', p2_mask: 'p2_mask.png', p3: 'p3.jpg', p3_mask: 'p3_mask.png', tg: 'tg.jpg', news: 'news.jpg' };
   const ims = await Promise.all(names.map(n => img('../assets/tex/' + files[n])));

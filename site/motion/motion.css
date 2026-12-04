@@ -3,12 +3,23 @@
 .player-screen { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: calc(100svh - 260px); margin: 0 auto; border-radius: 16px; overflow: hidden; background: #000; }
 .player-screen[data-orient="portrait"] { aspect-ratio: 9 / 16; width: auto; height: min(calc(100svh - 260px), 900px); max-width: 100%; }
 .player-screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.player-overlay { position: absolute; inset: 0; display: grid; place-items: center; background: oklch(12% 0 0 / .78); color: #fff; backdrop-filter: blur(4px); }
-.player-loading { display: grid; gap: var(--space-2); width: min(320px, 70%); font-size: 13px; text-align: center; }
-.player-loading [role="progressbar"], .player-loading > div { --foreground: #fff; }
-.player-error { display: grid; justify-items: center; gap: var(--space-2); max-width: 80%; text-align: center; font-size: 13px; }
-.player-error > svg.lucide { width: 28px; height: 28px; color: oklch(75% .17 60); }
-.player-error .arc-button { margin-top: var(--space-2); }
+.player-screen[data-loading] { background: var(--surface-muted); }
+.player-screen[data-loading] iframe, .material-frame[data-loading] iframe { opacity: 0; }
+.stage-load-overlay { position: absolute; inset: 0; z-index: 3; display: grid; align-content: center; justify-items: center; padding: var(--space-4); background: var(--surface-muted); color: var(--foreground); text-align: center; font-size: 13px; opacity: 1; transition: opacity .22s ease; }
+.stage-load-overlay[data-leaving] { opacity: 0; pointer-events: none; }
+.stage-load-overlay p { margin: 0; }
+.stage-load-panel { display: grid; justify-items: center; gap: var(--space-3); width: min(320px, 100%); opacity: 1; transition: opacity .18s ease; }
+.stage-load-panel[data-hidden] { opacity: 0; }
+.stage-load-note { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.stage-load-track { width: min(180px, 100%); height: 3px; overflow: hidden; border-radius: 99px; background: var(--border); }
+.stage-load-track span { display: block; height: 100%; border-radius: inherit; background: var(--accent-strong); transition: width .2s ease; }
+.stage-load-track span[data-indeterminate] { width: 42%; animation: stage-load-sweep 1.4s ease-in-out infinite; }
+.stage-load-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
+@keyframes stage-load-sweep { from { transform: translateX(-100%); } to { transform: translateX(240%); } }
+@media (prefers-reduced-motion: reduce) {
+  .stage-load-overlay, .stage-load-panel, .stage-load-track span { transition: none; }
+  .stage-load-track span[data-indeterminate] { animation: none; margin-inline: auto; }
+}
 
 .timeline { position: relative; height: 48px; border-radius: 10px; background: var(--surface-muted); border: 1px solid var(--border); cursor: pointer; touch-action: none; overflow: hidden; }
 .timeline svg { position: absolute; inset: 4px 0 0; width: 100%; height: calc(100% - 4px); }

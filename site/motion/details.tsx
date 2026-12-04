@@ -210,9 +210,50 @@ function RegistryStage({ e }: { e: Entry }) {
   return <MaterialFrame src={`${e.demo}?demo=${encodeURIComponent(cur)}`} title={`${e.title} 样例`} tools={tools} />;
 }
 
+type ImageStatus = "pending" | "loading" | "slow" | "failed" | "ready";
+
+function DetailImage({ src, alt, active = true, onOpen }: { src: string; alt: string; active?: boolean; onOpen?: () => void }) {
+  const frame = useRef<HTMLDivElement>(null);
+  const thumbnail = !!onOpen;
+  const [visible, setVisible] = useState(!thumbnail);
+  const [status, setStatus] = useState<ImageStatus>("pending");
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    if (!thumbnail || !frame.current) return;
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    observer.observe(frame.current);
+    return () => observer.disconnect();
+  }, [thumbnail]);
+
+  useEffect(() => {
+    if (!active || !visible || (status !== "pending" && status !== "loading")) return;
+    const timer = window.setTimeout(() => setStatus(value => value === status ?
+      status === "pending" ? "loading" : "slow" : value), status === "pending" ? 200 : 7800);
+    return () => window.clearTimeout(timer);
+  }, [active, status, visible]);
+
+  let imageSrc = src;
+  if (attempt) {
+    const url = new URL(src, document.baseURI);
+    url.searchParams.set("_retry", String(attempt));
+    imageSrc = url.href;
+  }
+  const image = <img key={attempt} src={imageSrc} alt={alt} loading={thumbnail || !active ? "lazy" : "eager"}
+    onLoad={() => setStatus("ready")} onError={() => setStatus("failed")} />;
+  const message = status === "loading" ? "正在载入图片" : status === "slow" ? "图片仍在载入" : status === "failed" ? "图片未能载入" : null;
+  return <div className="detail-image" ref={frame} data-ready={status === "ready"}>
+    {onOpen ? <button type="button" className="gallery-image" aria-label={`查看图片：${alt}`} onClick={onOpen}>{image}</button> : image}
+    {active && message ? <div className="detail-image-notice">
+      <span role="status">{message}</span>
+      {status === "failed" ? <Button size="sm" onClick={() => { setStatus("pending"); setAttempt(n => n + 1); }}>重试</Button> : null}
+    </div> : null}
+  </div>;
+}
+
 function Gallery({ e }: { e: Entry }) {
   const { data } = useAtlas();
-  const [initialIndex, setInitialIndex] = useState<number | null>(null);
+  const [index, setIndex] = useState<number | null>(null);
   const carousel = useRef<HTMLDivElement>(null);
   const kinds = [...new Set((e.gallery as L[]).map(g => g.kind))];
   return (
@@ -223,7 +264,7 @@ function Gallery({ e }: { e: Entry }) {
           <ul className="gallery" style={{ ["--ratio" as string]: "16/9", ["--fit" as string]: "cover" }}>
             {(e.gallery as L[]).filter(g => g.kind === k).map(g => (
               <li key={g.path}>
-                <button type="button" className="gallery-image" aria-label={`查看图片：${g.caption}`} onClick={() => setInitialIndex(e.gallery.indexOf(g))}><img src={g.path} alt={g.caption} loading="lazy" /></button>
+                <DetailImage src={g.path} alt={g.caption} onOpen={() => setIndex(e.gallery.indexOf(g))} />
                 <p>{g.caption}</p>
                 {g.sourceUrl ? <div className="gallery-actions"><LinkButton variant="ghost" size="sm" href={g.sourceUrl} target="_blank" rel="noopener">出处 <ExternalLink aria-hidden="true" /></LinkButton></div> : null}
                 {g.license ? <p className="muted small">{g.license}</p> : null}
@@ -232,11 +273,11 @@ function Gallery({ e }: { e: Entry }) {
           </ul>
         </div>
       ))}
-      <Dialog open={initialIndex !== null} onOpenChange={open => { if (!open) setInitialIndex(null); }}>
+      <Dialog open={index !== null} onOpenChange={open => { if (!open) setIndex(null); }}>
         <DialogContent title="素材画廊" description={e.title} className="gallery-dialog" onOpenAutoFocus={event => { event.preventDefault(); carousel.current?.querySelector<HTMLElement>('[role="group"]')?.focus({ preventScroll: true }); }}>
-          <div ref={carousel} className="gallery-content">{initialIndex !== null ? <Carousel label="素材图片" className="gallery-carousel" defaultIndex={initialIndex} slideSize="100cqw" slideLabel={(i, count) => `第 ${i + 1} 张，共 ${count} 张`}>
-            {(e.gallery as L[]).map(g => <figure key={g.path}>
-              <img src={g.path} alt={g.caption} loading="lazy" />
+          <div ref={carousel} className="gallery-content">{index !== null ? <Carousel label="素材图片" className="gallery-carousel" index={index} onIndexChange={setIndex} slideSize="100cqw" slideLabel={(i, count) => `第 ${i + 1} 张，共 ${count} 张`}>
+            {(e.gallery as L[]).map((g, i) => <figure key={g.path}>
+              <DetailImage src={g.path} alt={g.caption} active={i === index} />
               <figcaption><p>{g.caption}</p><div className="gallery-modal-links"><LinkButton variant="ghost" size="sm" href={g.path} target="_blank" rel="noopener">原图 <ExternalLink aria-hidden="true" /></LinkButton>{g.sourceUrl ? <LinkButton variant="ghost" size="sm" href={g.sourceUrl} target="_blank" rel="noopener">原帖 <ExternalLink aria-hidden="true" /></LinkButton> : null}</div>{g.license ? <p className="muted small">{g.license}</p> : null}</figcaption>
             </figure>)}
           </Carousel> : null}</div>

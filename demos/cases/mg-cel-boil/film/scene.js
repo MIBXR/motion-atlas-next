@@ -1266,8 +1266,11 @@ export async function init(canvas, dpr) {
   const load = src => MotionKit.load.image(src);
   IMG.paper = await load('./assets/paper_base.jpg');
   IMG.tooth = await load('./assets/paper_tooth.png');
-  IMG.dust = [];
-  for (let k = 1; k <= 4; k++) { const im = await load(`./assets/dust_ink_0${k}.png`); await im.decode(); IMG.dust.push(im); }
+  IMG.dust = await Promise.all([1, 2, 3, 4].map(async k => {
+    const image = await load(`./assets/dust_ink_0${k}.png`);
+    await image.decode();
+    return image;
+  }));
   await IMG.paper.decode(); await IMG.tooth.decode();
   CUES = await (await MotionKit.load.fetch('./film/cues.json')).json();
   const opentype = (await import('opentype')).default || (await import('opentype'));

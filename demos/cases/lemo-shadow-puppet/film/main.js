@@ -15,8 +15,11 @@ const qs = new URLSearchParams(location.search);
 const W = 1920, H = 1080;
 const [trc, tr] = canvas(W, H), [frc, fr] = canvas(W, H), [lmc, lm] = canvas(W, H);
 const GL = makeGL(document.getElementById('gl'));
-for (const f of ['500', '600', '700']) await document.fonts.load(`${f} 40px "Cormorant Garamond"`);
-await document.fonts.load('italic 600 40px "Cormorant Garamond"'); await document.fonts.load('400 40px "Ma Shan Zheng"', '后羿射日说皮影');
+await Promise.all([
+  ...['500', '600', '700'].map(f => document.fonts.load(`${f} 40px "Cormorant Garamond"`)),
+  document.fonts.load('italic 600 40px "Cormorant Garamond"'),
+  document.fonts.load('400 40px "Ma Shan Zheng"', '后羿射日说皮影'),
+]);
 const TEST = qs.get('test');
 const testMod = TEST ? await import('./test.js') : null;
 build(); buildSuns(); buildScenery(); const STG = buildStage();

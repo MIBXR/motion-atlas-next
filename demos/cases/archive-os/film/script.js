@@ -28,6 +28,7 @@ async function loadFrame() {
   frame.src=`film/app/index.html?film=1&quality=${encodeURIComponent(quality)}`;
   await loaded;
   const win=frame.contentWindow;
+  await win.__filmBoot;
   while (!win.__filmApp) await yieldTurn();
   await win.__filmApp.ready;
   sequence=createSequence(win,settings.A);
@@ -43,7 +44,13 @@ async function loadFrame() {
 }
 const initial = loadFrame();
 const audioReady = MK.load.audio('audio/film-audio.ogg').then(buffer=>{audioBuffer=buffer;});
-MK.preload([{label:'档案应用',run:()=>initial},{label:'音轨',run:()=>audioReady}]);
+MK.preload([
+  {label:'档案应用',phase:'frame',run:()=>initial,progress:()=>{
+    const progress=frame.contentWindow.__filmApp?.progress;
+    return progress ? (progress.fonts+progress.cassette+progress.assembly+progress.frame)/4 : 0;
+  }},
+  {label:'音轨',run:()=>audioReady}
+]);
 async function seekFrame(k, skip = true) {
   target=k;
   fastForward ||= skip;

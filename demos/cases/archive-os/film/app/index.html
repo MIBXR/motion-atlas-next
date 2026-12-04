@@ -24,5 +24,22 @@
   </head>
   <body>
     <main id="viewport"><div id="stage"></div></main>
-  <script type="module">const load = parent.MotionKit.load;window.__filmStylesheets = ["./assets/index-DYLPDZ1T.css"].map(url => new URL(url, document.baseURI).href);await Promise.all(__filmStylesheets.map(url => load.stylesheet(url, {document, fonts:false})));for (const url of ["./assets/index-s-1i48S1.js"]) await import(await load.moduleURL(new URL(url, document.baseURI).href));</script></body>
+    <script>
+      const load = parent.MotionKit.load;
+      const asset = name => new URL('./assets/' + name, document.baseURI).href;
+      const style = asset('index-DYLPDZ1T.css');
+      const bundle = asset('index-s-1i48S1.js');
+      window.__filmStylesheets = [style];
+      const prepared = load.prepare({
+        data: [style, asset('archive-cassette.glb'), asset('archive-assembly.glb')],
+        modules: [bundle]
+      });
+      const boot = Promise.all([
+        load.stylesheet(style, { document, fonts: false }),
+        load.moduleURL(bundle)
+      ]).then(([, module]) => import(module));
+      window.__filmBoot = Promise.all([prepared, boot]);
+      window.__filmBoot.catch(load.fail);
+    </script>
+  </body>
 </html>

@@ -13,7 +13,7 @@ import { buildCaps, drawCaps } from './subs.js';
 
 const Q = new URLSearchParams(location.search);
 const NOSUB = Q.has('nosub'), RAW = Q.has('raw');
-for (const f of ["700 30px 'IBM Plex Sans Condensed'", "600 30px 'IBM Plex Sans Condensed'", "400 30px 'IBM Plex Sans'", "600 30px 'IBM Plex Sans'", "700 30px 'IBM Plex Sans'", "600 30px 'IBM Plex Mono'", "500 30px 'IBM Plex Mono'"]) await document.fonts.load(f);
+await Promise.all(["700 30px 'IBM Plex Sans Condensed'", "600 30px 'IBM Plex Sans Condensed'", "400 30px 'IBM Plex Sans'", "600 30px 'IBM Plex Sans'", "700 30px 'IBM Plex Sans'", "600 30px 'IBM Plex Mono'", "500 30px 'IBM Plex Mono'"].map(f => document.fonts.load(f)));
 
 const W = 1920, H = 1080, SW = 720, SH = 540;
 const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
