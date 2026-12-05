@@ -38,6 +38,7 @@ type MotionMessage = Partial<Pick<StageLoad, "phase" | "unknownTotal" | "progres
   supported?: string[];
   sound?: boolean;
   state?: Sound;
+  demo?: string;
 };
 
 const initialLoad: StageLoad = {
@@ -553,14 +554,21 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
 }
 
 /** 素材 Demo（Registry、乐谱播放器）有自己的播放器，不暴露标准时间轴，只提供嵌入、重载与新标签页。 */
-export function MaterialFrame({ src, title, tools }: { src: string; title: string; tools?: ReactNode }) {
+export function MaterialFrame({ src, title, tools, onMessage }: { src: string; title: string; tools?: ReactNode; onMessage?: (message: MotionMessage) => void }) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const [reload, setReload] = useState(0);
   const url = new URL(src, document.baseURI);
   url.searchParams.set("embed", "1");
-  const load = useStageLoad(frame, url.href, reload, "material");
+  const embedSrc = url.href;
+  const previousSrc = useRef(embedSrc);
+  const [request, setRequest] = useState({ src: embedSrc, reload: 0 });
+  const retry = useCallback(() => setRequest(r => ({ src: embedSrc, reload: r.reload + 1 })), [embedSrc]);
+  useLayoutEffect(() => {
+    if (previousSrc.current === embedSrc) return;
+    previousSrc.current = embedSrc;
+    if (frame.current?.contentDocument?.URL !== embedSrc) retry();
+  }, [embedSrc, retry]);
+  const load = useStageLoad(frame, request.src, request.reload, "material", { onMessage });
   const ready = load.phase === "ready";
-  const retry = () => setReload(n => n + 1);
   return (
     <div className="stage">
       <StageToolbar content={tools} items={[
@@ -568,7 +576,7 @@ export function MaterialFrame({ src, title, tools }: { src: string; title: strin
         { id: "open", label: "新标签页", icon: <ExternalLink aria-hidden="true" />, onSelect: () => window.open(src, "_blank", "noopener") },
       ]} />
       <div className="material-frame" data-loading={!ready || undefined}>
-        <iframe key={url.href + reload} ref={frame} title={title} allow="autoplay; fullscreen" inert={!ready} />
+        <iframe key={request.reload} ref={frame} title={title} allow="autoplay; fullscreen" inert={!ready} />
         <StageLoadOverlay state={load} src={src} onRetry={retry} />
       </div>
     </div>
