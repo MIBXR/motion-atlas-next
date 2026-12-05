@@ -5683,7 +5683,7 @@
     },
     {
       "path": "demos/cases/lemo-caption-news/film/main.js",
-      "bytes": 45521,
+      "bytes": 45549,
       "role": "source"
     },
     {
@@ -5733,12 +5733,12 @@
     },
     {
       "path": "demos/cases/lemo-caption-news/index.html",
-      "bytes": 33576,
+      "bytes": 33915,
       "role": "source"
     },
     {
       "path": "demos/cases/lemo-caption-news/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 149342,
       "role": "source"
     },
     {
@@ -5872,13 +5872,18 @@
       "role": "process"
     },
     {
+      "path": "demos/cases/lemo-caption-news/video/preview.mp4",
+      "bytes": 24056000,
+      "role": "asset"
+    },
+    {
       "path": "demos/patterns/silent-caption-news/index.html",
       "bytes": 1423,
       "role": "source"
     },
     {
       "path": "demos/patterns/silent-caption-news/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 149342,
       "role": "source"
     },
     {

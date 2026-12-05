@@ -99,9 +99,11 @@ const ORDER = ['live', 'track', 'fr1', 'photo', 'thrust', 'check', 'doc', 'slsca
 
 // Usable region of each camera at time t (avoiding burned-in text in the source: the broadcast corner bug, the "809"/"813" camera numbers, tracking data)
 const PUNCH = 16.47;   // "Sound suppression water is flowing": the live cell jump-cuts in closer
+const punchAt = t => t >= PUNCH && t < 24.5;
+const camSource = (id, t) => id === 'live' && punchAt(t) ? 'livehi' : SRC[id];
 function camRegion(cam, t, full) {
   if (cam === 'live') {
-    if (t >= PUNCH && t < 24.5) return { r: [450, 260, 1570, 1020], fx: .5, fy: .5 };   // pushed in: base of the launch pad (sound-suppression water)
+    if (punchAt(t)) return { r: [450, 260, 1570, 1020], fx: .5, fy: .5 };   // pushed in: base of the launch pad (sound-suppression water)
     if (t < 24.5) return { r: [0, 110, 1920, 1080], fx: .5, fy: .5 };            // wide of the launch pad (broadcast bug along the top edge)
     if (t < 27.27) return { r: [200, 40, 1380, 960], fx: .52, fy: .55 };         // fisheye: hydrogen igniters ("809" below)
     return { r: [0, 290, 1920, 1080], fx: .45, fy: .5 };                         // engine close-up ("813" at top-right)
@@ -521,18 +523,19 @@ function layoutAt(t) {
 function hudRect(id, L) { if (L.cells[id]) return L.cells[id]; return id === 'clock' ? HUD_CLOCK : HUD_TX; }
 
 // ——— main render ———
+let renderSeq = 0;
 async function render(t) {
+  const req = ++renderSeq;
   const f = Math.round(t * FPS);
   const { L, Lp, k, dur } = layoutAt(t);
   const ids = new Set([...Object.keys(L.cells), ...(k < 1 ? Object.keys(Lp.cells) : [])]);
   if (L.merge && k < 1) for (const id of Object.keys(Lp.cells)) ids.add(id);
   const ims = {};
   const camIds = [...ids].filter(id => SRC[id]);
-  if (L.merge) camIds.push('osb');
-  await Promise.all(camIds.map(async id => { ims[id] = await img(frameSrc(SRC[id], f)); }));
-  if (ims.live && t >= PUNCH && t < 24.5) ims.live = await img(frameSrc('livehi', f));
-  for (let d = 1; d <= 3; d++) for (const id of camIds) img(frameSrc(SRC[id], f + d));
-  if (cache.size > 200) { const ks = [...cache.keys()]; for (const kk of ks.slice(0, cache.size - 150)) if (!kk.includes(`/${pad4(f)}`)) cache.delete(kk); }
+  await Promise.all(camIds.map(async id => { ims[id] = await img(frameSrc(camSource(id, t), f)); }));
+  if (req !== renderSeq) return;
+  for (let d = 1; d <= 3; d++) for (const id of camIds) img(frameSrc(camSource(id, (f + d) / FPS), f + d));
+  if (cache.size > 80) { const ks = [...cache.keys()]; for (const kk of ks.slice(0, cache.size - 64)) if (!kk.includes(`/${pad4(f)}`)) cache.delete(kk); }
 
   g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
   const mergeK = L.merge ? eio(seg(t, T0, T0 + MERGE)) : 0;

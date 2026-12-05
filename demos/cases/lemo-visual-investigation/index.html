@@ -10,6 +10,79 @@
   <main id="stage" class="stage"></main>
   <script src="motion-kit.js"></script>
   <script type="module">
+    const realtime = MotionKit.params().render || new URLSearchParams(location.search).has('realtime');
+    const playback = {
+  "title": "兴登堡号：四分钟与三十二秒 · 视觉调查",
+  "root": "#stage",
+  "orients": [
+    "landscape"
+  ],
+  "background": "#0B0C0E",
+  "accent": "#FF4A2E",
+  "step": "frames",
+  "start": {
+    "t": 0,
+    "reduced": 30.9
+  },
+  "markers": [
+  {
+    "t": 0,
+    "label": "火点冷开场"
+  },
+  {
+    "t": 2.4,
+    "label": "片名"
+  },
+  {
+    "t": 6.3,
+    "label": "分钟里的等待"
+  },
+  {
+    "t": 12.3,
+    "label": "地图定位"
+  },
+  {
+    "t": 14.8,
+    "label": "平面与机位"
+  },
+  {
+    "t": 18.6,
+    "label": "四分钟"
+  },
+  {
+    "t": 23.8,
+    "label": "五路来源汇聚"
+  },
+  {
+    "t": 31.8,
+    "label": "三十二秒同步"
+  },
+  {
+    "t": 38.6,
+    "label": "调查结论"
+  },
+  {
+    "t": 45.6,
+    "label": "人数核对"
+  },
+  {
+    "t": 52.4,
+    "label": "证据地图"
+  },
+  {
+    "t": 55.6,
+    "label": "片尾"
+  }
+]
+    };
+
+    if (!realtime) {
+      MotionKit.mountVideo({
+        ...playback,
+        src: 'video/preview.mp4', duration: 60.0, width: 1920, height: 1080, fps: 30,
+        hasAudio: true,
+      });
+    } else {
     await MotionKit.load.prepare({
   "styles": [
     "fonts/fonts.css"
@@ -651,75 +724,10 @@
         duration: 60.0, width: 1920, height: 1080, fps: 30,
         async renderAt(t) { await upstream.render(Math.round(t * 30) / 30); },
       },
-      ...{
-  "title": "兴登堡号：四分钟与三十二秒 · 视觉调查",
-  "root": "#stage",
-  "orients": [
-    "landscape"
-  ],
-  "background": "#0B0C0E",
-  "accent": "#FF4A2E",
-  "step": "frames",
-  "start": {
-    "t": 0,
-    "reduced": 30.9
-  },
-  "audio": {
-    "src": "audio/film.m4a",
-    "mime": "audio/mp4"
-  },
-  "markers": [
-  {
-    "t": 0,
-    "label": "火点冷开场"
-  },
-  {
-    "t": 2.4,
-    "label": "片名"
-  },
-  {
-    "t": 6.3,
-    "label": "分钟里的等待"
-  },
-  {
-    "t": 12.3,
-    "label": "地图定位"
-  },
-  {
-    "t": 14.8,
-    "label": "平面与机位"
-  },
-  {
-    "t": 18.6,
-    "label": "四分钟"
-  },
-  {
-    "t": 23.8,
-    "label": "五路来源汇聚"
-  },
-  {
-    "t": 31.8,
-    "label": "三十二秒同步"
-  },
-  {
-    "t": 38.6,
-    "label": "调查结论"
-  },
-  {
-    "t": 45.6,
-    "label": "人数核对"
-  },
-  {
-    "t": 52.4,
-    "label": "证据地图"
-  },
-  {
-    "t": 55.6,
-    "label": "片尾"
-  }
-]
-}
+      ...playback,
+      audio: { src: "audio/film.m4a", mime: "audio/mp4" },
     });
+    }
   </script>
 </body>
 </html>

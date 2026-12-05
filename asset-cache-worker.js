@@ -3,13 +3,16 @@ const prefix = 'motion-atlas-media-';
 const limit = 256 * 1024 * 1024;
 const workerRoot = new URL('.', self.location.href);
 const media = /\.(?:png|jpe?g|webp|avif|gif|svg|ico|mp4|webm|mp3|wav|ogg|m4a|aac|flac|woff2?|otf|ttf|glb|gltf|bin|ply|hdr)$/i;
+importScripts(new URL('data/asset-sources.js', workerRoot));
+const publishedAssets = new Set(Object.values(self.MotionAtlasAssetSources.assets).map(asset => asset.url));
 let writing = Promise.resolve();
 let generation = 0;
 const pendingWrites = new Set();
 
 function allowed(value) {
   const url = new URL(value);
-  if (url.origin !== workerRoot.origin || !url.pathname.startsWith(workerRoot.pathname)) return false;
+  if (url.origin !== workerRoot.origin) return publishedAssets.has(url.origin + url.pathname);
+  if (!url.pathname.startsWith(workerRoot.pathname)) return false;
   const path = decodeURIComponent(url.pathname.slice(workerRoot.pathname.length));
   if (/\.html?$/i.test(path)) return false;
   return path.startsWith('demos/') && media.test(path) ||
@@ -84,6 +87,9 @@ const filling = new Set();
 
 async function remote(request, event) {
   const url = request.url;
+  if (request.headers.has('Range') && (request.destination === 'video' || /\.(?:mp4|webm)$/i.test(new URL(url).pathname))) {
+    return fetch(request);
+  }
   try {
     const cache = await caches.open(cacheName);
     const cached = await cache.match(url);
@@ -93,7 +99,7 @@ async function remote(request, event) {
     }
   } catch { /* Use ordinary network loading when storage is unavailable. */ }
   const range = request.headers.get('Range');
-  // Cold range requests stream the network 206 so media stays seekable; the complete file is fetched once in the background for the cache.
+  // Other media stream cold range requests and cache the complete file in the background.
   if (range && !filling.has(url)) {
     filling.add(url);
     event.waitUntil((async () => {

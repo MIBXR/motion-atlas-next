@@ -8,30 +8,42 @@
 <body>
 <script src="motion-kit.js"></script>
 <script type="module">
-await MotionKit.load.prepare({
-  styles: ["fonts/fonts.css","film/style.css"],
-  modules: ["./film/setup.js"],
-  images: Array.from({ length: 240 }, (_, i) => `assets/frames/${String(i).padStart(4, '0')}.webp`),
-  data: ["film/cues.json"],
-  audio: ["audio/film.m4a"],
-});
+const realtime = MotionKit.params().render || new URLSearchParams(location.search).has('realtime');
+if (realtime) {
+  await MotionKit.load.prepare({
+    styles: ["fonts/fonts.css","film/style.css"],
+    modules: ["./film/setup.js"],
+    images: Array.from({ length: 240 }, (_, i) => `assets/frames/${String(i).padStart(4, '0')}.webp`),
+    data: ["film/cues.json"],
+    audio: ["audio/film.m4a"],
+  });
+  await MotionKit.load.module('./film/setup.js');
+}
 
-await MotionKit.load.module('./film/setup.js');
-const { width, height, fps, duration } = window.DEMO;
+const { width, height, fps, duration } = realtime ? window.DEMO : { width: 1920, height: 1080, fps: 24, duration: 10 };
 const cues = await (await MotionKit.load.fetch('./film/cues.json')).json();
 const names = {"camA": "首段运镜", "sweep1": "胶囊扫波", "ping": "首字落地", "drops": "字母落地", "lifts": "字母再起", "build": "音乐构建", "counter_sweep": "反向扫波", "camB": "靠近金属球", "tremble": "字母颤动", "ball_enter": "金属球入场", "hang": "金属球悬停", "ball_contact": "金属球接触", "hero": "砸落主拍", "camC": "结尾运镜", "crown_hang": "冠状波悬停", "tagline": "标语入场", "outro": "音乐尾声", "end_hold": "落版停留"};
 const markers = Object.entries(names).flatMap(([key, label]) => {
   const cue = cues[key];
   return (typeof cue === 'object' ? Object.values(cue) : [cue]).map(t => ({ t, label }));
 }).filter(({ t }) => t >= 0 && t < duration).sort((a, b) => a.t - b.t);
-MotionKit.mountFilm({
-  film: { renderAt: window.renderAt, duration, width, height, fps },
+const playback = {
   title: document.title, bpm: cues.bpm,
   root: '#stage', orients: ['landscape'], sizes: { landscape: [width, height] }, background: '#000',
   markers, accent: '#FF8FC0',
   start: { t: 0, reduced: 9.5 },
-  audio: { src: 'audio/film.m4a', mime: 'audio/mp4' },
-});
+};
+
+if (!realtime) {
+  document.body.insertAdjacentHTML('afterbegin', '<div id="stage"></div>');
+  MotionKit.mountVideo({ ...playback, src: 'video/preview.mp4', duration, width, height, fps });
+} else {
+  MotionKit.mountFilm({
+    ...playback,
+    film: { renderAt: window.renderAt, duration, width, height, fps },
+    audio: { src: 'audio/film.m4a', mime: 'audio/mp4' },
+  });
+}
 </script>
 </body>
 </html>

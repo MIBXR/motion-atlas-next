@@ -10,6 +10,99 @@
   <main id="stage" class="stage"></main>
   <script src="motion-kit.js"></script>
   <script type="module">
+    const realtime = MotionKit.params().render || new URLSearchParams(location.search).has('realtime');
+    const playback = {
+  "title": "410 天 · 构成主义蒙太奇",
+  "root": "#stage",
+  "orients": [
+    "landscape"
+  ],
+  "background": "#141210",
+  "accent": "#D52B1E",
+  "step": "frames",
+  "start": {
+    "t": 0,
+    "reduced": 2.5
+  },
+  "markers": [
+  {
+    "t": 0,
+    "label": "斜梁片名"
+  },
+  {
+    "t": 5,
+    "label": "地图圈地"
+  },
+  {
+    "t": 8.25,
+    "label": "圆圈开工地"
+  },
+  {
+    "t": 8.75,
+    "label": "第一根钢"
+  },
+  {
+    "t": 11.5,
+    "label": "九台吊车"
+  },
+  {
+    "t": 14.5,
+    "label": "斜向条带"
+  },
+  {
+    "t": 16,
+    "label": "定格44吨"
+  },
+  {
+    "t": 18.5,
+    "label": "原文圈注"
+  },
+  {
+    "t": 23.25,
+    "label": "八十小时"
+  },
+  {
+    "t": 28,
+    "label": "谁完成工作"
+  },
+  {
+    "t": 29.5,
+    "label": "工人加速剪辑"
+  },
+  {
+    "t": 31.5,
+    "label": "人数回答"
+  },
+  {
+    "t": 35.5,
+    "label": "图纸站起比较"
+  },
+  {
+    "t": 43.25,
+    "label": "人物叠塔"
+  },
+  {
+    "t": 48.25,
+    "label": "静默铆钉"
+  },
+  {
+    "t": 48.75,
+    "label": "建成结果"
+  },
+  {
+    "t": 56,
+    "label": "片尾"
+  }
+]
+    };
+
+    if (!realtime) {
+      MotionKit.mountVideo({
+        ...playback,
+        src: 'video/preview.mp4', duration: 60.0, width: 1920, height: 1080, fps: 30,
+        hasAudio: true,
+      });
+    } else {
     const resources = [
   "film/index.html",
   "film/audio/lines.json",
@@ -1692,95 +1785,10 @@
         duration: 60.0, width: 1920, height: 1080, fps: 24,
         async renderAt(t) { await upstream.render(Math.round(t * 24) / 24); },
       },
-      ...{
-  "title": "410 天 · 构成主义蒙太奇",
-  "root": "#stage",
-  "orients": [
-    "landscape"
-  ],
-  "background": "#141210",
-  "accent": "#D52B1E",
-  "step": "frames",
-  "start": {
-    "t": 0,
-    "reduced": 2.5
-  },
-  "audio": {
-    "src": "audio/film.m4a",
-    "mime": "audio/mp4"
-  },
-  "markers": [
-  {
-    "t": 0,
-    "label": "斜梁片名"
-  },
-  {
-    "t": 5,
-    "label": "地图圈地"
-  },
-  {
-    "t": 8.25,
-    "label": "圆圈开工地"
-  },
-  {
-    "t": 8.75,
-    "label": "第一根钢"
-  },
-  {
-    "t": 11.5,
-    "label": "九台吊车"
-  },
-  {
-    "t": 14.5,
-    "label": "斜向条带"
-  },
-  {
-    "t": 16,
-    "label": "定格44吨"
-  },
-  {
-    "t": 18.5,
-    "label": "原文圈注"
-  },
-  {
-    "t": 23.25,
-    "label": "八十小时"
-  },
-  {
-    "t": 28,
-    "label": "谁完成工作"
-  },
-  {
-    "t": 29.5,
-    "label": "工人加速剪辑"
-  },
-  {
-    "t": 31.5,
-    "label": "人数回答"
-  },
-  {
-    "t": 35.5,
-    "label": "图纸站起比较"
-  },
-  {
-    "t": 43.25,
-    "label": "人物叠塔"
-  },
-  {
-    "t": 48.25,
-    "label": "静默铆钉"
-  },
-  {
-    "t": 48.75,
-    "label": "建成结果"
-  },
-  {
-    "t": 56,
-    "label": "片尾"
-  }
-]
-}
+      ...playback,
+      audio: { src: "audio/film.m4a", mime: "audio/mp4" },
     });
+    }
   </script>
 </body>
 </html>

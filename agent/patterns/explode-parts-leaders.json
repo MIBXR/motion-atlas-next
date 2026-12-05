@@ -242,7 +242,7 @@
     },
     {
       "path": "demos/cases/lemo-hologram-hud/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 149342,
       "role": "source"
     },
     {
@@ -517,7 +517,7 @@
     },
     {
       "path": "demos/cases/lemo-teardown/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 149342,
       "role": "source"
     },
     {
@@ -807,7 +807,7 @@
     },
     {
       "path": "demos/cases/mg-paperclip/film/scene.js",
-      "bytes": 50443,
+      "bytes": 50455,
       "role": "source"
     },
     {
@@ -862,7 +862,7 @@
     },
     {
       "path": "demos/cases/mg-paperclip/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 149342,
       "role": "source"
     },
     {
@@ -907,7 +907,7 @@
     },
     {
       "path": "demos/patterns/explode-parts-leaders/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 149342,
       "role": "source"
     },
     {

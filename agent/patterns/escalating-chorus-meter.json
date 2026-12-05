@@ -211,7 +211,7 @@
     },
     {
       "path": "demos/cases/pdoom-video/film/src/core.js",
-      "bytes": 14844,
+      "bytes": 15249,
       "role": "source"
     },
     {
@@ -256,12 +256,12 @@
     },
     {
       "path": "demos/cases/pdoom-video/index.html",
-      "bytes": 3247,
+      "bytes": 3560,
       "role": "source"
     },
     {
       "path": "demos/cases/pdoom-video/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 149342,
       "role": "source"
     },
     {
@@ -320,13 +320,18 @@
       "role": "vendor"
     },
     {
+      "path": "demos/cases/pdoom-video/video/preview.mp4",
+      "bytes": 77475218,
+      "role": "asset"
+    },
+    {
       "path": "demos/patterns/escalating-chorus-meter/index.html",
       "bytes": 1152,
       "role": "source"
     },
     {
       "path": "demos/patterns/escalating-chorus-meter/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 149342,
       "role": "source"
     },
     {

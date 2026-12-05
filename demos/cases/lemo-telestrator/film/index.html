@@ -153,15 +153,21 @@ function cover(im, sc = 1, fx = .5, fy = .5, alpha = 1) {
   const w = iw * s, h = ih * s; X.globalAlpha = alpha; X.drawImage(im, (W - w) * fx, (H - h) * fy, w, h); X.globalAlpha = 1;
 }
 // Footage frame: cross-blends two frames in slow motion; zoom is centred on (cx,cy)
-async function drawSrc(f, o = {}) {
+async function loadSrc(f, clip) {
   const a = Math.floor(f), u = f - a;
-  const A = await img(fsrc(a, o.clip)), B = u > 0.02 ? await img(fsrc(a + 1, o.clip)) : null;
+  const [A, B] = await Promise.all([img(fsrc(a, clip)), u > 0.02 ? img(fsrc(a + 1, clip)) : null]);
+  return { A, B, u };
+}
+function paintSrc({ A, B, u }, o) {
   X.save();
   if (o.zoom && o.zoom !== 1) { const z = o.zoom, cx = o.cx ?? W / 2, cy = o.cy ?? H / 2; X.translate(cx, cy); X.scale(z, z); X.translate(-cx, -cy); }
   if (o.jx) X.translate(o.jx, 0);
   if (A) X.drawImage(A, 0, 0, W, H);
   if (B) { X.globalAlpha = u; X.drawImage(B, 0, 0, W, H); X.globalAlpha = 1; }
   X.restore();
+}
+async function drawSrc(f, o = {}) {
+  paintSrc(await loadSrc(f, o.clip), o);
 }
 function grade(o = {}) {
   // one grade for all: slightly darkened corners; on a freeze, desaturate + a bit cooler
@@ -648,6 +654,7 @@ async function splitView(s, t) {
   const k = seg(t, open.t0, open.t0 + .32);
   const kk = seg(t, s.t0, s.t1);
   const fm = lerp(s.f0, s.f1, kk), fr = lerp(s.r0, s.r1, kk);
+  const frames = await Promise.all([loadSrc(fm, 'c'), loadSrc(fr, 'c')]);
   X.fillStyle = COL.board; X.fillRect(0, 0, W, H);
   for (let side = 0; side < 2; side++) {
     const P0 = SPL[side], px = side * 960, cx = P0.cx0 + 480;
@@ -656,7 +663,7 @@ async function splitView(s, t) {
     X.save(); X.beginPath(); X.rect(px, 0, 960, H); X.clip();
     X.translate(px + off - P0.cx0, 0);
     X.beginPath(); X.rect(P0.cx0, 0, 960, H); X.clip();   // show only this vertical window: the logo and URL outside it can't show even while sliding in
-    await drawSrc(side ? fr : fm, { clip: 'c', zoom: punch, cx, cy: 540 });
+    paintSrc(frames[side], { zoom: punch, cx, cy: 540 });
     grade({ freeze: fz ? eo(seg(lt, 0, .25)) : 0 });
     X.translate(cx, 540); X.scale(punch, punch); X.translate(-cx, -540);
     if (fz) overlayG2(side, lt, t);

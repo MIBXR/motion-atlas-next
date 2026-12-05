@@ -1,5 +1,8 @@
 // core.js: constants, helpers, paper, paint wrapper, compositing and render hooks.
 const W = 1920, H = 1080;
+const query = new URLSearchParams(location.search);
+const PREVIEW = !query.has('render') && query.get('preview') === '1';
+const DENSITY = PREVIEW ? .625 : 1;
 const BPM = 88, BEAT = 60 / BPM, OFF = 0.21, BOIL = 12, DUR = 156.6;
 const TAU = Math.PI * 2;
 const PAL = {
@@ -153,7 +156,7 @@ function flushLetters() {
 // ---------- paper ----------
 function lcg(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 function makePaper() {
-  const g = createGraphics(W, H); g.pixelDensity(1); const c = g.drawingContext, rnd = lcg(11);
+  const g = createGraphics(W, H); g.pixelDensity(DENSITY); const c = g.drawingContext, rnd = lcg(11);
   c.fillStyle = PAL.paper; c.fillRect(0, 0, W, H);
   for (let i = 0; i < 70; i++) { const x = rnd() * W, y = rnd() * H, r = 120 + rnd() * 380, gr = c.createRadialGradient(x, y, 0, x, y, r), a = .045 * rnd(); gr.addColorStop(0, `rgba(160,125,80,${a})`); gr.addColorStop(1, 'rgba(160,125,80,0)'); c.fillStyle = gr; c.fillRect(x - r, y - r, 2 * r, 2 * r); }
   c.lineWidth = 1;
@@ -162,10 +165,11 @@ function makePaper() {
 }
 // Static grain + vignette, multiplied over the painted frame so pigment sits "in" the paper.
 function makeGrain() {
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'), rnd = lcg(5);
-  const id = c.createImageData(W, H), d = id.data;
+  const cv = document.createElement('canvas'); cv.width = W * DENSITY; cv.height = H * DENSITY; const c = cv.getContext('2d'), rnd = lcg(5);
+  const id = c.createImageData(cv.width, cv.height), d = id.data;
   for (let i = 0; i < d.length; i += 4) { const v = 255 - (rnd() < .55 ? rnd() * rnd() * 34 : 0); d[i] = v; d[i + 1] = v - 1; d[i + 2] = v - 3; d[i + 3] = 255; }
   c.putImageData(id, 0, 0);
+  c.scale(DENSITY, DENSITY);
   const g = c.createRadialGradient(W / 2, H / 2, H * .45, W / 2, H / 2, H * 1.05); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(120,95,70,.35)');
   c.fillStyle = g; c.fillRect(0, 0, W, H);
   return cv;
@@ -180,13 +184,15 @@ function defineBrushes() {
 
 // ---------- frame ----------
 async function setup() {
-  createCanvas(W, H, WEBGL); pixelDensity(1); noLoop();
+  createCanvas(W, H, WEBGL); pixelDensity(DENSITY); noLoop();
   brush.scaleBrushes(5); defineBrushes();
-  paperG = makePaper(); grainC = makeGrain(); letG = createGraphics(W, H); letG.pixelDensity(1);
-  outC = document.getElementById('out'); outX = outC.getContext('2d');
+  paperG = makePaper(); grainC = makeGrain(); letG = createGraphics(W, H); letG.pixelDensity(DENSITY);
+  outC = document.getElementById('out');
+  outC.width = W * DENSITY; outC.height = H * DENSITY;
+  outX = outC.getContext('2d'); outX.scale(DENSITY, DENSITY);
   await Promise.all([document.fonts.load('100px "Permanent Marker"'), document.fonts.load('800 50px "Shantell Sans"')]);
   window.ready = true;
-  if (!location.search.includes('render')) devUI();
+  if (!PREVIEW && !query.has('render')) devUI();
 }
 function draw() {
   if (!window.ready) return;
@@ -202,11 +208,12 @@ function composite(t) {
   c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
   c.drawImage(drawingContext.canvas, 0, 0, W, H);
   drawLetters(c);
-  c.globalCompositeOperation = 'multiply'; c.drawImage(grainC, 0, 0);
+  c.globalCompositeOperation = 'multiply'; c.drawImage(grainC, 0, 0, W, H);
   c.globalCompositeOperation = 'source-over';
   drawKaraokeText(c);
 }
-window.renderAt = async (t, type = 'image/png', q = .92) => { T = t; await redraw(); composite(t); return outC.toDataURL(type, q); };
+window.renderFrame = async (t) => { T = t; await redraw(); composite(t); };
+window.renderAt = async (t, type = 'image/png', q = .92) => { await window.renderFrame(t); return outC.toDataURL(type, q); };
 // Contact sheet of several times, for quick visual checks: returns { url, ms[] }.
 window.renderSheet = async (times, cols = 3, w = 640) => {
   const h = Math.round(w * 9 / 16), rows = Math.ceil(times.length / cols), sc = document.createElement('canvas');

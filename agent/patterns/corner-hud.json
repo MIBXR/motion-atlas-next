@@ -241,7 +241,7 @@
     },
     {
       "path": "demos/cases/lemo-backrooms/film/main.js",
-      "bytes": 11732,
+      "bytes": 11738,
       "role": "source"
     },
     {
@@ -351,7 +351,7 @@
     },
     {
       "path": "demos/cases/lemo-backrooms/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 149342,
       "role": "source"
     },
     {
@@ -20611,7 +20611,7 @@
     },
     {
       "path": "demos/cases/lemo-countdown/film/index.html",
-      "bytes": 47616,
+      "bytes": 47713,
       "role": "source"
     },
     {
@@ -20681,12 +20681,12 @@
     },
     {
       "path": "demos/cases/lemo-countdown/index.html",
-      "bytes": 140963,
+      "bytes": 141302,
       "role": "source"
     },
     {
       "path": "demos/cases/lemo-countdown/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 149342,
       "role": "source"
     },
     {
@@ -20780,6 +20780,11 @@
       "role": "process"
     },
     {
+      "path": "demos/cases/lemo-countdown/video/preview.mp4",
+      "bytes": 22404365,
+      "role": "asset"
+    },
+    {
       "path": "demos/cases/map-pilgrimage/LICENSES.md",
       "bytes": 1021,
       "role": "license"
@@ -20806,7 +20811,7 @@
     },
     {
       "path": "demos/cases/map-pilgrimage/film/script.js",
-      "bytes": 156283,
+      "bytes": 155747,
       "role": "source"
     },
     {
@@ -20821,7 +20826,7 @@
     },
     {
       "path": "demos/cases/map-pilgrimage/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 149342,
       "role": "source"
     },
     {
@@ -20866,7 +20871,7 @@
     },
     {
       "path": "demos/patterns/corner-hud/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 149342,
       "role": "source"
     },
     {

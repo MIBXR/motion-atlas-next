@@ -20218,7 +20218,7 @@
     },
     {
       "path": "demos/cases/lemo-countdown/film/index.html",
-      "bytes": 47616,
+      "bytes": 47713,
       "role": "source"
     },
     {
@@ -20288,12 +20288,12 @@
     },
     {
       "path": "demos/cases/lemo-countdown/index.html",
-      "bytes": 140963,
+      "bytes": 141302,
       "role": "source"
     },
     {
       "path": "demos/cases/lemo-countdown/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 149342,
       "role": "source"
     },
     {
@@ -20387,13 +20387,18 @@
       "role": "process"
     },
     {
+      "path": "demos/cases/lemo-countdown/video/preview.mp4",
+      "bytes": 22404365,
+      "role": "asset"
+    },
+    {
       "path": "demos/patterns/sync-badge-grid/index.html",
       "bytes": 1024,
       "role": "source"
     },
     {
       "path": "demos/patterns/sync-badge-grid/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 149342,
       "role": "source"
     },
     {

@@ -122,5 +122,7 @@ MK.audio.attach(tl,[{t:0,dur:score.duration,resume:true,bus:'music',voice:(ctx,o
   return when+audioBuffer.duration-(p.offset||0);
 }}]);
 MK.expose(tl,{title:'莱茵生命档案终端',A:score.A,B:score.B});
+const { embed, render } = MK.params();
+if (!embed && !render) MK.controls(tl);
 window.__filmDriver={get log(){return sequence?.log;},get manual(){return dirty;},get frame(){return frame.contentWindow.__clock?.frame;},get quality(){return quality;}};
 MK.start(tl);

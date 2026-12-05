@@ -1415,12 +1415,12 @@
     },
     {
       "path": "demos/cases/mg-3d-render/index.html",
-      "bytes": 1855,
+      "bytes": 2304,
       "role": "source"
     },
     {
       "path": "demos/cases/mg-3d-render/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 149342,
       "role": "source"
     },
     {
@@ -1499,13 +1499,18 @@
       "role": "process"
     },
     {
+      "path": "demos/cases/mg-3d-render/video/preview.mp4",
+      "bytes": 10721180,
+      "role": "asset"
+    },
+    {
       "path": "demos/patterns/macro-hero-focus-relay/index.html",
       "bytes": 1990,
       "role": "source"
     },
     {
       "path": "demos/patterns/macro-hero-focus-relay/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 149342,
       "role": "source"
     },
     {

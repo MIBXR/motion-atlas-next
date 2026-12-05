@@ -8394,7 +8394,7 @@
     },
     {
       "path": "demos/cases/lemo-kino-montage/film/index.html",
-      "bytes": 49351,
+      "bytes": 49357,
       "role": "source"
     },
     {
@@ -8439,12 +8439,12 @@
     },
     {
       "path": "demos/cases/lemo-kino-montage/index.html",
-      "bytes": 47750,
+      "bytes": 48089,
       "role": "source"
     },
     {
       "path": "demos/cases/lemo-kino-montage/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 149342,
       "role": "source"
     },
     {
@@ -8543,13 +8543,18 @@
       "role": "process"
     },
     {
+      "path": "demos/cases/lemo-kino-montage/video/preview.mp4",
+      "bytes": 46271663,
+      "role": "asset"
+    },
+    {
       "path": "demos/patterns/constructivist-diagonal-montage/index.html",
       "bytes": 1353,
       "role": "source"
     },
     {
       "path": "demos/patterns/constructivist-diagonal-montage/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 149342,
       "role": "source"
     },
     {

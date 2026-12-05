@@ -198,7 +198,7 @@
     },
     {
       "path": "demos/cases/mg-cel-boil/film/scene.js",
-      "bytes": 103043,
+      "bytes": 103072,
       "role": "source"
     },
     {
@@ -253,7 +253,7 @@
     },
     {
       "path": "demos/cases/mg-cel-boil/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 149342,
       "role": "source"
     },
     {
@@ -328,7 +328,7 @@
     },
     {
       "path": "demos/patterns/smear-frame-strike/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 149342,
       "role": "source"
     },
     {

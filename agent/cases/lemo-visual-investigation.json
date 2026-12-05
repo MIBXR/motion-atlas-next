@@ -3497,12 +3497,12 @@
     },
     {
       "path": "demos/cases/lemo-visual-investigation/index.html",
-      "bytes": 18523,
+      "bytes": 18862,
       "role": "source"
     },
     {
       "path": "demos/cases/lemo-visual-investigation/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 149342,
       "role": "source"
     },
     {
@@ -3584,6 +3584,11 @@
       "path": "demos/cases/lemo-visual-investigation/source/tools/wave.py",
       "bytes": 632,
       "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-visual-investigation/video/preview.mp4",
+      "bytes": 39817396,
+      "role": "asset"
     },
     {
       "path": "entries/cases/lemo-visual-investigation.json",

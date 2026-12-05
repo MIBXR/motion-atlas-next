@@ -10,6 +10,115 @@
   <main id="stage" class="stage"></main>
   <script src="motion-kit.js"></script>
   <script type="module">
+    const realtime = MotionKit.params().render || new URLSearchParams(location.search).has('realtime');
+    const playback = {
+  "title": "自己倒数 · 实时倒计时分屏",
+  "root": "#stage",
+  "orients": [
+    "landscape"
+  ],
+  "background": "#06080A",
+  "accent": "#FF5B1F",
+  "step": "frames",
+  "start": {
+    "t": 0,
+    "reduced": 28.5
+  },
+  "markers": [
+  {
+    "t": 0,
+    "label": "任务倒数"
+  },
+  {
+    "t": 0.4,
+    "label": "交给火箭"
+  },
+  {
+    "t": 2.5,
+    "label": "控制室展开"
+  },
+  {
+    "t": 5.26,
+    "label": "乘组照片"
+  },
+  {
+    "t": 7.4,
+    "label": "推力对比"
+  },
+  {
+    "t": 13.1,
+    "label": "节点与任务文件"
+  },
+  {
+    "t": 16.47,
+    "label": "消声水"
+  },
+  {
+    "t": 19.6,
+    "label": "箭载机位"
+  },
+  {
+    "t": 22.42,
+    "label": "倒数网格"
+  },
+  {
+    "t": 23.1,
+    "label": "猎户座接入"
+  },
+  {
+    "t": 24.22,
+    "label": "无人机接入"
+  },
+  {
+    "t": 25.24,
+    "label": "控制室接入"
+  },
+  {
+    "t": 26.46,
+    "label": "发动机点火"
+  },
+  {
+    "t": 32.5,
+    "label": "九格合一"
+  },
+  {
+    "t": 36.36,
+    "label": "无人机全屏"
+  },
+  {
+    "t": 39.5,
+    "label": "香蕉河远景"
+  },
+  {
+    "t": 42,
+    "label": "飞行节点"
+  },
+  {
+    "t": 46.4,
+    "label": "姿态确认"
+  },
+  {
+    "t": 51.3,
+    "label": "望远镜跟踪"
+  },
+  {
+    "t": 53.78,
+    "label": "休斯敦接管"
+  },
+  {
+    "t": 54,
+    "label": "片尾"
+  }
+]
+    };
+
+    if (!realtime) {
+      MotionKit.mountVideo({
+        ...playback,
+        src: 'video/preview.mp4', duration: 59.5, width: 1920, height: 1080, fps: 30,
+        hasAudio: true,
+      });
+    } else {
     const resources = [
   "film/index.html",
   "assets/cameras/doc.jpg",
@@ -4057,111 +4166,10 @@
         duration: 59.5, width: 1920, height: 1080, fps: 30,
         async renderAt(t) { await upstream.render(Math.round(t * 30) / 30); },
       },
-      ...{
-  "title": "自己倒数 · 实时倒计时分屏",
-  "root": "#stage",
-  "orients": [
-    "landscape"
-  ],
-  "background": "#06080A",
-  "accent": "#FF5B1F",
-  "step": "frames",
-  "start": {
-    "t": 0,
-    "reduced": 28.5
-  },
-  "audio": {
-    "src": "audio/film.m4a",
-    "mime": "audio/mp4"
-  },
-  "markers": [
-  {
-    "t": 0,
-    "label": "任务倒数"
-  },
-  {
-    "t": 0.4,
-    "label": "交给火箭"
-  },
-  {
-    "t": 2.5,
-    "label": "控制室展开"
-  },
-  {
-    "t": 5.26,
-    "label": "乘组照片"
-  },
-  {
-    "t": 7.4,
-    "label": "推力对比"
-  },
-  {
-    "t": 13.1,
-    "label": "节点与任务文件"
-  },
-  {
-    "t": 16.47,
-    "label": "消声水"
-  },
-  {
-    "t": 19.6,
-    "label": "箭载机位"
-  },
-  {
-    "t": 22.42,
-    "label": "倒数网格"
-  },
-  {
-    "t": 23.1,
-    "label": "猎户座接入"
-  },
-  {
-    "t": 24.22,
-    "label": "无人机接入"
-  },
-  {
-    "t": 25.24,
-    "label": "控制室接入"
-  },
-  {
-    "t": 26.46,
-    "label": "发动机点火"
-  },
-  {
-    "t": 32.5,
-    "label": "九格合一"
-  },
-  {
-    "t": 36.36,
-    "label": "无人机全屏"
-  },
-  {
-    "t": 39.5,
-    "label": "香蕉河远景"
-  },
-  {
-    "t": 42,
-    "label": "飞行节点"
-  },
-  {
-    "t": 46.4,
-    "label": "姿态确认"
-  },
-  {
-    "t": 51.3,
-    "label": "望远镜跟踪"
-  },
-  {
-    "t": 53.78,
-    "label": "休斯敦接管"
-  },
-  {
-    "t": 54,
-    "label": "片尾"
-  }
-]
-}
+      ...playback,
+      audio: { src: "audio/film.m4a", mime: "audio/mp4" },
     });
+    }
   </script>
 </body>
 </html>

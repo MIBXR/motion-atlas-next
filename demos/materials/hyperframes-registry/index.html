@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-motion-loading="0">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,8 +11,18 @@
 <body class="hf-independent">
   <main class="hf-registry" aria-label="HyperFrames 模块与模板"></main>
   <script src="demo/initial.js"></script>
-  <script>prepareHyperFramesRegistry(document.querySelector('main'));</script>
-  <script type="module">
+  <script>
+    function reportRegistryLoadError() {
+      const root = document.querySelector('main');
+      document.documentElement.dataset.motionLoading = 'error';
+      root.classList.remove('hf-pending');
+      root.inert = false;
+      root.innerHTML = '<p role="status">页面未能加载</p>';
+      if (window.parent !== window) window.parent.postMessage({ type: 'motion:error' }, '*');
+    }
+    prepareHyperFramesRegistry(document.querySelector('main'));
+  </script>
+  <script type="module" onerror="reportRegistryLoadError()">
     import { mountRegistry } from './demo/demo.js';
     mountRegistry(document.querySelector('main'));
   </script>

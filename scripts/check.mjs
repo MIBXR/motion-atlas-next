@@ -59,7 +59,9 @@ for (const entry of entries.material.values()) {
 }
 
 // Files over 50 MiB fail unless the owner approved them here: [path, reason].
-const oversizeAllowed = new Map([]);
+const oversizeAllowed = new Map([
+  ['demos/cases/pdoom-video/video/preview.mp4', '1080p 预渲染成片（p5.brush 无法实时播放）'],
+]);
 const maxBytes = 50 * 1024 * 1024;
 const notes = [];
 for (const file of new Set(git('ls-files', '--cached', '--others', '--exclude-standard', '-z'))) {

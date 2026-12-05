@@ -23,7 +23,8 @@ export function mountInk(el: HTMLElement) {
       await img.decode();
     }));
   }]);
-  if (new URLSearchParams(window.location.search).has('render')) {
+  const offline = new URLSearchParams(window.location.search).has('render');
+  if (offline) {
     window.process = { env: { NODE_ENV: 'production' } };
     window.remotion_puppeteerTimeout = 30000;
   }
@@ -47,8 +48,10 @@ export function mountInk(el: HTMLElement) {
         style={{ width: 1920, height: 1080 }}
       />
     ));
-    await Promise.all(Array.from(el.querySelectorAll('img'), img => img.decode()));
-    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    if (offline) {
+      await Promise.all(Array.from(el.querySelectorAll('img'), img => img.decode()));
+      await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    }
     rendering.complete = true;
   }
 

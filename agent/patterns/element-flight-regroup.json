@@ -218,7 +218,7 @@
     },
     {
       "path": "demos/cases/lemo-archive-lighttable/film/film.js",
-      "bytes": 45107,
+      "bytes": 45171,
       "role": "source"
     },
     {
@@ -303,12 +303,12 @@
     },
     {
       "path": "demos/cases/lemo-archive-lighttable/index.html",
-      "bytes": 2856,
+      "bytes": 2962,
       "role": "source"
     },
     {
       "path": "demos/cases/lemo-archive-lighttable/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 149342,
       "role": "source"
     },
     {
@@ -483,7 +483,7 @@
     },
     {
       "path": "demos/cases/mg-paperclip/film/scene.js",
-      "bytes": 50443,
+      "bytes": 50455,
       "role": "source"
     },
     {
@@ -538,7 +538,7 @@
     },
     {
       "path": "demos/cases/mg-paperclip/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 149342,
       "role": "source"
     },
     {
@@ -583,7 +583,7 @@
     },
     {
       "path": "demos/patterns/element-flight-regroup/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 149342,
       "role": "source"
     },
     {

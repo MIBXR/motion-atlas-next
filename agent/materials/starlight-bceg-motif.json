@@ -270,12 +270,12 @@
     },
     {
       "path": "demos/materials/starlight-bceg-motif/demo/demo.css",
-      "bytes": 9342,
+      "bytes": 9454,
       "role": "source"
     },
     {
       "path": "demos/materials/starlight-bceg-motif/demo/demo.js",
-      "bytes": 23940,
+      "bytes": 25242,
       "role": "source"
     },
     {
@@ -345,7 +345,7 @@
     },
     {
       "path": "demos/materials/starlight-bceg-motif/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 149342,
       "role": "source"
     },
     {

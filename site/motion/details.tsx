@@ -14,6 +14,12 @@ import { DetailLayout, GalleryStage } from "@/ui/DetailPage";
 import { useAtlas } from "@/ui/context";
 import { MaterialFrame, MotionPlayer, seekPlayer, type Beat } from "./player";
 
+declare global {
+  interface Window {
+    MotionAtlasAssets?: { resolve: (path: string) => string };
+  }
+}
+
 type L = Record<string, any>;
 /** labels.json 没有收录、但页面上会直接显示的枚举值。 */
 const ENUM: Record<string, string> = { gpu: "GPU（WebGL / three.js）", video: "视频" };
@@ -76,6 +82,8 @@ export function CaseDetail({ e }: { e: Entry }) {
   const { data } = useAtlas();
   const L = data.labels;
   const beats: Beat[] = e.rhythm?.beats ?? [];
+  const duration = e.rhythm?.duration;
+  const formattedDuration = duration == null ? duration : Number(duration.toFixed(2));
   return (
     <DetailLayout
       kind="cases"
@@ -86,7 +94,7 @@ export function CaseDetail({ e }: { e: Entry }) {
         <Badge>{lab(L, ["cases", "purpose"], e.purpose)}</Badge>
         {e.carriers.map((c: string) => <Badge key={c}>{lab(L, ["cases", "carriers"], c)}</Badge>)}
         {e.tech.map((c: string) => <Badge key={c} tone="info">{lab(L, ["cases", "tech"], c)}</Badge>)}
-        <Badge>{e.rhythm?.duration}s{e.rhythm?.bpm ? ` · ${e.rhythm.bpm} BPM` : ""}</Badge>
+        <Badge>{formattedDuration}s{e.rhythm?.bpm ? ` · ${e.rhythm.bpm} BPM` : ""}</Badge>
       </>}
       stage={<MotionPlayer demo={e.demo} title={`${e.title} Demo`} beats={beats} energy={energyPoints(e)} orients={e.orients} />}
     >
@@ -96,7 +104,7 @@ export function CaseDetail({ e }: { e: Entry }) {
         {has(e.tags) ? <div className="badge-row">{e.tags.map((t: string) => <a key={t} className="badge-link" href={href("/cases", { q: t })}><Badge size="md">{t}</Badge></a>)}</div> : null}
       </Section>
       <Section id="rhythm" title="节奏结构">
-        <KV data={{ duration: e.rhythm?.duration ? `${e.rhythm.duration} 秒` : null, bpm: e.rhythm?.bpm, energyNote: e.energyNote }} labels={{ duration: "总时长", bpm: "名义 BPM", energyNote: "能量口径" }} />
+        <KV data={{ duration: duration ? `${formattedDuration} 秒` : null, bpm: e.rhythm?.bpm, energyNote: e.energyNote }} labels={{ duration: "总时长", bpm: "名义 BPM", energyNote: "能量口径" }} />
         {beats.length ? <BeatTable beats={beats} /> : null}
         {has(e.energySegments) ? <ParamTable rows={e.energySegments.map((s: L) => ({ ...s, range: `${s.t0}–${s.t1}s`, energy: `${s.from} → ${s.to}` }))} cols={[["label", "能量段"], ["range", "时段"], ["energy", "能量"]]} /> : null}
       </Section>
@@ -187,27 +195,30 @@ export function PatternDetail({ e }: { e: Entry }) {
 
 /* ---------- 素材 ---------- */
 
-/** hyperframes-registry 的本地样例按 ?demo=<name> 切换（CONTENT.md 6.2 素材 Demo）。 */
+/** hyperframes-registry 的样例按 ?demo=<name> 切换（CONTENT.md 6.2 素材 Demo）。 */
 function RegistryStage({ e }: { e: Entry }) {
   const route = useRoute();
   const [names, setNames] = useState<{ value: string; label: string }[]>([]);
   const base = e.demo.replace(/index\.html$/, "");
   // 样例名称用 Demo 自带的 labels.json 中文名。
   useEffect(() => {
-    Promise.all([fetch(base + "demo/local-items.json").then(r => r.json()), fetch(base + "demo/labels.json").then(r => r.json())])
-      .then(([items, labels]) => setNames(Object.keys(items).map(k => ({ value: k, label: labels.items?.[k] ? `${labels.items[k]} · ${k}` : k }))))
+    Promise.all([fetch(base + "demo/catalog-index.json").then(r => r.json()), fetch(base + "demo/labels.json").then(r => r.json())])
+      .then(([items, labels]) => setNames(items.map(({ name }: { name: string }) => ({ value: name, label: labels.items?.[name] ? `${labels.items[name]} · ${name}` : name }))))
       .catch(() => setNames([]));
   }, [base]);
   const cur = route.params.get("demo") ?? "product-turntable";
+  const selectDemo = (demo: string) => navigate(withParams(route, { demo }), { replace: true });
   const tools = names.length ? (
     <>
       <div className="picker picker-demo">
-        <Combobox label="样例" placeholder="搜索样例" value={cur} onValueChange={v => v && navigate(withParams(route, { demo: v }), { replace: true })} options={names} />
+        <Combobox label="样例" placeholder="搜索样例" value={cur} onValueChange={v => v && selectDemo(v)} options={names} clearable={false} />
       </div>
       <span className="picker-count muted">{names.findIndex(n => n.value === cur) + 1}/{names.length}</span>
     </>
   ) : null;
-  return <MaterialFrame src={`${e.demo}?demo=${encodeURIComponent(cur)}`} title={`${e.title} 样例`} tools={tools} />;
+  return <MaterialFrame src={`${e.demo}?demo=${encodeURIComponent(cur)}`} title={`${e.title} 样例`} tools={tools} onMessage={({ type, demo }) => {
+    if (type === "motion:material-demo" && typeof demo === "string" && demo !== cur) selectDemo(demo);
+  }} />;
 }
 
 type ImageStatus = "pending" | "loading" | "slow" | "failed" | "ready";
@@ -229,7 +240,7 @@ function DetailImage({ src, alt, active = true, onOpen }: { src: string; alt: st
   useEffect(() => {
     if (!active || !visible || (status !== "pending" && status !== "loading")) return;
     const timer = window.setTimeout(() => setStatus(value => value === status ?
-      status === "pending" ? "loading" : "slow" : value), status === "pending" ? 200 : 7800);
+      status === "pending" ? "loading" : "slow" : value), status === "pending" ? 200 : 11800);
     return () => window.clearTimeout(timer);
   }, [active, status, visible]);
 
@@ -278,7 +289,7 @@ function Gallery({ e }: { e: Entry }) {
           <div ref={carousel} className="gallery-content">{index !== null ? <Carousel label="素材图片" className="gallery-carousel" index={index} onIndexChange={setIndex} slideSize="100cqw" slideLabel={(i, count) => `第 ${i + 1} 张，共 ${count} 张`}>
             {(e.gallery as L[]).map((g, i) => <figure key={g.path}>
               <DetailImage src={g.path} alt={g.caption} active={i === index} />
-              <figcaption><p>{g.caption}</p><div className="gallery-modal-links"><LinkButton variant="ghost" size="sm" href={g.path} target="_blank" rel="noopener">原图 <ExternalLink aria-hidden="true" /></LinkButton>{g.sourceUrl ? <LinkButton variant="ghost" size="sm" href={g.sourceUrl} target="_blank" rel="noopener">原帖 <ExternalLink aria-hidden="true" /></LinkButton> : null}</div>{g.license ? <p className="muted small">{g.license}</p> : null}</figcaption>
+              <figcaption><p>{g.caption}</p><div className="gallery-modal-links"><LinkButton variant="ghost" size="sm" href={window.MotionAtlasAssets?.resolve(g.path) ?? g.path} target="_blank" rel="noopener">原图 <ExternalLink aria-hidden="true" /></LinkButton>{g.sourceUrl ? <LinkButton variant="ghost" size="sm" href={g.sourceUrl} target="_blank" rel="noopener">原帖 <ExternalLink aria-hidden="true" /></LinkButton> : null}</div>{g.license ? <p className="muted small">{g.license}</p> : null}</figcaption>
             </figure>)}
           </Carousel> : null}</div>
         </DialogContent>

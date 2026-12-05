@@ -4,6 +4,7 @@ import { animate, AnimatePresence, motion, useReducedMotion } from "motion/react
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import {
   forwardRef,
+  useCallback,
   useEffect,
   useId,
   useImperativeHandle,
@@ -32,6 +33,7 @@ export interface ComboboxProps
   description?: string;
   placeholder?: string;
   emptyMessage?: string;
+  clearable?: boolean;
   className?: string;
 }
 
@@ -59,6 +61,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     description,
     placeholder = "搜索或选择…",
     emptyMessage = "没有匹配项",
+    clearable = true,
     id,
     className,
     disabled,
@@ -73,6 +76,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   const hintId = description ? `${controlId}-description` : undefined;
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const inputWrapRef = useRef<HTMLSpanElement>(null);
   const optionRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const reduceMotion = useReducedMotion();
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
@@ -90,11 +94,11 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   useEffect(() => {
     if (settledValue.current === selectedValue) return;
     settledValue.current = selectedValue;
-    const input = inputRef.current;
-    if (!input || reduceMotion || (selectedValue && open)) return;
+    const inputWrap = inputWrapRef.current;
+    if (!inputWrap || reduceMotion || (selectedValue && open)) return;
     const controls = selectedValue
-      ? animate(input, { opacity: [0, 1], y: ["0.35em", "0em"], filter: [`blur(${motionTokens.blur.soft}px)`, "blur(0px)"] }, { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] })
-      : animate(input, { opacity: [0, 1] }, { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] });
+      ? animate(inputWrap, { opacity: [0, 1], y: ["0.35em", "0em"], filter: [`blur(${motionTokens.blur.soft}px)`, "blur(0px)"] }, { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] })
+      : animate(inputWrap, { opacity: [0, 1] }, { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] });
     return () => controls.complete();
   }, [selectedValue, reduceMotion, open]);
 
@@ -124,23 +128,39 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     }
   }, [activeIndex, filteredOptions, open]);
 
+  const closeMenu = useCallback(() => {
+    setOpen(false);
+    setQuery("");
+  }, []);
+
   useEffect(() => {
+    if (!open) return;
+    let blurTimer: number | undefined;
     const handlePointerDown = (event: PointerEvent) => {
       if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
-        setOpen(false);
-        setQuery("");
+        closeMenu();
       }
     };
+    const handleWindowBlur = () => {
+      window.clearTimeout(blurTimer);
+      blurTimer = window.setTimeout(() => {
+        if (document.activeElement?.tagName === "IFRAME") closeMenu();
+      }, 0);
+    };
     document.addEventListener("pointerdown", handlePointerDown);
-    return () => document.removeEventListener("pointerdown", handlePointerDown);
-  }, []);
+    window.addEventListener("blur", handleWindowBlur);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("blur", handleWindowBlur);
+      window.clearTimeout(blurTimer);
+    };
+  }, [closeMenu, open]);
 
   const choose = (option: ComboboxOption) => {
     if (option.disabled) return;
     setUncontrolledValue(option.value);
     onValueChange?.(option.value);
-    setQuery("");
-    setOpen(false);
+    closeMenu();
     inputRef.current?.focus();
   };
 
@@ -154,7 +174,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   };
 
   const openMenu = () => {
-    if (disabled) return;
+    if (disabled || open) return;
     setOpen(true);
     setQuery("");
     setActiveIndex(-1);
@@ -184,8 +204,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     }
     if (event.key === "Escape" && open) {
       event.preventDefault();
-      setOpen(false);
-      setQuery("");
+      closeMenu();
       return;
     }
   };
@@ -194,39 +213,52 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   const activeOption = activeIndex >= 0 ? filteredOptions[activeIndex] : undefined;
 
   return (
-    <div ref={rootRef} className={styles.field}>
+    <div ref={rootRef} className={styles.field} onBlur={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) closeMenu();
+    }}>
       <label htmlFor={controlId}>{label}</label>
-      <div className={[styles.control, open ? styles.open : "", disabled ? styles.disabled : "", className ?? ""].filter(Boolean).join(" ")}>
-        <Search className={styles.searchIcon} size={16} strokeWidth={1.75} aria-hidden="true" />
-        <input
-          {...inputProps}
-          ref={inputRef}
-          id={controlId}
-          type="text"
-          role="combobox"
-          value={inputValue}
-          // While searching, the chosen label stays in place as muted placeholder copy instead of vanishing.
-          placeholder={selectedOption?.label ?? placeholder}
-          disabled={disabled}
-          aria-describedby={hintId}
-          aria-expanded={open}
-          aria-controls={open ? listboxId : undefined}
-          aria-autocomplete="list"
-          aria-activedescendant={open && activeOption ? `${controlId}-option-${activeOption.value}` : undefined}
-          onFocus={(event) => {
-            onFocus?.(event);
+      <div
+        className={[styles.control, open ? styles.open : "", disabled ? styles.disabled : "", className ?? ""].filter(Boolean).join(" ")}
+        onClick={(event) => {
+          const target = event.target as Element;
+          if (!disabled && target !== inputRef.current && !target.closest("button")) {
+            inputRef.current?.focus();
             openMenu();
-          }}
-          onClick={openMenu}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setOpen(true);
-            setActiveIndex(-1);
-          }}
-          onKeyDown={handleKeyDown}
-        />
+          }
+        }}
+      >
+        <Search className={styles.searchIcon} size={16} strokeWidth={1.75} aria-hidden="true" />
+        <span ref={inputWrapRef} className={styles.inputWrap}>
+          <input
+            {...inputProps}
+            ref={inputRef}
+            id={controlId}
+            type="text"
+            role="combobox"
+            value={inputValue}
+            // While searching, the chosen label stays in place as muted placeholder copy instead of vanishing.
+            placeholder={selectedOption?.label ?? placeholder}
+            disabled={disabled}
+            aria-describedby={hintId}
+            aria-expanded={open}
+            aria-controls={open ? listboxId : undefined}
+            aria-autocomplete="list"
+            aria-activedescendant={open && activeOption ? `${controlId}-option-${activeOption.value}` : undefined}
+            onFocus={(event) => {
+              onFocus?.(event);
+              openMenu();
+            }}
+            onClick={openMenu}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setOpen(true);
+              setActiveIndex(-1);
+            }}
+            onKeyDown={handleKeyDown}
+          />
+        </span>
         <AnimatePresence initial={false}>
-          {selectedOption && !disabled && (
+          {clearable && selectedOption && !disabled && (
             <motion.button
               type="button"
               className={styles.clear}

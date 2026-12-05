@@ -171,9 +171,13 @@ export async function mountRegistry(root) {
   tree.onclick = event => {
     const button = event.target.closest('button[data-name]');
     if (!button) return;
+    const name = button.dataset.name;
     const wasOpen = aside.classList.contains('open');
     aside.classList.remove('open');
-    show(button.dataset.name);
+    if (name !== selection && window.parent !== window) {
+      window.parent.postMessage({ type: 'motion:material-demo', demo: name }, '*');
+    }
+    show(name);
     if (wasOpen) toggle.focus({preventScroll:true});
   };
   slider.oninput = renderDirectory;

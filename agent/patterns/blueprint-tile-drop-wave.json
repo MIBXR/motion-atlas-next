@@ -167,12 +167,12 @@
     },
     {
       "path": "demos/cases/mg-isometric/film/main.js",
-      "bytes": 9777,
+      "bytes": 9883,
       "role": "source"
     },
     {
       "path": "demos/cases/mg-isometric/film/render.js",
-      "bytes": 9205,
+      "bytes": 9256,
       "role": "source"
     },
     {
@@ -252,7 +252,7 @@
     },
     {
       "path": "demos/cases/mg-isometric/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 149342,
       "role": "source"
     },
     {
@@ -332,7 +332,7 @@
     },
     {
       "path": "demos/patterns/blueprint-tile-drop-wave/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 149342,
       "role": "source"
     },
     {

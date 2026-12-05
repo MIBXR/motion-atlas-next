@@ -15,8 +15,9 @@ export function StageToolbar({ viewport, content, items }: { viewport?: ReactNod
     const measure = () => {
       if (!narrow) fullGroupWidth.current = group.getBoundingClientRect().width;
       const viewportWidth = view?.getBoundingClientRect().width ?? 0;
+      const contentWidth = hasContent ? (bar.querySelector(".demo-picker") ? 300 : 220) : 0;
       const gap = parseFloat(getComputedStyle(bar).columnGap);
-      const required = viewportWidth + (hasContent ? 170 : 0) + fullGroupWidth.current + gap * (Number(hasViewport) + Number(hasContent));
+      const required = viewportWidth + contentWidth + fullGroupWidth.current + gap * (Number(hasViewport) + Number(hasContent));
       setNarrow(required > bar.getBoundingClientRect().width);
     };
     const observer = new ResizeObserver(measure);

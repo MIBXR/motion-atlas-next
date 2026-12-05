@@ -46,7 +46,13 @@
     document.querySelector('#stage').append(frame);
     await loaded;
     const upstream = frame.contentWindow;
-    while (upstream.READY !== true) await new Promise(requestAnimationFrame);
+    try {
+      if (!upstream.__filmBoot) throw new Error(frame.src);
+      await upstream.__filmBoot;
+    } catch (error) {
+      MotionKit.load.fail(error);
+      throw error;
+    }
     MotionKit.mountFilm({
       film: {
         duration: 40.0, width: 1920, height: 1080, fps: 24,

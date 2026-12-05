@@ -3284,12 +3284,12 @@
     },
     {
       "path": "demos/cases/lemo-visual-investigation/index.html",
-      "bytes": 18523,
+      "bytes": 18862,
       "role": "source"
     },
     {
       "path": "demos/cases/lemo-visual-investigation/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 149342,
       "role": "source"
     },
     {
@@ -3373,13 +3373,18 @@
       "role": "process"
     },
     {
+      "path": "demos/cases/lemo-visual-investigation/video/preview.mp4",
+      "bytes": 39817396,
+      "role": "asset"
+    },
+    {
       "path": "demos/patterns/multi-source-timeline/index.html",
       "bytes": 1121,
       "role": "source"
     },
     {
       "path": "demos/patterns/multi-source-timeline/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 149342,
       "role": "source"
     },
     {

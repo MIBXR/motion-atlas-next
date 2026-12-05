@@ -9,8 +9,9 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { T, VO, CAM, PEEL_STEPS, BEAT } from './timeline.js';
 
-const W = 1920, H = 1080, SS = 2, DUR = T.dur;
 const Q = new URLSearchParams(location.search);
+const offline = Q.has('render') || (window.frameElement && window.parent.MotionKit?.params().render);
+const W = 1920, H = 1080, SS = offline ? 2 : 1, DUR = T.dur;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, t) => a + (b - a) * t;
 const seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
