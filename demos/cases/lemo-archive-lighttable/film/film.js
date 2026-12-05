@@ -163,9 +163,7 @@ const n1 = p => Math.max(0, (p[1] - P1_HZ) / (3604 - P1_HZ));
 const n2tex = p => clamp((p[1] - P2_HZ) / (3617 - P2_HZ), 0, 1);
 
 // ---------------- WebGL ----------------
-const cv = document.getElementById('gl');
-const gl = cv.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false });
-const ov = document.getElementById('ov').getContext('2d');
+let gl, ov, prog;
 const VS = `#version 300 es
 in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
 const FS = `#version 300 es
@@ -332,13 +330,6 @@ void main(){
   o = vec4(clamp(col, 0., 1.), 1.);
 }`;
 function shd(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
-const prog = gl.createProgram();
-gl.attachShader(prog, shd(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, shd(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
-if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-gl.useProgram(prog);
-gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-const aLoc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(aLoc); gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
 const U = n => gl.getUniformLocation(prog, n);
 function tex(unit, src, mip = true) {
   const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
@@ -715,6 +706,15 @@ window.render = t => {
 window.TEXTS = t => { window.render(t); return TXT; };
 window.SHOT = t => { const s = shot(t); return { ls: s.ls, R: s.R, S: s.S, ic: s.ic, z: s.cam.z, c: s.cam.c, on: s.on, A: s.A }; };
 async function load() {
+  gl = document.getElementById('gl').getContext('webgl2', { preserveDrawingBuffer: true, antialias: false });
+  ov = document.getElementById('ov').getContext('2d');
+  prog = gl.createProgram();
+  gl.attachShader(prog, shd(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, shd(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const aLoc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(aLoc); gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
   await Promise.all(['400 20px SC', '500 20px SC', '600 20px SS', '400 20px PM', '500 20px PM', '400 20px PS', '500 20px PS'].map(f => document.fonts.load(f)));
   const names = ['p1', 'p1_mask', 'p1_bg', 'p1_fly', 'p1_wil', 'p2', 'p2_mask', 'p3', 'p3_mask', 'tg', 'news'];
   const files = { p1: 'p1.jpg', p1_mask: 'p1_mask.png', p1_bg: 'p1_bg.jpg', p1_fly: 'p1_fly.png', p1_wil: 'p1_wil.png', p2: 'p2.jpg', p2_mask: 'p2_mask.png', p3: 'p3.jpg', p3_mask: 'p3_mask.png', tg: 'tg.jpg', news: 'news.jpg' };
@@ -726,4 +726,5 @@ async function load() {
   try { const r = await fetch('out/cues.json'); if (r.ok) CUES = await r.json(); } catch {}
   window.SUBCHECK_CUES = CUES;
 }
-load().then(() => { window.render(0); window.READY = true; });
+window.__filmBoot = load().then(() => { window.render(0); window.READY = true; });
+window.__filmBoot.catch(() => {});

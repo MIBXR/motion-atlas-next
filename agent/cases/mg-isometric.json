@@ -594,12 +594,12 @@
     },
     {
       "path": "demos/cases/mg-isometric/film/main.js",
-      "bytes": 9777,
+      "bytes": 9883,
       "role": "source"
     },
     {
       "path": "demos/cases/mg-isometric/film/render.js",
-      "bytes": 9205,
+      "bytes": 9256,
       "role": "source"
     },
     {
