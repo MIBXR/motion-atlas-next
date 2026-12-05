@@ -8,7 +8,7 @@ import { navigate, useRoute, withParams } from "@/core/router";
 
 export interface Beat { t: number; label: string; note?: string }
 type Orient = "landscape" | "portrait";
-type Sound = "pending" | "none" | "off" | "on" | "blocked";
+type Sound = "pending" | "none" | "off" | "on" | "paused" | "blocked";
 
 interface MotionApi {
   duration: number; time: number; playing: boolean; markers?: Beat[]; orients?: string[]; orient?: string | null;
@@ -241,8 +241,19 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
   const frame = useRef<HTMLIFrameElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const api = useRef<MotionApi | null>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const played = useRef<HTMLDivElement>(null);
+  const head = useRef<HTMLDivElement>(null);
+  const timeText = useRef<HTMLSpanElement>(null);
+  const beatText = useRef<HTMLSpanElement>(null);
+  const beatTicks = useRef<(HTMLButtonElement | null)[]>([]);
+  const dragging = useRef(false);
+  const timeRef = useRef(0);
+  const currentBeatRef = useRef(-1);
+  const lastSecondRef = useRef(-1);
+  const lastTenthRef = useRef(-1);
+  const playingRef = useRef(false);
   const [reload, setReload] = useState(0);
-  const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [runtimeBeats, setRuntimeBeats] = useState<Beat[]>([]);
@@ -251,7 +262,8 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
   const [sound, setSound] = useState<Sound>("pending");
   const [full, setFull] = useState(false);
   const [help, setHelp] = useState(false);
-  const soundRequests = useRef(0);
+  const soundRef = useRef<Sound>("pending");
+  const initialSoundRequested = useRef(false);
 
   // iframe 地址只在首次与重试时确定；之后的画幅切换走消息，不重新加载。
   const src = useMemo(() => {
@@ -271,19 +283,34 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
     if (api.current?.setSound) api.current.setSound(on);
     else post({ type: "motion:sound", on });
   }, [post]);
+  const updateSound = useCallback((state: Sound) => {
+    if (soundRef.current === state) return;
+    soundRef.current = state;
+    setSound(state);
+  }, []);
 
   useLayoutEffect(() => {
-    setTime(0); setDuration(0); setPlaying(false); setRuntimeBeats([]); setSound("pending");
+    timeRef.current = 0;
+    playingRef.current = false;
+    setDuration(0); setPlaying(false); setRuntimeBeats([]); updateSound("pending");
     api.current = null;
-    soundRequests.current = 0;
-  }, [src, reload]);
+    initialSoundRequested.current = false;
+  }, [src, reload, updateSound]);
 
   const load = useStageLoad(frame, src, reload, "timeline", {
     onConnect(m) {
       api.current = m;
       setDuration(m.duration);
       if (m.markers?.length) setRuntimeBeats(m.markers);
-      return m.on((t, p) => { setTime(t); setPlaying(p); });
+      const update = (t: number, p: boolean) => {
+        updateTime(t);
+        if (playingRef.current !== p) {
+          playingRef.current = p;
+          setPlaying(p);
+        }
+      };
+      update(m.time, m.playing);
+      return m.on(update);
     },
     onReady(m) {
       setDuration(m.duration);
@@ -292,25 +319,32 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
       if (startT > 0) void m.seek(startT);
     },
     onMessage(d) {
+      let state = d.type === "motion:sound" ? d.state : undefined;
       if (d.type === "motion:ready") {
         if (d.markers?.length) setRuntimeBeats(d.markers);
         if (d.orients?.length) setOrients(d.orients);
         if (d.orient) setOrient(d.orient);
-        if (!d.sound) setSound("none");
-        else if (soundPref()) {
-          applySound(true);
-          setSound(s => (s === "on" ? s : "blocked"));
+        if (!d.sound) {
+          updateSound("none");
+          return;
         }
-        else setSound(s => (s === "pending" || s === "none" ? "off" : s));
+        if (soundRef.current === "pending") state = "off";
       } else if (d.type === "motion:orient") {
         if (d.orient) setOrient(d.orient);
         if (d.supported) setOrients(d.supported);
-      } else if (d.type === "motion:sound" && d.state) {
-        // 偏好为开启时，Demo 回报的 off 只是尚未接管，再请求一次；blocked 保持“已开启、待激活”。
-        const state = d.state;
-        if (state === "off" && soundPref() && soundRequests.current++ < 3) post({ type: "motion:sound", on: true });
-        else setSound(s => (s === "none" ? s : state));
       }
+      if (!state || soundRef.current === "none") return;
+      if (state === "off" && soundRef.current === "pending" && soundPref()) {
+        if (!initialSoundRequested.current) {
+          initialSoundRequested.current = true;
+          applySound(true);
+        }
+        return;
+      }
+      if (d.type === "motion:sound" && (state === "off" || state === "on") && soundPref() !== (state === "on")) {
+        localStorage.setItem(SOUND_KEY, state);
+      }
+      updateSound(state);
     },
   });
   const ready = load.phase === "ready";
@@ -321,16 +355,50 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
     const rt = normBeats(runtimeBeats, duration);
     return rt.length ? rt : normBeats(fallbackBeats, duration);
   }, [entryBeats, runtimeBeats, fallbackBeats, duration]);
-  const current = beats.findLastIndex(b => b.t <= time + 0.02);
+  const updateTime = useEffectEvent((time: number, refresh = false) => {
+    if (!refresh && time === timeRef.current) return;
+    timeRef.current = time;
+    const t = Math.min(time, duration);
+    const percent = `${duration ? t / duration * 100 : 0}%`;
+    if (played.current) played.current.style.width = percent;
+    if (head.current) head.current.style.left = percent;
+
+    const current = beats.findLastIndex(b => b.t <= t + 0.02);
+    const beat = beats[current];
+    if (refresh || current !== currentBeatRef.current) {
+      beatTicks.current[currentBeatRef.current]?.removeAttribute("data-current");
+      beatTicks.current[current]?.setAttribute("data-current", "");
+      currentBeatRef.current = current;
+      if (beatText.current) {
+        beatText.current.textContent = beat?.label ?? "\u00A0";
+        beatText.current.toggleAttribute("data-empty", !beat);
+      }
+    }
+
+    const tenth = Math.round(t * 10) / 10;
+    if (track.current && (refresh || tenth !== lastTenthRef.current)) {
+      lastTenthRef.current = tenth;
+      track.current.setAttribute("aria-valuenow", String(tenth));
+      track.current.setAttribute("aria-valuetext", `${fmtTimeline(tenth)}${beat ? `，${beat.label}` : ""}`);
+    }
+    const second = Math.floor(t);
+    if (timeText.current && (refresh || second !== lastSecondRef.current)) {
+      lastSecondRef.current = second;
+      const text = `${fmt(t)} / ${fmt(duration)}`;
+      if (timeText.current.textContent !== text) timeText.current.textContent = text;
+    }
+  });
+  useLayoutEffect(() => { updateTime(timeRef.current, true); }, [src, reload, duration, beats]);
 
   const seek = useCallback((t: number) => { const m = api.current; if (m && duration) void m.seek(Math.max(0, Math.min(duration, t))); }, [duration]);
   const toggle = useCallback(() => api.current?.toggle(), []);
   const jumpBeat = useCallback((dir: 1 | -1) => {
     if (!beats.length) return;
+    const time = timeRef.current;
     const i = dir > 0 ? beats.findIndex(b => b.t > time + 0.05) : beats.findLastIndex(b => b.t < time - 0.3);
     const target = beats[i] ?? (dir > 0 ? undefined : beats[0]);
     if (target) seek(target.t);
-  }, [beats, time, seek]);
+  }, [beats, seek]);
   const setOrientTo = useCallback((o: Orient) => {
     post({ type: "motion:orient", orient: o });
     setOrient(o);
@@ -341,8 +409,8 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
     const on = sound === "off" || sound === "blocked";
     localStorage.setItem(SOUND_KEY, on ? "on" : "off");
     applySound(on);
-    if (!on) setSound("off");
-  }, [sound, applySound]);
+    if (!on) updateSound("off");
+  }, [sound, applySound, updateSound]);
 
   // 浏览器自动播放限制下处于“待激活”：用户在工作台里任意一次点按或按键后再请求出声；在 Demo 画面里点按由 Demo 自己恢复。
   useEffect(() => {
@@ -368,11 +436,12 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
     return () => { document.removeEventListener("fullscreenchange", onFs); window.removeEventListener("atlas:seek", onSeek); };
   }, [seek]);
 
-  // 键盘快捷键：输入框内不响应。
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
       const t = ev.target as HTMLElement;
       if (ev.metaKey || ev.ctrlKey || ev.altKey || t.closest("input, textarea, select, [contenteditable]")) return;
+      if (document.querySelector('[role="dialog"][data-state="open"], [aria-modal="true"]')) return;
+      const time = timeRef.current;
       const step = ev.shiftKey ? 5 : 1;
       const map: Record<string, () => void> = {
         " ": toggle, k: toggle, K: toggle,
@@ -391,10 +460,16 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [toggle, seek, time, duration, jumpBeat, toggleFull, toggleSound, orients, orient, setOrientTo]);
+  }, [toggle, seek, duration, jumpBeat, toggleFull, toggleSound, orients, orient, setOrientTo]);
 
   const multi = orients.length > 1;
   const portrait = orient === "portrait";
+  const soundOn = sound === "on" || sound === "paused";
+  const at = (ev: RPointerEvent) => {
+    const r = ev.currentTarget.getBoundingClientRect();
+    return Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * duration;
+  };
+  const path = energy?.length ? energy.map(([x, y], i) => `${i ? "L" : "M"}${(x * 1000).toFixed(1)},${(40 - y * 36).toFixed(1)}`).join(" ") : null;
 
   return (
     <div className="player" ref={box} data-full={full || undefined}>
@@ -402,7 +477,41 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
         <iframe key={src + reload} ref={frame} title={title} allow="autoplay; fullscreen" inert={!ready} />
         <StageLoadOverlay state={load} src={demo} onRetry={() => setReload(n => n + 1)} />
       </div>
-      <Timeline duration={duration} time={time} beats={beats} current={current} energy={energy} onSeek={seek} />
+      <div
+        ref={track}
+        className="timeline"
+        role="slider"
+        tabIndex={0}
+        aria-label="时间轴"
+        aria-valuemin={0}
+        aria-valuemax={Math.round(duration * 10) / 10}
+        aria-valuenow={0}
+        aria-valuetext={fmtTimeline(0)}
+        onPointerDown={ev => { if (!duration) return; dragging.current = true; ev.currentTarget.setPointerCapture(ev.pointerId); seek(at(ev)); }}
+        onPointerMove={ev => { if (dragging.current) seek(at(ev)); }}
+        onPointerUp={() => { dragging.current = false; }}
+      >
+        <svg viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true">
+          {path ? <>
+            <path d={`${path} L1000,40 L0,40 Z`} className="energy-fill" />
+            <path d={path} className="energy-line" vectorEffect="non-scaling-stroke" />
+          </> : null}
+        </svg>
+        <div ref={played} className="timeline-played" />
+        {duration ? beats.map((b, i) => (
+          <button
+            key={i}
+            ref={node => { beatTicks.current[i] = node; }}
+            className="beat-tick"
+            style={{ left: `${(b.t / duration) * 100}%` }}
+            title={`${fmtTimeline(b.t)} ${b.label}${b.note ? `：${b.note}` : ""}`}
+            aria-label={`跳到节拍 ${b.label}`}
+            tabIndex={-1}
+            onPointerDown={ev => { ev.stopPropagation(); seek(b.t); }}
+          />
+        )) : null}
+        <div ref={head} className="timeline-head" />
+      </div>
       <div className="player-bar">
         <div className="player-bar-left">
           <Button variant="secondary" size="sm" className="arc-button player-play" onClick={toggle} disabled={!ready} aria-label={playing ? "暂停（空格）" : "播放（空格）"} title={playing ? "暂停" : "播放"}>{playing ? <Pause /> : <Play />}</Button>
@@ -410,8 +519,8 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
           <Button variant="secondary" size="sm" className="arc-button" onClick={() => jumpBeat(1)} disabled={!beats.length || !ready} aria-label="下一个节拍（]）" title="下一个节拍"><SkipForward /></Button>
         </div>
         <div className="player-meta" data-has-beats={beats.length > 0 || undefined}>
-          <span className="player-time mono">{fmt(Math.min(time, duration))} / {fmt(duration)}</span>
-          {beats.length > 0 ? <span className="player-beat" data-empty={!(current >= 0 && beats[current]) || undefined}>{current >= 0 && beats[current] ? beats[current]!.label : "\u00A0"}</span> : null}
+          <span ref={timeText} className="player-time mono" />
+          {beats.length > 0 ? <span ref={beatText} className="player-beat" /> : null}
         </div>
         <div className="player-bar-right">
           {multi ? (
@@ -420,8 +529,8 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
               <Button variant={portrait ? "primary" : "secondary"} size="sm" className="arc-button" aria-pressed={portrait} aria-label="竖屏" title="竖屏（O）" onClick={() => setOrientTo("portrait")}><RectangleVertical /></Button>
             </div>
           ) : null}
-          <Button variant={sound === "on" ? "primary" : "secondary"} size="sm" className="arc-button" onClick={toggleSound} disabled={sound === "none" || sound === "pending"} aria-pressed={sound === "on"} aria-label={sound === "none" ? "此 Demo 无声音" : sound === "off" || sound === "blocked" ? "打开声音（M）" : "关闭声音（M）"} data-sound-toggle="" data-pending={sound === "blocked" || undefined} title={sound === "blocked" ? "浏览器已拦截自动播放，点按打开声音" : sound === "none" ? "无声音" : "声音"}>
-            {sound === "on" ? <Volume2 /> : <VolumeX />}
+          <Button variant={soundOn ? "primary" : "secondary"} size="sm" className="arc-button" onClick={toggleSound} disabled={sound === "none" || sound === "pending"} aria-pressed={soundOn} aria-label={sound === "none" ? "此 Demo 无声音" : sound === "off" || sound === "blocked" ? "打开声音（M）" : "关闭声音（M）"} data-sound-toggle="" data-pending={sound === "blocked" || undefined} title={sound === "blocked" ? "浏览器已拦截自动播放，点按打开声音" : sound === "none" ? "无声音" : "声音"}>
+            {soundOn ? <Volume2 /> : <VolumeX />}
           </Button>
           <Button variant="secondary" size="sm" className="arc-button" onClick={toggleFull} aria-label={full ? "退出全屏（F）" : "全屏（F）"} title="全屏">{full ? <Minimize /> : <Maximize />}</Button>
           <Button variant={help ? "primary" : "secondary"} size="sm" className="arc-button player-shortcuts-btn" aria-pressed={help} onClick={() => setHelp(!help)} aria-label="键盘快捷键" title="键盘快捷键（?）"><Keyboard /></Button>
@@ -439,54 +548,6 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
           <div><dt>F</dt><dd>全屏</dd></div>
         </dl>
       ) : null}
-    </div>
-  );
-}
-
-function Timeline({ duration, time, beats, current, energy, onSeek }: { duration: number; time: number; beats: Beat[]; current: number; energy?: [number, number][]; onSeek: (t: number) => void }) {
-  const track = useRef<HTMLDivElement>(null);
-  const dragging = useRef(false);
-  const frac = duration ? Math.min(1, time / duration) : 0;
-  const at = (ev: RPointerEvent) => {
-    const r = track.current!.getBoundingClientRect();
-    return Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * duration;
-  };
-  const path = energy?.length ? energy.map(([x, y], i) => `${i ? "L" : "M"}${(x * 1000).toFixed(1)},${(40 - y * 36).toFixed(1)}`).join(" ") : null;
-  return (
-    <div
-      ref={track}
-      className="timeline"
-      role="slider"
-      tabIndex={0}
-      aria-label="时间轴"
-      aria-valuemin={0}
-      aria-valuemax={Math.round(duration * 10) / 10}
-      aria-valuenow={Math.round(time * 10) / 10}
-      aria-valuetext={`${fmtTimeline(time)}${beats[current] ? `，${beats[current]!.label}` : ""}`}
-      onPointerDown={ev => { if (!duration) return; dragging.current = true; ev.currentTarget.setPointerCapture(ev.pointerId); onSeek(at(ev)); }}
-      onPointerMove={ev => { if (dragging.current) onSeek(at(ev)); }}
-      onPointerUp={() => { dragging.current = false; }}
-    >
-      <svg viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true">
-        {path ? <>
-          <path d={`${path} L1000,40 L0,40 Z`} className="energy-fill" />
-          <path d={path} className="energy-line" vectorEffect="non-scaling-stroke" />
-        </> : null}
-      </svg>
-      <div className="timeline-played" style={{ width: `${frac * 100}%` }} />
-      {duration ? beats.map((b, i) => (
-        <button
-          key={i}
-          className="beat-tick"
-          data-current={i === current || undefined}
-          style={{ left: `${(b.t / duration) * 100}%` }}
-          title={`${fmtTimeline(b.t)} ${b.label}${b.note ? `：${b.note}` : ""}`}
-          aria-label={`跳到节拍 ${b.label}`}
-          tabIndex={-1}
-          onPointerDown={ev => { ev.stopPropagation(); onSeek(b.t); }}
-        />
-      )) : null}
-      <div className="timeline-head" style={{ left: `${frac * 100}%` }} />
     </div>
   );
 }

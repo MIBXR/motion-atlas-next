@@ -14,7 +14,37 @@
   const inFrame = hasDOM && global.parent && global.parent !== global;
   const sharedStore = (() => {
     if (inFrame) { try { if (global.parent.MotionKit) return global.parent.MotionKit.load._store; } catch {} }
-    return new Map();
+    const budget = 128 * 1024 * 1024;
+    return new class extends Map {
+      #bytes = 0;
+      get(key) {
+        const entry = super.get(key);
+        if (entry) {
+          super.delete(key);
+          super.set(key, entry);
+        }
+        return entry;
+      }
+      set(key, entry) {
+        this.delete(key);
+        const bytes = entry.body.size;
+        if (bytes > budget) return this;
+        super.set(key, entry);
+        this.#bytes += bytes;
+        while (this.#bytes > budget) this.delete(this.keys().next().value);
+        return this;
+      }
+      delete(key) {
+        const entry = super.get(key);
+        if (!entry) return false;
+        this.#bytes -= entry.body.size;
+        return super.delete(key);
+      }
+      clear() {
+        super.clear();
+        this.#bytes = 0;
+      }
+    }();
   })();
   const atlasRoot = hasDOM && document.currentScript?.src.match(/^(.*\/)demos\/(?:cases|patterns|materials)\/[^/]+\/motion-kit\.js(?:\?.*)?$/)?.[1];
   const assetCacheReady = sharedStoreOnly ? null : Promise.race([global.AtlasAssetCache?.ready || (atlasRoot ? new Promise(resolve => {
@@ -205,27 +235,41 @@
    * on(fn)：每次渲染回调 fn(t, playing)；on('play'|'pause'|'seek'|'rate'|'loop'|'end', fn)：状态事件
    *   （seek 回调参数为 (to, from)，声音调度器据此决定是否打断已排程的声音）。
    */
-  function timeline({ duration, render, loop = false, markers = [], fps = 60 }) {
-    let t = 0, playing = false, last = 0, raf = 0, rate = 1;
+  function timeline({ duration, render, loop = false, markers = [], fps = 60, clock }) {
+    let t = 0, playing = false, anchorT = 0, anchorNow = 0, raf = 0, rate = 1;
     const listeners = new Set();
     const bus = emitter();
-    const draw = () => {
-      const r = render(t);
+    const anchor = (now = performance.now()) => {
+      anchorT = t;
+      anchorNow = now;
+    };
+    const sample = (now) => {
+      const clockTime = clock?.();
+      if (Number.isFinite(clockTime)) {
+        t = clamp(clockTime, 0, api.duration);
+        anchor(now);
+      } else {
+        t = anchorT + (now - anchorNow) / 1000 * rate;
+      }
+    };
+    const draw = (reason) => {
+      const r = reason ? render(t, reason) : render(t);
       listeners.forEach((fn) => fn(t, playing));
       return r;
     };
     const frame = (now) => {
       if (!playing) return;
-      const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
-      last = now;
-      t += dt * rate;
+      sample(now);
       let looped = false, ended = false;
       if (t >= api.duration) {
-        if (loop) { t %= api.duration; looped = true; }
+        if (loop && api.duration > 0) { t %= api.duration; anchor(now); looped = true; }
         else { t = api.duration; playing = false; ended = true; }
       }
-      try { draw(); } catch (err) { console.error(err); }
       if (looped) bus.emit('loop', t);
+      try {
+        const result = draw(looped ? 'loop' : ended ? 'end' : undefined);
+        if (result?.then) Promise.resolve(result).catch(console.error);
+      } catch (err) { console.error(err); }
       if (ended) bus.emit('end', t);
       if (playing) raf = requestAnimationFrame(frame);
     };
@@ -236,8 +280,12 @@
       get rate() { return rate; },
       get loop() { return loop; },
       set loop(v) { loop = !!v; },
+      setClock(fn) { clock = fn; anchor(); },
       setRate(r) {
         if (r === rate) return;
+        const now = performance.now();
+        if (playing) { sample(now); t = clamp(t, 0, api.duration); }
+        anchor(now);
         rate = r;
         bus.emit('rate', r);
       },
@@ -245,13 +293,14 @@
         if (playing) return;
         if (t >= api.duration) t = 0;
         playing = true;
-        last = performance.now();
+        anchor();
         raf = requestAnimationFrame(frame);
         bus.emit('play', t);
         listeners.forEach((fn) => fn(t, playing));
       },
       pause() {
         const was = playing;
+        if (was) { sample(performance.now()); t = clamp(t, 0, api.duration); }
         playing = false;
         cancelAnimationFrame(raf);
         if (was) bus.emit('pause', t);
@@ -262,9 +311,12 @@
         const from = t;
         const v = Number(time);
         t = clamp(Number.isFinite(v) ? v : 0, 0, api.duration);
-        bus.emit('seek', t, from);
-        return Promise.resolve(draw()).then(() => t);
+        anchor();
+        const target = t;
+        bus.emit('seek', target, from);
+        return Promise.resolve(draw('seek')).then(() => target);
       },
+      redraw() { return Promise.resolve(draw('redraw')); },
       on(a, b) {
         if (typeof a === 'function') { listeners.add(a); return () => listeners.delete(a); }
         return bus.on(a, b);
@@ -423,7 +475,9 @@
       post({ type: 'motion:orient', orient: o });
       global.dispatchEvent(new CustomEvent('motion:orient', { detail: { orient: o } }));
       const tl = KIT.timeline;
-      return tl ? tl.seek(tl.time).then(() => true) : Promise.resolve(true);
+      if (!tl) return Promise.resolve(true);
+      if (KIT.readyState && tl.redraw) return tl.redraw().then(() => true);
+      return tl.seek(tl.time).then(() => true);
     }
 
     apply();
@@ -469,7 +523,7 @@
   /* =====================================================================
    * 预加载
    * ===================================================================== */
-  function loadingState() {
+  function loadingState(includeResources = true) {
     const resources = new Map(KIT.resources);
     for (const state of KIT.sources.values()) for (const item of state.resources || []) {
       const previous = resources.get(item.url);
@@ -504,25 +558,40 @@
     KIT.progress = KIT.readyState ? 1 : Math.max(KIT.progress, progress);
     return { progress: KIT.progress, loadedBytes, totalBytes, unknownTotal, bytesPerSecond: speed,
       filesDone, filesTotal: list.length, phase,
-      error: KIT.error?.message || null, resources: list.map(({ url, loaded, total, known, downloaded }) => ({ url, loaded, total, known, downloaded })) };
+      error: KIT.error?.message || null,
+      ...(includeResources ? { resources: list.map(({ url, loaded, total, known, downloaded }) => ({ url, loaded, total, known, downloaded })) } : {}) };
   }
   const samples = [];
-  function loadProgress() { return loadingState().progress; }
+  function loadProgress() { return loadingState(false).progress; }
   const phaseText = { download: '下载中', decode: '解码中', frame: '准备首帧', error: '加载失败', ready: '就绪' };
   function loadingText(s) {
     const mb = n => (n / 1e6).toFixed(1);
     return `已下载 ${mb(s.loadedBytes)}${s.unknownTotal ? ' MB' : ''} / ${s.unknownTotal ? '未知总量' : mb(s.totalBytes) + ' MB'} · ${mb(s.bytesPerSecond)} MB/s · 文件 ${s.filesDone} / ${s.filesTotal} · ${phaseText[s.phase]}`;
   }
   let overlay = null, loadingStarted = false;
+  let loadingTimer = null, lastLoadingReport = -Infinity, lastLoadingStatus = null;
   function reportLoading() {
-    const detail = loadingState(), progress = detail.progress;
+    const now = performance.now();
+    const status = KIT.error ? 'error' : KIT.readyState ? 'ready' : null;
+    const wait = 80 - (now - lastLoadingReport);
+    if (status === lastLoadingStatus && wait > 0) {
+      loadingTimer ??= setTimeout(() => {
+        loadingTimer = null;
+        reportLoading();
+      }, wait);
+      return;
+    }
+    clearTimeout(loadingTimer);
+    loadingTimer = null;
+    lastLoadingReport = now;
+    lastLoadingStatus = status;
+    const p = params(), detail = loadingState(p.render), progress = detail.progress;
     if (hasDOM) {
       document.documentElement.dataset.motionLoading = progress >= 1 ? 'done' : progress.toFixed(3);
       global.dispatchEvent(new CustomEvent('motion:loading', { detail }));
     }
     post({ type: 'motion:loading', ...detail });
     // 独立打开时显示一条细进度条；嵌入与渲染模式交给宿主或不显示
-    const p = params();
     if (!loadingStarted || !hasDOM || p.embed || p.render) return;
     if (progress < 1 && !overlay && document.body) {
       overlay = document.createElement('div');
@@ -587,13 +656,17 @@
   async function countedFetch(url, options = {}) {
     const [r] = register([url]);
     if (!r.promise) r.promise = (async () => {
+      r.loaded = 0;
       const controller = new AbortController();
       let timer;
       const reset = () => { clearTimeout(timer); timer = setTimeout(() => controller.abort(new Error('下载超时 ' + r.src)), 90000); };
       try {
         await assetCacheReady;
         reset();
-        const response = await fetchResource(r.src, { ...options, signal: options.signal ? AbortSignal.any([options.signal, controller.signal]) : controller.signal });
+        const response = await fetchResource(r.src, {
+          ...options, cache: r.reload ? 'reload' : options.cache,
+          signal: options.signal ? AbortSignal.any([options.signal, controller.signal]) : controller.signal,
+        });
         if (!response.ok) throw new Error(`${response.status} ${r.src}`);
         reset();
         if (!r.known && !response.headers.get('Content-Encoding')) {
@@ -612,12 +685,12 @@
         r.body = new Blob(chunks, { type: response.headers.get('Content-Type') || '' });
         r.headers = response.headers;
         r.downloaded = true;
+        delete r.reload;
         sharedStore.set(r.url, { src: r.src, total: r.total, body: r.body, headers: r.headers });
         reportLoading();
       } finally { clearTimeout(timer); }
     })().catch(error => {
       delete r.promise;
-      failLoading(error);
       throw error;
     });
     await r.promise;
@@ -642,6 +715,16 @@
       });
     })().catch(error => {
       delete r.image;
+      if (r.body) {
+        sharedStore.delete(r.url);
+        delete r.promise;
+        delete r.body;
+        if (r.blobURL) URL.revokeObjectURL(r.blobURL);
+        delete r.blobURL;
+        r.loaded = 0;
+        r.downloaded = false;
+        r.reload = true;
+      }
       throw error;
     });
     return r.image;
@@ -813,7 +896,8 @@
     let n;
     do {
       n = KIT.preloads.length + KIT.resources.size;
-      await Promise.race([Promise.all([...KIT.preloads.map(item => item.promise), ...[...KIT.resources.values()].map(r => r.promise)]), loadingFailed]);
+      const downloads = Promise.allSettled([...KIT.resources.values()].map(r => r.promise));
+      await Promise.race([Promise.all([...KIT.preloads.map(item => item.promise), downloads]), loadingFailed]);
     } while (KIT.preloads.length + KIT.resources.size !== n);
   }
 
@@ -1893,7 +1977,8 @@
     function unlockOnGesture() {
       if (unlockBound || !hasDOM) return;
       unlockBound = true;
-      const go = () => {
+      const go = (event) => {
+        if (event.target?.closest?.('[data-mk-sound-btn]')) return;
         if (enabled && ctx && ctx.state !== 'running') ctx.resume().then(changed, () => {});
         if (!enabled || (ctx && ctx.state === 'running')) {
           ['pointerdown', 'keydown', 'touchend'].forEach((t) => global.removeEventListener(t, go, true));
@@ -2299,21 +2384,21 @@
   function playerSound(tl, synchronize) {
     let enabled = false, state = 'off', revision = 0;
     const bus = emitter();
-    const report = (next = state) => {
+    const report = (next, force = false) => {
+      if (!force && state === next) return;
       state = next;
       bus.emit('change', enabled, state);
       post({ type: 'motion:sound', on: enabled, state });
     };
-    const sync = async () => {
+    const sync = (event, time = tl.time) => {
       const current = ++revision;
-      const valid = () => current === revision;
-      await synchronize(enabled, valid, next => { if (valid()) report(next); });
+      if (enabled && !tl.playing) report('paused');
+      return synchronize(enabled, event, time, next => { if (current === revision) report(next); });
     };
     const set = on => {
       enabled = !!on && !params().render;
-      if (!enabled) report('off');
-      else if (state === 'off') report('blocked');
-      return sync();
+      if (!enabled) report('off', true);
+      return sync('sound');
     };
     const api = {
       get enabled() { return enabled; },
@@ -2323,23 +2408,99 @@
       toggle: () => set(!enabled),
       on: bus.on,
       sync,
+      report,
     };
     Object.defineProperties(tl, {
       __sound: { value: api },
       soundEnabled: { get: () => enabled },
       soundState: { get: () => state },
     });
-    for (const event of ['play', 'pause', 'seek', 'rate', 'end']) tl.on(event, () => { void sync(); });
+    for (const event of ['play', 'pause', 'seek', 'loop', 'end']) tl.on(event, time => { void sync(event, time); });
     for (const event of ['pointerdown', 'keydown', 'touchend']) {
-      global.addEventListener(event, () => { if (enabled && state === 'blocked') void set(true); }, true);
+      global.addEventListener(event, e => {
+        if (enabled && state === 'blocked' && !e.target?.closest?.('[data-mk-sound-btn]')) void set(true);
+      }, true);
     }
-    report();
+    report('off', true);
     return api;
+  }
+
+  function mediaTime(media) {
+    return !media.paused && !media.ended && !media.seeking && media.readyState >= 2 ? media.currentTime : null;
+  }
+
+  async function synchronizeMedia(media, time, audible, reposition, report) {
+    if (reposition) media.currentTime = time;
+    media.muted = !audible;
+    if (!audible || time >= media.duration) {
+      media.pause();
+      if (audible) report('on');
+      return;
+    }
+    try {
+      await media.play();
+      report('on');
+    } catch (error) {
+      if (error.name === 'NotAllowedError') report('blocked');
+      else if (error.name !== 'AbortError') throw error;
+    }
+  }
+
+  function pauseWhenHidden(tl) {
+    let resumeOnVisible = false;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (tl.playing) { resumeOnVisible = true; tl.pause(); }
+      } else if (resumeOnVisible) {
+        resumeOnVisible = false;
+        tl.play();
+      }
+    });
+  }
+
+  function frameRenderer(renderAt, fps, offline, exactSeek = false) {
+    let renderedFrame = -1, pendingFrame = null, rendering = null;
+    const enqueue = (frame, reason) => {
+      const paint = async () => {
+        try {
+          await renderAt(frame.time, reason);
+          renderedFrame = frame.index;
+          while (rendering === job && pendingFrame) {
+            const next = pendingFrame;
+            pendingFrame = null;
+            if (next.index === renderedFrame) continue;
+            await renderAt(next.time);
+            renderedFrame = next.index;
+          }
+        } finally {
+          if (rendering === job) rendering = null;
+        }
+      };
+      const job = Promise.resolve(rendering).then(paint, paint);
+      rendering = job;
+      return job;
+    };
+    return (time, reason) => {
+      const index = Math.max(0, Math.round(time * fps));
+      if (offline || (reason && (reason !== 'seek' || exactSeek))) {
+        pendingFrame = null;
+        return enqueue({ index, time }, reason);
+      }
+      if (rendering) {
+        pendingFrame = { index, time };
+        if (reason === 'seek') return rendering;
+      } else if (index !== renderedFrame) {
+        pendingFrame = null;
+        return enqueue({ index, time });
+      }
+    };
   }
 
   function mountFilm(config) {
     loadingStarted = true;
     const film = config.film;
+    const { render: offline } = params();
+    const fps = film.fps || 60;
     stage({
       root: config.root,
       orients: config.orients || ['landscape'],
@@ -2347,34 +2508,24 @@
       background: config.background,
     });
     const tl = timeline({
-      duration: film.duration, fps: film.fps,
+      duration: film.duration, fps,
       markers: [...(config.markers || [])].sort((a, b) => a.t - b.t),
-      render: t => film.renderAt(t),
+      render: frameRenderer(t => film.renderAt(t), fps, offline),
     });
-    const track = config.audio ? loadMediaTrack(config.audio) : null;
+    const noAudio = offline && new URLSearchParams(location.search).get('noaudio') === '1';
+    const track = config.audio && !noAudio ? loadMediaTrack(config.audio) : null;
     if (track) preload([track.ready]);
-    const snd = track ? playerSound(tl, async (enabled, valid, report) => {
+    const snd = track ? playerSound(tl, (enabled, event, time, report) => {
       const { media } = track;
-      media.muted = !enabled || !tl.playing;
-      if (media.muted) {
-        media.pause();
-        return;
-      }
-      media.currentTime = tl.time;
-      media.playbackRate = tl.rate;
-      try {
-        await media.play();
-        if (valid()) report('on');
-      } catch (error) {
-        if (!valid() || error.name === 'AbortError') return;
-        if (error.name !== 'NotAllowedError') throw error;
-        report('blocked');
-      }
+      const reposition = event === 'play' || event === 'seek' || event === 'loop' ||
+        (event === 'sound' && enabled && tl.playing && media.paused);
+      return synchronizeMedia(media, time, enabled && tl.playing, reposition, report);
     }) : null;
-    if (track) tl.on(t => {
-      const media = track.media;
-      if (snd.enabled && snd.state === 'on' && tl.playing && media.readyState >= 2 && !media.seeking && Math.abs(media.currentTime - t) > 0.08) media.currentTime = t;
-    });
+    if (track) {
+      tl.setClock(() => snd.enabled && snd.state === 'on' && tl.playing ? mediaTime(track.media) : null);
+      tl.on('rate', rate => { track.media.playbackRate = rate; });
+    }
+    pauseWhenHidden(tl);
     expose(tl, {
       title: config.title || document.title, sound: !!track,
       ...(config.bpm == null ? {} : { bpm: config.bpm }),
@@ -2391,6 +2542,8 @@
 
   function replay(config) {
     loadingStarted = true;
+    const { render: offline } = params();
+    const fps = config.fps || 30;
     document.title = config.title;
     const st = stage({ root: config.root, orients: config.orients || ['landscape'], sizes: config.sizes, background: config.background || '#000' });
     const cue = typeof config.overlay === 'string' ? document.querySelector(config.overlay) : config.overlay;
@@ -2402,25 +2555,40 @@
     });
     const records = new Map();
     for (const segment of segments) {
-      if (records.has(segment.source)) continue;
+      const url = new URL(segment.source, location.href);
+      url.searchParams.set('embed', '1');
+      url.searchParams.set('render', '1');
+      if (!segment.nativeAudio) url.searchParams.set('noaudio', '1');
+      if (records.has(url.href)) {
+        segment.record = records.get(url.href);
+        continue;
+      }
       const frame = document.createElement('iframe');
       frame.title = segment.label;
       frame.allow = 'autoplay';
       frame.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0';
+      frame.style.visibility = 'hidden';
       st.root.insertBefore(frame, cue || null);
       const loaded = new Promise(resolve => frame.addEventListener('load', resolve, { once: true }));
-      const url = new URL(segment.source, location.href);
-      url.searchParams.set('embed', '1');
-      url.searchParams.set('render', '1');
       KIT.sources.set(url.href, { phase: 'download', resources: [] });
       frame.src = url.href;
       const track = segment.nativeAudio ? null : loadMediaTrack({ src: segment.audio || `../../cases/${segment.caseId}/audio/film.m4a` });
-      records.set(segment.source, { frame, loaded, segment, track });
+      segment.record = { frame, loaded, track };
+      records.set(url.href, segment.record);
     }
     global.addEventListener('message', event => {
-      const record = [...records.values()].find(item => item.frame.contentWindow === event.source);
-      if (!record || event.data?.type !== 'motion:loading') return;
-      load.source(record.frame.src, event.data);
+      const data = event.data;
+      if (data?.type === 'motion:loading') {
+        const record = [...records.values()].find(item => item.frame.contentWindow === event.source);
+        if (record) load.source(record.frame.src, data);
+      } else if (data?.type === 'motion:sound' && activeSegment?.nativeAudio && seekTarget === null && snd.enabled && tl.playing) {
+        const child = activeSegment.record.window;
+        if (event.source !== child) return;
+        const engine = child.MotionKit.audio;
+        if (data.state !== engine.state || data.on !== engine.enabled) return;
+        if (data.state === 'off') void snd.disable();
+        else snd.report(data.state);
+      }
     });
     const prepared = Promise.all([...records.values()].map(async record => {
       await record.loaded;
@@ -2438,77 +2606,97 @@
     st.on('orient', orient => {
       orientReady = prepared.then(() => Promise.all([...records.values()].map(record => record.window.__motion.setOrient(orient))));
     });
+    const sourceTimeAt = (segment, time) => segment.from + clamp(time - segment.start, 0, segment.end - segment.start);
     const mapped = time => {
       const segment = segments.find(item => time < item.end - 0.000001) || segments[segments.length - 1];
-      return { segment, sourceTime: segment.from + Math.min(segment.to - segment.from, Math.max(0, time - segment.start)) };
+      return { segment, sourceTime: sourceTimeAt(segment, time) };
     };
-    let activeSource = null;
+    let activeSegment = null, seekTarget = null;
     const tl = timeline({
-      duration: offset, fps: config.fps || 30, markers: config.markers || [],
-      async render(time) {
+      duration: offset, fps, markers: config.markers || [],
+      render: frameRenderer(async (time, reason) => {
         await prepared;
         await orientReady;
         const { segment, sourceTime } = mapped(time);
-        const record = records.get(segment.source);
-        for (const [source, item] of records) item.frame.style.visibility = source === segment.source ? 'visible' : 'hidden';
-        if (activeSource !== segment.source) {
-          activeSource = segment.source;
-          void snd.sync();
+        const { record } = segment;
+        const entered = activeSegment !== segment;
+        const positioned = reason === 'seek' || reason === 'loop';
+        const previous = activeSegment?.record;
+        if (entered) {
+          activeSegment = segment;
+          if (previous && previous !== record) {
+            if (previous.track) {
+              previous.track.media.muted = true;
+              previous.track.media.pause();
+            } else {
+              previous.window.__motion.pause();
+              previous.window.MotionKit.audio.disable();
+            }
+          }
+        }
+        const original = record.window.__motion;
+        if (segment.nativeAudio && (entered || positioned)) {
+          if (original.playing) original.pause();
+          await original.seek(sourceTime);
+        }
+        if (positioned && seekTarget === time) seekTarget = null;
+        if ((entered || positioned) && seekTarget === null) void snd.sync('segment', time);
+        if (!segment.nativeAudio) await original.seek(sourceTime);
+        if (entered) {
+          if (previous && previous !== record) previous.frame.style.visibility = 'hidden';
+          record.frame.style.visibility = 'visible';
         }
         if (cue) {
           const current = segment.cues.filter(item => item.t <= sourceTime + 0.000001).at(-1);
           cue.hidden = false;
           cue.textContent = segment.label + ' · ' + (current ? current.label : '片段开始');
         }
-        const media = record.track?.media;
-        if (media && snd.enabled && tl.playing && !media.paused && !media.seeking && Math.abs(media.currentTime - sourceTime) > 0.08) media.currentTime = sourceTime;
-        return record.window.__motion.seek(sourceTime);
-      },
+      }, fps, offline, true),
     });
-    const snd = playerSound(tl, async (enabled, valid, report) => {
-      if (!enabled || !tl.playing) for (const record of records.values()) record.track?.media.pause();
-      await prepared;
-      if (!valid()) return;
-      const { segment, sourceTime } = mapped(tl.time);
-      const selected = records.get(segment.source);
-      for (const record of records.values()) {
-        if (record.segment.nativeAudio) {
-          if (record !== selected || !enabled || !tl.playing) {
-            record.window.__motion.pause();
-            record.window.MotionKit.audio.disable();
-          }
-        } else if (record !== selected || !enabled || !tl.playing) {
-          record.track.media.pause();
-          record.track.media.muted = true;
-        }
+    const snd = playerSound(tl, (enabled, event, time, report) => {
+      if (event === 'seek' || event === 'loop') seekTarget = time;
+      if (!activeSegment) return;
+      const { record, nativeAudio } = activeSegment;
+      if (event === 'play' && time === 0 && seekTarget === null &&
+          (activeSegment.start > 0 || (nativeAudio && record.window.__motion.time > activeSegment.from))) {
+        return tl.seek(time);
       }
-      if (segment.nativeAudio) {
-        const original = selected.window.__motion;
-        original.setRate(tl.rate);
-        await original.seek(sourceTime);
-        if (!valid()) return;
-        if (enabled && tl.playing) {
-          await selected.window.MotionKit.audio.enable({ replay: true });
-          original.play();
-          report(selected.window.MotionKit.audio.state);
+      const playing = tl.playing && seekTarget === null;
+      if (nativeAudio) {
+        const original = record.window.__motion;
+        const engine = record.window.MotionKit.audio;
+        if (event === 'segment') original.setRate(tl.rate);
+        if (!playing && original.playing) original.pause();
+        if (!enabled) engine.disable();
+        if (playing) {
+          if (enabled) {
+            if (engine.state !== 'on') engine.enable({ replay: true });
+            report(engine.state);
+          }
+          if (!original.playing && original.time < activeSegment.to) original.play();
         }
       } else {
-        const media = selected.track.media;
-        media.currentTime = sourceTime;
-        media.playbackRate = tl.rate;
-        media.muted = !enabled;
-        if (enabled && tl.playing) {
-          try {
-            await media.play();
-            if (valid()) report('on');
-          } catch (error) {
-            if (!valid() || error.name === 'AbortError') return;
-            if (error.name !== 'NotAllowedError') throw error;
-            report('blocked');
-          }
-        }
+        const media = record.track.media;
+        if (event === 'segment') media.playbackRate = tl.rate;
+        const reposition = event === 'segment' || (playing && (event === 'play' || (event === 'sound' && enabled && media.paused)));
+        return synchronizeMedia(media, sourceTimeAt(activeSegment, time), enabled && playing, reposition, report);
       }
     });
+    tl.setClock(() => {
+      if (!activeSegment || seekTarget !== null || !tl.playing || tl.time < activeSegment.start || tl.time >= activeSegment.end) return null;
+      const { record, nativeAudio, from, start, end } = activeSegment;
+      const original = record.window.__motion;
+      const time = nativeAudio ? (original.playing ? original.time : null) :
+        (snd.enabled && snd.state === 'on' ? mediaTime(record.track.media) : null);
+      return time === null ? null : clamp(start + time - from, start, end);
+    });
+    tl.on('rate', rate => {
+      if (!activeSegment) return;
+      const { record } = activeSegment;
+      if (record.track) record.track.media.playbackRate = rate;
+      else record.window.__motion.setRate(rate);
+    });
+    pauseWhenHidden(tl);
     expose(tl, { title: config.title, sound: true });
     controls(tl, { sound: snd, accent: config.accent, rates: config.rates });
     global.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', event => { if (event.matches) tl.pause(); });
@@ -2540,6 +2728,7 @@
   function controls(tl, { sound: snd = null, accent = '#ff5b2e', orient = true, rates = null, step = 'seconds' } = {}) {
     const p = params();
     if (snd) KIT.usesSound = true;
+    if (p.render) return null;
     const keys = (e) => {
       if (!KIT.readyState) return;
       const tg = e.target;
@@ -2562,7 +2751,7 @@
       } else if (e.key === 'Home') tl.seek(0);
     };
     global.addEventListener('keydown', keys);
-    if (p.embed || p.render) return null;
+    if (p.embed) return null;
 
     const bar = document.createElement('div');
     bar.className = 'mk-controls';
@@ -2575,7 +2764,7 @@
       <input type="range" min="0" max="${tl.duration}" step="0.01" value="0" aria-label="时间">
       <output>${fmt(0)}</output>
       <button type="button" data-act="orient" aria-label="切换为竖屏" hidden><span class="mk-i mk-i-land">${ICON.landscape}</span><span class="mk-i mk-i-port">${ICON.portrait}</span></button>
-      <button type="button" data-act="sound" aria-label="开启声音" aria-pressed="false" hidden><span class="mk-i mk-i-on">${ICON.soundOn}</span><span class="mk-i mk-i-off">${ICON.soundOff}</span></button>`;
+      <button type="button" data-act="sound" data-mk-sound-btn aria-label="开启声音" aria-pressed="false" hidden><span class="mk-i mk-i-on">${ICON.soundOn}</span><span class="mk-i mk-i-off">${ICON.soundOff}</span></button>`;
     const style = document.createElement('style');
     style.textContent = `
       .mk-controls{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:8px;
@@ -2591,8 +2780,8 @@
       .mk-controls svg{width:18px;height:18px;pointer-events:none}
       .mk-controls .mk-i-pause,.mk-controls[data-playing] .mk-i-play{display:none}
       .mk-controls[data-playing] .mk-i-pause{display:grid}
-      .mk-controls .mk-i-on,.mk-controls[data-sound="on"] .mk-i-off,.mk-controls[data-sound="blocked"] .mk-i-off{display:none}
-      .mk-controls[data-sound="on"] .mk-i-on,.mk-controls[data-sound="blocked"] .mk-i-on{display:grid}
+      .mk-controls .mk-i-on,.mk-controls[data-sound="on"] .mk-i-off{display:none}
+      .mk-controls[data-sound="on"] .mk-i-on{display:grid}
       .mk-controls[data-sound="blocked"] [data-act="sound"]{opacity:.55}
       .mk-controls[data-orient="landscape"] .mk-i-land,.mk-controls[data-orient="portrait"] .mk-i-port{display:none}
       .mk-controls input{flex:1 1 360px;width:auto;min-width:48px;max-width:360px;accent-color:${accent}}
@@ -2615,14 +2804,16 @@
     };
     KIT.events.on('loading', gate);
     gate();
-    let scrubbing = false, wasPlaying = false;
+    let scrubbing = false;
 
     const soundSource = snd && 'state' in snd ? snd : audio;
     const syncSound = () => {
-      const s = soundSource.state;
+      const { state, enabled } = soundSource;
+      const active = state === 'on' || (enabled && state === 'paused');
+      const s = active ? 'on' : state === 'blocked' ? 'blocked' : 'off';
       if (bar.dataset.sound === s) return;
       bar.dataset.sound = s;
-      sBtn.setAttribute('aria-pressed', String(soundSource.enabled));
+      sBtn.setAttribute('aria-pressed', String(active));
       sBtn.setAttribute('aria-label', s === 'off' ? '开启声音' : s === 'blocked' ? '声音已开启，等待页面内点击以启用' : '关闭声音');
     };
     const showSound = () => { if (sBtn.hidden) { sBtn.hidden = false; syncSound(); } };
@@ -2649,13 +2840,30 @@
       const act = b.dataset.act;
       if (act === 'toggle') tl.toggle();
       else if (act === 'restart') { tl.seek(0); tl.play(); }
-      else if (act === 'sound') { if (snd && snd !== audio && typeof snd.toggle === 'function') snd.toggle(); else audio.toggle(); syncSound(); }
+      else if (act === 'sound') {
+        if (soundSource.state === 'blocked' || !soundSource.enabled) soundSource.enable();
+        else soundSource.disable();
+        syncSound();
+      }
       else if (act === 'orient' && KIT.stage) KIT.stage.toggleOrient();
       else if (act === 'back' || act === 'next') { tl.pause(); tl.seek(tl.time + (act === 'next' ? 1 : -1) / tl.fps); }
     });
-    range.addEventListener('pointerdown', () => { scrubbing = true; wasPlaying = tl.playing; tl.pause(); });
+    range.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0 || scrubbing) return;
+      scrubbing = true;
+      const wasPlaying = tl.playing;
+      const finish = (released) => {
+        if (released.pointerId !== event.pointerId) return;
+        global.removeEventListener('pointerup', finish, true);
+        global.removeEventListener('pointercancel', finish, true);
+        scrubbing = false;
+        if (wasPlaying) tl.play();
+      };
+      global.addEventListener('pointerup', finish, true);
+      global.addEventListener('pointercancel', finish, true);
+      tl.pause();
+    });
     range.addEventListener('input', () => tl.seek(Number(range.value)));
-    range.addEventListener('change', () => { scrubbing = false; if (wasPlaying) tl.play(); });
     let lastPlaying = null, lastText = '';
     tl.on((t, playing) => {
       if (!KIT.readyState) return;
