@@ -45,6 +45,9 @@
 .display[data-hidden] { position: absolute; top: 0; left: 0; visibility: hidden; }
 .mirror { grid-area: 1 / 1; white-space: pre; }
 .input { position: absolute; z-index: 1; top: 0; left: 0; width: calc(100% + 1em); height: 100%; margin: 0; border: 0; padding: 0; background: transparent; color: transparent; caret-color: var(--foreground); font: inherit; font-variant-numeric: inherit; letter-spacing: inherit; line-height: inherit; text-align: left; outline: none; }
+@media (max-width: 1023px) {
+  .field[data-size="sm"] .input { width: calc(100% / 0.875 + 1em); font-size: 16px; transform-origin: left center; transform: scale(0.875); }
+}
 .input:focus-visible { outline: none; }
 .input::selection { background: color-mix(in oklab, var(--foreground) 16%, transparent); color: transparent; }
 .input:disabled { cursor: not-allowed; }

@@ -4,6 +4,7 @@ import { animate, AnimatePresence, motion, useReducedMotion } from "motion/react
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import {
   forwardRef,
+  useCallback,
   useEffect,
   useId,
   useImperativeHandle,
@@ -32,6 +33,7 @@ export interface ComboboxProps
   description?: string;
   placeholder?: string;
   emptyMessage?: string;
+  clearable?: boolean;
   className?: string;
 }
 
@@ -59,6 +61,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     description,
     placeholder = "搜索或选择…",
     emptyMessage = "没有匹配项",
+    clearable = true,
     id,
     className,
     disabled,
@@ -125,23 +128,39 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     }
   }, [activeIndex, filteredOptions, open]);
 
+  const closeMenu = useCallback(() => {
+    setOpen(false);
+    setQuery("");
+  }, []);
+
   useEffect(() => {
+    if (!open) return;
+    let blurTimer: number | undefined;
     const handlePointerDown = (event: PointerEvent) => {
       if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
-        setOpen(false);
-        setQuery("");
+        closeMenu();
       }
     };
+    const handleWindowBlur = () => {
+      window.clearTimeout(blurTimer);
+      blurTimer = window.setTimeout(() => {
+        if (document.activeElement?.tagName === "IFRAME") closeMenu();
+      }, 0);
+    };
     document.addEventListener("pointerdown", handlePointerDown);
-    return () => document.removeEventListener("pointerdown", handlePointerDown);
-  }, []);
+    window.addEventListener("blur", handleWindowBlur);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("blur", handleWindowBlur);
+      window.clearTimeout(blurTimer);
+    };
+  }, [closeMenu, open]);
 
   const choose = (option: ComboboxOption) => {
     if (option.disabled) return;
     setUncontrolledValue(option.value);
     onValueChange?.(option.value);
-    setQuery("");
-    setOpen(false);
+    closeMenu();
     inputRef.current?.focus();
   };
 
@@ -155,7 +174,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   };
 
   const openMenu = () => {
-    if (disabled) return;
+    if (disabled || open) return;
     setOpen(true);
     setQuery("");
     setActiveIndex(-1);
@@ -185,8 +204,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     }
     if (event.key === "Escape" && open) {
       event.preventDefault();
-      setOpen(false);
-      setQuery("");
+      closeMenu();
       return;
     }
   };
@@ -195,7 +213,9 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   const activeOption = activeIndex >= 0 ? filteredOptions[activeIndex] : undefined;
 
   return (
-    <div ref={rootRef} className={styles.field}>
+    <div ref={rootRef} className={styles.field} onBlur={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) closeMenu();
+    }}>
       <label htmlFor={controlId}>{label}</label>
       <div className={[styles.control, open ? styles.open : "", disabled ? styles.disabled : "", className ?? ""].filter(Boolean).join(" ")}>
         <Search className={styles.searchIcon} size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -229,7 +249,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
           />
         </span>
         <AnimatePresence initial={false}>
-          {selectedOption && !disabled && (
+          {clearable && selectedOption && !disabled && (
             <motion.button
               type="button"
               className={styles.clear}
