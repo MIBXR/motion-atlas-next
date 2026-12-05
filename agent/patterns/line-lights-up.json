@@ -6036,7 +6036,7 @@
     },
     {
       "path": "demos/cases/lemo-caption-news/index.html",
-      "bytes": 33576,
+      "bytes": 33915,
       "role": "source"
     },
     {
@@ -6173,6 +6173,11 @@
       "path": "demos/cases/lemo-caption-news/source/tools/prep.sh",
       "bytes": 3182,
       "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-caption-news/video/preview.mp4",
+      "bytes": 24056000,
+      "role": "asset"
     },
     {
       "path": "demos/patterns/line-lights-up/index.html",

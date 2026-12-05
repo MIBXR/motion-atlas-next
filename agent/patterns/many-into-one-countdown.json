@@ -20289,7 +20289,7 @@
     },
     {
       "path": "demos/cases/lemo-countdown/index.html",
-      "bytes": 140963,
+      "bytes": 141302,
       "role": "source"
     },
     {
@@ -20386,6 +20386,11 @@
       "path": "demos/cases/lemo-countdown/source/tools/subs.mjs",
       "bytes": 1165,
       "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-countdown/video/preview.mp4",
+      "bytes": 22404365,
+      "role": "asset"
     },
     {
       "path": "demos/patterns/many-into-one-countdown/index.html",

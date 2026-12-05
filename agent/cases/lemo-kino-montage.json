@@ -8673,7 +8673,7 @@
     },
     {
       "path": "demos/cases/lemo-kino-montage/index.html",
-      "bytes": 47750,
+      "bytes": 48089,
       "role": "source"
     },
     {
@@ -8775,6 +8775,11 @@
       "path": "demos/cases/lemo-kino-montage/source/tools/rhythm_report.py",
       "bytes": 4887,
       "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-kino-montage/video/preview.mp4",
+      "bytes": 46271663,
+      "role": "asset"
     },
     {
       "path": "entries/cases/lemo-kino-montage.json",

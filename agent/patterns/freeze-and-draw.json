@@ -2729,7 +2729,7 @@
     },
     {
       "path": "demos/cases/lemo-telestrator/index.html",
-      "bytes": 14790,
+      "bytes": 15129,
       "role": "source"
     },
     {
@@ -2836,6 +2836,11 @@
       "path": "demos/cases/lemo-telestrator/source/tools/prep.sh",
       "bytes": 2145,
       "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-telestrator/video/preview.mp4",
+      "bytes": 36674099,
+      "role": "asset"
     },
     {
       "path": "demos/patterns/freeze-and-draw/index.html",

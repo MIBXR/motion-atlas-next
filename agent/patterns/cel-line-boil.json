@@ -984,7 +984,7 @@
     },
     {
       "path": "demos/cases/pdoom-video/index.html",
-      "bytes": 3333,
+      "bytes": 3560,
       "role": "source"
     },
     {
@@ -1046,6 +1046,11 @@
       "path": "demos/cases/pdoom-video/vendor/p5@2.3.3/p5.min.js",
       "bytes": 990372,
       "role": "vendor"
+    },
+    {
+      "path": "demos/cases/pdoom-video/video/preview.mp4",
+      "bytes": 37462811,
+      "role": "asset"
     },
     {
       "path": "demos/patterns/cel-line-boil/index.html",
