@@ -8628,7 +8628,12 @@
     },
     {
       "path": "demos/cases/lemo-kino-montage/film/index.html",
-      "bytes": 49357,
+      "bytes": 49440,
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/lemo-kino-montage/film/manifest.js",
+      "bytes": 45505,
       "role": "source"
     },
     {
@@ -8673,12 +8678,12 @@
     },
     {
       "path": "demos/cases/lemo-kino-montage/index.html",
-      "bytes": 48089,
+      "bytes": 2684,
       "role": "source"
     },
     {
       "path": "demos/cases/lemo-kino-montage/motion-kit.js",
-      "bytes": 149342,
+      "bytes": 169984,
       "role": "source"
     },
     {

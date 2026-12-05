@@ -146,7 +146,12 @@
     },
     {
       "path": "demos/cases/pdoom-video/film/index.html",
-      "bytes": 1565,
+      "bytes": 1622,
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/pdoom-video/film/manifest.js",
+      "bytes": 744,
       "role": "source"
     },
     {
@@ -206,7 +211,7 @@
     },
     {
       "path": "demos/cases/pdoom-video/film/src/core.js",
-      "bytes": 15249,
+      "bytes": 15279,
       "role": "source"
     },
     {
@@ -251,12 +256,12 @@
     },
     {
       "path": "demos/cases/pdoom-video/index.html",
-      "bytes": 3560,
+      "bytes": 2751,
       "role": "source"
     },
     {
       "path": "demos/cases/pdoom-video/motion-kit.js",
-      "bytes": 149342,
+      "bytes": 169984,
       "role": "source"
     },
     {
@@ -321,12 +326,12 @@
     },
     {
       "path": "demos/patterns/brush-wipe-chapter-break/index.html",
-      "bytes": 1145,
+      "bytes": 1309,
       "role": "source"
     },
     {
       "path": "demos/patterns/brush-wipe-chapter-break/motion-kit.js",
-      "bytes": 149342,
+      "bytes": 169984,
       "role": "source"
     },
     {

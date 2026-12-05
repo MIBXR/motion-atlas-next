@@ -3432,7 +3432,12 @@
     },
     {
       "path": "demos/cases/lemo-visual-investigation/film/index.html",
-      "bytes": 47989,
+      "bytes": 48094,
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/lemo-visual-investigation/film/manifest.js",
+      "bytes": 17707,
       "role": "source"
     },
     {
@@ -3497,12 +3502,12 @@
     },
     {
       "path": "demos/cases/lemo-visual-investigation/index.html",
-      "bytes": 18862,
+      "bytes": 2508,
       "role": "source"
     },
     {
       "path": "demos/cases/lemo-visual-investigation/motion-kit.js",
-      "bytes": 149342,
+      "bytes": 169984,
       "role": "source"
     },
     {

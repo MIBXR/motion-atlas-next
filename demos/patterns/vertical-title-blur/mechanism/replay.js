@@ -19,6 +19,8 @@ const config = {
           "caseId": "mg-3d-render",
           "label": "三维软床 · 逐词去糊落字",
           "source": "../../cases/mg-3d-render/index.html",
+          "video": "../../cases/mg-3d-render/video/preview.mp4",
+          "videoFps": 24,
           "from": 7.8,
           "to": 9.7
         }

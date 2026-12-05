@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Counting Itself Down</title>
+<script src="../motion-kit.js" data-film-boot></script>
 <style>
   @font-face { font-family: 'BarlowC'; src: url('../fonts/BarlowCondensed-SemiBold.ttf'); font-weight: 600; }
   @font-face { font-family: 'BarlowC'; src: url('../fonts/BarlowCondensed-Medium.ttf'); font-weight: 500; }
@@ -677,6 +678,7 @@ window.TEXTS = t => {
   PHOTO = await img('../assets/cameras/photo.jpg'); DOC = await img('../assets/cameras/doc.jpg');
   await render(0);
   window.READY = true;
+  window.filmBoot.resolve();
 })();
 </script>
 </body>

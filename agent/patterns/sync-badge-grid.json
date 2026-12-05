@@ -20218,7 +20218,12 @@
     },
     {
       "path": "demos/cases/lemo-countdown/film/index.html",
-      "bytes": 47713,
+      "bytes": 47798,
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/lemo-countdown/film/manifest.js",
+      "bytes": 138466,
       "role": "source"
     },
     {
@@ -20288,12 +20293,12 @@
     },
     {
       "path": "demos/cases/lemo-countdown/index.html",
-      "bytes": 141302,
+      "bytes": 2942,
       "role": "source"
     },
     {
       "path": "demos/cases/lemo-countdown/motion-kit.js",
-      "bytes": 149342,
+      "bytes": 169984,
       "role": "source"
     },
     {
@@ -20393,12 +20398,12 @@
     },
     {
       "path": "demos/patterns/sync-badge-grid/index.html",
-      "bytes": 1024,
+      "bytes": 1194,
       "role": "source"
     },
     {
       "path": "demos/patterns/sync-badge-grid/motion-kit.js",
-      "bytes": 149342,
+      "bytes": 169984,
       "role": "source"
     },
     {

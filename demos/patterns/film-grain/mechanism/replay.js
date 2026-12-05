@@ -41,6 +41,8 @@ const config = {
           "caseId": "mg-3d-render",
           "label": "三维软床 · 逐帧颗粒暗角",
           "source": "../../cases/mg-3d-render/index.html",
+          "video": "../../cases/mg-3d-render/video/preview.mp4",
+          "videoFps": 24,
           "from": 0,
           "to": 10
         },

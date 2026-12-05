@@ -5975,12 +5975,17 @@
     },
     {
       "path": "demos/cases/lemo-caption-news/film/index.html",
-      "bytes": 877,
+      "bytes": 933,
       "role": "source"
     },
     {
       "path": "demos/cases/lemo-caption-news/film/main.js",
-      "bytes": 45549,
+      "bytes": 45580,
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/lemo-caption-news/film/manifest.js",
+      "bytes": 33427,
       "role": "source"
     },
     {
@@ -6030,12 +6035,12 @@
     },
     {
       "path": "demos/cases/lemo-caption-news/index.html",
-      "bytes": 33915,
+      "bytes": 2827,
       "role": "source"
     },
     {
       "path": "demos/cases/lemo-caption-news/motion-kit.js",
-      "bytes": 149342,
+      "bytes": 169984,
       "role": "source"
     },
     {

@@ -206,7 +206,7 @@
     },
     {
       "path": "demos/cases/mg-morph/motion-kit.js",
-      "bytes": 149342,
+      "bytes": 169984,
       "role": "source"
     },
     {
@@ -351,7 +351,7 @@
     },
     {
       "path": "demos/cases/mg-paperclip/motion-kit.js",
-      "bytes": 149342,
+      "bytes": 169984,
       "role": "source"
     },
     {
@@ -396,7 +396,7 @@
     },
     {
       "path": "demos/patterns/analytic-motion-blur/motion-kit.js",
-      "bytes": 149342,
+      "bytes": 169984,
       "role": "source"
     },
     {

@@ -10,6 +10,26 @@
 
   const VERSION = '2.0.0';
   const hasDOM = typeof document !== 'undefined';
+  if (hasDOM && document.currentScript?.hasAttribute('data-film-boot')) {
+    global.filmBoot = filmBoot();
+    return;
+  }
+  function filmBoot() {
+    let resolve, reject;
+    const listeners = new AbortController();
+    const promise = new Promise((yes, no) => { resolve = yes; reject = no; });
+    const notify = () => {
+      listeners.abort();
+      if (global.parent !== global && location.origin !== 'null') global.parent.postMessage({ type: 'motion:film-boot' }, location.origin);
+    };
+    promise.then(notify, notify);
+    global.__filmBoot = promise;
+    global.addEventListener('error', event => {
+      if (event.target === global || event.target?.tagName === 'SCRIPT') reject(event.error || new Error(event.message || event.target.src));
+    }, { capture: true, signal: listeners.signal });
+    global.addEventListener('unhandledrejection', event => reject(event.reason), { signal: listeners.signal });
+    return { resolve, reject };
+  }
   const sharedStoreOnly = hasDOM && document.currentScript?.hasAttribute('data-shared-store-only');
   const inFrame = hasDOM && global.parent && global.parent !== global;
   const sharedStore = (() => {
@@ -17,6 +37,8 @@
     const budget = 128 * 1024 * 1024;
     return new class extends Map {
       #bytes = 0;
+      generation = 0;
+      retries = new Map();
       get(key) {
         const entry = super.get(key);
         if (entry) {
@@ -43,6 +65,8 @@
       clear() {
         super.clear();
         this.#bytes = 0;
+        this.retries.clear();
+        this.generation++;
       }
     }();
   })();
@@ -216,7 +240,7 @@
       on(type, fn) {
         if (!map.has(type)) map.set(type, new Set());
         map.get(type).add(fn);
-        return () => map.get(type).delete(fn);
+        return () => Boolean(map.get(type)?.delete(fn));
       },
       emit(type, ...args) {
         const set = map.get(type);
@@ -225,6 +249,7 @@
           try { fn(...args); } catch (err) { console.error(err); }
         }
       },
+      clear() { map.clear(); },
     };
   }
 
@@ -268,8 +293,8 @@
       if (looped) bus.emit('loop', t);
       try {
         const result = draw(looped ? 'loop' : ended ? 'end' : undefined);
-        if (result?.then) Promise.resolve(result).catch(console.error);
-      } catch (err) { console.error(err); }
+        if (result?.then) Promise.resolve(result).catch(renderError);
+      } catch (err) { renderError(err); }
       if (ended) bus.emit('end', t);
       if (playing) raf = requestAnimationFrame(frame);
     };
@@ -306,6 +331,12 @@
         if (was) bus.emit('pause', t);
         draw();
       },
+      hold() {
+        playing = false;
+        cancelAnimationFrame(raf);
+        anchor();
+      },
+      dispose() { api.hold(); listeners.clear(); bus.clear(); },
       toggle() { playing ? api.pause() : api.play(); },
       seek(time) {
         const from = t;
@@ -314,7 +345,12 @@
         anchor();
         const target = t;
         bus.emit('seek', target, from);
-        return Promise.resolve(draw('seek')).then(() => target);
+        try {
+          return Promise.resolve(draw('seek')).then(result => {
+            if (result === false) throw new DOMException('', 'AbortError');
+            return target;
+          });
+        } catch (error) { return Promise.reject(error); }
       },
       redraw() { return Promise.resolve(draw('redraw')); },
       on(a, b) {
@@ -322,6 +358,7 @@
         return bus.on(a, b);
       },
     };
+    const renderError = error => KIT.timeline === api ? failLoading(error) : console.error(error);
     return api;
   }
 
@@ -345,13 +382,6 @@
 
   const prefersReducedMotion = () => global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function isPlaybackGesture(event) {
-    const target = event?.target;
-    return target?.closest?.('[data-act="toggle"], [data-act="restart"], .player-play') ||
-      (event?.type === 'keydown' && event.code === 'Space' &&
-        !target?.closest?.('button, input, textarea, select, [contenteditable]'));
-  }
-
   /* =====================================================================
    * 共享状态与宿主通信
    * 站点详情页用同源 iframe 嵌入 Demo：父页面 → Demo：motion:orient / motion:sound / motion:query（及可选的 play/pause/seek）；
@@ -373,12 +403,50 @@
     usesSound: false, // 用到了声音（sound() / audio.play / attach / controls 的声音开关），站点据此显示开关
     events: emitter(),
   };
-  function post(msg) {
-    if (!inFrame) return;
-    global.parent.postMessage(msg, '*');
+  const lifetime = new AbortController();
+  const cleanups = new Set();
+  const channel = new URLSearchParams(hasDOM ? location.search : '');
+  const session = Number(channel.get('session')), attempt = Number(channel.get('attempt'));
+  const hostOrigin = inFrame && location.origin !== 'null' ? location.origin : null;
+  let outgoing = 0, incoming = 0;
+  const modernHost = session > 0;
+  function trustedOrigin(event, origin) {
+    if (!origin || event.origin === 'null') return false;
+    try {
+      if ('Origin' in global) return global.Origin.from(event).isSameOrigin(global.Origin.from(origin));
+      return new URL(event.origin).origin === origin;
+    } catch { return false; }
   }
-  function postSound(on, state, user = false) {
-    post({ type: 'motion:sound', on, state, ...(user ? { user: true } : {}) });
+  function post({ type, ...payload }, replyTo) {
+    if (!hostOrigin || lifetime.signal.aborted) return;
+    const message = modernHost
+      ? { v: 1, session, attempt, seq: ++outgoing, ...(replyTo === undefined ? {} : { replyTo }), type, payload }
+      : { type, ...payload };
+    global.parent.postMessage(message, hostOrigin);
+  }
+  function listen(target, type, listener, options) {
+    target.addEventListener(type, listener, { ...options, signal: lifetime.signal });
+  }
+  function publishState(tl, user = false) {
+    if (!tl?.getState || lifetime.signal.aborted) return;
+    const state = tl.getState();
+    KIT.events.emit('playback', state);
+    if (modernHost) post({ type: 'motion:state', ...state }, incoming || undefined);
+    else post({ type: 'motion:sound', ...state, on: state.soundIntent === 'on', state: tl.__sound?.state || audio.state, ...(user ? { user: true } : {}) });
+  }
+  function disposeSession() {
+    if (lifetime.signal.aborted) return;
+    lifetime.abort();
+    clearTimeout(loadingTimer);
+    rejectLoading(lifetime.signal.reason);
+    audio._dispose();
+    for (const cleanup of cleanups) cleanup();
+    cleanups.clear();
+    for (const resource of KIT.resources.values()) if (resource.blobURL) URL.revokeObjectURL(resource.blobURL);
+    KIT.events.clear();
+    modules.clear();
+    KIT.resources.clear();
+    overlay?.remove();
   }
 
   /* =====================================================================
@@ -499,8 +567,11 @@
         if (a !== orient) setOrient(a, 'auto');
       }
     };
-    if (container && global.ResizeObserver) new ResizeObserver(onResize).observe(container);
-    else global.addEventListener('resize', onResize);
+    if (container && global.ResizeObserver) {
+      const observer = new ResizeObserver(onResize);
+      observer.observe(container);
+      cleanups.add(() => observer.disconnect());
+    } else listen(global, 'resize', onResize);
 
     const api = {
       root, sizes, orients: orients.slice(), container,
@@ -551,9 +622,9 @@
     const children = [...KIT.sources.values()];
     const pending = KIT.preloads.filter(item => !item.done);
     const stagesLeft = Math.max(0, KIT.expectedStages - KIT.startedStages);
-    const downloading = !loadingStarted || filesDone < list.length || stagesLeft ||
+    const downloading = !loadingStarted || list.some(r => !r.downloaded && (!r.phase || r.phase === 'download')) || stagesLeft ||
       pending.some(item => item.phase === 'download') || children.some(s => s.phase === 'download');
-    const decoding = KIT.decoding || pending.some(item => item.phase === 'decode') || children.some(s => s.phase === 'decode');
+    const decoding = KIT.decoding || list.some(r => r.phase === 'decode') || pending.some(item => item.phase === 'decode') || children.some(s => s.phase === 'decode');
     const phase = KIT.error ? 'error' : KIT.readyState ? 'ready' : downloading ? 'download' : decoding ? 'decode' : 'frame';
 
     const fileProgress = unknownTotal ? filesDone / list.length : totalBytes ? loadedBytes / totalBytes : filesDone ? 1 : 0;
@@ -566,7 +637,8 @@
     const limit = !KIT.timeline && !KIT.expectedStages ? .7 : phase === 'download' ? .88 : phase === 'decode' ? .94 : .97;
     const progress = workProgress * stageShare * limit;
     KIT.progress = KIT.readyState ? 1 : Math.max(KIT.progress, progress);
-    return { progress: KIT.progress, loadedBytes, totalBytes, unknownTotal, bytesPerSecond: speed,
+    const bufferedSeconds = list.reduce((n, r) => n + (r.bufferedSeconds || 0), 0) + children.reduce((n, state) => n + (state.bufferedSeconds || 0), 0);
+    return { progress: KIT.progress, loadedBytes, totalBytes, unknownTotal, bytesPerSecond: speed, bufferedSeconds,
       filesDone, filesTotal: list.length, phase,
       error: KIT.error?.message || null,
       ...(includeResources ? { resources: list.map(({ url, loaded, total, known, downloaded }) => ({ url, loaded, total, known, downloaded })) } : {}) };
@@ -581,6 +653,7 @@
   let overlay = null, loadingStarted = false;
   let loadingTimer = null, lastLoadingReport = -Infinity, lastLoadingStatus = null;
   function reportLoading() {
+    if (lifetime.signal.aborted) return;
     const now = performance.now();
     const status = KIT.error ? 'error' : KIT.readyState ? 'ready' : null;
     const wait = 80 - (now - lastLoadingReport);
@@ -603,7 +676,7 @@
     post({ type: 'motion:loading', ...detail });
     // 独立打开时显示一条细进度条；嵌入与渲染模式交给宿主或不显示
     if (!loadingStarted || !hasDOM || p.embed || p.render) return;
-    if (progress < 1 && !overlay && document.body) {
+    if ((progress < 1 || detail.error) && !overlay && document.body) {
       overlay = document.createElement('div');
       overlay.className = 'mk-loading';
       overlay.setAttribute('role', 'progressbar');
@@ -622,19 +695,29 @@
     }
     if (overlay) {
       overlay.querySelector('i').style.width = (progress * 100).toFixed(1) + '%';
-      overlay.querySelector('span').textContent = loadingText(detail);
-      overlay.querySelector('p').textContent = detail.error || '';
+      const interrupted = KIT.readyState && detail.error;
+      overlay.querySelector('span').textContent = detail.error ? interrupted ? '画面加载中断' : '页面未能加载' : loadingText(detail);
+      overlay.querySelector('p').textContent = interrupted ? '请点击重试重新载入。' : '';
       overlay.querySelector('button').hidden = !detail.error;
       overlay.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
-      if (progress >= 1) { const o = overlay; overlay = null; setTimeout(() => o.remove(), 250); }
+      if (progress >= 1 && !detail.error) {
+        const o = overlay;
+        overlay = null;
+        const cleanup = () => { clearTimeout(timer); o.remove(); };
+        const timer = setTimeout(() => { o.remove(); cleanups.delete(cleanup); }, 250);
+        cleanups.add(cleanup);
+      }
     }
   }
 
   function failLoading(error) {
-    if (!KIT.error) KIT.error = error instanceof Error ? error : new Error(String(error));
+    if (KIT.error || lifetime.signal.aborted || error?.name === 'AbortError') return;
+    KIT.error = error instanceof Error ? error : new Error(error?.message || String(error));
     rejectLoading(KIT.error);
-    KIT.timeline?.pause();
+    KIT.timeline?.hold();
+    (KIT.timeline?.__sound || KIT.timeline?.__audioControl)?.sync('pause');
     reportLoading();
+    post({ type: 'motion:error', fatal: true, runtime: KIT.readyState });
     KIT.events.emit('loading');
   }
   let rejectLoading;
@@ -643,9 +726,45 @@
   let resolveExposed;
   const exposed = new Promise(resolve => { resolveExposed = resolve; });
 
+  function waitForFrame(frame, kind = 'motion') {
+    const { signal } = lifetime;
+    return new Promise((resolve, reject) => {
+      if (signal.aborted) { reject(signal.reason); return; }
+      const scope = new AbortController();
+      const events = { signal: anySignal([signal, scope.signal]) };
+      const cancel = () => reject(signal.reason);
+      signal.addEventListener('abort', cancel, { once: true, signal: scope.signal });
+      const connect = () => {
+        try {
+          const win = frame.contentWindow;
+          if (win.location.href === 'about:blank') return;
+          const ready = kind === 'film' ? win.__filmBoot : win.__motion?.ready;
+          if (!ready) throw new Error(frame.src);
+          scope.abort();
+          resolve(Promise.race([ready.then(() => win), loadingFailed]));
+        } catch (error) { scope.abort(); reject(error); }
+      };
+      frame.addEventListener('load', connect, events);
+      frame.addEventListener('error', () => { scope.abort(); reject(new Error(frame.src)); }, events);
+      if (kind === 'film') global.addEventListener('message', event => {
+        if (event.data?.type === 'motion:film-boot' && event.source === frame.contentWindow &&
+            trustedOrigin(event, location.origin)) connect();
+      }, events);
+    });
+  }
+
   const absolute = (url, base = document.baseURI) => new URL(url, base).href;
   const fetchResource = global.fetch.bind(global);
   const assetKey = url => global.MotionAtlasAssets?.resolve(url) || url;
+  function anySignal(signals) {
+    if (AbortSignal.any) return AbortSignal.any(signals);
+    const controller = new AbortController();
+    for (const signal of signals) {
+      if (signal.aborted) { controller.abort(signal.reason); break; }
+      signal.addEventListener('abort', () => controller.abort(signal.reason), { once: true, signal: controller.signal });
+    }
+    return controller.signal;
+  }
   function register(urls, base = document.baseURI) {
     loadingStarted = true;
     return urls.map(item => {
@@ -658,6 +777,8 @@
       } else {
         const bytes = (typeof item === 'object' && item.bytes) || global.MotionAtlasAssets?.info(src)?.bytes || 0;
         r = { url, src, loaded: 0, total: bytes, known: !!bytes, downloaded: false };
+        const retry = sharedStore.retries.get(url);
+        if (retry) { r.reload = true; r.eviction = retry; }
       }
       KIT.resources.set(url, r);
       return r;
@@ -668,14 +789,22 @@
     if (!r.promise) r.promise = (async () => {
       r.loaded = 0;
       const controller = new AbortController();
+      const generation = sharedStore.generation;
       let timer;
-      const reset = () => { clearTimeout(timer); timer = setTimeout(() => controller.abort(new Error('下载超时 ' + r.src)), 90000); };
+      const reset = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => controller.abort(new DOMException('下载超时 ' + r.src, 'TimeoutError')), 90000);
+      };
       try {
         await assetCacheReady;
+        await r.eviction;
         reset();
+        const signals = [lifetime.signal, controller.signal];
+        if (options.signal) signals.push(options.signal);
+        if (AbortSignal.timeout) signals.push(AbortSignal.timeout(3600000));
         const response = await fetchResource(r.src, {
           ...options, cache: r.reload ? 'reload' : options.cache,
-          signal: options.signal ? AbortSignal.any([options.signal, controller.signal]) : controller.signal,
+          signal: anySignal(signals),
         });
         if (!response.ok) throw new Error(`${response.status} ${r.src}`);
         reset();
@@ -695,10 +824,14 @@
         r.body = new Blob(chunks, { type: response.headers.get('Content-Type') || '' });
         r.headers = response.headers;
         r.downloaded = true;
+        if (generation === sharedStore.generation && sharedStore.retries.get(r.url) === r.eviction) {
+          sharedStore.retries.delete(r.url);
+          sharedStore.set(r.url, { src: r.src, total: r.total, body: r.body, headers: r.headers });
+        }
         delete r.reload;
-        sharedStore.set(r.url, { src: r.src, total: r.total, body: r.body, headers: r.headers });
+        delete r.eviction;
         reportLoading();
-      } finally { clearTimeout(timer); }
+      } finally { clearTimeout(timer); controller.abort(); }
     })().catch(error => {
       delete r.promise;
       throw error;
@@ -712,29 +845,39 @@
     KIT.decoding++; reportLoading();
     try { return await run(); } finally { KIT.decoding--; reportLoading(); }
   }
+  function invalidateResource(r) {
+    if (!r?.body) return;
+    if (sharedStore.get(r.url)?.body === r.body) sharedStore.delete(r.url);
+    delete r.promise;
+    delete r.body;
+    if (r.blobURL) URL.revokeObjectURL(r.blobURL);
+    delete r.blobURL;
+    r.loaded = 0;
+    r.downloaded = false;
+    r.reload = true;
+    r.eviction = global.AtlasAssetCache?.evict?.([r.src]) || Promise.resolve();
+    sharedStore.retries.set(r.url, r.eviction);
+  }
+  async function decodeResource(url, run) {
+    const [r] = register([url]);
+    await countedFetch(r.src);
+    const body = r.body;
+    try { return await decode(() => run(r)); }
+    catch (error) {
+      if (error.name !== 'AbortError' && r.body === body) invalidateResource(r);
+      throw error;
+    }
+  }
   async function loadImage(url) {
     const [r] = register([url]);
-    if (!r.image) r.image = (async () => {
-      await countedFetch(r.src);
-      return decode(async () => {
-        const image = new Image();
-        r.blobURL ||= URL.createObjectURL(r.body);
-        image.src = r.blobURL;
-        await image.decode();
-        return image;
-      });
-    })().catch(error => {
+    if (!r.image) r.image = decodeResource(r.src, async () => {
+      const image = new Image();
+      r.blobURL ||= URL.createObjectURL(r.body);
+      image.src = r.blobURL;
+      await image.decode();
+      return image;
+    }).catch(error => {
       delete r.image;
-      if (r.body) {
-        sharedStore.delete(r.url);
-        delete r.promise;
-        delete r.body;
-        if (r.blobURL) URL.revokeObjectURL(r.blobURL);
-        delete r.blobURL;
-        r.loaded = 0;
-        r.downloaded = false;
-        r.reload = true;
-      }
       throw error;
     });
     return r.image;
@@ -748,8 +891,8 @@
     if (cache.has(key)) return cache.get(key);
     const style = doc.createElement('style');
     doc.head.insertBefore(style, options.before || null);
-    const promise = (async () => {
-      let text = await (await countedFetch(url)).text();
+    const promise = decodeResource(url, async ({ body }) => {
+      let text = await body.text();
       const imports = [...text.matchAll(/@import\s+(?:url\(\s*)?['"]([^'"]+)['"]\s*\)?[^;]*;/g)];
       await Promise.all(imports.map(m => loadStyle(absolute(m[1], url), options)));
       for (const m of imports) text = text.replace(m[0], '');
@@ -778,11 +921,23 @@
         const s = rule.style, descriptors = {};
         for (const [css, js] of [['font-weight','weight'],['font-style','style'],['font-stretch','stretch'],['unicode-range','unicodeRange'],['font-display','display']]) if (s.getPropertyValue(css)) descriptors[js] = s.getPropertyValue(css);
         const face = new FontFace(s.getPropertyValue('font-family').replace(/^['"]|['"]$/g, ''), s.getPropertyValue('src'), descriptors);
-        await face.load(); return face;
+        try { await face.load(); } catch (error) {
+          for (const match of urls) {
+            const r = KIT.resources.get(assetKey(absolute(match[2], url)));
+            if (r?.blobURL && s.getPropertyValue('src').includes(r.blobURL)) invalidateResource(r);
+          }
+          throw error;
+        }
+        return face;
       })));
       faces.forEach(face => doc.fonts.add(face));
       style.textContent = text.replace(/@font-face\s*\{[^}]*\}/gi, '');
-    })();
+      cleanups.add(() => { style.remove(); faces.forEach(face => doc.fonts.delete(face)); });
+    }).catch(error => {
+      cache.delete(key);
+      style.remove();
+      throw error;
+    });
     cache.set(key, promise);
     return promise;
   }
@@ -794,9 +949,9 @@
   }
   async function moduleURL(url) {
     url = absolute(url);
-    if (modules.has(url)) return modules.get(url);
-    const promise = (async () => {
-      let code = await (await countedFetch(url)).text();
+    if (modules.has(url)) return (await modules.get(url)).blob;
+    const promise = decodeResource(url, async ({ body }) => {
+      let code = await body.text();
       const matches = [...code.matchAll(/(?:^[ \t]*(?:import|export)[ \t]+(?:[^;'"]*?\bfrom\s*)?|\bimport\s*\(\s*)(['"])([^'"\n]+)\1/gm)];
       const deps = await Promise.all(matches.map(m => moduleURL(moduleSpecifier(m[2], url))));
       for (let i = matches.length - 1; i >= 0; i--) {
@@ -804,18 +959,40 @@
         code = code.slice(0, offset) + JSON.stringify(deps[i]) + code.slice(offset + m[2].length + 2);
       }
       code = code.replaceAll('import.meta.url', JSON.stringify(url));
-      return URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
-    })();
+      const blob = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+      cleanups.add(() => URL.revokeObjectURL(blob));
+      return { blob, deps: matches.map(m => moduleSpecifier(m[2], url)) };
+    }).catch(error => { modules.delete(url); throw error; });
     modules.set(url, promise);
-    return promise;
+    return (await promise).blob;
+  }
+  async function loadModule(url) {
+    url = absolute(url);
+    const blob = await moduleURL(url);
+    try { return await import(blob); }
+    catch (error) {
+      const visited = new Set();
+      async function invalidate(src, expectedBlob) {
+        if (visited.has(src)) return;
+        visited.add(src);
+        const entry = await modules.get(src);
+        if (!entry || (expectedBlob && entry.blob !== expectedBlob)) return;
+        modules.delete(src);
+        URL.revokeObjectURL(entry.blob);
+        invalidateResource(KIT.resources.get(assetKey(src)));
+        await Promise.all(entry.deps.map(dep => invalidate(dep)));
+      }
+      await invalidate(url, blob);
+      throw error;
+    }
   }
   const load = {
     _store: sharedStore, register, fetch: countedFetch, image: loadImage, stylesheet: loadStyle,
-    font: (family, url, descriptors = {}) => decode(async () => {
-      const data = await (await countedFetch(url)).arrayBuffer();
+    font: (family, url, descriptors = {}) => decodeResource(url, async ({ body }) => {
+      const data = await body.arrayBuffer();
       const face = new FontFace(family, data, descriptors); await face.load(); document.fonts.add(face); return face;
     }),
-    audio: url => decode(async () => new (global.OfflineAudioContext || global.webkitOfflineAudioContext)(2, 1, 48000).decodeAudioData(await (await countedFetch(url)).arrayBuffer())),
+    audio: url => decodeResource(url, async ({ body }) => new (global.OfflineAudioContext || global.webkitOfflineAudioContext)(2, 1, 48000).decodeAudioData(await body.arrayBuffer())),
     async loader(run, target = global) {
       const original = target.fetch;
       target.fetch = async (input, options) => {
@@ -826,7 +1003,7 @@
       };
       try { return await decode(run); } finally { target.fetch = original; }
     },
-    module: async url => import(await moduleURL(url)), moduleURL,
+    module: loadModule, moduleURL,
     script: async (url, options = {}) => { const doc = options.document || document; const text = await (await countedFetch(url)).text(); const script = doc.createElement('script'); script.textContent = text; doc.head.appendChild(script); },
     url: url => { const r = KIT.resources.get(assetKey(absolute(url))); if (!r?.blobURL) throw new Error('资源未准备 ' + url); return r.blobURL; },
     decode,
@@ -836,6 +1013,7 @@
     expectStages(n) { KIT.expectedStages = n; },
     async prepare({ styles = [], modules = [], images = [], data = [], audio = [], fontText }) {
       loadingStarted = true;
+      if (channel.get('noaudio') === '1') audio = [];
       KIT.startedStages++;
       register([...styles, ...modules, ...images, ...data, ...audio]);
       const ready = Promise.all([...styles.map(url => loadStyle(url, { fontText })), ...modules.map(moduleURL), ...images.map(loadImage), ...data.map(url => countedFetch(url)), ...audio.map(url => countedFetch(url))]);
@@ -859,7 +1037,9 @@
     KIT.preloads.push(...list);
     const promise = Promise.all(list.map((item) => {
       let timer = 0;
+      const cancelTimer = () => clearTimeout(timer);
       const guard = new Promise((_, rej) => { timer = setTimeout(() => rej(new Error(item.label + ' 超时')), timeout); });
+      cleanups.add(cancelTimer);
       item.promise = Promise.race([Promise.resolve().then(item.run), guard])
         .then((v) => {
           clearTimeout(timer);
@@ -868,7 +1048,10 @@
           try { onProgress && onProgress(total ? done / total : 1, done, total); } catch (err) { console.error(err); }
           reportLoading();
           return v;
-        }).catch(err => { failLoading(err); throw err; }).finally(() => clearTimeout(timer));
+        }).catch(err => { failLoading(err); throw err; }).finally(() => {
+          cancelTimer();
+          cleanups.delete(cancelTimer);
+        });
       return item.promise;
     }));
     reportLoading();
@@ -1959,7 +2142,7 @@
 
   /* ---------- 实时引擎（单例） ---------- */
   const audio = (() => {
-    let ctx = null, G = null, enabled = false, resuming = false, timer = 0, unlockBound = false;
+    let ctx = null, G = null, enabled = false, resumeJob = null, revision = 0, timer = 0;
     const bus = emitter();
     const records = new Set();
     const schedulers = new Set();
@@ -1970,10 +2153,10 @@
       if (!AC) return null;
       ctx = new AC({ latencyHint: 'interactive' });
       G = buildGraph(ctx);
-      ctx.onstatechange = () => { if (ctx.state === 'running') resuming = false; changed(); };
+      ctx.onstatechange = () => changed();
       return ctx;
     }
-    const stateOf = () => (!enabled ? 'off' : ctx && ctx.state === 'running' ? 'on' : 'blocked');
+    const stateOf = () => !enabled ? 'off' : ctx?.state === 'running' ? 'on' : resumeJob ? 'paused' : 'blocked';
     let lastState = 'off';
     function changed(user = false) {
       const s = stateOf();
@@ -1982,23 +2165,33 @@
       if (stateChanged) {
         lastState = s;
         if (s === 'on') for (const sc of schedulers) sc.resync(true);
+        KIT.timeline?.__audioControl?.observe(s, user);
         bus.emit('change', enabled, s);
       }
-      postSound(enabled, s, user);
     }
-    // 被自动播放策略挡住时：在页面内的第一次指针或键盘手势里恢复
-    function unlockOnGesture() {
-      if (unlockBound || !hasDOM) return;
-      unlockBound = true;
-      const go = (event) => {
-        if (isPlaybackGesture(event) || event.target?.closest?.('[data-act="sound"], [data-mk-sound-btn]')) return;
-        if (enabled && ctx && ctx.state !== 'running') ctx.resume().then(() => changed(), () => {});
-        if (!enabled || (ctx && ctx.state === 'running')) {
-          ['pointerdown', 'keydown', 'touchend'].forEach((t) => global.removeEventListener(t, go, true));
-          unlockBound = false;
-        }
+    function resume(user) {
+      if (ctx?.state === 'running') return true;
+      if (!ctx) return false;
+      if (resumeJob && !global.navigator?.userActivation?.isActive) return resumeJob;
+      const current = ++revision;
+      const result = ctx.resume();
+      if (ctx.state === 'running') { changed(user); return true; }
+      if (ctx.state === 'suspended' && global.navigator?.userActivation?.hasBeenActive === false) {
+        result.then(() => { if (current === revision) changed(); }, () => {});
+        resumeJob = null;
+        changed(user);
+        return false;
+      }
+      const settle = error => {
+        if (current !== revision) return false;
+        resumeJob = null;
+        if (error && error.name !== 'NotAllowedError' && error.name !== 'AbortError') failLoading(error);
+        changed(user);
+        return enabled && ctx?.state === 'running';
       };
-      ['pointerdown', 'keydown', 'touchend'].forEach((t) => global.addEventListener(t, go, true));
+      resumeJob = result.then(() => settle(), settle);
+      changed(user);
+      return resumeJob;
     }
     function cleanup() {
       if (!ctx) return;
@@ -2058,7 +2251,7 @@
     }
     function stopTimer() { clearInterval(timer); timer = 0; }
 
-    function live() { return enabled && ctx && (ctx.state === 'running' || resuming); }
+    function live() { return enabled && ctx && (ctx.state === 'running' || resumeJob); }
 
     /** 时间轴调度器：把 timeline 时间映射到 AudioContext 时间，前瞻窗口内排程 */
     function makeScheduler(tl, score, opts) {
@@ -2168,29 +2361,32 @@
       },
       enable({ replay = false, user = false } = {}) {
         if (params().render && !replay) return false;
-        if (!ensure()) return false;
+        if (enabled) return true;
         enabled = true;
-        if (ctx.state !== 'running') {
-          resuming = true;
-          ctx.resume().then(() => { resuming = false; changed(); }, () => { resuming = false; });
-          unlockOnGesture();
-          setTimeout(() => { resuming = false; changed(); }, 400);
-        }
-        startTimer();
-        for (const s of schedulers) s.resync(true);
-        changed(user);
+        if (ensure()) { startTimer(); resume(user); }
+        else changed(user);
         return true;
       },
       disable({ user = false } = {}) {
         if (!enabled) return false;
         enabled = false;
+        revision++;
+        resumeJob = null;
         stopWhere(() => true, 0.03);
         stopTimer();
         changed(user);
-        setTimeout(() => { if (!enabled && ctx && ctx.state === 'running') ctx.suspend(); }, 150);
         return true;
       },
-      toggle() { return api.state === 'on' ? api.disable() : api.enable(); },
+      toggle() { return enabled ? api.disable() : api.enable(); },
+      _resume: resume,
+      _dispose() {
+        api.disable();
+        for (const scheduler of schedulers) scheduler.detach();
+        if (ctx) { ctx.onstatechange = null; void ctx.close(); }
+        ctx = G = null;
+        records.clear();
+        bus.clear();
+      },
       /** 即时触发（交互输入）：play('blip', { note: 'E6', vel: 0.8, pan: -0.3, delay: 0 }) → { stop(fade) } 或 null */
       play(voiceName, p = {}) {
         KIT.usesSound = true;
@@ -2262,6 +2458,7 @@
    * ===================================================================== */
   function readyMsg(tl) {
     return {
+      ...tl.getState(),
       type: 'motion:ready',
       duration: tl.duration,
       orients: KIT.stage ? KIT.stage.orients.slice() : [],
@@ -2282,31 +2479,63 @@
     global.__motion = tl;
     for (const k of Object.keys(meta)) { try { tl[k] = meta[k]; } catch (e) { /* 只读字段 */ } }
     KIT.timeline = tl;
-    const seek = tl.seek.bind(tl), play = tl.play.bind(tl), pause = tl.pause.bind(tl);
+    const seek = tl.seek.bind(tl), play = tl.play.bind(tl), pause = tl.pause.bind(tl), dispose = tl.dispose?.bind(tl);
+    const webAudio = !tl.__sound;
+    const snd = tl.__sound || AudioController(tl, null, { external: audio });
+    if (webAudio) tl.__audioControl = snd;
+    let playbackRevision = 0;
+    const soundAvailable = () => !!(tl.__score || tl.sound || KIT.usesSound);
     const readTime = Object.getOwnPropertyDescriptor(tl, 'time').get;
     Object.defineProperty(tl, 'time', { configurable: true, get: () => KIT.readyState ? readTime.call(tl) : 0 });
-    tl.play = () => { if (KIT.readyState) return play(); };
-    tl.pause = () => { if (KIT.readyState) return pause(); };
+    tl.play = () => {
+      if (!KIT.readyState || KIT.error || lifetime.signal.aborted || tl.playing) return;
+      const current = ++playbackRevision;
+      if (webAudio && soundAvailable() && audio.enabled) {
+        const resumed = audio._resume();
+        if (resumed !== true) return Promise.resolve(resumed).then(ok => {
+          if (ok && current === playbackRevision && !KIT.error && !lifetime.signal.aborted && audio.enabled) play();
+        });
+      }
+      return play();
+    };
+    tl.pause = () => { playbackRevision++; if (KIT.readyState) return pause(); };
     tl.toggle = () => { if (KIT.readyState) return tl.playing ? tl.pause() : tl.play(); };
-    tl.seek = time => KIT.readyState ? seek(time) : params().render ? tl.ready.then(() => seek(time)) : Promise.resolve(tl.time);
+    tl.seek = time => {
+      if (lifetime.signal.aborted || KIT.error) return Promise.resolve(tl.time);
+      const request = () => Promise.resolve(seek(time));
+      const result = KIT.readyState ? request() : params().render ? tl.ready.then(request) : Promise.resolve(tl.time);
+      result.catch(failLoading);
+      return result;
+    };
     const def = (k, desc) => Object.defineProperty(tl, k, Object.assign({ configurable: true, enumerable: false }, desc));
     def('kit', { value: VERSION, writable: true });
     def('stage', { get: () => KIT.stage });
     def('orient', { get: () => (KIT.stage ? KIT.stage.orient : null) });
     def('orients', { get: () => (KIT.stage ? KIT.stage.orients.slice() : []) });
     def('setOrient', { value: (o) => (KIT.stage ? KIT.stage.setOrient(o, 'api') : Promise.resolve(false)), writable: true });
-    def('setSound', {
-      value: (on) => {
-        const snd = tl.__sound || audio;
-        if (on && snd.state === 'blocked' && inFrame) {
-          let event;
-          try { event = global.parent.event; } catch { /* 跨源嵌入 */ }
-          if (isPlaybackGesture(event) || (event?.type === 'keydown' && ['k', 'K'].includes(event.key))) return;
-        }
-        return on ? snd.enable() : snd.disable();
-      },
-      writable: true,
+    def('setMuted', { value: muted => {
+      if (lifetime.signal.aborted || !soundAvailable() || snd.enabled === !muted) return;
+      playbackRevision++;
+      return muted ? snd.disable() : snd.enable();
+    }, writable: true });
+    def('setSound', { value: on => tl.setMuted(!on), writable: true });
+    const getState = () => Object.freeze({
+      time: tl.time, duration: tl.duration, playing: tl.playing, ready: KIT.readyState,
+      hasAudio: soundAvailable(), soundIntent: snd.enabled ? 'on' : 'off',
+      audioRuntimeState: !soundAvailable() ? 'inactive' : snd.state,
+      playbackBlocked: snd.playbackBlocked, buffering: snd.buffering,
+      presented: KIT.readyState && (tl.__presented ?? true), surfaceAvailable: KIT.readyState && (tl.__surfaceAvailable ?? true),
     });
+    def('getState', { value: getState });
+    def('snapshot', { get: getState });
+    def('command', { value: handleCommand });
+    def('dispose', { value: () => {
+      if (lifetime.signal.aborted) return;
+      playbackRevision++;
+      snd.dispose();
+      dispose?.();
+      disposeSession();
+    } });
     def('progress', { get: loadProgress });
     def('audio', {
       get() {
@@ -2327,16 +2556,13 @@
     // 即时 tone/noise 在暂停或跳转时淡出，乐谱由 attach 调度器处理。
     tl.on('pause', () => audio._stopOwner('oneshot'));
     tl.on('seek', (to, from) => { if (Math.abs(to - from) > 0.034) audio._stopOwner('oneshot'); });
-    const p = params(), snd = tl.__sound || audio;
+    tl.on('end', () => publishState(tl));
+    const p = params();
     const ready = allLoaded().then(async () => {
       if (KIT.error) throw KIT.error;
       reportLoading();
       await seek(tl.__startAt ?? p.t ?? 0);
-      if (!p.sound && p.embed && inFrame && !p.render && readyMsg(tl).sound && !snd.enabled) {
-        let soundWanted = false;
-        try { soundWanted = global.localStorage.getItem('atlas-workbench-sound') === 'on'; } catch { /* 存储不可用 */ }
-        if (soundWanted) snd.enable();
-      }
+      if (!p.render && soundAvailable() && (hostMuted === undefined ? p.sound : !hostMuted)) snd.enable();
       KIT.readyState = true;
       if (hasDOM) document.documentElement.dataset.motionReady = '1';
       reportLoading();
@@ -2348,7 +2574,6 @@
     def('ready', { value: ready, writable: true });
     ready.catch(() => {});
     resolveExposed(tl);
-    if (p.sound) snd.enable();
     return tl;
   }
 
@@ -2361,132 +2586,303 @@
     const at = p.t != null && Number.isFinite(p.t) ? p.t : reduce && reduced != null ? reduced : t;
     tl.__startAt = at;
     return tl.ready.then(() => {
-      const autoPlay = autoplay && p.autoplay && !reduce;
-      if (!tl.__sound && readyMsg(tl).sound) {
-        let waitingForAudio = autoPlay && audio.state === 'blocked';
-        const { play, pause } = tl;
-        tl.play = () => {
-          if (tl.playing) return;
-          if (audio.state === 'blocked') {
-            waitingForAudio = true;
-            audio.enable();
-          } else play();
-        };
-        tl.pause = () => { waitingForAudio = false; pause(); };
-        audio.on('change', (_, state) => {
-          if (waitingForAudio && state !== 'blocked') {
-            waitingForAudio = false;
-            play();
-          }
-        });
-        if (waitingForAudio) return tl;
-      }
-      if (autoPlay) tl.play();
+      if (autoplay && p.autoplay && !reduce && !tl.__surfacePending) tl.play();
       return tl;
     }).catch(failLoading);
   }
 
 
+  function AudioController(tl, synchronize, { hasAudio = true, pauseOnBlocked = true, external = null } = {}) {
+    let enabled = false, state = 'off', playbackBlocked = false, surfacePending = false, buffering = false, revision = 0, bufferTimer = 0;
+    const bus = emitter();
+    const wanted = () => external ? external.enabled : enabled;
+    const notify = user => { bus.emit('change', wanted(), state); publishState(tl, user); };
+    const clearBuffer = () => {
+      clearTimeout(bufferTimer);
+      bufferTimer = 0;
+      if (buffering) { buffering = false; return true; }
+      return false;
+    };
+    const report = (next, user = false) => {
+      if (next === 'blocked' && pauseOnBlocked) {
+        revision++;
+        tl.hold();
+        if (external) external._resyncAll(true);
+        else synchronize(wanted(), 'blocked', tl.time, () => {});
+      }
+      const updated = next === 'blocked' && !wanted() ? 'off' : next;
+      if (tl.playing && next !== 'blocked') surfacePending = false;
+      const blocked = next === 'blocked' && !wanted() || surfacePending;
+      const cleared = !tl.playing && clearBuffer();
+      if (state === updated && playbackBlocked === blocked && !cleared && !user) return;
+      state = updated;
+      playbackBlocked = blocked;
+      notify(user);
+    };
+    const sync = (event, time = tl.time, user = false) => {
+      const current = ++revision;
+      const observe = next => { if (current === revision) report(next, user); };
+      const synchronizeEvent = () => {
+        if (!synchronize) return;
+        const fail = error => { if (current === revision) failLoading(error); };
+        try { Promise.resolve(synchronize(wanted(), event, time, observe)).catch(fail); }
+        catch (error) { fail(error); }
+      };
+      if (!tl.playing && event === 'pause' && state === 'blocked') return;
+      if (!tl.playing) {
+        if (clearBuffer()) notify();
+        synchronizeEvent();
+        if (state !== 'blocked') report(wanted() ? 'paused' : 'off', user);
+        return;
+      }
+      synchronizeEvent();
+    };
+    const set = (on, { user = false } = {}) => {
+      if (external) return on ? external.enable({ user }) : external.disable({ user });
+      if (!hasAudio || on === enabled || params().render) return;
+      enabled = on;
+      report(on ? 'paused' : 'off', true);
+      return sync('sound', tl.time, user);
+    };
+    const api = {
+      get enabled() { return wanted(); },
+      get state() { return external ? external.state : state; },
+      get playbackBlocked() { return playbackBlocked; },
+      get buffering() { return buffering; },
+      enable: options => set(true, options),
+      disable: options => set(false, options),
+      toggle: options => set(!wanted(), options),
+      on: external?.on || bus.on,
+      sync,
+      observe: report,
+      surface(pending) {
+        if (pending === surfacePending) return;
+        surfacePending = playbackBlocked = pending;
+        notify();
+      },
+      clock(value) {
+        if (value !== null) {
+          if (clearBuffer()) notify();
+          return value;
+        }
+        if (!bufferTimer && !buffering) bufferTimer = setTimeout(() => {
+          bufferTimer = 0;
+          if (tl.playing) { buffering = true; notify(); }
+        }, 400);
+        return tl.time;
+      },
+      dispose() { revision++; clearBuffer(); bus.clear(); },
+    };
+    if (!external) Object.defineProperties(tl, {
+      __sound: { value: api },
+      soundEnabled: { get: wanted },
+      soundState: { get: () => state },
+    });
+    if (synchronize) for (const event of ['play', 'pause', 'seek', 'loop', 'end']) tl.on(event, time => sync(event, time));
+    return api;
+  }
+
+  function mediaExecutor(media, { src, mime, fps, allowSurface = false }) {
+    const scope = new AbortController();
+    const signal = anySignal([lifetime.signal, scope.signal]);
+    const [resource] = register([src]);
+    let waiting = false, lastMediaTime = 0, pending = null, objectURL = null, failed = null, frameMonitor = 0;
+    let surfaceAvailable = false, presented = false;
+    let rejectPreparation;
+    const failure = new Promise((_, reject) => { rejectPreparation = reject; });
+    failure.catch(() => {});
+    const on = (type, fn) => media.addEventListener(type, fn, { signal });
+    const drawable = () => !media.error && !media.seeking && media.readyState >= 2 && media.videoWidth > 0;
+    const release = () => {
+      pending?.finish(false);
+      if (frameMonitor) media.cancelVideoFrameCallback(frameMonitor);
+      media.pause();
+      media.removeAttribute('src');
+      media.load();
+      if (objectURL) URL.revokeObjectURL(objectURL);
+    };
+    const dispose = () => {
+      if (scope.signal.aborted) return;
+      scope.abort();
+      cleanups.delete(dispose);
+      release();
+    };
+    cleanups.add(dispose);
+    signal.addEventListener('abort', () => rejectPreparation(signal.reason), { once: true });
+    on('error', () => {
+      if (signal.aborted || failed) return;
+      failed = new Error(media.error?.message || src);
+      if (mime) invalidateResource(resource);
+      else void global.AtlasAssetCache?.evict?.([resource.src]);
+      pending?.fail(failed);
+      rejectPreparation(failed);
+      failLoading(failed);
+    });
+    for (const event of ['waiting', 'stalled', 'seeking']) on(event, () => { waiting = true; });
+    for (const event of ['playing', 'canplay', 'seeked']) on(event, () => {
+      if (media.readyState >= 2 && !media.seeking) waiting = false;
+    });
+    on('timeupdate', () => {
+      if (!media.paused && !media.seeking && media.readyState >= 2 && media.currentTime !== lastMediaTime) waiting = false;
+      lastMediaTime = media.currentTime;
+    });
+    const metadata = new Promise(resolve => on('loadedmetadata', resolve));
+    if (!mime) {
+      resource.known = false;
+      resource.total = 0;
+      resource.phase = 'download';
+      on('loadedmetadata', () => { resource.phase = 'decode'; reportLoading(); });
+      for (const event of ['progress', 'loadeddata', 'canplay', 'seeked', 'suspend']) on(event, () => {
+        const ranges = media.buffered;
+        resource.bufferedSeconds = Array.from({ length: ranges.length }, (_, i) => ranges.end(i) - ranges.start(i)).reduce((a, b) => a + b, 0);
+        if (media.readyState >= 2) { resource.phase = 'frame'; resource.downloaded = true; }
+        reportLoading();
+      });
+    }
+    const prepare = async () => {
+      if (mime) {
+        await countedFetch(resource.src, { signal });
+        objectURL = URL.createObjectURL(new Blob([resource.body], { type: mime }));
+      }
+      if (signal.aborted) throw signal.reason;
+      const url = new URL(src, document.baseURI);
+      if (!mime && attempt > 1) url.searchParams.set('attempt', String(attempt));
+      media.src = objectURL || url.href;
+      media.load();
+      await Promise.race([metadata, failure]);
+    };
+    function position(time) {
+      const end = Number.isFinite(media.duration) ? media.duration : time;
+      const last = fps ? Math.max(0, (Math.ceil(end * fps - 1e-6) - 1) / fps) : end;
+      const target = clamp(time, 0, last);
+      if (Math.abs(media.currentTime - target) > 1e-5) media.currentTime = target;
+      return target;
+    }
+    function present(time, { surface = false } = {}) {
+      if (failed || signal.aborted) return Promise.reject(failed || signal.reason);
+      if (!fps) { position(time); return; }
+      pending?.finish(false);
+      presented = false;
+      const scope = new AbortController();
+      let draw = 0, callback = 0, match = false;
+      let resolve, reject;
+      const promise = new Promise((yes, no) => { resolve = yes; reject = no; });
+      const close = () => {
+        scope.abort();
+        cancelAnimationFrame(draw);
+        if (callback) media.cancelVideoFrameCallback(callback);
+        pending = null;
+      };
+      const finish = result => { close(); resolve(result); };
+      const fail = error => { close(); reject(error); };
+      pending = { finish, fail };
+      const target = position(time);
+      const aligned = frameTime => {
+        const current = Math.floor((frameTime + 0.001) * fps);
+        const expected = Math.floor((target + 0.001) * fps);
+        return current === expected;
+      };
+      const commit = () => { presented = surfaceAvailable = true; finish(true); };
+      const check = () => {
+        if (!drawable() || Math.abs(media.currentTime - target) > 1 / fps) return;
+        if (match) { commit(); return; }
+        if (!media.requestVideoFrameCallback || media.paused) {
+          if (!draw) draw = requestAnimationFrame(() => {
+            draw = requestAnimationFrame(() => {
+              draw = 0;
+              if (drawable() && Math.abs(media.currentTime - target) <= 1 / fps) commit();
+            });
+          });
+        }
+      };
+      const observe = () => {
+        callback = media.requestVideoFrameCallback((_, frame) => {
+          callback = 0;
+          match = aligned(frame.mediaTime);
+          check();
+          if (!scope.signal.aborted) observe();
+        });
+      };
+      const watch = (event, fn) => media.addEventListener(event, fn, { signal: scope.signal });
+      for (const event of ['loadeddata', 'canplay', 'seeked']) watch(event, check);
+      const offerSurface = () => {
+        if (surface && allowSurface && media.readyState === 1 && media.networkState === 1) {
+          surfaceAvailable = true;
+          finish(true);
+        }
+      };
+      if (surface && allowSurface) watch('suspend', offerSurface);
+      if (media.requestVideoFrameCallback) observe();
+      check();
+      offerSurface();
+      return promise;
+    }
+    return {
+      prepare, present,
+      get presented() { return presented; },
+      get surfaceAvailable() { return surfaceAvailable; },
+      get ended() { return media.ended; },
+      get duration() { return media.duration; },
+      setRate(rate) { media.playbackRate = rate; },
+      setMuted(muted) { media.muted = muted; },
+      start(time, report) {
+        if (time !== undefined) position(time);
+        return media.play().then(
+          () => {
+            if (fps && !presented && !pending && !frameMonitor) {
+              const mark = () => {
+                frameMonitor = 0;
+                if (drawable() && !pending) presented = surfaceAvailable = true;
+              };
+              if (media.requestVideoFrameCallback) frameMonitor = media.requestVideoFrameCallback(mark);
+              else if (drawable()) presented = surfaceAvailable = true;
+            }
+            report(media.muted ? 'off' : 'on');
+          },
+          error => {
+            if (error.name === 'NotAllowedError') report('blocked');
+            else if (error.name !== 'AbortError') throw error;
+          },
+        );
+      },
+      stop() { media.pause(); },
+      getClock() {
+        if (media.ended) return media.duration;
+        return waiting || pending || media.paused || media.seeking || media.readyState < 2 ? null : media.currentTime;
+      },
+      dispose,
+    };
+  }
+
   function loadMediaTrack({ src, mime = 'audio/mp4' }) {
     const media = new Audio();
     media.preload = 'auto';
     media.muted = true;
-    const ready = (async () => {
-      const bytes = await (await countedFetch(src)).arrayBuffer();
-      const metadata = new Promise((resolve, reject) => {
-        const events = ['loadedmetadata', 'canplay', 'canplaythrough', 'suspend'];
-        const cleanup = () => {
-          for (const event of events) media.removeEventListener(event, onReady);
-          media.removeEventListener('error', onError);
-          clearTimeout(timer);
-        };
-        const onReady = () => { cleanup(); resolve(); };
-        const onError = () => { cleanup(); reject(media.error || new Error('音频加载失败')); };
-        for (const event of events) media.addEventListener(event, onReady);
-        media.addEventListener('error', onError);
-        const timer = setTimeout(() => { if (!media.error) onReady(); }, 2500);
-      });
-      media.src = URL.createObjectURL(new Blob([bytes], { type: mime }));
-      media.load();
-      await metadata;
-    })();
-    return { media, ready };
+    const executor = mediaExecutor(media, { src, mime });
+    return { executor, ready: executor.prepare() };
   }
 
-  function playerSound(tl, synchronize, { pauseOnBlocked = false } = {}) {
-    let enabled = false, state = 'off', revision = 0;
-    const bus = emitter();
-    const report = (next, { force = false, user = false } = {}) => {
-      if (!force && state === next) return;
-      state = next;
-      bus.emit('change', enabled, state);
-      postSound(enabled, state, user);
-    };
-    const sync = (event, time = tl.time) => {
-      const current = ++revision;
-      if (enabled && !tl.playing && (event === 'pause' || !pauseOnBlocked || state !== 'blocked')) report('paused');
-      return synchronize(enabled, event, time, next => {
-        if (current !== revision) return;
-        if (pauseOnBlocked && next === 'blocked') tl.pause();
-        report(next);
-      });
-    };
-    const set = (on, { user = false } = {}) => {
-      enabled = !!on && !params().render;
-      if (!enabled) report('off', { force: true, user });
-      else if (user) postSound(enabled, state, user);
-      if (enabled && pauseOnBlocked && state === 'blocked' && !tl.playing) return tl.play();
-      return sync('sound');
-    };
-    const api = {
-      get enabled() { return enabled; },
-      get state() { return state; },
-      enable: options => set(true, options),
-      disable: options => set(false, options),
-      toggle: () => set(!enabled),
-      on: bus.on,
-      sync,
-      report,
-    };
-    Object.defineProperties(tl, {
-      __sound: { value: api },
-      soundEnabled: { get: () => enabled },
-      soundState: { get: () => state },
-    });
-    for (const event of ['play', 'pause', 'seek', 'loop', 'end']) tl.on(event, time => { void sync(event, time); });
-    for (const event of ['pointerdown', 'keydown', 'touchend']) {
-      global.addEventListener(event, e => {
-        if (enabled && state === 'blocked' && !e.target?.closest?.('[data-mk-sound-btn]') &&
-            !(pauseOnBlocked && isPlaybackGesture(e))) void set(true);
-      }, true);
-    }
-    report('off', { force: true });
-    return api;
+  function videoExecutor(src, fps, { allowSurface = false, poster } = {}) {
+    const video = document.createElement('video');
+    video.playsInline = true;
+    video.muted = true;
+    video.preload = 'auto';
+    video.disableRemotePlayback = true;
+    if (poster) video.poster = poster;
+    video.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;background:transparent';
+    return { video, executor: mediaExecutor(video, { src, fps, allowSurface }) };
   }
 
-  function mediaTime(media) {
-    return !media.paused && !media.ended && !media.seeking && media.readyState >= 2 ? media.currentTime : null;
-  }
-
-  async function synchronizeMedia(media, time, audible, reposition, report) {
-    if (reposition) media.currentTime = time;
-    media.muted = !audible;
-    if (!audible || time >= media.duration) {
-      media.pause();
-      if (audible) report('on');
+  function synchronizeTrack(track, tl, enabled, event, time, report) {
+    track.setMuted(!enabled);
+    const reposition = ['play', 'seek', 'loop', 'segment', 'sound'].includes(event);
+    if (!enabled || !tl.playing || time >= track.duration) {
+      track.stop();
+      if (reposition) track.present(time);
+      if (enabled && tl.playing) report('on');
       return;
     }
-    return playMedia(media, report);
-  }
-
-  async function playMedia(media, report) {
-    try {
-      await media.play();
-      report?.('on');
-    } catch (error) {
-      if (error.name === 'NotAllowedError') report?.('blocked');
-      else if (error.name !== 'AbortError') throw error;
-    }
+    return track.start(reposition ? time : undefined, report);
   }
 
   function frameRenderer(renderAt, fps, offline, exactSeek = false) {
@@ -2527,6 +2923,10 @@
     };
   }
 
+  function watchReducedMotion(tl) {
+    listen(global.matchMedia('(prefers-reduced-motion: reduce)'), 'change', event => { if (event.matches) tl.pause(); });
+  }
+
   function mountFilm(config) {
     loadingStarted = true;
     const film = config.film;
@@ -2543,95 +2943,81 @@
       markers: [...(config.markers || [])].sort((a, b) => a.t - b.t),
       render: frameRenderer(t => film.renderAt(t), fps, offline),
     });
-    const noAudio = offline && new URLSearchParams(location.search).get('noaudio') === '1';
-    const track = config.audio && !noAudio ? loadMediaTrack(config.audio) : null;
-    if (track) preload([track.ready]);
-    const snd = track ? playerSound(tl, (enabled, event, time, report) => {
-      const { media } = track;
-      const reposition = event === 'play' || event === 'seek' || event === 'loop' ||
-        (event === 'sound' && enabled && tl.playing && media.paused);
-      return synchronizeMedia(media, time, enabled && tl.playing, reposition, report);
-    }, { pauseOnBlocked: true }) : null;
+    const track = config.audio && channel.get('noaudio') !== '1' ? loadMediaTrack(config.audio) : null;
+    const snd = AudioController(tl, (enabled, event, time, report) => {
+      if (track) return synchronizeTrack(track.executor, tl, enabled, event, time, report);
+    }, { hasAudio: !!track });
     if (track) {
-      const { media } = track;
+      preload([track.ready]);
+      const { executor } = track;
       tl.setClock(() => {
-        if (!snd.enabled || !tl.playing || media.ended || tl.time >= media.duration) return null;
-        return (snd.state === 'on' ? mediaTime(media) : null) ?? tl.time;
+        if (!snd.enabled || !tl.playing || executor.ended || tl.time >= executor.duration) return snd.clock(undefined);
+        return snd.clock(snd.state === 'on' ? executor.getClock() : null);
       });
-      tl.on('rate', rate => { track.media.playbackRate = rate; });
+      tl.on('rate', rate => executor.setRate(rate));
     }
     expose(tl, {
       title: config.title || document.title, sound: !!track,
       ...(config.bpm == null ? {} : { bpm: config.bpm }),
     });
     controls(tl, {
-      sound: snd, accent: config.accent,
+      sound: track ? snd : null, accent: config.accent,
       rates: config.rates || [0.5, 0.75, 1, 1.25, 1.5, 2],
       step: config.step,
     });
-    global.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', event => { if (event.matches) tl.pause(); });
+    watchReducedMotion(tl);
     start(tl, config.start);
     return tl;
   }
 
   function mountVideo({ src, duration, width = 1920, height = 1080, fps = 30, title, root, orients, sizes,
-    background = '#000', accent, markers = [], bpm, rates, step, start: startOptions, hasAudio = true }) {
+    background = '#000', accent, markers = [], bpm, rates, step, start: startOptions, hasAudio = true, poster }) {
     loadingStarted = true;
     const st = stage({ root, orients: orients || ['landscape'], sizes: sizes || { landscape: [width, height] }, background });
-    const video = document.createElement('video');
-    video.playsInline = true;
-    video.muted = true;
-    video.preload = 'auto';
-    video.disableRemotePlayback = true;
-    video.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;background:transparent';
+    const { render: offline } = params();
+    const allowSurface = !offline && global.matchMedia('(pointer: coarse)').matches;
+    const { video, executor } = videoExecutor(src, fps, { allowSurface, poster });
     st.root.appendChild(video);
-    const videoReady = new Promise((resolve, reject) => {
-      let timer;
-      const finish = () => {
-        clearTimeout(timer);
-        for (const [event, listener] of Object.entries(events)) video.removeEventListener(event, listener);
-        if (video.error) reject(video.error);
-        else resolve();
-      };
-      const events = {
-        loadeddata: finish,
-        canplay: finish,
-        loadedmetadata() {
-          if (video.networkState === HTMLMediaElement.NETWORK_IDLE) finish();
-          else timer = setTimeout(finish, 2500);
-        },
-        suspend() { if (video.readyState >= HTMLMediaElement.HAVE_METADATA) finish(); },
-        error: finish,
-      };
-      for (const [event, listener] of Object.entries(events)) video.addEventListener(event, listener);
+    preload([executor.prepare()]);
+    let initial = true, presentation = Promise.resolve();
+    const tl = timeline({
+      duration, fps, markers: [...markers].sort((a, b) => a.t - b.t),
+      render(time, reason) {
+        if (reason !== 'seek') return;
+        const present = () => {
+          executor.stop();
+          return executor.present(time, { surface: initial }).then(painted => {
+            if (painted) {
+              snd.surface(initial && !executor.presented);
+              initial = false;
+              if (tl.playing) snd.sync('positioned');
+            }
+            return painted;
+          });
+        };
+        if (offline) {
+          presentation = presentation.then(present);
+          return presentation;
+        }
+        return present();
+      },
     });
-    preload([videoReady]);
-    video.src = src;
-    video.load();
-
-    const tl = timeline({ duration, fps, markers: [...markers].sort((a, b) => a.t - b.t), render: () => {} });
-    tl.setClock(() => tl.playing ? (video.ended ? tl.duration : mediaTime(video) ?? tl.time) : null);
-    const seekVideo = time => { video.currentTime = clamp(time, 0, video.duration || duration); };
-    tl.on('seek', seekVideo);
-    tl.on('rate', rate => { video.playbackRate = rate; });
-    tl.on('play', time => {
-      video.playbackRate = tl.rate;
-      if (Math.abs(video.currentTime - time) > 0.15) seekVideo(time);
-      if (!hasAudio) void playMedia(video);
+    const snd = AudioController(tl, (enabled, event, time, report) => {
+      executor.setMuted(!enabled);
+      if (!tl.playing) { executor.stop(); return; }
+      if (event === 'seek') return;
+      return executor.start(event === 'play' || event === 'loop' ? time : undefined, report);
+    }, { hasAudio });
+    Object.defineProperties(tl, {
+      __presented: { get: () => executor.presented },
+      __surfaceAvailable: { get: () => executor.surfaceAvailable },
+      __surfacePending: { get: () => executor.surfaceAvailable && !executor.presented },
     });
-    tl.on('loop', time => {
-      seekVideo(time);
-      if (!hasAudio && video.paused) void playMedia(video);
-    });
-    tl.on('pause', () => video.pause());
-    tl.on('end', () => video.pause());
-    const snd = hasAudio ? playerSound(tl, (enabled, event, time, report) => {
-      video.muted = !enabled || !tl.playing;
-      if (tl.playing) return playMedia(video, enabled ? report : undefined);
-    }, { pauseOnBlocked: true }) : null;
+    tl.setClock(() => tl.playing ? executor.ended ? duration : snd.clock(executor.getClock()) : undefined);
+    tl.on('rate', rate => executor.setRate(rate));
     expose(tl, { title: title || document.title, sound: hasAudio, ...(bpm == null ? {} : { bpm }) });
-    controls(tl, { sound: snd, accent, rates: rates || [0.5, 0.75, 1, 1.25, 1.5, 2], step });
-    global.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', event => { if (event.matches) tl.pause(); });
+    controls(tl, { sound: hasAudio ? snd : null, accent, rates: rates || [0.5, 0.75, 1, 1.25, 1.5, 2], step });
+    watchReducedMotion(tl);
     start(tl, startOptions);
     return tl;
   }
@@ -2639,109 +3025,105 @@
   function replay(config) {
     loadingStarted = true;
     const { render: offline } = params();
+    const videoMode = !offline && !channel.has('realtime');
     const fps = config.fps || 30;
     document.title = config.title;
     const st = stage({ root: config.root, orients: config.orients || ['landscape'], sizes: config.sizes, background: config.background || '#000' });
     const cue = typeof config.overlay === 'string' ? document.querySelector(config.overlay) : config.overlay;
-    let offset = 0;
-    const segments = config.segments.map(segment => {
-      const start = offset;
-      offset += segment.to - segment.from;
-      return { ...segment, source: segment.source || `../../cases/${segment.caseId}/index.html`, start, end: offset };
-    });
     const records = new Map();
-    for (const segment of segments) {
-      const url = new URL(segment.source, location.href);
+    let duration = 0;
+    const segments = config.segments.map(segment => {
+      const start = duration;
+      duration += segment.to - segment.from;
+      const url = new URL(segment.source || '../../cases/' + segment.caseId + '/index.html', location.href);
+      const video = videoMode && segment.video && !segment.nativeAudio && !url.search && !url.hash;
+      if (video) {
+        const src = new URL(segment.video, location.href).href;
+        if (!records.has(src)) {
+          const { video: surface, executor } = videoExecutor(src, segment.videoFps || fps);
+          surface.style.visibility = 'hidden';
+          st.root.insertBefore(surface, cue || null);
+          records.set(src, { surface, video: executor, ready: executor.prepare() });
+        }
+        return { ...segment, start, end: duration, record: records.get(src) };
+      }
       url.searchParams.set('embed', '1');
       url.searchParams.set('render', '1');
       if (!segment.nativeAudio) url.searchParams.set('noaudio', '1');
-      if (records.has(url.href)) {
-        segment.record = records.get(url.href);
-        continue;
+      if (!records.has(url.href)) {
+        const frame = document.createElement('iframe');
+        frame.title = segment.label;
+        frame.allow = 'autoplay';
+        frame.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden';
+        const record = { surface: frame, frame, stopNative: null };
+        record.ready = waitForFrame(frame).then(async win => {
+          record.window = win;
+          record.motion = win.__motion;
+          record.motion.pause();
+          await record.motion.setOrient(st.orient);
+        });
+        KIT.sources.set(url.href, { phase: 'download', resources: [] });
+        frame.src = url.href;
+        st.root.insertBefore(frame, cue || null);
+        if (!segment.nativeAudio && !offline) {
+          const { executor, ready } = loadMediaTrack({ src: segment.audio || '../../cases/' + segment.caseId + '/audio/film.m4a' });
+          record.track = executor;
+          record.ready = Promise.all([record.ready, ready]);
+        }
+        cleanups.add(() => { record.window?.__motion.dispose?.(); frame.remove(); });
+        records.set(url.href, record);
       }
-      const frame = document.createElement('iframe');
-      frame.title = segment.label;
-      frame.allow = 'autoplay';
-      frame.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0';
-      frame.style.visibility = 'hidden';
-      st.root.insertBefore(frame, cue || null);
-      const loaded = new Promise(resolve => frame.addEventListener('load', resolve, { once: true }));
-      KIT.sources.set(url.href, { phase: 'download', resources: [] });
-      frame.src = url.href;
-      const track = segment.nativeAudio ? null : loadMediaTrack({ src: segment.audio || `../../cases/${segment.caseId}/audio/film.m4a` });
-      segment.record = { frame, loaded, track };
-      records.set(url.href, segment.record);
-    }
-    global.addEventListener('message', event => {
-      const data = event.data;
-      if (data?.type === 'motion:loading') {
-        const record = [...records.values()].find(item => item.frame.contentWindow === event.source);
-        if (record) load.source(record.frame.src, data);
-      } else if (data?.type === 'motion:sound' && activeSegment?.nativeAudio && seekTarget === null && snd.enabled && tl.playing) {
-        const child = activeSegment.record.window;
-        if (event.source !== child) return;
-        const engine = child.MotionKit.audio;
-        if (data.state !== engine.state || data.on !== engine.enabled) return;
-        if (data.state === 'off') void snd.disable();
-        else snd.report(data.state);
-      }
+      return { ...segment, start, end: duration, record: records.get(url.href) };
     });
-    const prepared = Promise.all([...records.values()].map(async record => {
-      await record.loaded;
-      record.window = record.frame.contentWindow;
-      while (!record.window.__motion) await new Promise(requestAnimationFrame);
-      await record.window.__motion.ready;
-      record.window.__motion.pause();
-      record.window.MotionKit.audio.disable();
-      await record.window.__motion.setOrient(st.orient);
-      if (record.track) await record.track.ready;
-      await new Promise(requestAnimationFrame);
-    }));
+    const prepared = Promise.all([...records.values()].map(record => record.ready));
     preload([{ label: '原作画面与同段音轨', run: () => prepared }]);
     let orientReady = Promise.resolve();
     st.on('orient', orient => {
-      orientReady = prepared.then(() => Promise.all([...records.values()].map(record => record.window.__motion.setOrient(orient))));
+      orientReady = prepared.then(() => Promise.all([...records.values()].map(record => record.motion?.setOrient(orient))));
     });
+    listen(global, 'message', event => {
+      const record = [...records.values()].find(item => item.frame?.contentWindow === event.source);
+      if (!record || !trustedOrigin(event, location.origin)) return;
+      if (event.data?.type === 'motion:loading') load.source(record.frame.src, event.data);
+    });
+
     const sourceTimeAt = (segment, time) => segment.from + clamp(time - segment.start, 0, segment.end - segment.start);
-    const mapped = time => {
-      const segment = segments.find(item => time < item.end - 0.000001) || segments[segments.length - 1];
-      return { segment, sourceTime: sourceTimeAt(segment, time) };
+    const segmentAt = time => segments.find(item => time < item.end - 0.000001) || segments.at(-1);
+    let active = null, seekTarget = null, positionRevision = 0;
+    const stop = record => {
+      record.stopNative?.();
+      record.stopNative = null;
+      record.video?.stop();
+      record.track?.stop();
+      record.motion?.pause();
     };
-    let activeSegment = null, seekTarget = null;
     const tl = timeline({
-      duration: offset, fps, markers: config.markers || [],
+      duration, fps, markers: config.markers || [],
+      loop: videoMode && segments.some(segment => !!segment.record.video),
       render: frameRenderer(async (time, reason) => {
+        const current = positionRevision;
         await prepared;
         await orientReady;
-        const { segment, sourceTime } = mapped(time);
+        if (lifetime.signal.aborted || current !== positionRevision) return;
+        if ((reason === 'seek' || reason === 'loop') && seekTarget !== null && seekTarget !== time) return;
+        const segment = segmentAt(time);
+        const sourceTime = sourceTimeAt(segment, time);
         const { record } = segment;
-        const entered = activeSegment !== segment;
-        const positioned = reason === 'seek' || reason === 'loop';
-        const previous = activeSegment?.record;
-        if (entered) {
-          activeSegment = segment;
-          if (previous && previous !== record) {
-            if (previous.track) {
-              previous.track.media.muted = true;
-              previous.track.media.pause();
-            } else {
-              previous.window.__motion.pause();
-              previous.window.MotionKit.audio.disable();
-            }
-          }
-        }
-        const original = record.window.__motion;
-        if (segment.nativeAudio && (entered || positioned)) {
-          if (original.playing) original.pause();
-          await original.seek(sourceTime);
-        }
-        if (positioned && seekTarget === time) seekTarget = null;
-        if ((entered || positioned) && seekTarget === null) void snd.sync('segment', time);
-        if (!segment.nativeAudio) await original.seek(sourceTime);
-        if (entered) {
-          if (previous && previous !== record) previous.frame.style.visibility = 'hidden';
-          record.frame.style.visibility = 'visible';
-        }
+        const entered = active !== segment;
+        const positioned = entered || reason === 'seek' || reason === 'loop' || reason === 'redraw';
+        const previous = active?.record;
+        if (positioned) {
+          if (previous) stop(previous);
+          seekTarget = time;
+          if (record.video) await record.video.present(sourceTime);
+          else await record.motion.seek(sourceTime);
+          if (lifetime.signal.aborted || seekTarget !== time || current !== positionRevision) return;
+          if (previous && previous !== record) previous.surface.style.visibility = 'hidden';
+          record.surface.style.visibility = 'visible';
+          active = segment;
+          seekTarget = null;
+          if (tl.playing) snd.sync('segment', time);
+        } else if (!record.video && !segment.nativeAudio) await record.motion.seek(sourceTime);
         if (cue) {
           const current = segment.cues.filter(item => item.t <= sourceTime + 0.000001).at(-1);
           cue.hidden = false;
@@ -2749,52 +3131,62 @@
         }
       }, fps, offline, true),
     });
-    const snd = playerSound(tl, (enabled, event, time, report) => {
-      if (event === 'seek' || event === 'loop') seekTarget = time;
-      if (!activeSegment) return;
-      const { record, nativeAudio } = activeSegment;
-      if (event === 'play' && time === 0 && seekTarget === null &&
-          (activeSegment.start > 0 || (nativeAudio && record.window.__motion.time > activeSegment.from))) {
-        return tl.seek(time);
+    const snd = AudioController(tl, (enabled, event, time, report) => {
+      if (event === 'seek' || event === 'loop') { positionRevision++; seekTarget = time; }
+      if (!active) return;
+      const { record, nativeAudio } = active;
+      const playable = tl.playing && seekTarget === null && segmentAt(time) === active;
+      if (!playable) {
+        stop(record);
+        if (record.video) record.video.setMuted(!enabled);
+        if (nativeAudio && !enabled) record.window.MotionKit.audio.disable();
+        if (tl.playing && event === 'play') void tl.seek(time);
+        return;
       }
-      const playing = tl.playing && seekTarget === null;
-      if (nativeAudio) {
-        const original = record.window.__motion;
-        const engine = record.window.MotionKit.audio;
-        if (event === 'segment') original.setRate(tl.rate);
-        if (!playing && original.playing) original.pause();
-        if (!enabled) engine.disable();
-        if (playing) {
-          if (enabled) {
-            if (engine.state !== 'on') engine.enable({ replay: true });
-            report(engine.state);
-          }
-          if (!original.playing && original.time < activeSegment.to) original.play();
-        }
-      } else {
-        const media = record.track.media;
-        if (event === 'segment') media.playbackRate = tl.rate;
-        const reposition = event === 'segment' || (playing && (event === 'play' || (event === 'sound' && enabled && media.paused)));
-        return synchronizeMedia(media, sourceTimeAt(activeSegment, time), enabled && playing, reposition, report);
+      if (record.video) {
+        record.video.setMuted(!enabled);
+        record.video.setRate(tl.rate);
+        return record.video.start(event === 'play' || event === 'segment' ? sourceTimeAt(active, time) : undefined, report);
       }
-    });
+      if (!nativeAudio) {
+        if (!record.track) return;
+        record.track.setRate(tl.rate);
+        return synchronizeTrack(record.track, tl, enabled, event, sourceTimeAt(active, time), report);
+      }
+      const engine = record.window.MotionKit.audio;
+      const original = record.motion;
+      record.stopNative?.();
+      record.stopNative = engine.on('change', (_, state) => { if (state === 'blocked' || enabled && state === 'on') report(state); });
+      original.setRate(tl.rate);
+      if (enabled) engine.enable({ replay: true });
+      else engine.disable();
+      if (enabled && engine.state === 'blocked' && !global.navigator?.userActivation?.isActive) { report('blocked'); return; }
+      return Promise.resolve(original.play()).then(() => {
+        if (enabled && engine.state === 'blocked') report('blocked');
+        else if (!enabled || engine.state === 'on') report(enabled ? 'on' : 'off');
+      });
+    }, { pauseOnBlocked: true });
     tl.setClock(() => {
-      if (!activeSegment || seekTarget !== null || !tl.playing || tl.time < activeSegment.start || tl.time >= activeSegment.end) return null;
-      const { record, nativeAudio, from, start, end } = activeSegment;
-      const original = record.window.__motion;
-      const time = nativeAudio ? (original.playing ? original.time : null) :
-        (snd.enabled && snd.state === 'on' ? mediaTime(record.track.media) : null);
-      return time === null ? null : clamp(start + time - from, start, end);
+      if (!active || !tl.playing) return snd.clock(undefined);
+      if (seekTarget !== null) return snd.clock(null);
+      if (tl.time < active.start || tl.time >= active.end) return tl.time;
+      const { record, nativeAudio, from, start, end } = active;
+      let clock;
+      if (record.video) clock = record.video.getClock();
+      else if (nativeAudio) clock = record.motion.playing ? record.motion.time : null;
+      else if (snd.enabled && record.track && !record.track.ended && sourceTimeAt(active, tl.time) < record.track.duration) {
+        clock = snd.state === 'on' ? record.track.getClock() : null;
+      } else return snd.clock(undefined);
+      return snd.clock(clock === null ? null : clamp(start + clock - from, start, end));
     });
     tl.on('rate', rate => {
-      if (!activeSegment) return;
-      const { record } = activeSegment;
-      if (record.track) record.track.media.playbackRate = rate;
-      else record.window.__motion.setRate(rate);
+      active?.record.video?.setRate(rate);
+      active?.record.track?.setRate(rate);
+      active?.record.motion?.setRate(rate);
     });
     expose(tl, { title: config.title, sound: true });
     controls(tl, { sound: snd, accent: config.accent, rates: config.rates });
-    global.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', event => { if (event.matches) tl.pause(); });
+    watchReducedMotion(tl);
     start(tl, { t: 0, reduced: config.reduced });
     return tl;
   }
@@ -2824,6 +3216,7 @@
     const p = params();
     if (snd) KIT.usesSound = true;
     if (p.render) return null;
+    const soundSource = snd && 'state' in snd ? snd : audio;
     const keys = (e) => {
       if (!KIT.readyState) return;
       const tg = e.target;
@@ -2844,8 +3237,12 @@
           if (next != null) tl.seek(next);
         } else tl.seek(tl.time + dir);
       } else if (e.key === 'Home') tl.seek(0);
+      else if (e.key.toLowerCase() === 'm' && !e.repeat && tl.getState?.().hasAudio) {
+        if (p.embed && inFrame && session) post({ type: 'motion:sound-toggle' });
+        else if (!p.embed) tl.setMuted(soundSource.enabled);
+      }
     };
-    global.addEventListener('keydown', keys);
+    listen(global, 'keydown', keys);
     if (p.embed) return null;
 
     const bar = document.createElement('div');
@@ -2882,9 +3279,31 @@
       .mk-controls input{flex:1 1 360px;width:auto;min-width:48px;max-width:360px;accent-color:${accent}}
       .mk-controls output{min-width:76px;font-variant-numeric:tabular-nums}
       .mk-controls .mk-rate{display:flex;align-items:center;gap:6px;flex:none;white-space:nowrap}
+      .mk-blocked{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9999;max-width:calc(100% - 24px);
+        width:max-content;box-sizing:border-box;padding:12px 16px;border-radius:var(--radius-lg,12px);background:var(--surface,rgba(14,15,18,.94));
+        color:var(--text,#f1efe9);font:13px/1.5 system-ui;text-align:center}
+      .mk-blocked p{margin:0 0 8px}.mk-blocked button{font:inherit;color:inherit;margin:2px;padding:5px 10px;border-radius:var(--radius-md,8px);cursor:pointer;
+        background:transparent;border:1px solid currentColor}.mk-blocked button:first-of-type{background:#f1efe9;color:#0e0f12}
       @media (max-width:520px){.mk-controls{gap:2px;padding:4px 6px;bottom:8px}.mk-controls output,.mk-controls .mk-rate span{display:none}.mk-controls button{width:30px;height:30px}}`;
     document.head.appendChild(style);
     document.body.appendChild(bar);
+    const blocked = document.createElement('div');
+    blocked.className = 'mk-blocked';
+    blocked.hidden = true;
+    blocked.innerHTML = '<p></p><button type="button"></button><button type="button">静音播放</button>';
+    const text = blocked.querySelector('p'), [primary, secondary] = blocked.querySelectorAll('button');
+    primary.onclick = () => tl.play();
+    secondary.onclick = () => { tl.setMuted(true); tl.play(); };
+    const syncBlocked = () => {
+      const snapshot = tl.getState?.();
+      const soundBlocked = snapshot?.audioRuntimeState === 'blocked';
+      blocked.hidden = !snapshot?.ready || (!soundBlocked && !snapshot.playbackBlocked);
+      text.textContent = soundBlocked ? '浏览器阻止了自动播放有声画面' : '浏览器阻止了自动播放';
+      primary.textContent = soundBlocked ? '开启声音播放' : '开始播放';
+      secondary.hidden = !soundBlocked;
+    };
+    document.body.appendChild(blocked);
+    cleanups.add(() => { blocked.remove(); bar.remove(); style.remove(); });
     const btn = bar.querySelector('[data-act="toggle"]');
     const sBtn = bar.querySelector('[data-act="sound"]');
     const oBtn = bar.querySelector('[data-act="orient"]');
@@ -2897,19 +3316,20 @@
       }
       if (KIT.readyState) { range.value = String(tl.time); out.textContent = fmt(tl.time); }
     };
-    KIT.events.on('loading', gate);
+    KIT.events.on('loading', () => { gate(); syncBlocked(); });
+    KIT.events.on('playback', syncBlocked);
     gate();
     let scrubbing = false;
 
-    const soundSource = snd && 'state' in snd ? snd : audio;
     const syncSound = () => {
       const { state, enabled } = soundSource;
       const active = state === 'on' || (enabled && state === 'paused');
       const s = active ? 'on' : state === 'blocked' ? 'blocked' : 'off';
       if (bar.dataset.sound === s) return;
       bar.dataset.sound = s;
-      sBtn.setAttribute('aria-pressed', String(active));
-      sBtn.setAttribute('aria-label', s === 'off' ? '开启声音' : s === 'blocked' ? '声音已开启，等待页面内点击以启用' : '关闭声音');
+      sBtn.setAttribute('aria-pressed', String(enabled));
+      sBtn.setAttribute('aria-label', enabled ? '关闭声音（M）' : '打开声音（M）');
+      sBtn.title = s === 'blocked' ? '声音已开启，等待允许播放；点击切换为静音' : enabled ? '关闭声音' : '打开声音';
     };
     const showSound = () => { if (sBtn.hidden) { sBtn.hidden = false; syncSound(); } };
     if (snd || tl.__score) showSound();
@@ -2936,9 +3356,7 @@
       if (act === 'toggle') tl.toggle();
       else if (act === 'restart') { tl.seek(0); tl.play(); }
       else if (act === 'sound') {
-        const options = { user: e.isTrusted };
-        if (soundSource.state === 'blocked' || !soundSource.enabled) soundSource.enable(options);
-        else soundSource.disable(options);
+        tl.setMuted(soundSource.enabled);
         syncSound();
       }
       else if (act === 'orient' && KIT.stage) KIT.stage.toggleOrient();
@@ -2955,8 +3373,8 @@
         scrubbing = false;
         if (wasPlaying) tl.play();
       };
-      global.addEventListener('pointerup', finish, true);
-      global.addEventListener('pointercancel', finish, true);
+      listen(global, 'pointerup', finish, { capture: true });
+      listen(global, 'pointercancel', finish, { capture: true });
       tl.pause();
     });
     range.addEventListener('input', () => tl.seek(Number(range.value)));
@@ -2994,31 +3412,53 @@
   /* =====================================================================
    * 宿主消息（同源 iframe 的父页面 → Demo）
    * ===================================================================== */
+  let hostMuted;
+  function handleCommand(message) {
+    if (!hostOrigin || lifetime.signal.aborted || !message?.type?.startsWith('motion:')) return;
+    let data = message, replyTo;
+    if (message.v === 1) {
+      if (!session || message.session !== session || message.attempt !== attempt ||
+          !Number.isSafeInteger(message.seq) || message.seq <= incoming) return;
+      incoming = replyTo = message.seq;
+      data = { ...message.payload, type: message.type };
+    } else if (modernHost) return;
+    const tl = KIT.timeline;
+    const mute = value => {
+      if (typeof value !== 'boolean') return;
+      hostMuted = value;
+      tl?.setMuted(value);
+    };
+    let result;
+    switch (data.type) {
+      case 'motion:hello':
+      case 'motion:query':
+        if (KIT.error) post({ type: 'motion:error', fatal: true, runtime: KIT.readyState });
+        else if (tl && KIT.readyState) post(readyMsg(tl));
+        reportLoading();
+        if (tl) publishState(tl);
+        return;
+      case 'motion:orient':
+        KIT.hostOrient = data.orient;
+        result = KIT.stage?.setOrient(data.orient, 'host');
+        break;
+      case 'motion:setMuted': mute(data.muted); break;
+      case 'motion:sound': mute(!data.on); break;
+      case 'motion:play': mute(data.muted); result = tl?.play(); break;
+      case 'motion:pause': result = tl?.pause(); break;
+      case 'motion:seek':
+        if (Number.isFinite(data.t)) result = tl?.seek(data.t);
+        break;
+      case 'motion:dispose': return tl ? tl.dispose() : disposeSession();
+      default: return;
+    }
+    Promise.resolve(result).then(() => {
+      if (tl?.getState && (replyTo === undefined || replyTo === incoming)) post({ type: 'motion:state', ...tl.getState() }, replyTo);
+    }, failLoading);
+    return result;
+  }
   if (inFrame && !sharedStoreOnly) {
-    global.addEventListener('message', (e) => {
-      if (e.source !== global.parent) return;
-      const d = e.data;
-      if (!d || typeof d.type !== 'string' || d.type.indexOf('motion:') !== 0) return;
-      const tl = KIT.timeline;
-      const snd = tl && tl.__sound || audio;
-      switch (d.type) {
-        case 'motion:orient':
-          if (KIT.stage) KIT.stage.setOrient(d.orient, 'host');
-          else KIT.hostOrient = d.orient;
-          break;
-        case 'motion:sound':
-          if (d.on) snd.enable(); else snd.disable();
-          break;
-        case 'motion:query':
-          if (tl && KIT.readyState) post(readyMsg(tl));
-          reportLoading();
-          postSound(snd.enabled, snd.state);
-          break;
-        case 'motion:play': if (tl) tl.play(); break;
-        case 'motion:pause': if (tl) tl.pause(); break;
-        case 'motion:seek': if (tl && KIT.readyState && Number.isFinite(Number(d.t))) tl.seek(Number(d.t)); break;
-        default: break;
-      }
+    listen(global, 'message', event => {
+      if (event.source === global.parent && trustedOrigin(event, hostOrigin)) handleCommand(event.data);
     });
   }
 
@@ -3066,18 +3506,24 @@
   global.MotionKit = {
     version: VERSION,
     clamp, lerp, invLerp, bezier, ease, seg, env, keyframes, rng, chars, typeText, scramble, count, pad, beats,
-    timeline, params, prefersReducedMotion, expose, controls, start, stage, preload, load, mountFilm, mountVideo, replay, audio, sound, tween, follow, icons: ICON,
+    timeline, params, prefersReducedMotion, expose, controls, start, stage, preload, load, mountFilm, mountVideo, replay, filmBoot, waitForFrame, audio, sound, tween, follow, icons: ICON,
   };
   if (hasDOM) {
     const heartbeat = setInterval(() => { if (KIT.readyState || KIT.error) clearInterval(heartbeat); reportLoading(); }, 200);
-    global.addEventListener('unhandledrejection', e => { if (!KIT.readyState) failLoading(e.reason); });
-    document.addEventListener('DOMContentLoaded', () => { if (!KIT.readyState) reportLoading(); }, { once: true });
+    cleanups.add(() => clearInterval(heartbeat));
+    listen(global, 'error', e => {
+      if (!KIT.readyState && (e.target === global || e.target?.tagName === 'SCRIPT')) failLoading(e.error || e.message || e.target.src);
+    }, { capture: true });
+    listen(global, 'unhandledrejection', e => { if (!KIT.readyState) failLoading(e.reason); });
+    listen(document, 'DOMContentLoaded', () => { if (!KIT.readyState) reportLoading(); }, { once: true });
     const ready = Promise.race([exposed, loadingFailed]).then(tl => tl.ready);
     ready.catch(() => {});
     global.__motion = {
       ready, duration: 0, time: 0, playing: false,
       play() {}, pause() {}, toggle() {},
       seek: t => params().render ? ready.then(tl => tl.seek(t)) : Promise.resolve(0),
+      command: handleCommand,
+      dispose: disposeSession,
     };
   }
 })(typeof window !== 'undefined' ? window : globalThis);

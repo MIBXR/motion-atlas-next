@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><title>兴登堡号：四分钟与三十二秒</title>
+<script src="../motion-kit.js" data-film-boot></script>
 <style>
 @font-face{font-family:SansSC;src:url(../fonts/sans400.woff2) format('woff2');font-weight:400}
 @font-face{font-family:SansSC;src:url(../fonts/sans500.woff2) format('woff2');font-weight:500}
@@ -44,7 +45,9 @@ async function boot() {
   await Promise.all(L);
   GRAIN = []; for (let g = 0; g < 6; g++) { const c = document.createElement('canvas'); c.width = c.height = 256; const gx = c.getContext('2d'); const d = gx.createImageData(256, 256); const r = rnd(g * 99 + 7);
     for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (r() + r() + r() - 1.5) * 120; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } gx.putImageData(d, 0, 0); GRAIN.push(c); }
+  window.render(0);
   window.READY = true;
+  window.filmBoot.resolve();
 }
 
 // ── Drawing primitives ──

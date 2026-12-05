@@ -138,12 +138,20 @@ function drawNotation(host, score, degrees) {
 
 let selectedTrack, clipIndex = 0, playRequest = 0, retryTime = null;
 const audioFiles = new Map();
+function audioErrorMessage(error) {
+  return error?.name === 'NotAllowedError' ? '浏览器阻止了自动播放，请再次点击试听' : '音频加载失败，请重试';
+}
 function preserveEmbedLinks(root) {
   if (!query.has('embed')) return;
   for (const link of root.querySelectorAll('a[href^="?demo="]')) {
     const url = new URL(link.href);
     url.searchParams.set('embed', '1');
     link.href = url.href;
+    link.addEventListener('click', event => {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const navigation = new CustomEvent('motion:material-navigate', { cancelable: true, detail: url.href });
+      if (window.frameElement?.dispatchEvent(navigation) === false) event.preventDefault();
+    });
   }
 }
 const notationJobs = [];
@@ -250,7 +258,7 @@ async function playAt(time) {
     retryTime = null;
     status.textContent = '';
     updatePosition();
-  } catch {
+  } catch (error) {
     if (request !== playRequest) return;
     if (audio.error && audio.dataset.clip === clip.file) {
       audioFiles.delete(clip.file);
@@ -258,7 +266,7 @@ async function playAt(time) {
       audio.removeAttribute('src');
       audio.load();
     }
-    status.textContent = '音频加载失败，请重试';
+    status.textContent = audioErrorMessage(error);
   }
 }
 function toggleAudio() {
@@ -289,13 +297,14 @@ for (const event of ['timeupdate', 'play', 'pause', 'loadedmetadata']) audio.add
 
 let context, master, delay, feedback, soundOn = true;
 addEventListener('message', event => {
-  if (event.origin !== location.origin || event.data?.type !== 'motion:sound') return;
+  if (event.source !== window.parent || event.origin !== location.origin || event.origin === 'null' || event.data?.type !== 'motion:sound') return;
   soundOn = !!event.data.on;
   audio.muted = !soundOn;
   if (master) master.gain.value = soundOn ? .25 : 0;
 });
-let oscillators = [], synthTimer, synthPlaying = false, lastCell = null;
+let oscillators = [], synthTimer, synthPlaying = false, lastCell = null, synthRequest = 0;
 function stopSynth() {
+  synthRequest++;
   clearTimeout(synthTimer);
   for (const osc of oscillators) osc.stop();
   oscillators = [];
@@ -341,14 +350,26 @@ function renderRhythms() {
 }
 async function playCells(cells) {
   stopSynth();
-  if (!context) {
-    context = new AudioContext();
-    master = context.createGain(); master.gain.value = soundOn ? .25 : 0; master.connect(context.destination);
-    delay = context.createDelay(); delay.delayTime.value = .18;
-    feedback = context.createGain(); feedback.gain.value = .25;
-    master.connect(delay); delay.connect(feedback); feedback.connect(delay); feedback.connect(context.destination);
+  const request = synthRequest;
+  const status = document.querySelector('.rhythm-controls .audio-status');
+  status.textContent = '';
+  try {
+    if (!context) {
+      context = new AudioContext();
+      master = context.createGain(); master.gain.value = soundOn ? .25 : 0; master.connect(context.destination);
+      delay = context.createDelay(); delay.delayTime.value = .18;
+      feedback = context.createGain(); feedback.gain.value = .25;
+      master.connect(delay); delay.connect(feedback); feedback.connect(delay); feedback.connect(context.destination);
+    }
+    if (context.state === 'suspended' && navigator.userActivation?.isActive === false) {
+      throw new DOMException('', 'NotAllowedError');
+    }
+    await context.resume();
+  } catch (error) {
+    if (request === synthRequest) status.textContent = audioErrorMessage(error);
+    return;
   }
-  await context.resume();
+  if (request !== synthRequest) return;
   synthPlaying = true;
   let time = context.currentTime + .03;
   const beat = 60 / Number(document.querySelector('#tempo').value);
@@ -385,6 +406,10 @@ if (mode === 'tracks') {
 } else {
   app.innerHTML = `<div class="rhythm-page"><div class="rhythm-controls"><label>大调<select id="key-select" aria-label="大调">${keyNames.map((k, i) => `<option value="${i}">${escape(k.replace('b', '♭').replace('#', '♯'))}</option>`).join('')}</select></label><label>速度<input id="tempo" type="range" min="40" max="200" value="92" aria-label="速度"><output for="tempo">92 BPM</output></label><button class="icon-button" id="play-all">${icon('play')}<span>全部播放</span></button></div><div class="rhythm-cards">${data.cells.map(cell => `<article class="rhythm-card" id="${cell.id}"><div class="rhythm-heading"><h2>${cell.id}</h2><span>${cell.meter || '拍号未标'}</span></div><div class="notation"></div><div class="time-grid" aria-label="音高与时值网格"></div><div class="rhythm-footer"><span class="source-links">${cell.sourceTracks.length ? cell.sourceTracks.map(no => `<a href="?demo=tracks#track-${no}">${String(no).padStart(2, '0')} ${escape(data.tracks.find(t => t.no === no).title)}</a>`).join('') : '片头 · 片尾'}</span><button class="icon-button" data-synth="${cell.id}">${icon('play')}<span>播放</span></button><a class="download" download="${cell.id}.mid" href="${cell.midi}">${icon('download')}MIDI（C 调）</a></div></article>`).join('')}</div></div>`;
   renderRhythms();
+  const status = document.createElement('span');
+  status.className = 'audio-status';
+  status.setAttribute('role', 'status');
+  document.querySelector('.rhythm-controls').append(status);
   resize.observe(document.querySelector('.rhythm-page'));
   document.querySelector('#key-select').addEventListener('change', () => { stopSynth(); renderRhythms(); });
   document.querySelector('#tempo').addEventListener('input', event => { document.querySelector('output').textContent = `${event.target.value} BPM`; stopSynth(); });
