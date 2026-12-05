@@ -82,6 +82,8 @@ export function CaseDetail({ e }: { e: Entry }) {
   const { data } = useAtlas();
   const L = data.labels;
   const beats: Beat[] = e.rhythm?.beats ?? [];
+  const duration = e.rhythm?.duration;
+  const formattedDuration = duration == null ? duration : Number(duration.toFixed(2));
   return (
     <DetailLayout
       kind="cases"
@@ -92,7 +94,7 @@ export function CaseDetail({ e }: { e: Entry }) {
         <Badge>{lab(L, ["cases", "purpose"], e.purpose)}</Badge>
         {e.carriers.map((c: string) => <Badge key={c}>{lab(L, ["cases", "carriers"], c)}</Badge>)}
         {e.tech.map((c: string) => <Badge key={c} tone="info">{lab(L, ["cases", "tech"], c)}</Badge>)}
-        <Badge>{e.rhythm?.duration}s{e.rhythm?.bpm ? ` · ${e.rhythm.bpm} BPM` : ""}</Badge>
+        <Badge>{formattedDuration}s{e.rhythm?.bpm ? ` · ${e.rhythm.bpm} BPM` : ""}</Badge>
       </>}
       stage={<MotionPlayer demo={e.demo} title={`${e.title} Demo`} beats={beats} energy={energyPoints(e)} orients={e.orients} />}
     >
@@ -102,7 +104,7 @@ export function CaseDetail({ e }: { e: Entry }) {
         {has(e.tags) ? <div className="badge-row">{e.tags.map((t: string) => <a key={t} className="badge-link" href={href("/cases", { q: t })}><Badge size="md">{t}</Badge></a>)}</div> : null}
       </Section>
       <Section id="rhythm" title="节奏结构">
-        <KV data={{ duration: e.rhythm?.duration ? `${e.rhythm.duration} 秒` : null, bpm: e.rhythm?.bpm, energyNote: e.energyNote }} labels={{ duration: "总时长", bpm: "名义 BPM", energyNote: "能量口径" }} />
+        <KV data={{ duration: duration ? `${formattedDuration} 秒` : null, bpm: e.rhythm?.bpm, energyNote: e.energyNote }} labels={{ duration: "总时长", bpm: "名义 BPM", energyNote: "能量口径" }} />
         {beats.length ? <BeatTable beats={beats} /> : null}
         {has(e.energySegments) ? <ParamTable rows={e.energySegments.map((s: L) => ({ ...s, range: `${s.t0}–${s.t1}s`, energy: `${s.from} → ${s.to}` }))} cols={[["label", "能量段"], ["range", "时段"], ["energy", "能量"]]} /> : null}
       </Section>
