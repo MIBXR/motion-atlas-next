@@ -10,6 +10,107 @@
   <main id="stage" class="stage"></main>
   <script src="motion-kit.js"></script>
   <script type="module">
+    const realtime = MotionKit.params().render || new URLSearchParams(location.search).has('realtime');
+    const playback = {
+  "title": "蜜蜂账本 · 字幕新闻",
+  "root": "#stage",
+  "orients": [
+    "landscape"
+  ],
+  "background": "#0E0E0C",
+  "accent": "#FFC21A",
+  "step": "frames",
+  "start": {
+    "t": 0,
+    "reduced": 22.3
+  },
+  "markers": [
+  {
+    "t": 0,
+    "label": "蜂箱损失大数字"
+  },
+  {
+    "t": 1.5,
+    "label": "蜜蜂落巢"
+  },
+  {
+    "t": 3,
+    "label": "慢动作飞行"
+  },
+  {
+    "t": 5,
+    "label": "频道片头"
+  },
+  {
+    "t": 7.5,
+    "label": "损失比例"
+  },
+  {
+    "t": 10.5,
+    "label": "定格提问"
+  },
+  {
+    "t": 13,
+    "label": "原报告与增长"
+  },
+  {
+    "t": 16,
+    "label": "季度总数"
+  },
+  {
+    "t": 19,
+    "label": "损失与补建双栏"
+  },
+  {
+    "t": 23.5,
+    "label": "三种补建方式"
+  },
+  {
+    "t": 27.5,
+    "label": "报告原文高亮"
+  },
+  {
+    "t": 30,
+    "label": "瓦螨特写"
+  },
+  {
+    "t": 33,
+    "label": "威胁排序"
+  },
+  {
+    "t": 37.5,
+    "label": "损失率折线"
+  },
+  {
+    "t": 41.5,
+    "label": "加州地图与遮罩"
+  },
+  {
+    "t": 45.5,
+    "label": "杏花照片"
+  },
+  {
+    "t": 46.5,
+    "label": "屋顶蜂场"
+  },
+  {
+    "t": 50,
+    "label": "两句结论"
+  },
+  {
+    "t": 54.5,
+    "label": "片尾与素材署名"
+  }
+]
+    };
+
+    if (!realtime) {
+      MotionKit.mountVideo({
+        ...playback,
+        src: 'video/preview.mp4', duration: 59.5, width: 1920, height: 1080, fps: 30,
+        hasAudio: true,
+      });
+    } else {
     await MotionKit.load.prepare({
   "styles": [
     "fonts/fonts.css"
@@ -1143,103 +1244,10 @@
         duration: 59.5, width: 1920, height: 1080, fps: 30,
         async renderAt(t) { await upstream.render(Math.round(t * 30) / 30); },
       },
-      ...{
-  "title": "蜜蜂账本 · 字幕新闻",
-  "root": "#stage",
-  "orients": [
-    "landscape"
-  ],
-  "background": "#0E0E0C",
-  "accent": "#FFC21A",
-  "step": "frames",
-  "start": {
-    "t": 0,
-    "reduced": 22.3
-  },
-  "audio": {
-    "src": "audio/film.m4a",
-    "mime": "audio/mp4"
-  },
-  "markers": [
-  {
-    "t": 0,
-    "label": "蜂箱损失大数字"
-  },
-  {
-    "t": 1.5,
-    "label": "蜜蜂落巢"
-  },
-  {
-    "t": 3,
-    "label": "慢动作飞行"
-  },
-  {
-    "t": 5,
-    "label": "频道片头"
-  },
-  {
-    "t": 7.5,
-    "label": "损失比例"
-  },
-  {
-    "t": 10.5,
-    "label": "定格提问"
-  },
-  {
-    "t": 13,
-    "label": "原报告与增长"
-  },
-  {
-    "t": 16,
-    "label": "季度总数"
-  },
-  {
-    "t": 19,
-    "label": "损失与补建双栏"
-  },
-  {
-    "t": 23.5,
-    "label": "三种补建方式"
-  },
-  {
-    "t": 27.5,
-    "label": "报告原文高亮"
-  },
-  {
-    "t": 30,
-    "label": "瓦螨特写"
-  },
-  {
-    "t": 33,
-    "label": "威胁排序"
-  },
-  {
-    "t": 37.5,
-    "label": "损失率折线"
-  },
-  {
-    "t": 41.5,
-    "label": "加州地图与遮罩"
-  },
-  {
-    "t": 45.5,
-    "label": "杏花照片"
-  },
-  {
-    "t": 46.5,
-    "label": "屋顶蜂场"
-  },
-  {
-    "t": 50,
-    "label": "两句结论"
-  },
-  {
-    "t": 54.5,
-    "label": "片尾与素材署名"
-  }
-]
-}
+      ...playback,
+      audio: { src: "audio/film.m4a", mime: "audio/mp4" },
     });
+    }
   </script>
 </body>
 </html>

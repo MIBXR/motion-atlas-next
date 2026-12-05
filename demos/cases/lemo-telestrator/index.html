@@ -10,6 +10,115 @@
   <main id="stage" class="stage"></main>
   <script src="motion-kit.js"></script>
   <script type="module">
+    const realtime = MotionKit.params().render || new URLSearchParams(location.search).has('realtime');
+    const playback = {
+  "title": "定格 · 体育战术板",
+  "root": "#stage",
+  "orients": [
+    "landscape"
+  ],
+  "background": "#0C1411",
+  "accent": "#FFD400",
+  "step": "frames",
+  "start": {
+    "t": 0,
+    "reduced": 13.6
+  },
+  "markers": [
+  {
+    "t": 0,
+    "label": "节目片头"
+  },
+  {
+    "t": 1.6,
+    "label": "半场比分"
+  },
+  {
+    "t": 5.2,
+    "label": "第一球播放"
+  },
+  {
+    "t": 6.8,
+    "label": "传中定格"
+  },
+  {
+    "t": 9,
+    "label": "恢复进球"
+  },
+  {
+    "t": 10.6,
+    "label": "双机位并排"
+  },
+  {
+    "t": 12.4,
+    "label": "头球定格"
+  },
+  {
+    "t": 14.6,
+    "label": "进球与VAR"
+  },
+  {
+    "t": 17.8,
+    "label": "扳平球原速"
+  },
+  {
+    "t": 22.4,
+    "label": "倒带"
+  },
+  {
+    "t": 23,
+    "label": "解围定格"
+  },
+  {
+    "t": 25,
+    "label": "跑位慢放"
+  },
+  {
+    "t": 26.6,
+    "label": "无人上抢"
+  },
+  {
+    "t": 28.4,
+    "label": "接球计帧"
+  },
+  {
+    "t": 29.6,
+    "label": "击球定格"
+  },
+  {
+    "t": 31.6,
+    "label": "球路慢放"
+  },
+  {
+    "t": 33.2,
+    "label": "反向重播"
+  },
+  {
+    "t": 36.8,
+    "label": "透视展成射门图"
+  },
+  {
+    "t": 42.6,
+    "label": "数据卡"
+  },
+  {
+    "t": 47,
+    "label": "六十七分钟"
+  },
+  {
+    "t": 49.6,
+    "label": "片尾"
+  }
+]
+    };
+
+    if (!realtime) {
+      MotionKit.mountVideo({
+        ...playback,
+        src: 'video/preview.mp4', duration: 54.4, width: 1920, height: 1080, fps: 30,
+        hasAudio: true,
+      });
+    } else {
     await MotionKit.load.prepare({
   "styles": [
     "fonts/fonts.css"
@@ -542,111 +651,10 @@
         duration: 54.4, width: 1920, height: 1080, fps: 30,
         renderAt(t) { return upstream.render(Math.round(t * 30) / 30); },
       },
-      ...{
-  "title": "定格 · 体育战术板",
-  "root": "#stage",
-  "orients": [
-    "landscape"
-  ],
-  "background": "#0C1411",
-  "accent": "#FFD400",
-  "step": "frames",
-  "start": {
-    "t": 0,
-    "reduced": 13.6
-  },
-  "audio": {
-    "src": "audio/film.m4a",
-    "mime": "audio/mp4"
-  },
-  "markers": [
-  {
-    "t": 0,
-    "label": "节目片头"
-  },
-  {
-    "t": 1.6,
-    "label": "半场比分"
-  },
-  {
-    "t": 5.2,
-    "label": "第一球播放"
-  },
-  {
-    "t": 6.8,
-    "label": "传中定格"
-  },
-  {
-    "t": 9,
-    "label": "恢复进球"
-  },
-  {
-    "t": 10.6,
-    "label": "双机位并排"
-  },
-  {
-    "t": 12.4,
-    "label": "头球定格"
-  },
-  {
-    "t": 14.6,
-    "label": "进球与VAR"
-  },
-  {
-    "t": 17.8,
-    "label": "扳平球原速"
-  },
-  {
-    "t": 22.4,
-    "label": "倒带"
-  },
-  {
-    "t": 23,
-    "label": "解围定格"
-  },
-  {
-    "t": 25,
-    "label": "跑位慢放"
-  },
-  {
-    "t": 26.6,
-    "label": "无人上抢"
-  },
-  {
-    "t": 28.4,
-    "label": "接球计帧"
-  },
-  {
-    "t": 29.6,
-    "label": "击球定格"
-  },
-  {
-    "t": 31.6,
-    "label": "球路慢放"
-  },
-  {
-    "t": 33.2,
-    "label": "反向重播"
-  },
-  {
-    "t": 36.8,
-    "label": "透视展成射门图"
-  },
-  {
-    "t": 42.6,
-    "label": "数据卡"
-  },
-  {
-    "t": 47,
-    "label": "六十七分钟"
-  },
-  {
-    "t": 49.6,
-    "label": "片尾"
-  }
-]
-}
+      ...playback,
+      audio: { src: "audio/film.m4a", mime: "audio/mp4" },
     });
+    }
   </script>
 </body>
 </html>
