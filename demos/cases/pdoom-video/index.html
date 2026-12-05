@@ -47,10 +47,30 @@
     await loaded;
     const upstream = frame.contentWindow;
     while (upstream.ready !== true) await new Promise(requestAnimationFrame);
+    let renderedFrame = -1, pendingFrame = null, rendering = null;
     MotionKit.mountFilm({
       film: {
         duration: 156.6, width: 1920, height: 1080, fps: 24,
-        async renderAt(t) { await upstream.renderAt(Math.round(t * 24) / 24, 'image/jpeg', .92); },
+        renderAt(t) {
+          const frameIndex = Math.max(0, Math.round(t * 24));
+          if (!rendering && frameIndex === renderedFrame) return;
+          pendingFrame = frameIndex;
+          if (rendering) return rendering;
+          rendering = (async () => {
+            try {
+              while (pendingFrame !== null) {
+                const nextFrame = pendingFrame;
+                pendingFrame = null;
+                if (nextFrame === renderedFrame) continue;
+                await upstream.renderFrame(nextFrame / 24);
+                renderedFrame = nextFrame;
+              }
+            } finally {
+              rendering = null;
+            }
+          })();
+          return rendering;
+        },
       },
       ...{
   "title": "I'm Upping My P(doom) · 手绘卡通音乐录像",

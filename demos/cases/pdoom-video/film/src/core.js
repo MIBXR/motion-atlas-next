@@ -206,7 +206,8 @@ function composite(t) {
   c.globalCompositeOperation = 'source-over';
   drawKaraokeText(c);
 }
-window.renderAt = async (t, type = 'image/png', q = .92) => { T = t; await redraw(); composite(t); return outC.toDataURL(type, q); };
+window.renderFrame = async (t) => { T = t; await redraw(); composite(t); };
+window.renderAt = async (t, type = 'image/png', q = .92) => { await window.renderFrame(t); return outC.toDataURL(type, q); };
 // Contact sheet of several times, for quick visual checks: returns { url, ms[] }.
 window.renderSheet = async (times, cols = 3, w = 640) => {
   const h = Math.round(w * 9 / 16), rows = Math.ceil(times.length / cols), sc = document.createElement('canvas');
