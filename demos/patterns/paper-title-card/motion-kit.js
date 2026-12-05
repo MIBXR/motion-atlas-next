@@ -370,6 +370,9 @@
     if (!inFrame) return;
     global.parent.postMessage(msg, '*');
   }
+  function postSound(on, state, user = false) {
+    post({ type: 'motion:sound', on, state, ...(user ? { user: true } : {}) });
+  }
 
   /* =====================================================================
    * 舞台：固定画幅 + 整体等比缩放（letterbox）
@@ -1965,13 +1968,16 @@
     }
     const stateOf = () => (!enabled ? 'off' : ctx && ctx.state === 'running' ? 'on' : 'blocked');
     let lastState = 'off';
-    function changed() {
+    function changed(user = false) {
       const s = stateOf();
-      if (s === lastState) return;
-      lastState = s;
-      bus.emit('change', enabled, s);
-      post({ type: 'motion:sound', on: enabled, state: s });
-      if (s === 'on') for (const sc of schedulers) sc.resync(true);
+      const stateChanged = s !== lastState;
+      if (!stateChanged && !user) return;
+      if (stateChanged) {
+        lastState = s;
+        bus.emit('change', enabled, s);
+      }
+      postSound(enabled, s, user);
+      if (stateChanged && s === 'on') for (const sc of schedulers) sc.resync(true);
     }
     // 被自动播放策略挡住时：在页面内的第一次指针或键盘手势里恢复
     function unlockOnGesture() {
@@ -1979,7 +1985,7 @@
       unlockBound = true;
       const go = (event) => {
         if (event.target?.closest?.('[data-mk-sound-btn]')) return;
-        if (enabled && ctx && ctx.state !== 'running') ctx.resume().then(changed, () => {});
+        if (enabled && ctx && ctx.state !== 'running') ctx.resume().then(() => changed(), () => {});
         if (!enabled || (ctx && ctx.state === 'running')) {
           ['pointerdown', 'keydown', 'touchend'].forEach((t) => global.removeEventListener(t, go, true));
           unlockBound = false;
@@ -2166,7 +2172,7 @@
           G.trim.gain.value = MIX.trim;
         }
       },
-      enable({ replay = false } = {}) {
+      enable({ replay = false, user = false } = {}) {
         if (params().render && !replay) return false;
         if (!ensure()) return false;
         enabled = true;
@@ -2176,16 +2182,16 @@
           setTimeout(() => { resuming = false; changed(); if (enabled && ctx.state !== 'running') unlockOnGesture(); }, 400);
         }
         startTimer();
-        changed();
+        changed(user);
         for (const s of schedulers) s.resync(true);
         return true;
       },
-      disable() {
+      disable({ user = false } = {}) {
         if (!enabled) return false;
         enabled = false;
         stopWhere(() => true, 0.03);
         stopTimer();
-        changed();
+        changed(user);
         setTimeout(() => { if (!enabled && ctx && ctx.state === 'running') ctx.suspend(); }, 150);
         return true;
       },
@@ -2384,27 +2390,28 @@
   function playerSound(tl, synchronize) {
     let enabled = false, state = 'off', revision = 0;
     const bus = emitter();
-    const report = (next, force = false) => {
+    const report = (next, { force = false, user = false } = {}) => {
       if (!force && state === next) return;
       state = next;
       bus.emit('change', enabled, state);
-      post({ type: 'motion:sound', on: enabled, state });
+      postSound(enabled, state, user);
     };
     const sync = (event, time = tl.time) => {
       const current = ++revision;
       if (enabled && !tl.playing) report('paused');
       return synchronize(enabled, event, time, next => { if (current === revision) report(next); });
     };
-    const set = on => {
+    const set = (on, { user = false } = {}) => {
       enabled = !!on && !params().render;
-      if (!enabled) report('off', true);
+      if (!enabled) report('off', { force: true, user });
+      else if (user) postSound(enabled, state, user);
       return sync('sound');
     };
     const api = {
       get enabled() { return enabled; },
       get state() { return state; },
-      enable: () => set(true),
-      disable: () => set(false),
+      enable: options => set(true, options),
+      disable: options => set(false, options),
       toggle: () => set(!enabled),
       on: bus.on,
       sync,
@@ -2421,7 +2428,7 @@
         if (enabled && state === 'blocked' && !e.target?.closest?.('[data-mk-sound-btn]')) void set(true);
       }, true);
     }
-    report('off', true);
+    report('off', { force: true });
     return api;
   }
 
@@ -2841,8 +2848,9 @@
       if (act === 'toggle') tl.toggle();
       else if (act === 'restart') { tl.seek(0); tl.play(); }
       else if (act === 'sound') {
-        if (soundSource.state === 'blocked' || !soundSource.enabled) soundSource.enable();
-        else soundSource.disable();
+        const options = { user: e.isTrusted };
+        if (soundSource.state === 'blocked' || !soundSource.enabled) soundSource.enable(options);
+        else soundSource.disable(options);
         syncSound();
       }
       else if (act === 'orient' && KIT.stage) KIT.stage.toggleOrient();
@@ -2916,7 +2924,7 @@
         case 'motion:query':
           if (tl && KIT.readyState) post(readyMsg(tl));
           reportLoading();
-          post({ type: 'motion:sound', on: snd.enabled, state: snd.state });
+          postSound(snd.enabled, snd.state);
           break;
         case 'motion:play': if (tl) tl.play(); break;
         case 'motion:pause': if (tl) tl.pause(); break;

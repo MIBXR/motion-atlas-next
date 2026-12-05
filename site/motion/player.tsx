@@ -8,7 +8,7 @@ import { navigate, useRoute, withParams } from "@/core/router";
 
 export interface Beat { t: number; label: string; note?: string }
 type Orient = "landscape" | "portrait";
-type Sound = "pending" | "none" | "off" | "on" | "paused" | "blocked";
+type Sound = "off" | "on" | "paused" | "blocked";
 
 interface MotionApi {
   duration: number; time: number; playing: boolean; markers?: Beat[]; orients?: string[]; orient?: string | null;
@@ -38,6 +38,8 @@ type MotionMessage = Partial<Pick<StageLoad, "phase" | "unknownTotal" | "progres
   supported?: string[];
   sound?: boolean;
   state?: Sound;
+  on?: boolean;
+  user?: boolean;
   demo?: string;
 };
 
@@ -260,11 +262,15 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
   const [runtimeBeats, setRuntimeBeats] = useState<Beat[]>([]);
   const [orients, setOrients] = useState<string[]>(entryOrients ?? []);
   const [orient, setOrient] = useState<Orient>(orientParam ?? (entryOrients?.[0] as Orient) ?? "landscape");
-  const [sound, setSound] = useState<Sound>("pending");
+  const [soundWanted, setSoundWanted] = useState<boolean>(() => soundPref());
+  const [hasSound, setHasSound] = useState<boolean | null>(null);
+  const [soundBlocked, setSoundBlocked] = useState(false);
   const [full, setFull] = useState(false);
   const [help, setHelp] = useState(false);
-  const soundRef = useRef<Sound>("pending");
-  const initialSoundRequested = useRef(false);
+  const soundWantedRef = useRef(soundWanted);
+  const soundRequests = useRef(0);
+  const soundUnavailable = hasSound === false;
+  const soundOn = !soundUnavailable && soundWanted;
 
   // iframe 地址只在首次与重试时确定；之后的画幅切换走消息，不重新加载。
   const src = useMemo(() => {
@@ -273,7 +279,6 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
     q.set("embed", "1");
     if (orientParam) q.set("orient", orientParam);
     if (startT > 0) q.set("t", String(startT));
-    if (soundPref()) q.set("sound", "1");
     return url.href;
   }, [demo, reload]);
 
@@ -284,19 +289,21 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
     if (api.current?.setSound) api.current.setSound(on);
     else post({ type: "motion:sound", on });
   }, [post]);
-  const updateSound = useCallback((state: Sound) => {
-    if (soundRef.current === state) return;
-    soundRef.current = state;
-    setSound(state);
+  const updateSoundWanted = useCallback((on: boolean) => {
+    soundWantedRef.current = on;
+    setSoundWanted(on);
+    localStorage.setItem(SOUND_KEY, on ? "on" : "off");
   }, []);
 
   useLayoutEffect(() => {
     timeRef.current = 0;
     playingRef.current = false;
-    setDuration(0); setPlaying(false); setRuntimeBeats([]); updateSound("pending");
+    setDuration(0); setPlaying(false); setRuntimeBeats([]);
+    setHasSound(null);
+    setSoundBlocked(false);
     api.current = null;
-    initialSoundRequested.current = false;
-  }, [src, reload, updateSound]);
+    soundRequests.current = 0;
+  }, [src, reload]);
 
   const load = useStageLoad(frame, src, reload, "timeline", {
     onConnect(m) {
@@ -320,32 +327,24 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
       if (startT > 0) void m.seek(startT);
     },
     onMessage(d) {
-      let state = d.type === "motion:sound" ? d.state : undefined;
       if (d.type === "motion:ready") {
         if (d.markers?.length) setRuntimeBeats(d.markers);
         if (d.orients?.length) setOrients(d.orients);
         if (d.orient) setOrient(d.orient);
-        if (!d.sound) {
-          updateSound("none");
-          return;
+        if (typeof d.sound === "boolean") setHasSound(d.sound);
+        if (d.sound) applySound(soundWantedRef.current);
+      } else if (d.type === "motion:sound") {
+        if (d.user === true) {
+          updateSoundWanted(Boolean(d.on));
+          setSoundBlocked(d.state === "blocked");
+        } else {
+          setSoundBlocked(soundWantedRef.current && d.state === "blocked");
+          if (soundWantedRef.current && d.state === "off" && soundRequests.current++ < 3) applySound(true);
         }
-        if (soundRef.current === "pending") state = "off";
       } else if (d.type === "motion:orient") {
         if (d.orient) setOrient(d.orient);
         if (d.supported) setOrients(d.supported);
       }
-      if (!state || soundRef.current === "none") return;
-      if (state === "off" && soundRef.current === "pending" && soundPref()) {
-        if (!initialSoundRequested.current) {
-          initialSoundRequested.current = true;
-          applySound(true);
-        }
-        return;
-      }
-      if (d.type === "motion:sound" && (state === "off" || state === "on") && soundPref() !== (state === "on")) {
-        localStorage.setItem(SOUND_KEY, state);
-      }
-      updateSound(state);
     },
   });
   const ready = load.phase === "ready";
@@ -406,16 +405,21 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
     navigate(withParams(route, { orient: o === (entryOrients?.[0] ?? "landscape") ? null : o }), { replace: true });
   }, [post, route, entryOrients]);
   const toggleSound = useCallback(() => {
-    if (sound === "none" || sound === "pending") return;
-    const on = sound === "off" || sound === "blocked";
-    localStorage.setItem(SOUND_KEY, on ? "on" : "off");
-    applySound(on);
-    if (!on) updateSound("off");
-  }, [sound, applySound, updateSound]);
+    if (soundUnavailable) return;
+    if (soundWanted && soundBlocked) {
+      updateSoundWanted(true);
+      applySound(true);
+      return;
+    }
+    const next = !soundWanted;
+    updateSoundWanted(next);
+    setSoundBlocked(false);
+    applySound(next);
+  }, [soundUnavailable, soundWanted, soundBlocked, updateSoundWanted, applySound]);
 
   // 浏览器自动播放限制下处于“待激活”：用户在工作台里任意一次点按或按键后再请求出声；在 Demo 画面里点按由 Demo 自己恢复。
   useEffect(() => {
-    if (sound !== "blocked" || !soundPref()) return;
+    if (!soundWanted || !soundBlocked || soundUnavailable) return;
     const retry = (ev: Event) => {
       if ((ev.target as Element | null)?.closest?.("[data-sound-toggle]")) return;
       applySound(true);
@@ -423,7 +427,7 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
     window.addEventListener("pointerdown", retry, true);
     window.addEventListener("keydown", retry, true);
     return () => { window.removeEventListener("pointerdown", retry, true); window.removeEventListener("keydown", retry, true); };
-  }, [sound, applySound]);
+  }, [soundWanted, soundBlocked, soundUnavailable, applySound]);
   const toggleFull = useCallback(() => {
     if (document.fullscreenElement) void document.exitFullscreen();
     else void box.current?.requestFullscreen();
@@ -465,7 +469,6 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
 
   const multi = orients.length > 1;
   const portrait = orient === "portrait";
-  const soundOn = sound === "on" || sound === "paused";
   const at = (ev: RPointerEvent) => {
     const r = ev.currentTarget.getBoundingClientRect();
     return Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * duration;
@@ -530,7 +533,7 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
               <Button variant={portrait ? "primary" : "secondary"} size="sm" className="arc-button" aria-pressed={portrait} aria-label="竖屏" title="竖屏（O）" onClick={() => setOrientTo("portrait")}><RectangleVertical /></Button>
             </div>
           ) : null}
-          <Button variant={soundOn ? "primary" : "secondary"} size="sm" className="arc-button" onClick={toggleSound} disabled={sound === "none" || sound === "pending"} aria-pressed={soundOn} aria-label={sound === "none" ? "此 Demo 无声音" : sound === "off" || sound === "blocked" ? "打开声音（M）" : "关闭声音（M）"} data-sound-toggle="" data-pending={sound === "blocked" || undefined} title={sound === "blocked" ? "浏览器已拦截自动播放，点按打开声音" : sound === "none" ? "无声音" : "声音"}>
+          <Button variant={soundOn ? "primary" : "secondary"} size="sm" className="arc-button" onClick={toggleSound} disabled={soundUnavailable} aria-pressed={soundOn} aria-label={soundUnavailable ? "此 Demo 无声音" : soundOn && !soundBlocked ? "关闭声音（M）" : "打开声音（M）"} data-sound-toggle="" data-pending={soundOn && soundBlocked ? "" : undefined} title={soundUnavailable ? "无声音" : soundOn && soundBlocked ? "声音已开启，等待浏览器允许播放：点按画面或任意控件后出声" : "声音"}>
             {soundOn ? <Volume2 /> : <VolumeX />}
           </Button>
           <Button variant="secondary" size="sm" className="arc-button" onClick={toggleFull} aria-label={full ? "退出全屏（F）" : "全屏（F）"} title="全屏">{full ? <Minimize /> : <Maximize />}</Button>

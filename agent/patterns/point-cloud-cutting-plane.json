@@ -236,7 +236,7 @@
     },
     {
       "path": "demos/cases/lemo-lidar-survey/motion-kit.js",
-      "bytes": 144660,
+      "bytes": 145102,
       "role": "source"
     },
     {
@@ -441,7 +441,7 @@
     },
     {
       "path": "demos/patterns/point-cloud-cutting-plane/motion-kit.js",
-      "bytes": 144660,
+      "bytes": 145102,
       "role": "source"
     },
     {
