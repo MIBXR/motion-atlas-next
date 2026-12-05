@@ -49,7 +49,7 @@
       }
       set(key, entry) {
         this.delete(key);
-        const bytes = entry.body.size;
+        const bytes = entry.bytes.byteLength;
         if (bytes > budget) return this;
         super.set(key, entry);
         this.#bytes += bytes;
@@ -59,7 +59,7 @@
       delete(key) {
         const entry = super.get(key);
         if (!entry) return false;
-        this.#bytes -= entry.body.size;
+        this.#bytes -= entry.bytes.byteLength;
         return super.delete(key);
       }
       clear() {
@@ -765,6 +765,16 @@
     }
     return controller.signal;
   }
+  function mergeChunks(chunks, total) {
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return bytes;
+  }
+  const makeBlob = r => (r.body ||= new Blob([r.bytes], { type: r.type || '' }));
   function register(urls, base = document.baseURI) {
     loadingStarted = true;
     return urls.map(item => {
@@ -772,8 +782,8 @@
       if (KIT.resources.has(url)) return KIT.resources.get(url);
       const cached = sharedStore.get(url);
       let r;
-      if (cached?.body) {
-        r = { url, src, loaded: cached.total, total: cached.total, known: true, downloaded: true, body: cached.body, headers: cached.headers, promise: Promise.resolve() };
+      if (cached?.bytes) {
+        r = { url, src, loaded: cached.total, total: cached.total, known: true, downloaded: true, bytes: cached.bytes, type: cached.type, headers: cached.headers, promise: Promise.resolve() };
       } else {
         const bytes = (typeof item === 'object' && item.bytes) || global.MotionAtlasAssets?.info(src)?.bytes || 0;
         r = { url, src, loaded: 0, total: bytes, known: !!bytes, downloaded: false };
@@ -821,12 +831,17 @@
           reset();
         }
         r.total = r.loaded; r.known = true;
-        r.body = new Blob(chunks, { type: response.headers.get('Content-Type') || '' });
-        r.headers = response.headers;
+        const bytes = mergeChunks(chunks, r.loaded);
+        const type = response.headers.get('Content-Type') || '';
+        const headers = [...response.headers.entries()];
+        r.bytes = bytes;
+        r.type = type;
+        r.headers = headers;
+        r.body = new Blob([bytes], { type });
         r.downloaded = true;
         if (generation === sharedStore.generation && sharedStore.retries.get(r.url) === r.eviction) {
           sharedStore.retries.delete(r.url);
-          sharedStore.set(r.url, { src: r.src, total: r.total, body: r.body, headers: r.headers });
+          sharedStore.set(r.url, { src: r.src, total: r.total, bytes, type, headers });
         }
         delete r.reload;
         delete r.eviction;
@@ -837,7 +852,7 @@
       throw error;
     });
     await r.promise;
-    const response = new Response(r.body, { headers: r.headers });
+    const response = new Response(makeBlob(r), { headers: new Headers(r.headers) });
     Object.defineProperty(response, 'url', { value: r.src });
     return response;
   }
@@ -846,9 +861,12 @@
     try { return await run(); } finally { KIT.decoding--; reportLoading(); }
   }
   function invalidateResource(r) {
-    if (!r?.body) return;
-    if (sharedStore.get(r.url)?.body === r.body) sharedStore.delete(r.url);
+    if (!r?.bytes) return;
+    if (sharedStore.get(r.url)?.bytes === r.bytes) sharedStore.delete(r.url);
     delete r.promise;
+    delete r.bytes;
+    delete r.type;
+    delete r.headers;
     delete r.body;
     if (r.blobURL) URL.revokeObjectURL(r.blobURL);
     delete r.blobURL;
@@ -861,10 +879,10 @@
   async function decodeResource(url, run) {
     const [r] = register([url]);
     await countedFetch(r.src);
-    const body = r.body;
+    const bytes = r.bytes;
     try { return await decode(() => run(r)); }
     catch (error) {
-      if (error.name !== 'AbortError' && r.body === body) invalidateResource(r);
+      if (error.name !== 'AbortError' && r.bytes === bytes) invalidateResource(r);
       throw error;
     }
   }
@@ -872,7 +890,7 @@
     const [r] = register([url]);
     if (!r.image) r.image = decodeResource(r.src, async () => {
       const image = new Image();
-      r.blobURL ||= URL.createObjectURL(r.body);
+      r.blobURL ||= URL.createObjectURL(makeBlob(r));
       image.src = r.blobURL;
       await image.decode();
       return image;
@@ -891,8 +909,8 @@
     if (cache.has(key)) return cache.get(key);
     const style = doc.createElement('style');
     doc.head.insertBefore(style, options.before || null);
-    const promise = decodeResource(url, async ({ body }) => {
-      let text = await body.text();
+    const promise = decodeResource(url, async r => {
+      let text = await new Response(makeBlob(r)).text();
       const imports = [...text.matchAll(/@import\s+(?:url\(\s*)?['"]([^'"]+)['"]\s*\)?[^;]*;/g)];
       await Promise.all(imports.map(m => loadStyle(absolute(m[1], url), options)));
       for (const m of imports) text = text.replace(m[0], '');
@@ -912,7 +930,7 @@
       await Promise.all(urls.map(async m => {
         const src = absolute(m[2], url), [r] = register([src]);
         await countedFetch(src);
-        r.blobURL ||= URL.createObjectURL(r.body);
+        r.blobURL ||= URL.createObjectURL(makeBlob(r));
         text = text.replaceAll(m[0], `url("${r.blobURL}")`);
         if (!/\.(woff2?|[ot]tf)(?:[?#]|$)/i.test(src)) await loadImage(src);
       }));
@@ -950,8 +968,8 @@
   async function moduleURL(url) {
     url = absolute(url);
     if (modules.has(url)) return (await modules.get(url)).blob;
-    const promise = decodeResource(url, async ({ body }) => {
-      let code = await body.text();
+    const promise = decodeResource(url, async r => {
+      let code = await new Response(makeBlob(r)).text();
       const matches = [...code.matchAll(/(?:^[ \t]*(?:import|export)[ \t]+(?:[^;'"]*?\bfrom\s*)?|\bimport\s*\(\s*)(['"])([^'"\n]+)\1/gm)];
       const deps = await Promise.all(matches.map(m => moduleURL(moduleSpecifier(m[2], url))));
       for (let i = matches.length - 1; i >= 0; i--) {
@@ -988,11 +1006,11 @@
   }
   const load = {
     _store: sharedStore, register, fetch: countedFetch, image: loadImage, stylesheet: loadStyle,
-    font: (family, url, descriptors = {}) => decodeResource(url, async ({ body }) => {
-      const data = await body.arrayBuffer();
+    font: (family, url, descriptors = {}) => decodeResource(url, async r => {
+      const data = await new Response(makeBlob(r)).arrayBuffer();
       const face = new FontFace(family, data, descriptors); await face.load(); document.fonts.add(face); return face;
     }),
-    audio: url => decodeResource(url, async ({ body }) => new (global.OfflineAudioContext || global.webkitOfflineAudioContext)(2, 1, 48000).decodeAudioData(await body.arrayBuffer())),
+    audio: url => decodeResource(url, async r => new (global.OfflineAudioContext || global.webkitOfflineAudioContext)(2, 1, 48000).decodeAudioData(await new Response(makeBlob(r)).arrayBuffer())),
     async loader(run, target = global) {
       const original = target.fetch;
       target.fetch = async (input, options) => {
@@ -2742,7 +2760,7 @@
     const prepare = async () => {
       if (mime) {
         await countedFetch(resource.src, { signal });
-        objectURL = URL.createObjectURL(new Blob([resource.body], { type: mime }));
+        objectURL = URL.createObjectURL(new Blob([resource.bytes], { type: mime }));
       }
       if (signal.aborted) throw signal.reason;
       const url = new URL(src, document.baseURI);
@@ -2885,19 +2903,17 @@
     return track.start(reposition ? time : undefined, report);
   }
 
-  function frameRenderer(renderAt, fps, offline, exactSeek = false) {
+  function frameRenderer(renderAt, fps, offline, exactSeek = false, keyOf = null) {
     let renderedFrame = -1, pendingFrame = null, rendering = null;
     const enqueue = (frame, reason) => {
       const paint = async () => {
         try {
-          await renderAt(frame.time, reason);
-          renderedFrame = frame.index;
+          if (await renderAt(frame.time, reason) !== false) renderedFrame = frame.key;
           while (rendering === job && pendingFrame) {
             const next = pendingFrame;
             pendingFrame = null;
-            if (next.index === renderedFrame) continue;
-            await renderAt(next.time);
-            renderedFrame = next.index;
+            if (next.key === renderedFrame) continue;
+            if (await renderAt(next.time) !== false) renderedFrame = next.key;
           }
         } finally {
           if (rendering === job) rendering = null;
@@ -2909,16 +2925,17 @@
     };
     return (time, reason) => {
       const index = Math.max(0, Math.round(time * fps));
+      const key = keyOf ? keyOf(time, index) : index;
       if (offline || (reason && (reason !== 'seek' || exactSeek))) {
         pendingFrame = null;
-        return enqueue({ index, time }, reason);
+        return enqueue({ key, time }, reason);
       }
       if (rendering) {
-        pendingFrame = { index, time };
+        pendingFrame = { key, time };
         if (reason === 'seek') return rendering;
-      } else if (index !== renderedFrame) {
+      } else if (key !== renderedFrame) {
         pendingFrame = null;
-        return enqueue({ index, time });
+        return enqueue({ key, time });
       }
     };
   }
@@ -3104,8 +3121,8 @@
         const current = positionRevision;
         await prepared;
         await orientReady;
-        if (lifetime.signal.aborted || current !== positionRevision) return;
-        if ((reason === 'seek' || reason === 'loop') && seekTarget !== null && seekTarget !== time) return;
+        if (lifetime.signal.aborted || current !== positionRevision) return false;
+        if ((reason === 'seek' || reason === 'loop') && seekTarget !== null && seekTarget !== time) return false;
         const segment = segmentAt(time);
         const sourceTime = sourceTimeAt(segment, time);
         const { record } = segment;
@@ -3117,7 +3134,7 @@
           seekTarget = time;
           if (record.video) await record.video.present(sourceTime);
           else await record.motion.seek(sourceTime);
-          if (lifetime.signal.aborted || seekTarget !== time || current !== positionRevision) return;
+          if (lifetime.signal.aborted || seekTarget !== time || current !== positionRevision) return false;
           if (previous && previous !== record) previous.surface.style.visibility = 'hidden';
           record.surface.style.visibility = 'visible';
           active = segment;
@@ -3129,7 +3146,7 @@
           cue.hidden = false;
           cue.textContent = segment.label + ' · ' + (current ? current.label : '片段开始');
         }
-      }, fps, offline, true),
+      }, fps, offline, true, (time, index) => `${segments.indexOf(segmentAt(time))}:${index}`),
     });
     const snd = AudioController(tl, (enabled, event, time, report) => {
       if (event === 'seek' || event === 'loop') { positionRevision++; seekTarget = time; }
@@ -3169,7 +3186,7 @@
     tl.setClock(() => {
       if (!active || !tl.playing) return snd.clock(undefined);
       if (seekTarget !== null) return snd.clock(null);
-      if (tl.time < active.start || tl.time >= active.end) return tl.time;
+      if (segmentAt(tl.time) !== active) return tl.time;
       const { record, nativeAudio, from, start, end } = active;
       let clock;
       if (record.video) clock = record.video.getClock();
