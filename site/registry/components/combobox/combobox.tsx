@@ -217,7 +217,16 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
       if (!event.currentTarget.contains(event.relatedTarget)) closeMenu();
     }}>
       <label htmlFor={controlId}>{label}</label>
-      <div className={[styles.control, open ? styles.open : "", disabled ? styles.disabled : "", className ?? ""].filter(Boolean).join(" ")}>
+      <div
+        className={[styles.control, open ? styles.open : "", disabled ? styles.disabled : "", className ?? ""].filter(Boolean).join(" ")}
+        onClick={(event) => {
+          const target = event.target as Element;
+          if (!disabled && target !== inputRef.current && !target.closest("button")) {
+            inputRef.current?.focus();
+            openMenu();
+          }
+        }}
+      >
         <Search className={styles.searchIcon} size={16} strokeWidth={1.75} aria-hidden="true" />
         <span ref={inputWrapRef} className={styles.inputWrap}>
           <input
