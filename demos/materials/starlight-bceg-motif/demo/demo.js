@@ -156,11 +156,15 @@ function preserveEmbedLinks(root) {
 }
 const notationJobs = [];
 function watchNotation(host, score, degrees) {
-  notationJobs.push({ host, score, degrees });
+  notationJobs.push({ host, score, degrees, width: host.clientWidth });
   drawNotation(host, score, degrees);
 }
 const resize = new ResizeObserver(() => {
-  for (const job of notationJobs) if (job.host.isConnected) drawNotation(job.host, job.score, job.degrees);
+  for (const job of notationJobs) {
+    if (!job.host.isConnected || job.host.clientWidth === job.width) continue;
+    job.width = job.host.clientWidth;
+    drawNotation(job.host, job.score, job.degrees);
+  }
 });
 
 function groupScores(scores) {

@@ -26,6 +26,7 @@
     global.__filmBoot = promise;
     global.addEventListener('error', event => {
       if (event.target?.dataset?.motionOptional === '1') return;
+      if (!event.error && /^ResizeObserver loop\b/.test(event.message || '')) return;
       if (event.target === global || event.target?.tagName === 'SCRIPT') reject(event.error || new Error(event.message || event.target.src));
     }, { capture: true, signal: listeners.signal });
     global.addEventListener('unhandledrejection', event => reject(event.reason), { signal: listeners.signal });
@@ -3542,6 +3543,7 @@
     cleanups.add(() => clearInterval(heartbeat));
     listen(global, 'error', e => {
       if (e.target?.dataset?.motionOptional === '1') return;
+      if (!e.error && /^ResizeObserver loop\b/.test(e.message || '')) return;
       if (!KIT.readyState && (e.target === global || e.target?.tagName === 'SCRIPT')) failLoading(e.error || e.message || e.target.src);
     }, { capture: true });
     listen(global, 'unhandledrejection', e => { if (!KIT.readyState) failLoading(e.reason); });
