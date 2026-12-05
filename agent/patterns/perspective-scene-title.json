@@ -326,7 +326,7 @@
     },
     {
       "path": "demos/cases/butterfly-garden-score/film/scene.js",
-      "bytes": 33070,
+      "bytes": 32513,
       "role": "source"
     },
     {
@@ -366,12 +366,12 @@
     },
     {
       "path": "demos/cases/butterfly-garden-score/index.html",
-      "bytes": 1296,
+      "bytes": 2478,
       "role": "source"
     },
     {
       "path": "demos/cases/butterfly-garden-score/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 136895,
       "role": "source"
     },
     {
@@ -786,7 +786,7 @@
     },
     {
       "path": "demos/patterns/perspective-scene-title/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 136895,
       "role": "source"
     },
     {

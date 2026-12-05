@@ -394,7 +394,7 @@
     },
     {
       "path": "demos/cases/lemo-crayon-book/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 136895,
       "role": "source"
     },
     {
@@ -534,7 +534,7 @@
     },
     {
       "path": "demos/cases/mg-cel-boil/film/scene.js",
-      "bytes": 103043,
+      "bytes": 103072,
       "role": "source"
     },
     {
@@ -589,7 +589,7 @@
     },
     {
       "path": "demos/cases/mg-cel-boil/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 136895,
       "role": "source"
     },
     {
@@ -834,7 +834,7 @@
     },
     {
       "path": "demos/cases/mg-hanazi/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 136895,
       "role": "source"
     },
     {
@@ -939,7 +939,7 @@
     },
     {
       "path": "demos/cases/pdoom-video/film/src/core.js",
-      "bytes": 14844,
+      "bytes": 14913,
       "role": "source"
     },
     {
@@ -984,12 +984,12 @@
     },
     {
       "path": "demos/cases/pdoom-video/index.html",
-      "bytes": 3247,
+      "bytes": 3933,
       "role": "source"
     },
     {
       "path": "demos/cases/pdoom-video/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 136895,
       "role": "source"
     },
     {
@@ -1054,7 +1054,7 @@
     },
     {
       "path": "demos/patterns/cel-line-boil/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 136895,
       "role": "source"
     },
     {

@@ -149,7 +149,7 @@
     },
     {
       "path": "demos/cases/lemo-backrooms/film/main.js",
-      "bytes": 11732,
+      "bytes": 11738,
       "role": "source"
     },
     {
@@ -259,7 +259,7 @@
     },
     {
       "path": "demos/cases/lemo-backrooms/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 136895,
       "role": "source"
     },
     {
@@ -394,12 +394,12 @@
     },
     {
       "path": "demos/patterns/autofocus-hunting-reveal/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 136895,
       "role": "source"
     },
     {
       "path": "demos\\cases\\lemo-backrooms\\film\\main.js",
-      "bytes": 11732,
+      "bytes": 11738,
       "role": "source"
     },
     {

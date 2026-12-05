@@ -4208,7 +4208,7 @@
     },
     {
       "path": "demos/cases/archive-os/film/app/index.html",
-      "bytes": 1593,
+      "bytes": 1921,
       "role": "source"
     },
     {
@@ -4238,7 +4238,7 @@
     },
     {
       "path": "demos/cases/archive-os/film/script.js",
-      "bytes": 5825,
+      "bytes": 6046,
       "role": "source"
     },
     {
@@ -4248,12 +4248,12 @@
     },
     {
       "path": "demos/cases/archive-os/index.html",
-      "bytes": 636,
+      "bytes": 701,
       "role": "source"
     },
     {
       "path": "demos/cases/archive-os/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 136895,
       "role": "source"
     },
     {
@@ -4323,7 +4323,7 @@
     },
     {
       "path": "demos/cases/archive-os/source/rhinelabui/build.mjs",
-      "bytes": 2728,
+      "bytes": 3191,
       "role": "process"
     },
     {
@@ -4823,7 +4823,7 @@
     },
     {
       "path": "demos/patterns/idle-breathing/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 136895,
       "role": "source"
     },
     {

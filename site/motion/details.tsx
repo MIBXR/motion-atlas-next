@@ -229,7 +229,7 @@ function DetailImage({ src, alt, active = true, onOpen }: { src: string; alt: st
   useEffect(() => {
     if (!active || !visible || (status !== "pending" && status !== "loading")) return;
     const timer = window.setTimeout(() => setStatus(value => value === status ?
-      status === "pending" ? "loading" : "slow" : value), status === "pending" ? 200 : 7800);
+      status === "pending" ? "loading" : "slow" : value), status === "pending" ? 200 : 11800);
     return () => window.clearTimeout(timer);
   }, [active, status, visible]);
 

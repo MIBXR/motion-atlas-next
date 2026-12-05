@@ -14,6 +14,7 @@ interface MotionApi {
   duration: number; time: number; playing: boolean; markers?: Beat[]; orients?: string[]; orient?: string | null;
   ready: Promise<unknown>; on: (cb: (t: number, p: boolean) => void) => () => void;
   seek: (t: number) => Promise<number>; play: () => void; pause: () => void; toggle: () => void;
+  setSound?: (on: boolean) => unknown;
 }
 
 type LoadPhase = "connecting" | "download" | "decode" | "frame" | "ready" | "error" | "timeout";
@@ -59,9 +60,10 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
   useLayoutEffect(() => {
     const iframe = frame.current!;
     const origin = new URL(src, document.baseURI).origin;
-    const timeout = mode === "timeline" ? 60_000 : 30_000;
+    const timeout = mode === "timeline" ? 120_000 : 90_000;
     const childWindow = () => iframe.contentDocument?.defaultView as (Window & { __motion?: MotionApi; MotionKit?: unknown }) | null;
     let loading = initialLoad;
+    let phaseBeforeTimeout = initialLoad.phase;
     let startedAt = 0;
     let lastProgressAt = 0;
     let delay = 0;
@@ -79,6 +81,7 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
     const finish = (phase: "ready" | "error" | "timeout") => {
       window.clearInterval(poll);
       window.clearTimeout(delay);
+      if (phase === "timeout") phaseBeforeTimeout = loading.phase;
       if (loading.phase !== phase) update({ phase, visible: phase === "ready" ? loading.visible : true });
     };
     const connect = () => {
@@ -93,16 +96,17 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
         finish("ready");
       }, () => { if (active && motion === candidate) finish("error"); });
     };
+    const pollLoading = () => {
+      connect();
+      const now = performance.now();
+      if (now - lastProgressAt > timeout) finish("timeout");
+      else if (!loading.slow && now - startedAt >= 12000) update({ slow: true });
+    };
     const start = () => {
       startedAt = lastProgressAt = performance.now();
       update(initialLoad);
       delay = window.setTimeout(() => update({ visible: true }), 150);
-      poll = window.setInterval(() => {
-        connect();
-        const now = performance.now();
-        if (now - lastProgressAt > timeout) finish("timeout");
-        else if (!loading.slow && now - startedAt >= 8000) update({ slow: true });
-      }, 200);
+      poll = window.setInterval(pollLoading, 200);
     };
     const onLoad = () => {
       if (iframe.contentDocument?.URL === "about:blank") return;
@@ -129,17 +133,22 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
         } else if (d.type === "motion:error" || d.phase === "error") {
           if (loading.phase === "ready") start();
           finish("error");
-        } else if (loading.phase !== "error" && loading.phase !== "timeout") {
+        } else if (loading.phase !== "error") {
           if (loading.phase === "ready") start();
+          const timedOut = loading.phase === "timeout";
           const next = {
             phase: d.phase ?? "connecting", progress: d.progress ?? 0, unknownTotal: d.unknownTotal ?? !d.totalBytes,
             loadedBytes: d.loadedBytes ?? 0, totalBytes: d.totalBytes ?? 0, filesDone: d.filesDone ?? 0, filesTotal: d.filesTotal ?? 0,
           };
-          const advanced = next.phase !== loading.phase || next.progress > loading.progress || next.loadedBytes > loading.loadedBytes || next.filesDone > loading.filesDone;
-          if (advanced) lastProgressAt = performance.now();
-          if (advanced || next.progress !== loading.progress || next.loadedBytes !== loading.loadedBytes ||
+          const previousPhase = timedOut ? phaseBeforeTimeout : loading.phase;
+          const advanced = next.phase !== previousPhase || next.progress > loading.progress || next.loadedBytes > loading.loadedBytes || next.filesDone > loading.filesDone;
+          if (advanced) {
+            lastProgressAt = performance.now();
+            if (timedOut) poll = window.setInterval(pollLoading, 200);
+          }
+          if (advanced || (!timedOut && (next.progress !== loading.progress || next.loadedBytes !== loading.loadedBytes ||
               next.totalBytes !== loading.totalBytes || next.unknownTotal !== loading.unknownTotal ||
-              next.filesDone !== loading.filesDone || next.filesTotal !== loading.filesTotal) update(next);
+              next.filesDone !== loading.filesDone || next.filesTotal !== loading.filesTotal))) update(next);
         }
       }
       receive(d);
@@ -175,7 +184,7 @@ function StageLoadOverlay({ state, src, onRetry }: { state: StageLoad; src: stri
   if (!mounted) return null;
   const { phase, slow, unknownTotal, progress, loadedBytes, totalBytes, filesDone, filesTotal } = state;
   const failed = phase === "error" || phase === "timeout";
-  const message = phase === "error" ? "页面未能加载" : phase === "timeout" ? "页面加载超时" : slow ? "页面仍在加载" : "正在准备页面";
+  const message = phase === "error" ? "页面未能加载" : phase === "timeout" ? "页面加载超时" : "正在准备页面";
   const indeterminate = unknownTotal || !totalBytes;
   const width = Math.min(100, Math.max(0, progress * 100));
   const mb = (bytes: number) => (bytes / 1_000_000).toFixed(totalBytes < 1_000_000 ? 2 : 1);
@@ -186,11 +195,11 @@ function StageLoadOverlay({ state, src, onRetry }: { state: StageLoad; src: stri
         <div className="stage-load-track" role="progressbar" aria-label={message} aria-valuenow={indeterminate ? undefined : Math.round(width)}>
           <span data-indeterminate={indeterminate || undefined} style={indeterminate ? undefined : { width: `${width}%` }} />
         </div>
-        {slow ? <p className="stage-load-note">资源较大或网络较慢，可重试或在新标签页打开</p> :
-          !indeterminate ? <p className="stage-load-note mono">{mb(loadedBytes)} / {mb(totalBytes)} MB{filesTotal ? ` · ${filesDone} / ${filesTotal}` : ""}</p> :
-          filesTotal ? <p className="stage-load-note mono">{filesDone} / {filesTotal} 项资源</p> : null}
+        {!indeterminate ? <p className="stage-load-note mono">{mb(loadedBytes)} / {mb(totalBytes)} MB{filesTotal ? ` · ${filesDone} / ${filesTotal}` : ""}</p> :
+          filesTotal > 0 ? <p className="stage-load-note mono">{filesDone} / {filesTotal} 项资源</p> :
+          slow ? <p className="stage-load-note">资源较大，正在继续载入…</p> : null}
       </> : null}
-      {slow || failed ? <div className="stage-load-actions">
+      {failed ? <div className="stage-load-actions">
         <Button size="sm" className="arc-button" onClick={onRetry}>重试</Button>
         <LinkButton href={src} target="_blank" rel="noopener">新标签页</LinkButton>
       </div> : null}
@@ -258,6 +267,10 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
   const post = useCallback((msg: Record<string, unknown>) => {
     frame.current?.contentWindow?.postMessage(msg, location.origin === "null" ? "*" : location.origin);
   }, []);
+  const applySound = useCallback((on: boolean) => {
+    if (api.current?.setSound) api.current.setSound(on);
+    else post({ type: "motion:sound", on });
+  }, [post]);
 
   useLayoutEffect(() => {
     setTime(0); setDuration(0); setPlaying(false); setRuntimeBeats([]); setSound("pending");
@@ -284,7 +297,10 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
         if (d.orients?.length) setOrients(d.orients);
         if (d.orient) setOrient(d.orient);
         if (!d.sound) setSound("none");
-        else if (soundPref()) { post({ type: "motion:sound", on: true }); setSound(s => (s === "on" ? s : "blocked")); }
+        else if (soundPref()) {
+          applySound(true);
+          setSound(s => (s === "on" ? s : "blocked"));
+        }
         else setSound(s => (s === "pending" || s === "none" ? "off" : s));
       } else if (d.type === "motion:orient") {
         if (d.orient) setOrient(d.orient);
@@ -322,20 +338,23 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
   }, [post, route, entryOrients]);
   const toggleSound = useCallback(() => {
     if (sound === "none" || sound === "pending") return;
-    const on = sound === "off";
+    const on = sound === "off" || sound === "blocked";
     localStorage.setItem(SOUND_KEY, on ? "on" : "off");
-    post({ type: "motion:sound", on });
-    setSound(on ? "on" : "off");
-  }, [sound, post]);
+    applySound(on);
+    if (!on) setSound("off");
+  }, [sound, applySound]);
 
   // 浏览器自动播放限制下处于“待激活”：用户在工作台里任意一次点按或按键后再请求出声；在 Demo 画面里点按由 Demo 自己恢复。
   useEffect(() => {
     if (sound !== "blocked" || !soundPref()) return;
-    const retry = () => post({ type: "motion:sound", on: true });
+    const retry = (ev: Event) => {
+      if ((ev.target as Element | null)?.closest?.("[data-sound-toggle]")) return;
+      applySound(true);
+    };
     window.addEventListener("pointerdown", retry, true);
     window.addEventListener("keydown", retry, true);
     return () => { window.removeEventListener("pointerdown", retry, true); window.removeEventListener("keydown", retry, true); };
-  }, [sound, post]);
+  }, [sound, applySound]);
   const toggleFull = useCallback(() => {
     if (document.fullscreenElement) void document.exitFullscreen();
     else void box.current?.requestFullscreen();
@@ -401,8 +420,8 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
               <Button variant={portrait ? "primary" : "secondary"} size="sm" className="arc-button" aria-pressed={portrait} aria-label="竖屏" title="竖屏（O）" onClick={() => setOrientTo("portrait")}><RectangleVertical /></Button>
             </div>
           ) : null}
-          <Button variant={sound === "on" || sound === "blocked" ? "primary" : "secondary"} size="sm" className="arc-button" onClick={toggleSound} disabled={sound === "none" || sound === "pending"} aria-pressed={sound === "on" || sound === "blocked"} aria-label={sound === "none" ? "此 Demo 无声音" : sound === "off" ? "打开声音（M）" : "关闭声音（M）"} data-pending={sound === "blocked" || undefined} title={sound === "blocked" ? "声音已开启，等待浏览器允许播放：点按画面或任意控件后出声" : sound === "none" ? "无声音" : "声音"}>
-            {sound === "on" || sound === "blocked" ? <Volume2 /> : <VolumeX />}
+          <Button variant={sound === "on" ? "primary" : "secondary"} size="sm" className="arc-button" onClick={toggleSound} disabled={sound === "none" || sound === "pending"} aria-pressed={sound === "on"} aria-label={sound === "none" ? "此 Demo 无声音" : sound === "off" || sound === "blocked" ? "打开声音（M）" : "关闭声音（M）"} data-sound-toggle="" data-pending={sound === "blocked" || undefined} title={sound === "blocked" ? "浏览器已拦截自动播放，点按打开声音" : sound === "none" ? "无声音" : "声音"}>
+            {sound === "on" ? <Volume2 /> : <VolumeX />}
           </Button>
           <Button variant="secondary" size="sm" className="arc-button" onClick={toggleFull} aria-label={full ? "退出全屏（F）" : "全屏（F）"} title="全屏">{full ? <Minimize /> : <Maximize />}</Button>
           <Button variant={help ? "primary" : "secondary"} size="sm" className="arc-button player-shortcuts-btn" aria-pressed={help} onClick={() => setHelp(!help)} aria-label="键盘快捷键" title="键盘快捷键（?）"><Keyboard /></Button>

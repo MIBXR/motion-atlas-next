@@ -571,11 +571,14 @@
     loadingStarted = true;
     return urls.map(item => {
       const src = absolute(typeof item === 'string' ? item : item.url, base), url = assetKey(src);
-      let r = sharedStore.get(url);
-      if (!r) {
+      if (KIT.resources.has(url)) return KIT.resources.get(url);
+      const cached = sharedStore.get(url);
+      let r;
+      if (cached?.body) {
+        r = { url, src, loaded: cached.total, total: cached.total, known: true, downloaded: true, body: cached.body, headers: cached.headers, promise: Promise.resolve() };
+      } else {
         const bytes = (typeof item === 'object' && item.bytes) || global.MotionAtlasAssets?.info(src)?.bytes || 0;
         r = { url, src, loaded: 0, total: bytes, known: !!bytes, downloaded: false };
-        sharedStore.set(url, r);
       }
       KIT.resources.set(url, r);
       return r;
@@ -586,9 +589,10 @@
     if (!r.promise) r.promise = (async () => {
       const controller = new AbortController();
       let timer;
-      const reset = () => { clearTimeout(timer); timer = setTimeout(() => controller.abort(new Error('下载超时 ' + r.src)), 60000); };
+      const reset = () => { clearTimeout(timer); timer = setTimeout(() => controller.abort(new Error('下载超时 ' + r.src)), 90000); };
       try {
         await assetCacheReady;
+        reset();
         const response = await fetchResource(r.src, { ...options, signal: options.signal ? AbortSignal.any([options.signal, controller.signal]) : controller.signal });
         if (!response.ok) throw new Error(`${response.status} ${r.src}`);
         reset();
@@ -608,10 +612,11 @@
         r.body = new Blob(chunks, { type: response.headers.get('Content-Type') || '' });
         r.headers = response.headers;
         r.downloaded = true;
+        sharedStore.set(r.url, { src: r.src, total: r.total, body: r.body, headers: r.headers });
         reportLoading();
       } finally { clearTimeout(timer); }
     })().catch(error => {
-      if (sharedStore.get(r.url) === r) sharedStore.delete(r.url);
+      delete r.promise;
       failLoading(error);
       throw error;
     });
@@ -635,7 +640,10 @@
         await image.decode();
         return image;
       });
-    })();
+    })().catch(error => {
+      delete r.image;
+      throw error;
+    });
     return r.image;
   }
   const styles = new WeakMap(), modules = new Map();
@@ -714,7 +722,7 @@
       const data = await (await countedFetch(url)).arrayBuffer();
       const face = new FontFace(family, data, descriptors); await face.load(); document.fonts.add(face); return face;
     }),
-    audio: url => decode(async () => new OfflineAudioContext(2, 1, 48000).decodeAudioData(await (await countedFetch(url)).arrayBuffer())),
+    audio: url => decode(async () => new (global.OfflineAudioContext || global.webkitOfflineAudioContext)(2, 1, 48000).decodeAudioData(await (await countedFetch(url)).arrayBuffer())),
     async loader(run, target = global) {
       const original = target.fetch;
       target.fetch = async (input, options) => {
@@ -2201,6 +2209,13 @@
     def('orient', { get: () => (KIT.stage ? KIT.stage.orient : null) });
     def('orients', { get: () => (KIT.stage ? KIT.stage.orients.slice() : []) });
     def('setOrient', { value: (o) => (KIT.stage ? KIT.stage.setOrient(o, 'api') : Promise.resolve(false)), writable: true });
+    def('setSound', {
+      value: (on) => {
+        const snd = tl.__sound || audio;
+        return on ? snd.enable() : snd.disable();
+      },
+      writable: true,
+    });
     def('progress', { get: loadProgress });
     def('audio', {
       get() {
@@ -2261,12 +2276,21 @@
     media.muted = true;
     const ready = (async () => {
       const bytes = await (await countedFetch(src)).arrayBuffer();
-      await decode(() => new OfflineAudioContext(2, 1, 48000).decodeAudioData(bytes.slice(0)));
       const metadata = new Promise((resolve, reject) => {
-        media.addEventListener('canplaythrough', resolve, { once: true });
-        media.addEventListener('error', () => reject(media.error), { once: true });
+        const events = ['loadedmetadata', 'canplay', 'canplaythrough', 'suspend'];
+        const cleanup = () => {
+          for (const event of events) media.removeEventListener(event, onReady);
+          media.removeEventListener('error', onError);
+          clearTimeout(timer);
+        };
+        const onReady = () => { cleanup(); resolve(); };
+        const onError = () => { cleanup(); reject(media.error || new Error('音频加载失败')); };
+        for (const event of events) media.addEventListener(event, onReady);
+        media.addEventListener('error', onError);
+        const timer = setTimeout(() => { if (!media.error) onReady(); }, 2500);
       });
       media.src = URL.createObjectURL(new Blob([bytes], { type: mime }));
+      media.load();
       await metadata;
     })();
     return { media, ready };
@@ -2287,7 +2311,8 @@
     };
     const set = on => {
       enabled = !!on && !params().render;
-      report(enabled ? 'on' : 'off');
+      if (!enabled) report('off');
+      else if (state === 'off') report('blocked');
       return sync();
     };
     const api = {
@@ -2305,8 +2330,8 @@
       soundState: { get: () => state },
     });
     for (const event of ['play', 'pause', 'seek', 'rate', 'end']) tl.on(event, () => { void sync(); });
-    for (const event of ['pointerdown', 'keydown']) {
-      global.addEventListener(event, () => { if (state === 'blocked') void set(true); }, true);
+    for (const event of ['pointerdown', 'keydown', 'touchend']) {
+      global.addEventListener(event, () => { if (enabled && state === 'blocked') void set(true); }, true);
     }
     report();
     return api;
@@ -2329,15 +2354,14 @@
     const track = config.audio ? loadMediaTrack(config.audio) : null;
     if (track) preload([track.ready]);
     const snd = track ? playerSound(tl, async (enabled, valid, report) => {
-      const { media, ready } = track;
-      if (!enabled || !tl.playing) media.pause();
-      media.muted = !enabled;
-      if (!enabled) return;
-      await ready;
-      if (!valid()) return;
+      const { media } = track;
+      media.muted = !enabled || !tl.playing;
+      if (media.muted) {
+        media.pause();
+        return;
+      }
       media.currentTime = tl.time;
       media.playbackRate = tl.rate;
-      if (!tl.playing) return;
       try {
         await media.play();
         if (valid()) report('on');

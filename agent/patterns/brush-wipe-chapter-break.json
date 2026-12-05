@@ -206,7 +206,7 @@
     },
     {
       "path": "demos/cases/pdoom-video/film/src/core.js",
-      "bytes": 14844,
+      "bytes": 14913,
       "role": "source"
     },
     {
@@ -251,12 +251,12 @@
     },
     {
       "path": "demos/cases/pdoom-video/index.html",
-      "bytes": 3247,
+      "bytes": 3933,
       "role": "source"
     },
     {
       "path": "demos/cases/pdoom-video/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 136895,
       "role": "source"
     },
     {
@@ -321,7 +321,7 @@
     },
     {
       "path": "demos/patterns/brush-wipe-chapter-break/motion-kit.js",
-      "bytes": 134537,
+      "bytes": 136895,
       "role": "source"
     },
     {
