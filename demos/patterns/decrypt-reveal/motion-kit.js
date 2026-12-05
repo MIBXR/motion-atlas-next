@@ -25,6 +25,7 @@
     promise.then(notify, notify);
     global.__filmBoot = promise;
     global.addEventListener('error', event => {
+      if (event.target?.dataset?.motionOptional === '1') return;
       if (event.target === global || event.target?.tagName === 'SCRIPT') reject(event.error || new Error(event.message || event.target.src));
     }, { capture: true, signal: listeners.signal });
     global.addEventListener('unhandledrejection', event => reject(event.reason), { signal: listeners.signal });
@@ -74,6 +75,7 @@
   const assetCacheReady = sharedStoreOnly ? null : Promise.race([global.AtlasAssetCache?.ready || (atlasRoot ? new Promise(resolve => {
     const script = document.createElement('script');
     script.src = new URL('site/runtime/asset-cache.js', atlasRoot);
+    script.dataset.motionOptional = '1';
     script.onload = () => resolve(global.AtlasAssetCache.ready);
     script.onerror = () => resolve(false);
     document.head.append(script);
@@ -2776,23 +2778,29 @@
       if (Math.abs(media.currentTime - target) > 1e-5) media.currentTime = target;
       return target;
     }
-    function present(time, { surface = false } = {}) {
+    function present(time, { surface = false, timeout = 0 } = {}) {
       if (failed || signal.aborted) return Promise.reject(failed || signal.reason);
       if (!fps) { position(time); return; }
       pending?.finish(false);
       presented = false;
       const scope = new AbortController();
       let draw = 0, callback = 0, match = false;
+      let idleTimer;
       let resolve, reject;
       const promise = new Promise((yes, no) => { resolve = yes; reject = no; });
       const close = () => {
         scope.abort();
+        clearTimeout(idleTimer);
         cancelAnimationFrame(draw);
         if (callback) media.cancelVideoFrameCallback(callback);
         pending = null;
       };
       const finish = result => { close(); resolve(result); };
       const fail = error => { close(); reject(error); };
+      const resetIdle = () => {
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => fail(new DOMException('视频首帧等待超时', 'TimeoutError')), timeout);
+      };
       pending = { finish, fail };
       const target = position(time);
       const aligned = frameTime => {
@@ -2823,6 +2831,9 @@
       };
       const watch = (event, fn) => media.addEventListener(event, fn, { signal: scope.signal });
       for (const event of ['loadeddata', 'canplay', 'seeked']) watch(event, check);
+      if (timeout > 0) {
+        for (const event of ['progress', 'loadedmetadata', 'loadeddata', 'canplay', 'seeked']) watch(event, resetIdle);
+      }
       const offerSurface = () => {
         if (surface && allowSurface && media.readyState === 1 && media.networkState === 1) {
           surfaceAvailable = true;
@@ -2833,6 +2844,7 @@
       if (media.requestVideoFrameCallback) observe();
       check();
       offerSurface();
+      if (timeout > 0 && !scope.signal.aborted) resetIdle();
       return promise;
     }
     return {
@@ -3003,7 +3015,7 @@
         if (reason !== 'seek') return;
         const present = () => {
           executor.stop();
-          return executor.present(time, { surface: initial }).then(painted => {
+          return executor.present(time, { surface: initial, timeout: offline ? 0 : 30000 }).then(painted => {
             if (painted) {
               snd.surface(initial && !executor.presented);
               initial = false;
@@ -3132,7 +3144,7 @@
         if (positioned) {
           if (previous) stop(previous);
           seekTarget = time;
-          if (record.video) await record.video.present(sourceTime);
+          if (record.video) await record.video.present(sourceTime, { timeout: offline ? 0 : 30000 });
           else await record.motion.seek(sourceTime);
           if (lifetime.signal.aborted || seekTarget !== time || current !== positionRevision) return false;
           if (previous && previous !== record) previous.surface.style.visibility = 'hidden';
@@ -3529,6 +3541,7 @@
     const heartbeat = setInterval(() => { if (KIT.readyState || KIT.error) clearInterval(heartbeat); reportLoading(); }, 200);
     cleanups.add(() => clearInterval(heartbeat));
     listen(global, 'error', e => {
+      if (e.target?.dataset?.motionOptional === '1') return;
       if (!KIT.readyState && (e.target === global || e.target?.tagName === 'SCRIPT')) failLoading(e.error || e.message || e.target.src);
     }, { capture: true });
     listen(global, 'unhandledrejection', e => { if (!KIT.readyState) failLoading(e.reason); });
