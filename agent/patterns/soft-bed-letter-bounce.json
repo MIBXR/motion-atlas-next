@@ -1392,12 +1392,12 @@
     },
     {
       "path": "demos/cases/mg-3d-render/index.html",
-      "bytes": 1855,
+      "bytes": 2304,
       "role": "source"
     },
     {
       "path": "demos/cases/mg-3d-render/motion-kit.js",
-      "bytes": 145102,
+      "bytes": 148664,
       "role": "source"
     },
     {
@@ -1476,13 +1476,18 @@
       "role": "process"
     },
     {
+      "path": "demos/cases/mg-3d-render/video/preview.mp4",
+      "bytes": 11479561,
+      "role": "asset"
+    },
+    {
       "path": "demos/patterns/soft-bed-letter-bounce/index.html",
       "bytes": 1543,
       "role": "source"
     },
     {
       "path": "demos/patterns/soft-bed-letter-bounce/motion-kit.js",
-      "bytes": 145102,
+      "bytes": 148664,
       "role": "source"
     },
     {

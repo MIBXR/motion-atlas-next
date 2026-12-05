@@ -17,3 +17,4 @@ Thumbs.db
 # 打磨过程中的截图与临时产物
 dev/shots/
 !demos/materials/hyperframes-registry/vendor/kinetic-type-a-roll/a-roll.mp4
+!demos/cases/*/video/preview.mp4

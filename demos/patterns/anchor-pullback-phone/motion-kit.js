@@ -2547,6 +2547,90 @@
     return tl;
   }
 
+  function mountVideo({ src, duration, width = 1920, height = 1080, fps = 30, title, root, orients, sizes,
+    background = '#000', accent, markers = [], bpm, rates, step, start: startOptions, hasAudio = true }) {
+    loadingStarted = true;
+    const st = stage({ root, orients: orients || ['landscape'], sizes: sizes || { landscape: [width, height] }, background });
+    const video = document.createElement('video');
+    video.playsInline = true;
+    video.muted = true;
+    video.preload = 'auto';
+    video.disableRemotePlayback = true;
+    video.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;background:transparent';
+    st.root.appendChild(video);
+    const videoReady = new Promise((resolve, reject) => {
+      let timer;
+      const finish = () => {
+        clearTimeout(timer);
+        for (const [event, listener] of Object.entries(events)) video.removeEventListener(event, listener);
+        if (video.error) reject(video.error);
+        else resolve();
+      };
+      const events = {
+        loadeddata: finish,
+        canplay: finish,
+        loadedmetadata() {
+          if (video.networkState === HTMLMediaElement.NETWORK_IDLE) finish();
+          else timer = setTimeout(finish, 2500);
+        },
+        suspend() { if (video.readyState >= HTMLMediaElement.HAVE_METADATA) finish(); },
+        error: finish,
+      };
+      for (const [event, listener] of Object.entries(events)) video.addEventListener(event, listener);
+    });
+    preload([videoReady]);
+    video.src = src;
+    video.load();
+
+    const tl = timeline({ duration, fps, markers: [...markers].sort((a, b) => a.t - b.t), render: () => {} });
+    tl.setClock(() => tl.playing ? (video.ended ? tl.duration : mediaTime(video) ?? tl.time) : null);
+    const snd = hasAudio ? playerSound(tl, (enabled, event, time, report) => {
+      if (event !== 'sound') return;
+      video.muted = !enabled;
+      if (!enabled) report('off');
+      else if (tl.playing) {
+        if (video.paused) return playVideo();
+        report('on');
+      }
+    }) : null;
+    async function playVideo() {
+      const audible = !!snd?.enabled;
+      video.muted = !audible;
+      try {
+        await video.play();
+        if (audible && tl.playing && !video.muted) snd.report('on');
+      } catch (error) {
+        if (error.name === 'NotAllowedError') {
+          if (audible && tl.playing && !video.muted) {
+            video.muted = true;
+            video.play().catch(() => {});
+            snd.report('blocked');
+          }
+        } else if (error.name !== 'AbortError') throw error;
+      }
+    }
+    const seekVideo = time => { video.currentTime = clamp(time, 0, video.duration || duration); };
+    tl.on('seek', seekVideo);
+    tl.on('rate', rate => { video.playbackRate = rate; });
+    tl.on('play', time => {
+      video.playbackRate = tl.rate;
+      if (Math.abs(video.currentTime - time) > 0.15) seekVideo(time);
+      void playVideo();
+    });
+    tl.on('loop', time => {
+      seekVideo(time);
+      if (video.paused) void playVideo();
+    });
+    tl.on('pause', () => video.pause());
+    tl.on('end', () => video.pause());
+    pauseWhenHidden(tl);
+    expose(tl, { title: title || document.title, sound: hasAudio, ...(bpm == null ? {} : { bpm }) });
+    controls(tl, { sound: snd, accent, rates: rates || [0.5, 0.75, 1, 1.25, 1.5, 2], step });
+    global.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', event => { if (event.matches) tl.pause(); });
+    start(tl, startOptions);
+    return tl;
+  }
+
   function replay(config) {
     loadingStarted = true;
     const { render: offline } = params();
@@ -2978,7 +3062,7 @@
   global.MotionKit = {
     version: VERSION,
     clamp, lerp, invLerp, bezier, ease, seg, env, keyframes, rng, chars, typeText, scramble, count, pad, beats,
-    timeline, params, prefersReducedMotion, expose, controls, start, stage, preload, load, mountFilm, replay, audio, sound, tween, follow, icons: ICON,
+    timeline, params, prefersReducedMotion, expose, controls, start, stage, preload, load, mountFilm, mountVideo, replay, audio, sound, tween, follow, icons: ICON,
   };
   if (hasDOM) {
     const heartbeat = setInterval(() => { if (KIT.readyState || KIT.error) clearInterval(heartbeat); reportLoading(); }, 200);
