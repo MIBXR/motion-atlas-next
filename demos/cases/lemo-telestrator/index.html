@@ -537,15 +537,10 @@
     await loaded;
     const upstream = frame.contentWindow;
     while (upstream.READY !== true) await new Promise(requestAnimationFrame);
-    let renderQueue = Promise.resolve();
     MotionKit.mountFilm({
       film: {
         duration: 54.4, width: 1920, height: 1080, fps: 30,
-        async renderAt(t) {
-          const time = Math.round(t * 30) / 30;
-          renderQueue = renderQueue.then(() => upstream.render(time));
-          await renderQueue;
-        },
+        renderAt(t) { return upstream.render(Math.round(t * 30) / 30); },
       },
       ...{
   "title": "定格 · 体育战术板",

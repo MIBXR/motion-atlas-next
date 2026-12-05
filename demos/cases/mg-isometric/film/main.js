@@ -6,7 +6,8 @@ import { buildTags } from './ui.js';
 import * as A from './anim.js';
 
 const q = new URLSearchParams(location.search);
-const SPP = +(q.get('spp') || 16);
+const offline = q.has('render');
+const SPP = +(q.get('spp') || (offline ? 16 : 1));
 window.DEMO = { width: 1920, height: 1080, fps: 30, duration: 10, motionBlur: { samples: 1, shutter: 0.5 } };
 const SHUTTER = 0.5, FPS = 30;
 
@@ -62,7 +63,8 @@ function camKeys(t) {
 // ------------------------------------------------------------------ renderer
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, alpha: false, powerPreference: 'high-performance' });
-const dpr = window.devicePixelRatio || 1;
+const deviceDpr = window.devicePixelRatio || 1;
+const dpr = offline ? deviceDpr : Math.min(deviceDpr, 1);
 renderer.setPixelRatio(dpr);
 renderer.setSize(1920, 1080, false);
 renderer.shadowMap.enabled = true;
@@ -155,11 +157,10 @@ window.renderAt = async (t) => {
     const tc = Math.max(0, t + (sub.frac - 0.5) * 0.2 / FPS); // camera: ~72 deg shutter -> crisp slides, objects keep 180 deg
     const tg = Math.max(0, t + (sub.frac - 0.5) * 0.25 / FPS); // growth (scale) channels: 90 deg shutter
     world.update(ts, sub, tc, tg);
-  }, t);
+  }, t, offline);
   // DOM layer at the exact frame time
   world.update(t);
   tags(t, world.camera, world.camera.zoom);
-  glx.finish();
 };
 
 // warm-up: compile everything once

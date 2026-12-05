@@ -2,7 +2,8 @@
 // One timeline (SHOTS, CAPS, VO, EV) drives the picture, the captions, the .srt and the mix.
 // Footage frames are prepared at their final size by tools/prep.sh; the page only pans/pushes within the allowed scale.
 const W = 1920, H = 1080, FPS = 30, DUR = 59.5;
-const cv = document.getElementById('out'), ctx = cv.getContext('2d');
+const cv = document.getElementById('out');
+let ctx = cv.getContext('2d');
 
 // ---------- helpers ----------
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -25,13 +26,13 @@ const SHOTS = [
   { a: 0.0, b: 1.5, k: 'vid', fr: 'h1', n: 48, z: [1.0, 1.035], cr: '视频 Altena TV · CC BY 3.0' },
   { a: 1.5, b: 3.0, k: 'vid', fr: 'h2', n: 49, z: [1.0, 1.0], cr: '视频 USDA · 公有领域' },
   { a: 3.0, b: 5.0, k: 'vid', fr: 'h3', n: 64, z: [1.0, 1.05], cr: '视频 Phonon.b · CC BY 4.0' },
-  { a: 5.0, b: 7.5, k: 'sting', cr: '视频 Midsummer Bees · CC BY 3.0' },
-  { a: 7.5, b: 10.5, k: 'half', cr: '视频 Altena TV · CC BY 3.0' },
-  { a: 10.5, b: 13.0, k: 'freeze', cr: '视频 Martin J. Calabrese · CC BY 3.0' },
+  { a: 5.0, b: 7.5, k: 'sting', fr: 'st', n: 81, cr: '视频 Midsummer Bees · CC BY 3.0' },
+  { a: 7.5, b: 10.5, k: 'half', fr: 'hf', n: 94, cr: '视频 Altena TV · CC BY 3.0' },
+  { a: 10.5, b: 13.0, k: 'freeze', fr: 'fz', n: 42, hold: 11.0, cr: '视频 Martin J. Calabrese · CC BY 3.0' },
   { a: 13.0, b: 16.0, k: 'doc6' },
   { a: 16.0, b: 19.0, k: 'stock' },
-  { a: 19.0, b: 23.5, k: 'split', cr: '视频 Altena TV · CC BY 3.0 ｜ USDA · 公有领域' },
-  { a: 23.5, b: 27.5, k: 'grid', cr: '视频 USDA ｜ 照片 vastateparksstaff · CC BY 2.0 ｜ USGS' },
+  { a: 19.0, b: 23.5, k: 'split', fr: 'sl', n: 138, cr: '视频 Altena TV · CC BY 3.0 ｜ USDA · 公有领域' },
+  { a: 23.5, b: 27.5, k: 'grid', fr: 'g1', n: 124, cr: '视频 USDA ｜ 照片 vastateparksstaff · CC BY 2.0 ｜ USGS' },
   { a: 27.5, b: 30.0, k: 'quote' },
   { a: 30.0, b: 33.0, k: 'sem', cr: '电镜照片 USDA ARS · 公有领域' },
   { a: 33.0, b: 37.5, k: 'stress' },
@@ -40,29 +41,37 @@ const SHOTS = [
   { a: 45.5, b: 46.5, k: 'almond', cr: '照片 USDA · 加州杏仁园 2014 · 公有领域' },
   { a: 46.5, b: 50.0, k: 'vid', fr: 'rb', n: 109, z: [1.0, 1.03], cr: '视频 USDA · 公有领域', lt: ['USDA 屋顶蜂场 · 华盛顿', 'USDA rooftop apiary, Washington, D.C. · 2013'] },
   { a: 50.0, b: 54.5, k: 'vid', fr: 'vd', n: 123, z: [1.0, 1.06], cr: '视频 Martin J. Calabrese · CC BY 3.0' },
-  { a: 54.5, b: 59.5, k: 'end' },
+  { a: 54.5, b: 59.5, k: 'end', fr: 'ed', n: 153 },
 ];
+const STING_WIPE = 7.18, HALF = SHOTS[4];
 // captions, voice starts and music marks live in timeline.json (shared with audio/mix.py and the .srt)
 let TL = null, CAPS = [], HOOK_CUE = [], VO = {};
 const shotAt = t => SHOTS.find(s => t >= s.a && t < s.b) || SHOTS[SHOTS.length - 1];
 
 // ---------- loading ----------
-// Drawing is synchronous: render(t) draws once with whatever is loaded (placeholders for the rest, so TEXTS(t) is valid
-// at once, as readcheck needs), then loads what was missing and draws again.
-const DIMS = { sem: [2400, 1710], almond: [2548, 1700], package: [1368, 1824], queen: [1920, 1280], doc1: [1870, 2420], st: [1056, 1080], sl: [960, 1080], sr: [960, 1080], g1: [648, 1080] };
-const LOADED = new Map(), NEED = new Set(), PH = new Map();
-function placeholder(src) {
-  if (!PH.has(src)) { const key = (src.match(/(?:fr\/([a-z0-9]+)_|img\/([a-z0-9]+)\.)/) || []).slice(1).find(Boolean); const [w, h] = DIMS[key] || [1920, 1080]; PH.set(src, { width: w, height: h, ph: true }); }
-  return PH.get(src);
-}
-function getImg(src) { const im = LOADED.get(src); if (im) return im; NEED.add(src); return placeholder(src); }
+const LOADED = new Map(), PENDING = new Map();
 function load(src) {
-  return new Promise((res, rej) => { const im = new Image(); im.onload = () => im.decode().then(() => res(im), () => res(im)); im.onerror = () => rej(new Error('missing ' + src)); im.src = src; })
-    .then(im => { LOADED.set(src, im); if (src.startsWith('../assets/fr') && LOADED.size > 90) { for (const k of LOADED.keys()) if (k.startsWith('../assets/fr')) { LOADED.delete(k); break; } } });
+  if (LOADED.has(src)) return LOADED.get(src);
+  if (!PENDING.has(src)) {
+    const ready = new Promise((res, rej) => { const im = new Image(); im.onload = () => im.decode().then(() => res(im), () => res(im)); im.onerror = () => rej(new Error('missing ' + src)); im.src = src; })
+      .then(im => {
+        LOADED.set(src, im);
+        if (src.startsWith('../assets/fr/') && LOADED.size > 90) { for (const k of LOADED.keys()) if (k.startsWith('../assets/fr/')) { LOADED.delete(k); break; } }
+        return im;
+      }).finally(() => PENDING.delete(src));
+    PENDING.set(src, ready);
+  }
+  return PENDING.get(src);
 }
-const img = src => getImg(src);
-const frame = (fr, n, t, a) => getImg(`../assets/fr/${fr}_${String(clamp(Math.floor((t - a) * FPS + 1e-6) + 1, 1, n)).padStart(3, '0')}.jpg`);
-function di(im, ...a) { if (!im.ph) ctx.drawImage(im, ...a); }
+const img = src => LOADED.get(src);
+const frameSrc = (fr, n, t, a) => `../assets/fr/${fr}_${String(clamp(Math.floor((t - a) * FPS + 1e-6) + 1, 1, n)).padStart(3, '0')}.jpg`;
+function frameSources(s, t) {
+  if (!s.fr) return [];
+  const sources = [frameSrc(s.fr, s.n, Math.min(t, s.hold ?? t), s.a)];
+  if (s.k === 'split') sources.push(frameSrc('sr', 139, t, s.a));
+  if (s.k === 'sting' && t > STING_WIPE) sources.push(frameSrc(HALF.fr, HALF.n, HALF.a, HALF.a));
+  return sources;
+}
 let STATES = null;
 
 // ---------- drawing basics ----------
@@ -71,9 +80,10 @@ function tw(s, font) { ctx.font = font; return ctx.measureText(s).width; }
 function warm(x, y, w, h, a = 0.06) { ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = `rgba(255,170,70,${a})`; ctx.fillRect(x, y, w, h); ctx.restore(); }
 // draw a prepared frame (already at display size) into a box, with a push (z ≥ 1) around (fx, fy) in box fractions
 function plate(im, x, y, w, h, z = 1, fx = .5, fy = .5, filt = GRADE) {
+  if (!im) return;
   ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
   const ox = x + (w - im.width) / 2, oy = y + (h - im.height) / 2, px = x + w * fx, py = y + h * fy;
-  ctx.filter = filt; di(im, px + (ox - px) * z, py + (oy - py) * z, im.width * z, im.height * z); ctx.filter = 'none';
+  ctx.filter = filt; ctx.drawImage(im, px + (ox - px) * z, py + (oy - py) * z, im.width * z, im.height * z); ctx.filter = 'none';
   warm(x, y, w, h); ctx.restore();
 }
 // draw a photo by cover-fit at scale s (photo px → screen px), centred on photo point (px, py) placed at screen (sx, sy)
@@ -81,7 +91,7 @@ function photo(im, s, px, py, sx = W / 2, sy = H / 2, filt = GRADE, box = [0, 0,
   ctx.save(); ctx.beginPath(); ctx.rect(...box); ctx.clip();
   const dw = im.width * s, dh = im.height * s;
   const dx = clamp(sx - px * s, box[0] + box[2] - dw, box[0]), dy = clamp(sy - py * s, box[1] + box[3] - dh, box[1]);
-  ctx.filter = filt; di(im, dx, dy, dw, dh); ctx.filter = 'none';
+  ctx.filter = filt; ctx.drawImage(im, dx, dy, dw, dh); ctx.filter = 'none';
   warm(...box); ctx.restore(); return { dx, dy, s };
 }
 function veil(kind = 'v') { if (kind === 'c') shade(820, .6); else { shade(); topShade(); } }
@@ -169,8 +179,8 @@ function capCard(c, t) {
 function chunkW(p, size) { let w = 0; for (const q of p.split(/(\{[^}]+\})/).filter(Boolean)) { const hot = q[0] === '{'; w += tw(hot ? q.slice(1, -1) : q, `900 ${size}px ${F.zh9}`) + (hot ? 24 : 0); } return w; }
 
 // ---------- shots ----------
-function shotVid(s, t) {
-  const im = frame(s.fr, s.n, t, s.a); const z = lerp(s.z[0], s.z[1], eio(seg(t, s.a, s.b)));
+function shotVid(s, t, im) {
+  const z = lerp(s.z[0], s.z[1], eio(seg(t, s.a, s.b)));
   plate(im, 0, 0, W, H, z, .5, .5); veil();
   if (s.lt) lowerThird(t, s.a + .1, ...s.lt);
 }
@@ -199,11 +209,10 @@ function hook(t) {
 }
 const cwOf = size => tw('0', `800 ${size}px ${F.n8}`);
 // 5–7.5 s: title sting — a yellow ledger page wipes in over the hive entrance, then wipes off into the bug
-function shotSting(s, t) {
-  const off = eio(seg(t, 7.18, 7.5));
-  if (off > 0) shotHalf(SHOTS[4], 7.5);           // what the wipe-off reveals is the next shot's first frame
+function shotSting(t, [im, next]) {
+  const off = eio(seg(t, STING_WIPE, HALF.a));
+  if (off > 0) shotHalf(HALF, HALF.a, next);
   else { ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H); }
-  const im = frame('st', 81, t, s.a);
   const PW = 864, kin = eo(seg(t, 4.94, 5.14));
   ctx.save(); ctx.translate(-off * 1920, 0);
   plate(im, PW, 0, W - PW, H, lerp(1.0, 1.0, 0), .5, .5);
@@ -225,8 +234,8 @@ function shotSting(s, t) {
   if (t > 5.18 && off === 0) { TX.push({ id: 'title', text: '蜜蜂账本', x0: 120, y0: 400, x1: 840, y1: 600 }); TX.push({ id: 'title-en', text: 'THE BEE LEDGER', x0: 120, y0: 590, x1: 840, y1: 660 }); }
 }
 // 7.5–10.5 s: "half" — a yellow line sweeps to 49.5 % of the row; what it passes goes dark
-function shotHalf(s, t) {
-  const im = frame('hf', 94, t, s.a); const z = lerp(1.0, 1.035, eio(seg(t, s.a, s.b)));
+function shotHalf(s, t, im) {
+  const z = lerp(1.0, 1.035, eio(seg(t, s.a, s.b)));
   plate(im, 0, 0, W, H, z, .5, .5); if (t < 7.92) veil();
   const tw0 = 7.92, k = eo(seg(t, tw0, tw0 + .42));
   if (k > 0) {
@@ -242,8 +251,8 @@ function shotHalf(s, t) {
   }
 }
 // 10.5–13 s: freeze frame — the bee is stopped mid-shot, white flash, punch in, brackets and a timecode
-function shotFreeze(s, t) {
-  const tf = 11.0, im = frame('fz', 42, Math.min(t, tf), s.a);
+function shotFreeze(s, t, im) {
+  const tf = s.hold;
   const kp = eo(seg(t, tf, tf + .25)), z = t < tf ? 1 : lerp(1, 1.12, kp) + .04 * seg(t, tf + .25, s.b);
   const sat = t < tf ? 1 : lerp(1, .45, kp);
   plate(im, 0, 0, W, H, z, 890 / W, 490 / H, `${GRADE} saturate(${sat})`); veil();
@@ -267,7 +276,7 @@ function paper(t, s, z0, z1, fx, fy, rot, marks) {
   ctx.save(); ctx.translate(W * .56, H * .40); ctx.rotate(rot); ctx.scale(z, z); ctx.translate(-fx * PT, -fy * PT);
   ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 50 / z; ctx.shadowOffsetY = 18 / z;
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, im.width, im.height); ctx.shadowColor = 'transparent';
-  ctx.filter = 'contrast(1.06) sepia(0.06)'; di(im, 0, 0); ctx.filter = 'none';
+  ctx.filter = 'contrast(1.06) sepia(0.06)'; ctx.drawImage(im, 0, 0); ctx.filter = 'none';
   for (const m of marks) {   // [start, x0, y0, x1, y1] in pt
     const k = eo(seg(t, m[0], m[0] + (m[5] || .3))); if (k <= 0) continue;
     ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgba(255,200,30,.88)';
@@ -320,10 +329,9 @@ function shotStock(s, t) {
   if (t > s.a + 1.05) TX.push({ id: 'stock6', text: '+6%', x0: 1000, y0: 620, x1: 1300, y1: 760 });
 }
 // 19–23.5 s: the ledger, split screen — the dead column and the rebuilt column, side by side
-function shotSplit(s, t) {
+function shotSplit(s, t, [L, R]) {
   ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
   const ko = eo(seg(t, s.a - .14, s.a + .2)), hw = 958 * ko;
-  const L = frame('sl', 138, t, s.a), R = frame('sr', 139, t, s.a);
   plate(L, 960 - hw, 0, hw, H, 1.0, .5, .5, 'grayscale(.92) brightness(.5) contrast(1.15)');
   ctx.fillStyle = 'rgba(255,74,61,.12)'; ctx.fillRect(960 - hw, 0, hw, H);
   plate(R, 962, 0, hw, H, 1.0, .5, .5);
@@ -353,10 +361,10 @@ function shotSplit(s, t) {
   sourceTag(t, s.a + .3);
 }
 // 23.5–27.5 s: three ways to rebuild, in a three-panel grid; each panel lights up as the voice names it
-function shotGrid(s, t) {
+function shotGrid(s, t, g1) {
   ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
   const PW = 632, G = 12, xs = [0, PW + G, 2 * (PW + G)];
-  const g1 = frame('g1', 124, t, s.a), pk = img('../assets/img/package.jpg'), qn = img('../assets/img/queen.jpg');
+  const pk = img('../assets/img/package.jpg'), qn = img('../assets/img/queen.jpg');
   const hit = [23.78, 24.82, 25.96];
   const labs = [['新建', 'raise new ones'], ['整箱买', 'buy them whole'], ['换蜂王', 'requeen']];
   for (let i = 0; i < 3; i++) {
@@ -504,8 +512,8 @@ function shotAlmond(s, t) {
   const im = img('../assets/img/almond.jpg'); photo(im, lerp(.76, .8, eio(seg(t, s.a, s.b))), 1150, 900); veil();
 }
 // end card: title, rule, style name, sign-off, sources (library demo only)
-function shotEnd(s, t) {
-  const im = frame('ed', 153, t, s.a); const kd = eo(seg(t, s.a, s.a + .4));
+function shotEnd(s, t, im) {
+  const kd = eo(seg(t, s.a, s.a + .4));
   plate(im, 0, 0, W, H, lerp(1.0, 1.04, seg(t, s.a, s.b)), .6, .5, `${GRADE} blur(${8 * kd}px) brightness(${1 - .55 * kd})`);
   const g = ctx.createLinearGradient(0, 0, W * .7, 0); g.addColorStop(0, 'rgba(14,14,12,.85)'); g.addColorStop(1, 'rgba(14,14,12,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   const L = 120, k1 = seg(t, s.a + .15, s.a + .3);
@@ -531,25 +539,24 @@ function shotEnd(s, t) {
 
 // ---------- main render ----------
 let TX = [];
-function draw(t) {
+function draw(s, t, frames) {
   TX = []; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = 'none';
   ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
-  const s = shotAt(t);
-  if (s.k === 'vid') shotVid(s, t);
-  else if (s.k === 'sting') shotSting(s, t);
-  else if (s.k === 'half') shotHalf(s, t);
-  else if (s.k === 'freeze') shotFreeze(s, t);
+  if (s.k === 'vid') shotVid(s, t, frames[0]);
+  else if (s.k === 'sting') shotSting(t, frames);
+  else if (s.k === 'half') shotHalf(s, t, frames[0]);
+  else if (s.k === 'freeze') shotFreeze(s, t, frames[0]);
   else if (s.k === 'doc6') shotDoc6(s, t);
   else if (s.k === 'stock') shotStock(s, t);
-  else if (s.k === 'split') shotSplit(s, t);
-  else if (s.k === 'grid') shotGrid(s, t);
+  else if (s.k === 'split') shotSplit(s, t, frames);
+  else if (s.k === 'grid') shotGrid(s, t, frames[0]);
   else if (s.k === 'quote') shotQuote(s, t);
   else if (s.k === 'sem') shotSem(s, t);
   else if (s.k === 'stress') shotStress(s, t);
   else if (s.k === 'loss') shotLoss(s, t);
   else if (s.k === 'map') shotMap(s, t);
   else if (s.k === 'almond') shotAlmond(s, t);
-  else if (s.k === 'end') shotEnd(s, t);
+  else if (s.k === 'end') shotEnd(s, t, frames[0]);
   if (s.k !== 'end') credit(s.cr);
   hook(t);
   for (const c of CAPS) capCard(c, t);
@@ -557,12 +564,23 @@ function draw(t) {
 }
 
 window.DUR = DUR;
+let renderSeq = 0;
 async function render(t) {
-  NEED.clear(); draw(t);
-  if (NEED.size) { await Promise.all([...NEED].map(load)); NEED.clear(); draw(t); }
+  const req = ++renderSeq;
+  const s = shotAt(t), sources = frameSources(s, t);
+  const frames = sources.length ? await Promise.all(sources.map(load)) : [];
+  if (req !== renderSeq) return;
+  draw(s, t, frames);
 }
 window.render = render;
-window.TEXTS = () => TX;
+let textCtx;
+window.TEXTS = t => {
+  if (t === undefined) return TX;
+  const visibleCtx = ctx, visibleTexts = TX;
+  ctx = textCtx ??= new OffscreenCanvas(1, 1).getContext('2d');
+  try { draw(shotAt(t), t, []); return TX; }
+  finally { ctx = visibleCtx; TX = visibleTexts; }
+};
 function buildEV() { return [
   ...SHOTS.map(s => ({ t: s.a, type: 'cut', k: s.k })),
   ...CAPS.flatMap(c => c[2].split('|').map((_, i) => ({ t: +(c[0] + .04 + i * .12).toFixed(3), type: 'slam', big: c[4] || 1 }))),

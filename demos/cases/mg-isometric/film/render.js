@@ -148,7 +148,7 @@ export class Accumulator {
    * @param setup(i, n, sub) -> called before each sub-render; must update the scene for the sub-sample time,
    *        the camera and the sun. sub = {jx, jy, u, v} (jitter px, disc sample)
    */
-  frame(scene, camera, n, setup, t) {
+  frame(scene, camera, n, setup, t, offline) {
     const r = this.r;
     const W = this.W, H = this.H;
     r.autoClear = false;
@@ -198,5 +198,6 @@ export class Accumulator {
     this.finalMat.uniforms.uTime.value = t;
     r.setRenderTarget(null);
     this.finalQuad.render(r);
+    if (offline) r.getContext().finish();
   }
 }
