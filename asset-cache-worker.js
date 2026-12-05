@@ -87,6 +87,9 @@ const filling = new Set();
 
 async function remote(request, event) {
   const url = request.url;
+  if (request.headers.has('Range') && (request.destination === 'video' || /\.(?:mp4|webm)$/i.test(new URL(url).pathname))) {
+    return fetch(request);
+  }
   try {
     const cache = await caches.open(cacheName);
     const cached = await cache.match(url);
@@ -96,7 +99,7 @@ async function remote(request, event) {
     }
   } catch { /* Use ordinary network loading when storage is unavailable. */ }
   const range = request.headers.get('Range');
-  // Cold range requests stream the network 206 so media stays seekable; the complete file is fetched once in the background for the cache.
+  // Other media stream cold range requests and cache the complete file in the background.
   if (range && !filling.has(url)) {
     filling.add(url);
     event.waitUntil((async () => {
