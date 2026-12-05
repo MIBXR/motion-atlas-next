@@ -606,5 +606,7 @@ function buildEV() { return [
   TL = await (await fetch('timeline.json')).json(); VO = TL.vo; HOOK_CUE = [TL.hook.t0, TL.hook.t1, TL.hook.zh, TL.hook.en];
   CAPS = TL.caps.map(c => [c.t0, c.t1, c.zh, c.en, c.big || 1]); window.EV = buildEV();
   await Promise.all(['doc1', 'sem', 'almond', 'package', 'queen'].map(n => load(`../assets/img/${n}.jpg`)));
-  await render(0); window.READY = true;
+  await render(0);
+  window.READY = true;
+  window.filmBoot.resolve();
 })();

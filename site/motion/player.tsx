@@ -8,29 +8,46 @@ import { navigate, useRoute, withParams } from "@/core/router";
 
 export interface Beat { t: number; label: string; note?: string }
 type Orient = "landscape" | "portrait";
-type Sound = "off" | "on" | "paused" | "blocked";
+type Sound = "inactive" | "off" | "on" | "paused" | "blocked";
 
 interface MotionApi {
   duration: number; time: number; playing: boolean; markers?: Beat[]; orients?: string[]; orient?: string | null;
   ready: Promise<unknown>; on: (cb: (t: number, p: boolean) => void) => () => void;
   seek: (t: number) => Promise<number>; play: () => void; pause: () => void; toggle: () => void;
+  command?: (message: MotionEnvelope) => unknown;
+  getState?: () => PlaybackState;
+  setMuted?: (muted: boolean) => unknown;
   setSound?: (on: boolean) => unknown;
+  dispose?: () => void;
 }
 
-type LoadPhase = "connecting" | "download" | "decode" | "frame" | "ready" | "error" | "timeout";
+const loadSteps = ["connecting", "download", "decode", "frame"] as const;
+type LoadPhase = typeof loadSteps[number] | "ready" | "error" | "stalled";
 interface StageLoad {
   phase: LoadPhase;
   visible: boolean;
   slow: boolean;
+  interrupted: boolean;
   unknownTotal: boolean;
   progress: number;
   loadedBytes: number;
   totalBytes: number;
   filesDone: number;
   filesTotal: number;
+  bufferedSeconds: number;
 }
 
-type MotionMessage = Partial<Pick<StageLoad, "phase" | "unknownTotal" | "progress" | "loadedBytes" | "totalBytes" | "filesDone" | "filesTotal">> & {
+interface PlaybackState {
+  duration?: number;
+  time?: number;
+  playing?: boolean;
+  hasAudio?: boolean;
+  audioRuntimeState?: Sound;
+  playbackBlocked?: boolean;
+  buffering?: boolean;
+}
+
+type MotionMessage = PlaybackState & Partial<Pick<StageLoad, "phase" | "unknownTotal" | "progress" | "loadedBytes" | "totalBytes" | "filesDone" | "filesTotal" | "bufferedSeconds">> & {
   type: string;
   markers?: Beat[];
   orients?: string[];
@@ -38,14 +55,47 @@ type MotionMessage = Partial<Pick<StageLoad, "phase" | "unknownTotal" | "progres
   supported?: string[];
   sound?: boolean;
   state?: Sound;
-  on?: boolean;
-  user?: boolean;
+  fatal?: boolean;
+  runtime?: boolean;
   demo?: string;
 };
 
+interface MotionEnvelope {
+  v: 1;
+  session: number;
+  attempt: number;
+  seq: number;
+  replyTo?: number;
+  type: string;
+  payload: Record<string, unknown>;
+}
+
+type SendMotion = (type: string, payload?: Record<string, unknown>, versionedOnly?: boolean) => boolean;
+let nextSession = 0;
+
+function isTrustedSameOrigin(event: MessageEvent, expectedUrl: string) {
+  if (event.origin === "null") return false;
+  try {
+    if ("Origin" in globalThis) {
+      const { Origin } = globalThis as typeof globalThis & { Origin: {
+        from(value: MessageEvent | string): { isSameOrigin(other: unknown): boolean };
+      } };
+      return Origin.from(event).isSameOrigin(Origin.from(expectedUrl));
+    }
+    return new URL(event.origin).origin === new URL(expectedUrl).origin;
+  } catch {
+    return false;
+  }
+}
+
+function muteMotion(motion: MotionApi, muted: boolean) {
+  if (motion.setMuted) motion.setMuted(muted);
+  else motion.setSound?.(!muted);
+}
+
 const initialLoad: StageLoad = {
-  phase: "connecting", visible: false, slow: false, unknownTotal: true,
-  progress: 0, loadedBytes: 0, totalBytes: 0, filesDone: 0, filesTotal: 0,
+  phase: "connecting", visible: false, slow: false, interrupted: false, unknownTotal: true,
+  progress: 0, loadedBytes: 0, totalBytes: 0, filesDone: 0, filesTotal: 0, bufferedSeconds: 0,
 };
 
 function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, reload: number, mode: "timeline" | "material", {
@@ -56,17 +106,28 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
   onMessage?: (message: MotionMessage) => void;
 } = {}) {
   const [state, setState] = useState(initialLoad);
+  const sender = useRef<SendMotion | null>(null);
+  const send = useCallback<SendMotion>((type, payload, versionedOnly) =>
+    sender.current?.(type, payload, versionedOnly) ?? false, []);
   const connectMotion = useEffectEvent((motion: MotionApi) => onConnect?.(motion));
   const readyMotion = useEffectEvent((motion: MotionApi) => onReady?.(motion));
   const receive = useEffectEvent((message: MotionMessage) => onMessage?.(message));
 
   useLayoutEffect(() => {
     const iframe = frame.current!;
-    const origin = new URL(src, document.baseURI).origin;
+    const url = new URL(src, document.baseURI);
+    const { origin } = url;
+    const session = ++nextSession;
+    const attempt = reload + 1;
+    url.searchParams.set("session", String(session));
+    url.searchParams.set("attempt", String(attempt));
     const timeout = mode === "timeline" ? 120_000 : 90_000;
-    const childWindow = () => iframe.contentDocument?.defaultView as (Window & { __motion?: MotionApi; MotionKit?: unknown }) | null;
+    const childWindow = () => {
+      const child = iframe.contentDocument;
+      if (!child || new URL(child.URL).searchParams.get("session") !== String(session)) return null;
+      return child.defaultView as (Window & { __motion?: MotionApi; MotionKit?: unknown }) | null;
+    };
     let loading = initialLoad;
-    let phaseBeforeTimeout = initialLoad.phase;
     let startedAt = 0;
     let lastProgressAt = 0;
     let delay = 0;
@@ -74,6 +135,17 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
     let query = 0;
     let gotSignal = false;
     let active = true;
+    let versioned = false;
+    let helloAt = -Infinity;
+    let seq = 0;
+    let received = 0;
+    let lastCommand = 0;
+    let pendingMute: boolean | undefined;
+    let furthestPhase = 0;
+    let mostBytes = 0;
+    let mostFiles = 0;
+    let mostProgress = 0;
+    let mostBuffered = 0;
     let motion: MotionApi | undefined;
     let unsubscribe: (() => void) | undefined;
 
@@ -81,52 +153,124 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
       loading = { ...loading, ...next };
       setState(loading);
     };
-    const finish = (phase: "ready" | "error" | "timeout") => {
+    const clearLoadingTimers = () => {
       window.clearInterval(poll);
       window.clearTimeout(delay);
-      if (phase === "timeout") phaseBeforeTimeout = loading.phase;
-      if (loading.phase !== phase) update({ phase, visible: phase === "ready" ? loading.visible : true });
+    };
+    const finish = (phase: "ready" | "error" | "stalled") => {
+      if (loading.phase === "error" || loading.phase === phase) return;
+      clearLoadingTimers();
+      update({ phase, visible: phase === "ready" ? loading.visible : true,
+        interrupted: phase === "error" && loading.phase === "ready" });
+    };
+    const envelope = (type: string, payload: Record<string, unknown>): MotionEnvelope =>
+      ({ v: 1, session, attempt, seq: ++seq, type, payload });
+    const post = (message: object) => {
+      if (origin !== "null") iframe.contentWindow?.postMessage(message, origin);
+    };
+    const hello = () => {
+      if (versioned || loading.phase === "error" || performance.now() - helloAt < 1000) return;
+      if (!iframe.contentDocument || iframe.contentDocument.URL === "about:blank") return;
+      helloAt = performance.now();
+      post(envelope("motion:hello", {}));
+    };
+
+    sender.current = (type, payload = {}, versionedOnly = false) => {
+      if (loading.phase === "error" || origin === "null") return false;
+      const m = childWindow()?.__motion;
+      if (m?.command || versioned) {
+        const command = envelope(type, payload);
+        lastCommand = command.seq;
+        if (m?.command) void m.command(command);
+        else post(command);
+        return true;
+      }
+      if (versionedOnly) return false;
+      if (m && type === "motion:play") {
+        if (typeof payload.muted === "boolean") muteMotion(m, payload.muted);
+        m.play();
+      } else if (m && type === "motion:pause") m.pause();
+      else if (m && type === "motion:seek") void m.seek(Number(payload.t)).catch(() => {});
+      else if (m && type === "motion:setMuted") {
+        if (m.setSound || m.setMuted) muteMotion(m, Boolean(payload.muted));
+        else post({ type: "motion:sound", on: !payload.muted });
+      }
+      else if (type === "motion:setMuted") pendingMute = Boolean(payload.muted);
+      else post({ ...payload, type });
+      return true;
+    };
+    const flushMute = () => {
+      if (pendingMute === undefined) return;
+      const muted = pendingMute;
+      pendingMute = undefined;
+      sender.current?.("motion:setMuted", { muted });
     };
     const connect = () => {
+      if (loading.phase === "error") return;
       const candidate = childWindow()?.__motion;
       if (candidate === motion || !candidate?.ready || (mode === "timeline" && !candidate.duration)) return;
       unsubscribe?.();
       motion = candidate;
       unsubscribe = connectMotion(candidate);
+      flushMute();
       void candidate.ready.then(() => {
-        if (!active || motion !== candidate) return;
+        if (!active || motion !== candidate || loading.phase === "error") return;
         readyMotion(candidate);
         finish("ready");
       }, () => { if (active && motion === candidate) finish("error"); });
     };
     const pollLoading = () => {
-      connect();
+      if (!versioned) {
+        hello();
+        connect();
+      }
       const now = performance.now();
-      if (now - lastProgressAt > timeout) finish("timeout");
+      if (now - lastProgressAt >= timeout) finish("stalled");
       else if (!loading.slow && now - startedAt >= 12000) update({ slow: true });
     };
     const start = () => {
+      clearLoadingTimers();
       startedAt = lastProgressAt = performance.now();
       update(initialLoad);
       delay = window.setTimeout(() => update({ visible: true }), 150);
       poll = window.setInterval(pollLoading, 200);
     };
     const onLoad = () => {
-      if (iframe.contentDocument?.URL === "about:blank") return;
+      if (iframe.contentDocument?.URL === "about:blank" || loading.phase === "error") return;
       connect();
-      if (gotSignal) return;
-      if (mode === "material" && !motion && !childWindow()?.MotionKit && !iframe.contentDocument?.documentElement.hasAttribute("data-motion-loading")) {
+      hello();
+      if (gotSignal || versioned) return;
+      if (mode === "material" && iframe.contentDocument && !motion && !childWindow()?.MotionKit && !iframe.contentDocument.documentElement.hasAttribute("data-motion-loading")) {
         finish("ready");
         return;
       }
       window.clearTimeout(query);
       query = window.setTimeout(() => {
-        if (!gotSignal) iframe.contentWindow?.postMessage({ type: "motion:query" }, origin === "null" ? "*" : origin);
+        if (!versioned) post({ type: "motion:query" });
       }, 1000);
     };
-    const onMsg = (ev: MessageEvent<MotionMessage>) => {
-      if (ev.source !== iframe.contentWindow || !ev.data?.type) return;
-      const d = ev.data;
+    const onMsg = (ev: MessageEvent<MotionMessage | MotionEnvelope>) => {
+      if (loading.phase === "error" || ev.source !== iframe.contentWindow || typeof ev.data?.type !== "string" || !ev.data.type.startsWith("motion:") ||
+          !isTrustedSameOrigin(ev, url.href)) return;
+      let d: MotionMessage;
+      if ("v" in ev.data) {
+        const msg = ev.data;
+        if (msg.v !== 1 || msg.session !== session || msg.attempt !== attempt ||
+            !Number.isSafeInteger(msg.seq) || msg.seq <= received) return;
+        received = msg.seq;
+        if (msg.replyTo !== undefined && msg.replyTo < lastCommand) return;
+        if (!versioned) {
+          versioned = true;
+          window.clearTimeout(query);
+          connect();
+          flushMute();
+        }
+        d = { ...msg.payload, type: msg.type };
+      } else {
+        if (versioned || !childWindow()) return;
+        hello();
+        d = ev.data;
+      }
       if (d.type === "motion:loading" || d.type === "motion:ready" || d.type === "motion:error") {
         gotSignal = true;
         window.clearTimeout(query);
@@ -134,22 +278,30 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
           connect();
           finish("ready");
         } else if (d.type === "motion:error" || d.phase === "error") {
-          if (loading.phase === "ready") start();
-          finish("error");
-        } else if (loading.phase !== "error") {
-          if (loading.phase === "ready") start();
-          const timedOut = loading.phase === "timeout";
+          if (loading.phase !== "ready" || d.fatal || d.runtime || d.type === "motion:error") finish("error");
+        } else if (loading.phase !== "ready") {
+          const stalled = loading.phase === "stalled";
           const next = {
             phase: d.phase ?? "connecting", progress: d.progress ?? 0, unknownTotal: d.unknownTotal ?? !d.totalBytes,
             loadedBytes: d.loadedBytes ?? 0, totalBytes: d.totalBytes ?? 0, filesDone: d.filesDone ?? 0, filesTotal: d.filesTotal ?? 0,
+            bufferedSeconds: d.bufferedSeconds ?? 0,
           };
-          const previousPhase = timedOut ? phaseBeforeTimeout : loading.phase;
-          const advanced = next.phase !== previousPhase || next.progress > loading.progress || next.loadedBytes > loading.loadedBytes || next.filesDone > loading.filesDone;
+          const phaseIndex = loadSteps.findIndex(phase => phase === next.phase);
+          const advanced = phaseIndex > furthestPhase || next.progress > mostProgress ||
+            next.loadedBytes > mostBytes || next.filesDone > mostFiles || next.bufferedSeconds > mostBuffered;
           if (advanced) {
+            furthestPhase = Math.max(furthestPhase, phaseIndex);
+            mostBytes = Math.max(mostBytes, next.loadedBytes);
+            mostFiles = Math.max(mostFiles, next.filesDone);
+            mostProgress = Math.max(mostProgress, next.progress);
+            mostBuffered = Math.max(mostBuffered, next.bufferedSeconds);
             lastProgressAt = performance.now();
-            if (timedOut) poll = window.setInterval(pollLoading, 200);
+            if (stalled) {
+              clearLoadingTimers();
+              poll = window.setInterval(pollLoading, 200);
+            }
           }
-          if (advanced || (!timedOut && (next.progress !== loading.progress || next.loadedBytes !== loading.loadedBytes ||
+          if (advanced || (!stalled && (next.phase !== loading.phase || next.progress !== loading.progress || next.loadedBytes !== loading.loadedBytes ||
               next.totalBytes !== loading.totalBytes || next.unknownTotal !== loading.unknownTotal ||
               next.filesDone !== loading.filesDone || next.filesTotal !== loading.filesTotal))) update(next);
         }
@@ -160,19 +312,20 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
     iframe.addEventListener("load", onLoad);
     window.addEventListener("message", onMsg);
     start();
-    iframe.src = src;
+    iframe.src = url.href;
     return () => {
       active = false;
-      window.clearTimeout(delay);
+      sender.current = null;
+      clearLoadingTimers();
       window.clearTimeout(query);
-      window.clearInterval(poll);
       iframe.removeEventListener("load", onLoad);
       window.removeEventListener("message", onMsg);
       unsubscribe?.();
+      (motion ?? childWindow()?.__motion)?.dispose?.();
     };
   }, [frame, src, reload, mode]);
 
-  return state;
+  return { state, send };
 }
 
 function StageLoadOverlay({ state, src, onRetry }: { state: StageLoad; src: string; onRetry: () => void }) {
@@ -184,16 +337,18 @@ function StageLoadOverlay({ state, src, onRetry }: { state: StageLoad; src: stri
     const timer = window.setTimeout(() => setMounted(false), 240);
     return () => window.clearTimeout(timer);
   }, [ready]);
-  if (!mounted) return null;
-  const { phase, slow, unknownTotal, progress, loadedBytes, totalBytes, filesDone, filesTotal } = state;
-  const failed = phase === "error" || phase === "timeout";
-  const message = phase === "error" ? "页面未能加载" : phase === "timeout" ? "页面加载超时" : "正在准备页面";
+  if (!mounted && ready) return null;
+  const { phase, slow, interrupted, unknownTotal, progress, loadedBytes, totalBytes, filesDone, filesTotal } = state;
+  const failed = phase === "error" || phase === "stalled";
+  const message = interrupted ? "画面加载中断" : phase === "error" ? "页面未能加载" : phase === "stalled" ? "页面加载超时" : "正在准备页面";
   const indeterminate = unknownTotal || !totalBytes;
   const width = Math.min(100, Math.max(0, progress * 100));
   const mb = (bytes: number) => (bytes / 1_000_000).toFixed(totalBytes < 1_000_000 ? 2 : 1);
-  return <div className="stage-load-overlay" data-leaving={ready ? "" : undefined}>
-    <div className="stage-load-panel" data-hidden={!state.visible ? "" : undefined}>
-      <p role="status">{message}</p>
+  return <div className="stage-load-overlay" data-leaving={ready ? "" : undefined} data-interrupted={interrupted || undefined}>
+    <div className="stage-load-panel" data-hidden={!state.visible ? "" : undefined} aria-hidden={!state.visible || ready || undefined}>
+      <p role={phase === "error" ? "alert" : phase === "stalled" ? "status" : undefined}>{message}</p>
+      {interrupted ? <p className="stage-load-note">请点击重试重新载入。</p> :
+        phase === "stalled" ? <p className="stage-load-note">暂未收到新进展，可继续等待或重试。</p> : null}
       {!failed ? <>
         <div className="stage-load-track" role="progressbar" aria-label={message} aria-valuenow={indeterminate ? undefined : Math.round(width)}>
           <span data-indeterminate={indeterminate || undefined} style={indeterminate ? undefined : { width: `${width}%` }} />
@@ -229,7 +384,10 @@ const fmtTimeline = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).
 
 /** 声音开关是用户偏好：跨条目、跨页面、刷新后保持。 */
 const SOUND_KEY = "atlas-workbench-sound";
-const soundPref = () => localStorage.getItem(SOUND_KEY) === "on";
+function safeStorage<T>(operation: (storage: Storage) => T, fallback: T): T {
+  try { return operation(window.localStorage); } catch { return fallback; }
+}
+const soundPref = () => safeStorage(storage => storage.getItem(SOUND_KEY) === "on", false);
 
 export function seekPlayer(t: number) { window.dispatchEvent(new CustomEvent("atlas:seek", { detail: t })); }
 
@@ -243,7 +401,6 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
   const startT = Number(route.params.get("t")) || 0;
   const frame = useRef<HTMLIFrameElement>(null);
   const box = useRef<HTMLDivElement>(null);
-  const api = useRef<MotionApi | null>(null);
   const track = useRef<HTMLDivElement>(null);
   const played = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLDivElement>(null);
@@ -265,10 +422,11 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
   const [soundWanted, setSoundWanted] = useState<boolean>(() => soundPref());
   const [hasSound, setHasSound] = useState<boolean | null>(null);
   const [soundBlocked, setSoundBlocked] = useState(false);
+  const [playbackBlocked, setPlaybackBlocked] = useState(false);
+  const [buffering, setBuffering] = useState(false);
   const [full, setFull] = useState(false);
   const [help, setHelp] = useState(false);
   const soundWantedRef = useRef(soundWanted);
-  const soundRequests = useRef(0);
   const soundUnavailable = hasSound === false;
   const soundOn = !soundUnavailable && soundWanted;
 
@@ -277,22 +435,16 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
     const url = new URL(demo, document.baseURI);
     const q = url.searchParams;
     q.set("embed", "1");
+    q.set("sound", soundWantedRef.current ? "1" : "0");
     if (orientParam) q.set("orient", orientParam);
     if (startT > 0) q.set("t", String(startT));
     return url.href;
   }, [demo, reload]);
 
-  const post = useCallback((msg: Record<string, unknown>) => {
-    frame.current?.contentWindow?.postMessage(msg, location.origin === "null" ? "*" : location.origin);
-  }, []);
-  const applySound = useCallback((on: boolean) => {
-    if (api.current?.setSound) api.current.setSound(on);
-    else post({ type: "motion:sound", on });
-  }, [post]);
   const updateSoundWanted = useCallback((on: boolean) => {
     soundWantedRef.current = on;
     setSoundWanted(on);
-    localStorage.setItem(SOUND_KEY, on ? "on" : "off");
+    safeStorage(storage => storage.setItem(SOUND_KEY, on ? "on" : "off"), undefined);
   }, []);
 
   useLayoutEffect(() => {
@@ -301,21 +453,31 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
     setDuration(0); setPlaying(false); setRuntimeBeats([]);
     setHasSound(null);
     setSoundBlocked(false);
-    api.current = null;
-    soundRequests.current = 0;
+    setPlaybackBlocked(false);
+    setBuffering(false);
   }, [src, reload]);
 
-  const load = useStageLoad(frame, src, reload, "timeline", {
+  const updatePlaying = useEffectEvent((value: boolean) => {
+    if (playingRef.current === value) return;
+    playingRef.current = value;
+    setPlaying(value);
+  });
+  const updatePlayback = useEffectEvent((state: PlaybackState) => {
+    if (typeof state.time === "number") updateTime(state.time);
+    if (typeof state.playing === "boolean") updatePlaying(state.playing);
+    if (typeof state.duration === "number") setDuration(state.duration);
+    if (typeof state.hasAudio === "boolean") setHasSound(state.hasAudio);
+    if (state.audioRuntimeState) setSoundBlocked(soundWantedRef.current && state.audioRuntimeState === "blocked");
+    if (typeof state.playbackBlocked === "boolean") setPlaybackBlocked(state.playbackBlocked);
+    if (typeof state.buffering === "boolean") setBuffering(state.buffering);
+  });
+  const { state: load, send } = useStageLoad(frame, src, reload, "timeline", {
     onConnect(m) {
-      api.current = m;
       setDuration(m.duration);
       if (m.markers?.length) setRuntimeBeats(m.markers);
       const update = (t: number, p: boolean) => {
         updateTime(t);
-        if (playingRef.current !== p) {
-          playingRef.current = p;
-          setPlaying(p);
-        }
+        updatePlaying(p);
       };
       update(m.time, m.playing);
       return m.on(update);
@@ -324,7 +486,8 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
       setDuration(m.duration);
       if (m.orients?.length) setOrients(m.orients);
       if (m.orient) setOrient(m.orient as Orient);
-      if (startT > 0) void m.seek(startT);
+      const state = m.getState?.();
+      if (state) updatePlayback(state);
     },
     onMessage(d) {
       if (d.type === "motion:ready") {
@@ -332,15 +495,13 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
         if (d.orients?.length) setOrients(d.orients);
         if (d.orient) setOrient(d.orient);
         if (typeof d.sound === "boolean") setHasSound(d.sound);
-        if (d.sound) applySound(soundWantedRef.current);
+        updatePlayback(d);
       } else if (d.type === "motion:sound") {
-        if (d.user === true) {
-          updateSoundWanted(Boolean(d.on));
-          setSoundBlocked(d.state === "blocked");
-        } else {
-          setSoundBlocked(soundWantedRef.current && d.state === "blocked");
-          if (soundWantedRef.current && d.state === "off" && soundRequests.current++ < 3) applySound(true);
-        }
+        updatePlayback({ ...d, audioRuntimeState: d.audioRuntimeState ?? d.state });
+      } else if (d.type === "motion:state" || d.type === "motion:time") {
+        updatePlayback(d);
+      } else if (d.type === "motion:sound-toggle" && ready) {
+        toggleSound();
       } else if (d.type === "motion:orient") {
         if (d.orient) setOrient(d.orient);
         if (d.supported) setOrients(d.supported);
@@ -390,8 +551,12 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
   });
   useLayoutEffect(() => { updateTime(timeRef.current, true); }, [src, reload, duration, beats]);
 
-  const seek = useCallback((t: number) => { const m = api.current; if (m && duration) void m.seek(Math.max(0, Math.min(duration, t))); }, [duration]);
-  const toggle = useCallback(() => api.current?.toggle(), []);
+  const seek = useCallback((t: number) => {
+    if (ready && duration) send("motion:seek", { t: Math.max(0, Math.min(duration, t)) });
+  }, [duration, ready, send]);
+  const toggle = useCallback(() => {
+    if (ready) send(playingRef.current ? "motion:pause" : "motion:play");
+  }, [ready, send]);
   const jumpBeat = useCallback((dir: 1 | -1) => {
     if (!beats.length) return;
     const time = timeRef.current;
@@ -400,34 +565,22 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
     if (target) seek(target.t);
   }, [beats, seek]);
   const setOrientTo = useCallback((o: Orient) => {
-    post({ type: "motion:orient", orient: o });
+    send("motion:orient", { orient: o });
     setOrient(o);
     navigate(withParams(route, { orient: o === (entryOrients?.[0] ?? "landscape") ? null : o }), { replace: true });
-  }, [post, route, entryOrients]);
+  }, [send, route, entryOrients]);
   const toggleSound = useCallback(() => {
     if (soundUnavailable) return;
-    if (soundWanted && soundBlocked) {
-      updateSoundWanted(true);
-      applySound(true);
-      return;
-    }
-    const next = !soundWanted;
+    const next = !soundWantedRef.current;
     updateSoundWanted(next);
     setSoundBlocked(false);
-    applySound(next);
-  }, [soundUnavailable, soundWanted, soundBlocked, updateSoundWanted, applySound]);
-
-  // 浏览器自动播放限制下处于“待激活”：用户在工作台里任意一次点按或按键后再请求出声；在 Demo 画面里点按由 Demo 自己恢复。
-  useEffect(() => {
-    if (!soundWanted || !soundBlocked || soundUnavailable) return;
-    const retry = (ev: Event) => {
-      if ((ev.target as Element | null)?.closest?.("[data-sound-toggle]")) return;
-      applySound(true);
-    };
-    window.addEventListener("pointerdown", retry, true);
-    window.addEventListener("keydown", retry, true);
-    return () => { window.removeEventListener("pointerdown", retry, true); window.removeEventListener("keydown", retry, true); };
-  }, [soundWanted, soundBlocked, soundUnavailable, applySound]);
+    send("motion:setMuted", { muted: !next });
+  }, [soundUnavailable, updateSoundWanted, send]);
+  const playFromBlocked = (muted?: boolean) => {
+    if (muted !== undefined) updateSoundWanted(!muted);
+    if (muted) setSoundBlocked(false);
+    send("motion:play", muted === undefined ? {} : { muted });
+  };
   const toggleFull = useCallback(() => {
     if (document.fullscreenElement) void document.exitFullscreen();
     else void box.current?.requestFullscreen();
@@ -477,9 +630,23 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
 
   return (
     <div className="player" ref={box} data-full={full || undefined}>
-      <div className="player-screen" data-orient={orient} data-loading={!ready || undefined}>
+      <div className="player-screen" data-orient={orient} data-loading={!ready && !load.interrupted || undefined}>
         <iframe key={src + reload} ref={frame} title={title} allow="autoplay; fullscreen" inert={!ready} />
         <StageLoadOverlay state={load} src={demo} onRetry={() => setReload(n => n + 1)} />
+        {ready && buffering ? <span className="stage-buffering" role="status">缓冲中…</span> : null}
+        {ready && (soundBlocked || playbackBlocked) ? (
+          <div className="stage-load-overlay stage-play-blocked">
+            <div className="stage-load-panel">
+              <p>{soundBlocked ? "浏览器阻止了自动播放有声画面" : "浏览器阻止了自动播放"}</p>
+              <div className="stage-load-actions">
+                <Button size="sm" className="arc-button" onClick={() => playFromBlocked(soundBlocked ? false : undefined)}>
+                  {soundBlocked ? "开启声音播放" : "开始播放"}
+                </Button>
+                {soundBlocked ? <Button variant="secondary" size="sm" className="arc-button" onClick={() => playFromBlocked(true)}>静音播放</Button> : null}
+              </div>
+            </div>
+          </div>
+        ) : null}
       </div>
       <div
         ref={track}
@@ -533,7 +700,7 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
               <Button variant={portrait ? "primary" : "secondary"} size="sm" className="arc-button" aria-pressed={portrait} aria-label="竖屏" title="竖屏（O）" onClick={() => setOrientTo("portrait")}><RectangleVertical /></Button>
             </div>
           ) : null}
-          <Button variant={soundOn ? "primary" : "secondary"} size="sm" className="arc-button" onClick={toggleSound} disabled={soundUnavailable} aria-pressed={soundOn} aria-label={soundUnavailable ? "此 Demo 无声音" : soundOn && !soundBlocked ? "关闭声音（M）" : "打开声音（M）"} data-sound-toggle="" data-pending={soundOn && soundBlocked ? "" : undefined} title={soundUnavailable ? "无声音" : soundOn && soundBlocked ? "声音已开启，等待浏览器允许播放：点按画面或任意控件后出声" : "声音"}>
+          <Button variant={soundOn ? "primary" : "secondary"} size="sm" className="arc-button" onClick={toggleSound} disabled={soundUnavailable} aria-pressed={soundOn} aria-label={soundUnavailable ? "此 Demo 无声音" : soundWanted ? "关闭声音（M）" : "打开声音（M）"} data-pending={soundOn && soundBlocked ? "" : undefined} title={soundUnavailable ? "无声音" : soundWanted && soundBlocked ? "声音已开启，等待允许播放；点击切换为静音" : soundWanted ? "关闭声音" : "打开声音"}>
             {soundOn ? <Volume2 /> : <VolumeX />}
           </Button>
           <Button variant="secondary" size="sm" className="arc-button" onClick={toggleFull} aria-label={full ? "退出全屏（F）" : "全屏（F）"} title="全屏">{full ? <Minimize /> : <Maximize />}</Button>
@@ -556,21 +723,60 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
   );
 }
 
-/** 素材 Demo（Registry、乐谱播放器）有自己的播放器，不暴露标准时间轴，只提供嵌入、重载与新标签页。 */
+function materialUrl(src: string) {
+  const url = new URL(src, document.baseURI);
+  url.searchParams.delete("session");
+  url.searchParams.delete("attempt");
+  url.searchParams.set("embed", "1");
+  url.searchParams.sort();
+  return url;
+}
+
+/** 素材 Demo 使用自己的播放器，宿主提供嵌入、重载与新标签页。 */
 export function MaterialFrame({ src, title, tools, onMessage }: { src: string; title: string; tools?: ReactNode; onMessage?: (message: MotionMessage) => void }) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const url = new URL(src, document.baseURI);
-  url.searchParams.set("embed", "1");
-  const embedSrc = url.href;
+  const embedSrc = materialUrl(src).href;
   const previousSrc = useRef(embedSrc);
+  const localSamples = useRef(false);
   const [request, setRequest] = useState({ src: embedSrc, reload: 0 });
-  const retry = useCallback(() => setRequest(r => ({ src: embedSrc, reload: r.reload + 1 })), [embedSrc]);
+  const navigateFrame = useCallback((url: string) => {
+    localSamples.current = false;
+    setRequest(r => ({ src: url, reload: r.reload + 1 }));
+  }, []);
+  const retry = useCallback(() => {
+    navigateFrame(localSamples.current ? embedSrc : request.src);
+  }, [embedSrc, navigateFrame, request.src]);
+  const { state: load, send } = useStageLoad(frame, request.src, request.reload, "material", {
+    onMessage(message) {
+      if (message.type === "motion:material-state") localSamples.current = true;
+      onMessage?.(message);
+    },
+  });
+  useLayoutEffect(() => {
+    const iframe = frame.current!;
+    const onNavigate = (event: Event) => {
+      const next = materialUrl((event as CustomEvent<string>).detail);
+      const current = materialUrl(request.src);
+      if (next.origin !== current.origin || next.pathname !== current.pathname) return;
+      event.preventDefault();
+      navigateFrame(next.href);
+    };
+    iframe.addEventListener("motion:material-navigate", onNavigate);
+    return () => iframe.removeEventListener("motion:material-navigate", onNavigate);
+  }, [navigateFrame, request]);
   useLayoutEffect(() => {
     if (previousSrc.current === embedSrc) return;
     previousSrc.current = embedSrc;
-    if (frame.current?.contentDocument?.URL !== embedSrc) retry();
-  }, [embedSrc, retry]);
-  const load = useStageLoad(frame, request.src, request.reload, "material", { onMessage });
+    const current = materialUrl(frame.current?.contentDocument?.URL || request.src);
+    if (current.href === embedSrc) return;
+    const next = materialUrl(embedSrc);
+    const demo = next.searchParams.get("demo");
+    current.searchParams.delete("demo");
+    next.searchParams.delete("demo");
+    if (localSamples.current && demo && current.href === next.href &&
+      send("motion:material-demo", { demo }, true)) return;
+    navigateFrame(embedSrc);
+  }, [embedSrc, navigateFrame, request.src, send]);
   const ready = load.phase === "ready";
   return (
     <div className="stage">
@@ -578,7 +784,7 @@ export function MaterialFrame({ src, title, tools, onMessage }: { src: string; t
         { id: "replay", label: "重新加载", icon: <RotateCcw aria-hidden="true" />, onSelect: retry },
         { id: "open", label: "新标签页", icon: <ExternalLink aria-hidden="true" />, onSelect: () => window.open(src, "_blank", "noopener") },
       ]} />
-      <div className="material-frame" data-loading={!ready || undefined}>
+      <div className="material-frame" data-loading={!ready && !load.interrupted || undefined}>
         <iframe key={request.reload} ref={frame} title={title} allow="autoplay; fullscreen" inert={!ready} />
         <StageLoadOverlay state={load} src={src} onRetry={retry} />
       </div>

@@ -3,28 +3,54 @@ import '../vendor/@hyperframes/player@0.8.231/dist/hyperframes-player.global.js'
 const base = new URL('../', import.meta.url);
 const file = name => new URL(name, base).href;
 const scrollbars = file('../../../site/runtime/demo-scrollbars.css');
-const load = name => fetch(file('demo/' + name)).then(response => {
+const load = (name, cache) => fetch(file('demo/' + name), { cache }).then(response => {
   if (!response.ok) throw new Error(`${response.status} ${name}`);
   return response.json();
 });
 
-export async function mountRegistry(root) {
-  let loading;
-  function setPhase(phase, error) {
+function retryPanel(host, message, retry, note) {
+  const status = document.createElement('p');
+  status.setAttribute('role', 'alert');
+  status.textContent = message;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'hf-command';
+  button.textContent = '重试';
+  button.onclick = retry;
+  host.append(status);
+  if (note) {
+    const description = document.createElement('p');
+    description.textContent = note;
+    host.append(description);
+  }
+  host.append(button);
+}
+
+export async function mountRegistry(root, retry = false) {
+  let ready = retry;
+  function setPhase(phase, sample) {
+    if (sample !== undefined) registryHost.send({ type: 'motion:material-state', phase, sample });
+    if (ready) return;
     document.documentElement.dataset.motionLoading = phase === 'ready' ? 'done' : phase;
-    loading = phase === 'ready' ? { type: 'motion:ready' } : { type: 'motion:loading', phase, error };
-    if (window.parent !== window) window.parent.postMessage(loading, '*');
+    ready = phase === 'ready';
+    registryHost.load(ready ? { type: 'motion:ready' } : { type: 'motion:loading', phase });
   }
   setPhase('download');
-  window.addEventListener('message', event => {
-    if (event.source === window.parent && event.data?.type === 'motion:query') window.parent.postMessage(loading, '*');
-  });
-  const catalogFiles = await Promise.all([load('catalog-index.json'), load('local-items.json'), load('labels.json')]).catch(error => {
-    setPhase('error', error.message);
-    return null;
-  });
-  if (!catalogFiles) return;
-  const [catalog, playable, labels] = catalogFiles;
+  let catalog, playable, labels;
+  try {
+    [catalog, playable, labels] = await Promise.all(['catalog-index.json', 'local-items.json', 'labels.json']
+      .map(name => load(name, retry ? 'reload' : 'default')));
+  } catch {
+    root.classList.remove('hf-pending');
+    root.inert = false;
+    root.replaceChildren();
+    retryPanel(root, '样例目录未能加载', () => {
+      prepareHyperFramesRegistry(root);
+      void mountRegistry(root, true);
+    });
+    setPhase('ready');
+    return;
+  }
   root.innerHTML = `<div class="hf-layout">
     <aside class="hf-aside">
       <button type="button" class="hf-toggle" aria-expanded="false" aria-controls="hf-tree"></button>
@@ -45,7 +71,7 @@ export async function mountRegistry(root) {
   const standalone = location.pathname.startsWith(base.pathname);
   const initial = standalone && catalog.find(item => item.name === new URL(location.href).searchParams.get('demo'));
   slider.value = initial?.kind === 'template' ? 1 : initial && !initial.local ? 2 : 0;
-  let selection, sampleRequest = 0;
+  let selection, sampleRequest = 0, sampleAbort, muted = true;
 
   function updateToggle() {
     const open = aside.classList.contains('open');
@@ -93,17 +119,32 @@ export async function mountRegistry(root) {
       tree.append(empty);
     }
   }
-  async function show(name) {
+  async function show(name, retry = false) {
+    const item = catalog.find(item => item.name === name);
+    if (!item) return;
     const request = ++sampleRequest;
-    const current = () => request === sampleRequest && root.isConnected;
-    const fail = error => { if (current()) setPhase('error', error); };
-    setPhase('download');
+    sampleAbort?.abort();
+    sampleAbort = new AbortController();
+    let failed = false;
+    const current = () => request === sampleRequest && root.isConnected && !failed;
+    const fail = () => {
+      if (!current()) return;
+      failed = true;
+      stage.querySelector('hyperframes-player')?.pause();
+      retryPanel(info, ready ? '画面加载中断' : '页面未能加载', () => show(name, true), ready ? '请点击重试重新载入。' : undefined);
+      setPhase('ready');
+      registryHost.send({ type: 'motion:material-state', phase: 'error', sample: request });
+    };
+    setPhase('download', request);
     selection = name;
     for (const button of tree.querySelectorAll('button')) button.setAttribute('aria-current',String(button.dataset.name === name));
     updateToggle();
-    stage.querySelector('hyperframes-player')?.pause();
+    const previous = stage.querySelector('hyperframes-player');
+    if (previous) {
+      muted = previous.muted;
+      previous.pause();
+    }
     stage.replaceChildren();
-    const item = catalog.find(item => item.name === name);
     const spec = playable[name];
     stage.hidden = !spec;
     if (spec) root.style.setProperty('--hf-ratio',String(spec.width/spec.height));
@@ -142,28 +183,28 @@ export async function mountRegistry(root) {
     actions.append(link);
     info.append(meta,actions);
     if (!spec) {
-      setPhase('ready');
+      setPhase('ready', request);
       return;
     }
     const src = file(spec.src);
-    const html = await fetch(src).then(response => {
+    const html = await fetch(src, { signal: sampleAbort.signal, cache: retry ? 'reload' : 'default' }).then(response => {
       if (!response.ok) throw new Error(`${response.status} ${src}`);
       return response.text();
-    }).catch(error => { fail(error.message); return null; });
+    }).catch(() => { fail(); return null; });
     if (html === null || !current()) return;
-    setPhase('frame');
+    setPhase('frame', request);
     const player = document.createElement('hyperframes-player');
     player.setAttribute('controls','');
-    player.setAttribute('muted','');
+    player.muted = muted;
     player.setAttribute('width',spec.width);
     player.setAttribute('height',spec.height);
     player.setAttribute('runtime-src',file('vendor/@hyperframes/core@0.8.231/dist/hyperframe.runtime.iife.js'));
     player.setAttribute('srcdoc',html.replace(/<head\b[^>]*>/i, tag => tag + '<base href="' + src + '"><link rel="stylesheet" href="' + scrollbars + '">'));
-    player.addEventListener('error', event => fail(event.detail?.message), { once: true });
+    player.addEventListener('error', fail, { once: true });
     player.addEventListener('ready', () => {
       if (!current()) return;
       if (!matchMedia('(prefers-reduced-motion:reduce)').matches) player.play();
-      requestAnimationFrame(() => requestAnimationFrame(() => { if (current()) setPhase('ready'); }));
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (current()) setPhase('ready', request); }));
     }, { once: true });
     stage.replaceChildren(player);
   }
@@ -174,14 +215,14 @@ export async function mountRegistry(root) {
     const name = button.dataset.name;
     const wasOpen = aside.classList.contains('open');
     aside.classList.remove('open');
-    if (name !== selection && window.parent !== window) {
-      window.parent.postMessage({ type: 'motion:material-demo', demo: name }, '*');
-    }
+    const changed = name !== selection;
     show(name);
+    if (changed) registryHost.send({ type: 'motion:material-demo', demo: name });
     if (wasOpen) toggle.focus({preventScroll:true});
   };
   slider.oninput = renderDirectory;
   filter.oninput = renderDirectory;
+  window.addEventListener('motion:material-demo', event => { if (selection !== event.detail) show(event.detail); });
   selection = initial?.name || 'product-turntable';
   renderDirectory();
   show(selection);

@@ -80,17 +80,17 @@ export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children
     <div className="page detail-page" data-has-stage={stage ? "" : undefined}>
       <header className="detail-head">
         <Breadcrumb ariaLabel="位置" items={[{ label: KIND_NAME[kind], href: `#/${kind}` }, { label: String(e.order).padStart(3, "0") }]} />
-        <div className="detail-actions">
-          <FavButton kind={kind} id={e.id} className="detail-fav" />
-          {kind === "cases" ? <CompareButton id={e.id} /> : null}
-          {e.$.agent ? <LinkButton variant="secondary" size="sm" href={e.$.agent} download={`${e.id}.json`}><Download /><span>Agent 资料包</span></LinkButton> : null}
-          {actions}
-        </div>
         <Neighbors kind={kind} e={e} />
         <div className="detail-head-main">
           <h1>{e.title}</h1>
           {subtitle ? <p className="detail-sub">{subtitle}</p> : null}
           {meta ? <div className="detail-meta">{meta}</div> : null}
+        </div>
+        <div className="detail-actions">
+          <FavButton kind={kind} id={e.id} className="detail-fav" />
+          {kind === "cases" ? <CompareButton id={e.id} /> : null}
+          {e.$.agent ? <LinkButton variant="secondary" size="sm" href={e.$.agent} download={`${e.id}.json`}><Download /><span>Agent 资料包</span></LinkButton> : null}
+          {actions}
         </div>
       </header>
       <div className="detail-body">

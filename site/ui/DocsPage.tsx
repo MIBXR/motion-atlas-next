@@ -80,6 +80,7 @@ function Article({ path, anchor, query, onShown }: { path: string; anchor: strin
   const repositoryUrl = repositoryDocumentUrl(path, anchor);
   const [state, setState] = useState<({ path: string } & ReturnType<typeof renderMarkdown>) | { path: string; error: string } | null>(null);
   const [active, setActive] = useState<string>();
+  const readerRef = useRef<HTMLDivElement>(null);
   const docBarRef = useRef<HTMLDivElement>(null);
   const tocViewport = useRef<HTMLDivElement>(null);
   const positioned = useRef<string | null>(null);
@@ -130,7 +131,7 @@ function Article({ path, anchor, query, onShown }: { path: string; anchor: strin
     const update = () => {
       raf = 0;
       const style = getComputedStyle(document.documentElement);
-      const line = (parseFloat(style.getPropertyValue("--sticky-top")) || 0) + (docBarRef.current?.offsetHeight || 0) + 24;
+      const line = Math.round((parseFloat(style.getPropertyValue("--sticky-top")) || 0) + (docBarRef.current?.getBoundingClientRect().height ?? 0) + 16);
       let cur = nodes[0];
       for (const n of nodes) if (n.getBoundingClientRect().top <= line) cur = n;
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) cur = nodes[nodes.length - 1];
@@ -140,14 +141,21 @@ function Article({ path, anchor, query, onShown }: { path: string; anchor: strin
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
-    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); cancelAnimationFrame(raf); };
+    const observer = new ResizeObserver(onScroll);
+    if (readerRef.current) observer.observe(readerRef.current);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
+    };
   }, [state, path]);
 
   if (!state || state.path !== path) return <div className="doc-article"><Skeleton lines={8} label="正在读取文档" /></div>;
   if ("error" in state) return <div className="doc-article"><EmptyState title="文档读取失败" description={`${path}：${state.error}`} /></div>;
   const currentText = state.toc.find(t => t.id === active)?.text ?? state.toc[0]?.text;
   return (
-    <div className="doc-reader">
+    <div ref={readerRef} className="doc-reader">
       <article className="doc-article">
         <div ref={docBarRef} className="doc-bar">
           <Button variant="secondary" size="sm" className="doc-bar-dir" aria-label="文档目录" title="文档目录" onClick={() => setDocsOpen(true)}><FolderTree /></Button>

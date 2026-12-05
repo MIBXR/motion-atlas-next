@@ -1,11 +1,11 @@
 # 渲染管线：舞台、时间轴、声音与预加载
 
-本库按时间播放的 Demo 通过 `window.__motion` 提供定位与播放；时间纯函数作品的**画面只取决于时刻 t**，有自己时钟、状态或交互的作品负责重建相应画面。同一份代码支持实时播放、站点刻度条拖动和脚本逐帧渲染视频，结果完全一致。Motion Kit 提供以下接口：
+本库按时间播放的 Demo 通过 `window.__motion` 提供定位与播放；时间纯函数作品的**画面只取决于时刻 t**，有自己时钟、状态或交互的作品负责重建相应画面。站点刻度条和逐帧渲染脚本使用同一定位接口。Motion Kit 提供以下接口：
 
 - **固定画幅舞台** `MotionKit.stage()`：横屏 1920×1080、竖屏 1080×1920 两套构图，整体等比缩放（黑边），舞台内部只用像素。
 - **声音引擎** `MotionKit.audio`：零素材的 WebAudio 合成音色库 + 乐谱调度；同一份乐谱可离线渲染成 WAV。
 - **预加载** `MotionKit.preload()`：资源就绪后才宣告 ready，站点可显示进度。
-- **宿主通信**：站点用 postMessage 切换画幅、开关声音，Demo 回报就绪、画幅、加载进度与声音状态。
+- **宿主通信**：同源宿主发送带会话号的播放、定位、画幅和声音命令，Demo 回报加载进度和运行状态。
 
 参考模板位于 `scripts/templates/`：`case-film/`（时间纯函数作品）、`case-native/`（作品自接 MotionKit）、`pattern-replay/`（片段重放）、`pattern-split/`（入口与 `mechanism/`）和 `material-demo/`（可运行素材）。复制模板后运行构建，由构建生成条目内的 `motion-kit.js` 副本。
 
@@ -30,7 +30,11 @@
 
 复刻作品的 `film/` 保持原作代码；`index.html` 的 `renderAt(t)` 调用原作暴露的帧函数（如 lemo-* 案例的 `window.render(t)`），按原作渲染脚本的方式等待该帧完成。下文“一、约定”的 `render(t)` 写法用于本库原创作品。
 
-只重放案例片段的巧思调用 `MotionKit.replay(config)`，由 `segments` 拼接片段并复用来源案例 iframe，返回外层时间轴。每条片段用 `caseId`、`from`、`to` 指定来源与时间范围；`title`、`accent`、`markers`、`fps`、`reduced` 配置外层播放，`overlay` 指定巧思自己的 cue 说明层。来源入口为 `../../cases/<id>/index.html?embed=1&render=1`；外层提供 `__motion`、控制条、URL 定位、声音同步及画幅与加载状态。片段设置 `nativeAudio: true` 时，由来源页自身的 MotionKit 时钟与声音驱动；其余片段使用音轨文件。巧思本体结构见 [CONTRIBUTING](../CONTRIBUTING.md#条目本体)。
+有预渲染成片的案例默认使用 `MotionKit.mountVideo({ src, duration, width, height, fps, … })`，同一舞台播放 MP4 内嵌画面和音轨。入口的 `preview` 配置记录成片的时长、尺寸和帧率。带 `?realtime` 或 `?render` 时才导入 `film/manifest.js` 准备实时资源并接入 `mountFilm`。蒙太奇案例的 MP4 为 30 fps，实时源码按 24 fps 渲染。`pdoom-video` 的时间轴为 156.6 秒，MP4 视频轨道为 156.625 秒。`npm run check` 检查入口时长与条目一致，并与 MP4 视频轨道核对时长、帧率。
+
+嵌套的实时影片在业务脚本之前建立 `__filmBoot`，由子页面在绘制入口可用时兑现。父页面用 `MotionKit.waitForFrame(frame, 'film')` 等待握手，可以收到脚本载入、求值和首绘失败。参数 `noaudio=1` 跳过嵌入来源页的外置音轨准备。
+
+只重放案例片段的巧思调用 `MotionKit.replay(config)`，由 `segments` 拼接片段并返回外层时间轴。每条片段用 `caseId`、`from`、`to` 指定来源与时间范围；`title`、`accent`、`markers`、`fps`、`reduced` 配置外层播放，`overlay` 指定巧思自己的 cue 说明层。纯裁剪片段可以用 `video` 指向来源 MP4、用 `videoFps` 指定其帧率，按时间范围播放同一文件的画面与内嵌音轨。其他片段通过来源入口 `../../cases/<id>/index.html?embed=1&render=1` 运行，`?realtime`、`?render` 下的视频片段也走该实时路径。片段设置 `nativeAudio: true` 时，由来源页时钟和声音驱动，其他实时片段使用外置音轨。巧思本体结构见 [CONTRIBUTING](../CONTRIBUTING.md#条目本体)。
 
 有自己时钟、状态或交互的作品在 `film/` 内自行接入 MotionKit，使用下面的舞台、时间轴与协议接口；地图巡礼的缓冲和档案终端的仿真、交互由作品控制。
 
@@ -134,7 +138,10 @@ CSS 写法（横竖两套构图）：
 | --- | --- |
 | `duration` / `markers` / `time` / `playing` / `rate` / `loop` | 同时间轴 |
 | `seek(t)` → Promise、`play()`、`pause()`、`toggle()`、`on()` | 同时间轴 |
-| `ready` | Promise：全部必需资源、解码和初始帧完成后 resolve；失败或超时 reject。之后 `<html data-motion-ready="1">` 并向父页面发 `motion:ready` |
+| `ready` | Promise：必需资源与初始画面就绪后 resolve；失败时 reject。之后 `<html data-motion-ready="1">` 并向父页面发 `motion:ready` |
+| `getState()` / `snapshot` | 当前时刻、播放、声音意图、声音运行状态、播放拦截和缓冲状态的只读快照 |
+| `setMuted(muted)` / `setSound(on)` | 幂等地修改声音意图；`setSound(on)` 与 `setMuted(!on)` 等效 |
+| `dispose()` | 释放时间轴、资源与媒体，可以重复调用 |
 | `progress` | 预加载进度 0–1 |
 | `orient` / `orients` / `setOrient(o)` / `stage` | 画幅；**`orients` 为空数组表示自适应Demo**，站点不应显示画幅切换 |
 | `audio` | 离线渲染接口（挂了乐谱时才有，否则为 `null`）：`renderWav({ from, to, sampleRate })` → `{ base64, sampleRate, channels, duration, peakDb, rmsDb, clipped, events }`；`events(from, to)` 列出事件 |
@@ -160,9 +167,10 @@ CSS 写法（横竖两套构图）：
 
 ### 4.2 开关与状态
 
-- 默认静音。`audio.enable()` / `disable()` / `toggle()`；`enabled` 是用户意图，`state` 是实际状态：`off` 关闭、`on` 正在出声、`blocked` 已开启但被浏览器自动播放策略挡住（等待页面内的一次指针或键盘手势，kit 会自动在那次手势里恢复）。
+- 默认静音，初始意图由 `?sound=1|0` 指定。`audio.enable()` / `disable()` / `toggle()` 修改意图，`enabled` 为意图，`state` 为实际状态。播放器快照用 `soundIntent` 记录意图，用 `audioRuntimeState` 记录实际状态。
 - `audio.on('change', (enabled, state) => …)`；状态变化同时向父页面发 `motion:sound`。
-- 页面切到后台：停止调度、淡出并挂起 AudioContext；回到前台后恢复，从当前时刻重新对齐。
+- 浏览器拦截有声播放时，音轨与时间轴停驻在当前帧。声音按钮和 `M` 仅切换声音意图；由用户显式播放，或通过舞台引导选择开启声音播放／静音播放。无音轨或静音播放被拦截时用 `playbackBlocked` 上报，声音运行状态为 `inactive`。
+- 宿主保存工作台声音偏好，并通过 URL 初值和显式命令传给嵌入页。就绪、媒体音量、页面可见性和焦点变化均不写回用户偏好。
 - `audio.meter()` → `{ peak, rms, peakDb, rmsDb }`：输出电平（最近约 43ms），可做电平表；`audio.active`：仍在发声或已排程的声部数。
 - `audio.latency`：主混音链的固定处理延迟，当前为 0.006 秒；不包含设备输出延迟。需要将画面贴合实际听到的声音时，还要结合 AudioContext 的输出时间戳或 `outputLatency`。
 - 渲染模式（`?render`）默认关闭实时声音；重放宿主以 `enable({ replay: true })` 启用来源乐谱。
@@ -190,7 +198,7 @@ const sched = MK.audio.attach(tl, SCORE);   // 一个时间轴挂一份乐谱；
 **调度行为**（`attach`）：
 
 - 播放时按前瞻窗口（默认 120ms，`attach(tl, score, { lookahead })`）把时间轴时刻映射到 AudioContext 时刻排程，由时间轴每帧与一个40ms定时器共同调度；时间轴掉帧导致偏移超过 80ms 时自动重新对齐。
-- **暂停、跳转（大于 1 帧）、画幅切换、页面转后台**：立即停止本乐谱已排程与正在发声的声部（12–15ms 淡出），连同它们送入的混响尾音一起换新，从新位置继续。暂停后≤60ms输出为数字静音，活跃声部为0。
+- **暂停、跳转（大于 1 帧）、画幅切换**：立即停止本乐谱已排程与正在发声的声部（12–15ms 淡出），连同它们送入的混响尾音一起换新，从新位置继续。暂停后≤60ms输出为数字静音，活跃声部为0。
 - 与当前帧相差不到 1 帧的 seek（例如窗口 resize 时 `seek(tl.time)` 重绘）不打断声音。
 - **持续音接续**：pad、drone、air、wind、riser、reverse、alarm 是“持续型”音色。播放、跳转、暂停后继续、切换画幅、开启声音时，开始于当前时刻之前、此刻仍应发声的持续事件会以 `offset` 从中途接上（快速淡入，扫频与渐强从对应进度继续）；离线渲染从中途开始时同样处理（与整段导出的同一区间RMS相差≤0.1 dB）。
 - 支持 `tl.setRate()` 与 `loop`（循环回绕时继续排程开头的事件）；排程间隔误差0.00ms，按样本精度对齐锚点。
@@ -273,11 +281,13 @@ const sched = MK.audio.attach(tl, SCORE);   // 一个时间轴挂一份乐谱；
 
 `MotionKit.preload(tasks, { onProgress, timeout = 3600000 })` 登记必需准备任务。tasks 接受 Promise、返回 Promise 的函数或 `{ run, weight, label }`。失败或超时会拒绝 ready；计数请求收到响应头后，响应体连续 60 秒没有数据时失败。
 
-公共 expose 层在 ready 前禁用 play、toggle、seek、快捷键与宿主播放／定位消息。控制条、站点播放、重播、刻度条和节拍点同时禁用。URL 的 t 和默认初始时刻在就绪时提交一次；render 模式的 API seek 等待 ready 后执行。音轨是必需资源；声音默认关闭。
+公共 expose 层在 ready 前禁用 play、toggle、seek、快捷键与宿主播放／定位消息。控制条、站点播放、重播、刻度条和节拍点同时禁用。URL 的 t 和默认初始时刻在就绪时提交一次；render 模式的 API seek 等待 ready 后执行。
 
-replay 等待全部来源 iframe、音轨与初始帧完成，按 URL 合并字节并共享下载缓存。地图巡礼在开头缓冲完成后就绪，播放中的后续瓦片沿用缓冲泵：解析窗口 10 秒，下载窗口 45 秒，开头 6 秒；前方不足 0.5 秒时暂停，缓冲 4 秒后继续。渲染模式逐帧等待地图。档案终端以应用字体、模型、音轨和初始帧的最终完成状态发布 ready。
+视频定位等待目标帧提交；只有元数据时，已加载的海报或显式播放入口可以先可用，首帧状态继续等待解码。交互拖动以最新定位为准，逐帧渲染串行等待。播放中等待音视频数据时保持最后时钟，400 ms 后显示缓冲提示，恢复时立即撤除。
 
-独立 Demo 与站点详情都显示进度条和“已下载 23.4 / 56.0 MB · 1.8 MB/s · 文件 87 / 243 · 下载中”。阶段为下载中、解码中、准备首帧；失败显示原因与重试，重试重新加载 Demo。减少动态偏好下进度条没有动画。
+replay 等待来源握手和初始画面，按 URL 合并来源的下载进度。地图巡礼在开头缓冲完成后就绪，播放中的后续瓦片沿用缓冲泵：解析窗口 10 秒，下载窗口 45 秒，开头 6 秒；前方不足 0.5 秒时暂停，缓冲 4 秒后继续。渲染模式逐帧等待地图。档案终端以应用字体、模型、音轨和初始帧的最终完成状态发布 ready。
+
+独立 Demo 与站点详情显示已下载字节、下载速度、文件数和阶段。时间轴连续 120 秒、交互素材连续 90 秒没有新进展时，宿主进入可恢复的停滞状态；同会话收到真实进展可以继续。确定性失败保留至重试，新会话重新判定就绪；运行期致命错误保留最后画面。减少动态偏好下进度条没有动画。
 
 状态通过 motion:loading 事件及父窗口消息同步，包含：
 
@@ -291,27 +301,29 @@ phase 为 download / decode / frame / ready / error；error 成功时为 null，
 
 ## 六、宿主通信协议（postMessage）
 
-站点详情页用**同源** iframe 嵌入 Demo。父页面仍可直接操作 `iframe.contentWindow.__motion`（seek / play / pause / on）；以下消息用于画幅、声音与状态同步。Demo 只接受 `event.source === window.parent` 的消息。
+站点详情页用同源 iframe 嵌入 Demo。双向验证窗口来源、Origin、会话与尝试号，不接受不透明 Origin。宿主在 iframe URL 上分配 `session` 和 `attempt`，每次重载或更换来源创建新会话。
 
-父页面 → Demo：
+消息信封为 `{ v: 1, session, attempt, seq, replyTo?, type, payload }`。`seq` 在每个方向递增，`replyTo` 关联对应的命令。宿主发送 `motion:hello` 后使用版本 1 消息；尚未握手时兼容旧 `motion:*` 消息和 `motion:query`。同源宿主通过 `iframe.contentWindow.__motion.command(envelope)` 同步执行播放命令，以使用本次手势授予的播放权限。帧进度可以通过 `__motion.on(fn)` 直接读取。
 
-| 消息 | 说明 |
+父页面 → Demo
+
+| type | payload |
 | --- | --- |
-| `{ type: 'motion:orient', orient: 'landscape' \| 'portrait' }` | 切换画幅（舞台创建前收到也有效）；不支持时 Demo 回报实际画幅并带 `rejected` |
-| `{ type: 'motion:sound', on: true \| false }` | 开关声音 |
-| `{ type: 'motion:query' }` | 请 Demo 重发 `motion:ready`（若已就绪）、`motion:loading`、`motion:sound` |
-| `{ type: 'motion:play' }` / `{ type: 'motion:pause' }` / `{ type: 'motion:seek', t }` | 可选，跨源嵌入时代替直接调用 `__motion` |
+| `motion:orient` | `{ orient: 'landscape' \| 'portrait' }` 切换画幅 |
+| `motion:setMuted` | `{ muted }` 修改声音意图 |
+| `motion:play` / `motion:pause` | 播放或暂停，舞台播放按钮可附带 `{ muted }` |
+| `motion:seek` | `{ t }` 定位到秒 |
 
-Demo → 父页面：
+Demo → 父页面
 
-| 消息 | 说明 |
+| type | payload |
 | --- | --- |
-| `{ type: 'motion:ready', duration, orients, orient, markers, sound, title, kit }` | 预加载完成后发送一次（`motion:query` 可重发）。`orients: []` 表示自适应 Demo；`sound` 表示有声音（乐谱或即时音效） |
-| `{ type: 'motion:orient', orient }` | 画幅变化（含自动切换）；请求了不支持的画幅时带 `supported`、`rejected` |
-| `{ type: 'motion:loading', … }` | 字节、速度、文件数与阶段，格式见加载与就绪 |
-| `{ type: 'motion:sound', on, state }` | 声音状态变化：`state` 为 `off` / `on` / `blocked` |
+| `motion:ready` | `{ duration, orients, orient, markers, sound, title, kit }` 等就绪信息；`orients: []` 表示自适应，`sound` 表示具备声音能力 |
+| `motion:orient` | `{ orient }`，请求不支持的画幅时含 `supported` 和 `rejected` |
+| `motion:loading` | 字节、速度、文件数和阶段 |
+| `motion:state` | `getState()` 对应的播放、声音与缓冲快照 |
 
-**开启声音**：点击声音按钮即可开启。若显示“待启用”，点击舞台或再次点击声音按钮。嵌入页面使用 `allow="autoplay"`，通过 `motion:sound` 接收开关状态。画幅按钮只在 Demo 支持多种画幅时显示，切换后保持当前时刻。
+嵌入页面使用 `allow="autoplay"`。声音状态上报只反映运行结果。画幅按钮只在 Demo 支持多种画幅时显示，切换后保持当前时刻。
 
 ## 七、URL 参数
 
@@ -319,14 +331,15 @@ Demo → 父页面：
 | --- | --- |
 | `?embed` | 站点内嵌：不创建 Demo 自带的控制条与加载条 |
 | `?render` | 逐帧渲染：不自动播放、不开启实时声音；异步 Demo 在 seek 时等待资源 |
+| `?realtime` | 选择实时源码，案例与巧思使用可逐帧渲染的画面路径 |
 | `?t=12.5` | 打开时定位到 12.5 秒 |
 | `?autoplay=0` | 不自动播放 |
 | `?orient=landscape` / `?orient=portrait` | 固定画幅（也接受 `l` / `p`） |
-| `?sound=1` | 载入后尝试开启声音（仍受自动播放策略约束，见上表） |
+| `?sound=1\|0` | 初始声音意图，默认关闭 |
 
 ## 八、控制条 `MotionKit.controls(tl, { sound, accent, orient = true, rates, step = 'seconds' })`
 
-播放 / 暂停、从头播放、刻度、时间，外加画幅切换（舞台支持两种画幅时出现，SVG 图标显示“将切换到”的画幅）与声音开关（传入 `sound` 或时间轴挂了乐谱时出现；被策略挡住时半透明）。只在独立打开时创建（`?embed` / `?render` 不显示）。键盘：空格播放 / 暂停，←/→ 跳 1 秒，Shift+←/→ 跳到上 / 下一个标记，Home 回到开头；焦点在按钮上时空格与回车交给按钮本身（避免双重切换）。
+播放 / 暂停、从头播放、刻度、时间，外加画幅切换（舞台支持两种画幅时出现，SVG 图标显示“将切换到”的画幅）与声音开关（传入 `sound` 或时间轴挂了乐谱时出现）。控制条在独立打开时创建（`?embed` / `?render` 隐藏）。键盘支持空格播放 / 暂停，←/→ 跳 1 秒，Shift+←/→ 跳到上 / 下一个标记，Home 回到开头，M 切换声音；焦点在按钮上时空格与回车交给按钮本身。
 
 `rates` 添加速率菜单；`step: 'frames'` 添加前后逐帧按钮，方向键暂停并按 fps 步进。
 
@@ -404,7 +417,7 @@ ffmpeg -y -framerate 30 -i renders/map-pilgrimage/frame-%05d.png -i renders/map-
 | `rng(seed)` | 可复现随机数 |
 | `typeText / scramble / count / pad` | 打字、解码、数字滚动、补零 |
 | `beats(bpm, offset)` | 拍点：`at`、`beatOf`、`pulse`、`quantize` |
-| `mountFilm / replay` | 时间纯函数作品接入 / 案例片段重放 |
+| `mountFilm / mountVideo / replay` | 接入时间纯函数作品、播放预渲染成片和重放案例片段 |
 | `timeline / expose / start / controls / params` | 时间轴、协议暴露、启动、控制条、URL 参数 |
 | `stage(opts)` | 固定画幅舞台 |
 | `preload(tasks)` + `preload.image / font / fonts / fetch / wait / cache` | 预加载 |
@@ -425,6 +438,8 @@ ffmpeg -y -framerate 30 -i renders/map-pilgrimage/frame-%05d.png -i renders/map-
 JS、CSS、HTML、JSON 等非媒体文件随站点部署。
 
 `MotionAtlasAssets.resolve(url)` 解析图片、字体与 `fetch` 使用的素材地址；MotionKit 提供预加载、缓存、进度与就绪通知。地图瓦片及清单外请求使用其配置地址，发布模式需要访问对应网络来源。
+
+服务工作线程只把固定提交清单中的合格静态素材写入版本化 Cache API 存储桶，命中时直接读取。视频和 Range 请求交给网络，未版本化素材使用原生 HTTP 缓存。资源解析或解码失败时可按 URL 驱逐，并绕过坏条目重取。
 
 文字快照由条目的 `snapshotPath` 确定，完整保存在源码与本地包内，原始素材与目录结构保持原样。发布副本的 HTML/CSS 改写素材地址并接入素材解析器，网站动态设置的封面等素材地址由运行时解析。快照内的 Markdown、许可等原文不改写。
 

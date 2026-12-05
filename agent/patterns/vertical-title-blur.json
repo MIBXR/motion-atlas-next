@@ -233,7 +233,7 @@
     },
     {
       "path": "demos/cases/map-pilgrimage/motion-kit.js",
-      "bytes": 149342,
+      "bytes": 169984,
       "role": "source"
     },
     {
@@ -1472,6 +1472,11 @@
       "role": "asset"
     },
     {
+      "path": "demos/cases/mg-3d-render/film/manifest.js",
+      "bytes": 373,
+      "role": "source"
+    },
+    {
       "path": "demos/cases/mg-3d-render/film/scene.js",
       "bytes": 3928,
       "role": "source"
@@ -1523,12 +1528,12 @@
     },
     {
       "path": "demos/cases/mg-3d-render/index.html",
-      "bytes": 2304,
+      "bytes": 2163,
       "role": "source"
     },
     {
       "path": "demos/cases/mg-3d-render/motion-kit.js",
-      "bytes": 149342,
+      "bytes": 169984,
       "role": "source"
     },
     {
@@ -1658,7 +1663,7 @@
     },
     {
       "path": "demos/patterns/vertical-title-blur/mechanism/replay.js",
-      "bytes": 1171,
+      "bytes": 1262,
       "role": "source"
     },
     {
@@ -1678,7 +1683,7 @@
     },
     {
       "path": "demos/patterns/vertical-title-blur/motion-kit.js",
-      "bytes": 149342,
+      "bytes": 169984,
       "role": "source"
     },
     {

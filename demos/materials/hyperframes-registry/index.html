@@ -12,19 +12,45 @@
   <main class="hf-registry" aria-label="HyperFrames 模块与模板"></main>
   <script src="demo/initial.js"></script>
   <script>
+    const registryHost = (() => {
+      const params = new URLSearchParams(location.search);
+      const session = Number(params.get('session'));
+      const attempt = Number(params.get('attempt'));
+      const versioned = session > 0;
+      let seq = 0, received = 0;
+      let loading = { type: 'motion:loading', phase: 'connecting' };
+      function send({ type, ...payload }) {
+        if (window.parent === window || location.origin === 'null') return;
+        window.parent.postMessage(versioned ? { v: 1, session, attempt, seq: ++seq, type, payload } : { type, ...payload }, location.origin);
+      }
+      window.addEventListener('message', event => {
+        if (event.source !== window.parent || event.origin !== location.origin || event.origin === 'null') return;
+        const message = event.data;
+        if (message?.v === 1 && message.session === session && message.attempt === attempt &&
+            Number.isSafeInteger(message.seq) && message.seq > received) {
+          received = message.seq;
+          if (message.type === 'motion:hello') {
+            send(loading);
+          } else if (versioned && message.type === 'motion:material-demo' && typeof message.payload?.demo === 'string') {
+            window.dispatchEvent(new CustomEvent('motion:material-demo', { detail: message.payload.demo }));
+          }
+        } else if (!versioned && message?.type === 'motion:query') send(loading);
+      });
+      return { send, load(message) { loading = message; send(message); } };
+    })();
     function reportRegistryLoadError() {
       const root = document.querySelector('main');
       document.documentElement.dataset.motionLoading = 'error';
       root.classList.remove('hf-pending');
       root.inert = false;
       root.innerHTML = '<p role="status">页面未能加载</p>';
-      if (window.parent !== window) window.parent.postMessage({ type: 'motion:error' }, '*');
+      registryHost.load({ type: 'motion:error' });
     }
-    prepareHyperFramesRegistry(document.querySelector('main'));
+    try { prepareHyperFramesRegistry(document.querySelector('main')); } catch { reportRegistryLoadError(); }
   </script>
   <script type="module" onerror="reportRegistryLoadError()">
     import { mountRegistry } from './demo/demo.js';
-    mountRegistry(document.querySelector('main'));
+    if (document.documentElement.dataset.motionLoading !== 'error') mountRegistry(document.querySelector('main'));
   </script>
 </body>
 </html>

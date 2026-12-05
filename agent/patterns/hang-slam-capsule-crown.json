@@ -1345,6 +1345,11 @@
       "role": "asset"
     },
     {
+      "path": "demos/cases/mg-3d-render/film/manifest.js",
+      "bytes": 373,
+      "role": "source"
+    },
+    {
       "path": "demos/cases/mg-3d-render/film/scene.js",
       "bytes": 3928,
       "role": "source"
@@ -1396,12 +1401,12 @@
     },
     {
       "path": "demos/cases/mg-3d-render/index.html",
-      "bytes": 2304,
+      "bytes": 2163,
       "role": "source"
     },
     {
       "path": "demos/cases/mg-3d-render/motion-kit.js",
-      "bytes": 149342,
+      "bytes": 169984,
       "role": "source"
     },
     {
@@ -1486,12 +1491,12 @@
     },
     {
       "path": "demos/patterns/hang-slam-capsule-crown/index.html",
-      "bytes": 1613,
+      "bytes": 1704,
       "role": "source"
     },
     {
       "path": "demos/patterns/hang-slam-capsule-crown/motion-kit.js",
-      "bytes": 149342,
+      "bytes": 169984,
       "role": "source"
     },
     {

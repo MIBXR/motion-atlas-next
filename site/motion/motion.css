@@ -15,6 +15,9 @@
 .stage-load-track span { display: block; height: 100%; border-radius: inherit; background: var(--accent-strong); transition: width .2s ease; }
 .stage-load-track span[data-indeterminate] { width: 42%; animation: stage-load-sweep 1.4s ease-in-out infinite; }
 .stage-load-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
+.stage-load-overlay[data-interrupted], .stage-play-blocked { background: transparent; pointer-events: none; }
+.stage-load-overlay[data-interrupted] .stage-load-panel, .stage-play-blocked .stage-load-panel { background: var(--surface-muted); border: 1px solid var(--border); border-radius: var(--radius-control); padding: var(--space-3); pointer-events: auto; }
+.stage-buffering { position: absolute; z-index: 2; inset-inline-end: var(--space-2); inset-block-end: var(--space-2); padding: var(--space-1) var(--space-2); border-radius: var(--radius-control); background: var(--surface-muted); color: var(--text-secondary); font-size: var(--ui-xs); pointer-events: none; }
 @keyframes stage-load-sweep { from { transform: translateX(-100%); } to { transform: translateX(240%); } }
 @media (prefers-reduced-motion: reduce) {
   .stage-load-overlay, .stage-load-panel, .stage-load-track span { transition: none; }

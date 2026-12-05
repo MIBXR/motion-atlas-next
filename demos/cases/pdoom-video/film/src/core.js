@@ -193,6 +193,7 @@ async function setup() {
   await Promise.all([document.fonts.load('100px "Permanent Marker"'), document.fonts.load('800 50px "Shantell Sans"')]);
   window.ready = true;
   if (!PREVIEW && !query.has('render')) devUI();
+  window.filmBoot.resolve();
 }
 function draw() {
   if (!window.ready) return;
