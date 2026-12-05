@@ -73,6 +73,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   const hintId = description ? `${controlId}-description` : undefined;
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const inputWrapRef = useRef<HTMLSpanElement>(null);
   const optionRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const reduceMotion = useReducedMotion();
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
@@ -90,11 +91,11 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   useEffect(() => {
     if (settledValue.current === selectedValue) return;
     settledValue.current = selectedValue;
-    const input = inputRef.current;
-    if (!input || reduceMotion || (selectedValue && open)) return;
+    const inputWrap = inputWrapRef.current;
+    if (!inputWrap || reduceMotion || (selectedValue && open)) return;
     const controls = selectedValue
-      ? animate(input, { opacity: [0, 1], y: ["0.35em", "0em"], filter: [`blur(${motionTokens.blur.soft}px)`, "blur(0px)"] }, { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] })
-      : animate(input, { opacity: [0, 1] }, { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] });
+      ? animate(inputWrap, { opacity: [0, 1], y: ["0.35em", "0em"], filter: [`blur(${motionTokens.blur.soft}px)`, "blur(0px)"] }, { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] })
+      : animate(inputWrap, { opacity: [0, 1] }, { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] });
     return () => controls.complete();
   }, [selectedValue, reduceMotion, open]);
 
@@ -198,33 +199,35 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
       <label htmlFor={controlId}>{label}</label>
       <div className={[styles.control, open ? styles.open : "", disabled ? styles.disabled : "", className ?? ""].filter(Boolean).join(" ")}>
         <Search className={styles.searchIcon} size={16} strokeWidth={1.75} aria-hidden="true" />
-        <input
-          {...inputProps}
-          ref={inputRef}
-          id={controlId}
-          type="text"
-          role="combobox"
-          value={inputValue}
-          // While searching, the chosen label stays in place as muted placeholder copy instead of vanishing.
-          placeholder={selectedOption?.label ?? placeholder}
-          disabled={disabled}
-          aria-describedby={hintId}
-          aria-expanded={open}
-          aria-controls={open ? listboxId : undefined}
-          aria-autocomplete="list"
-          aria-activedescendant={open && activeOption ? `${controlId}-option-${activeOption.value}` : undefined}
-          onFocus={(event) => {
-            onFocus?.(event);
-            openMenu();
-          }}
-          onClick={openMenu}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setOpen(true);
-            setActiveIndex(-1);
-          }}
-          onKeyDown={handleKeyDown}
-        />
+        <span ref={inputWrapRef} className={styles.inputWrap}>
+          <input
+            {...inputProps}
+            ref={inputRef}
+            id={controlId}
+            type="text"
+            role="combobox"
+            value={inputValue}
+            // While searching, the chosen label stays in place as muted placeholder copy instead of vanishing.
+            placeholder={selectedOption?.label ?? placeholder}
+            disabled={disabled}
+            aria-describedby={hintId}
+            aria-expanded={open}
+            aria-controls={open ? listboxId : undefined}
+            aria-autocomplete="list"
+            aria-activedescendant={open && activeOption ? `${controlId}-option-${activeOption.value}` : undefined}
+            onFocus={(event) => {
+              onFocus?.(event);
+              openMenu();
+            }}
+            onClick={openMenu}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setOpen(true);
+              setActiveIndex(-1);
+            }}
+            onKeyDown={handleKeyDown}
+          />
+        </span>
         <AnimatePresence initial={false}>
           {selectedOption && !disabled && (
             <motion.button
