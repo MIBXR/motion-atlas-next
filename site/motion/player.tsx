@@ -148,7 +148,18 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
     let mostBuffered = 0;
     let motion: MotionApi | undefined;
     let unsubscribe: (() => void) | undefined;
+    let currentDoc: Document | null = null;
+    let rebound = 0;
 
+    const rebind = () => {
+      versioned = false;
+      received = 0;
+      gotSignal = false;
+      helloAt = -Infinity;
+      motion = undefined;
+      unsubscribe?.();
+      unsubscribe = undefined;
+    };
     const update = (next: Partial<StageLoad>) => {
       loading = { ...loading, ...next };
       setState(loading);
@@ -223,7 +234,7 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
       if (!versioned) {
         hello();
         connect();
-      }
+      } else if (!motion && loading.phase !== "ready") connect();
       const now = performance.now();
       if (now - lastProgressAt >= timeout) finish("stalled");
       else if (!loading.slow && now - startedAt >= 12000) update({ slow: true });
@@ -236,11 +247,27 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
       poll = window.setInterval(pollLoading, 200);
     };
     const onLoad = () => {
-      if (iframe.contentDocument?.URL === "about:blank" || loading.phase === "error") return;
+      const child = iframe.contentDocument;
+      if (!child || child.URL === "about:blank" || loading.phase === "error") return;
+      if (new URL(child.URL).searchParams.get("session") !== String(session)) {
+        if (rebound < 2) {
+          rebound++;
+          rebind();
+          currentDoc = null;
+          start();
+          iframe.src = url.href;
+        } else finish("error");
+        return;
+      }
+      if (currentDoc && child !== currentDoc) {
+        rebind();
+        start();
+      }
+      currentDoc = child;
       connect();
       hello();
       if (gotSignal || versioned) return;
-      if (mode === "material" && iframe.contentDocument && !motion && !childWindow()?.MotionKit && !iframe.contentDocument.documentElement.hasAttribute("data-motion-loading")) {
+      if (mode === "material" && !motion && !childWindow()?.MotionKit && !child.documentElement.hasAttribute("data-motion-loading")) {
         finish("ready");
         return;
       }
@@ -248,6 +275,26 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
       query = window.setTimeout(() => {
         if (!versioned) post({ type: "motion:query" });
       }, 1000);
+    };
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted || loading.phase === "error") return;
+      const child = iframe.contentDocument;
+      if (!child || child.URL === "about:blank" || new URL(child.URL).searchParams.get("session") !== String(session)) {
+        rebind();
+        currentDoc = null;
+        start();
+        iframe.src = url.href;
+        return;
+      }
+      if (child !== currentDoc) {
+        rebind();
+        currentDoc = child;
+        start();
+      }
+      helloAt = -Infinity;
+      connect();
+      if (versioned) sender.current?.("motion:query");
+      else hello();
     };
     const onMsg = (ev: MessageEvent<MotionMessage | MotionEnvelope>) => {
       if (loading.phase === "error" || ev.source !== iframe.contentWindow || typeof ev.data?.type !== "string" || !ev.data.type.startsWith("motion:") ||
@@ -311,6 +358,7 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
 
     iframe.addEventListener("load", onLoad);
     window.addEventListener("message", onMsg);
+    window.addEventListener("pageshow", onPageShow);
     start();
     iframe.src = url.href;
     return () => {
@@ -320,6 +368,7 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
       window.clearTimeout(query);
       iframe.removeEventListener("load", onLoad);
       window.removeEventListener("message", onMsg);
+      window.removeEventListener("pageshow", onPageShow);
       unsubscribe?.();
       (motion ?? childWindow()?.__motion)?.dispose?.();
     };
@@ -398,7 +447,9 @@ function normBeats(list: Beat[] | undefined, duration: number): Beat[] {
 export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, energy, orients: entryOrients }: PlayerProps) {
   const route = useRoute();
   const orientParam = route.params.get("orient") as Orient | null;
-  const startT = Number(route.params.get("t")) || 0;
+  const rawT = route.params.get("t");
+  const startT = Number(rawT) || 0;
+  const appliedRoute = useRef<{ orient: Orient | null; t: string | null }>({ orient: orientParam, t: rawT });
   const frame = useRef<HTMLIFrameElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
@@ -448,6 +499,7 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
   }, []);
 
   useLayoutEffect(() => {
+    appliedRoute.current = { orient: orientParam, t: rawT };
     timeRef.current = 0;
     playingRef.current = false;
     setDuration(0); setPlaying(false); setRuntimeBeats([]);
@@ -567,7 +619,8 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
   const setOrientTo = useCallback((o: Orient) => {
     send("motion:orient", { orient: o });
     setOrient(o);
-    navigate(withParams(route, { orient: o === (entryOrients?.[0] ?? "landscape") ? null : o }), { replace: true });
+    appliedRoute.current.orient = o === (entryOrients?.[0] ?? "landscape") ? null : o;
+    navigate(withParams(route, { orient: appliedRoute.current.orient }), { replace: true });
   }, [send, route, entryOrients]);
   const toggleSound = useCallback(() => {
     if (soundUnavailable) return;
@@ -585,6 +638,21 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
     if (document.fullscreenElement) void document.exitFullscreen();
     else void box.current?.requestFullscreen();
   }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    if (orientParam !== appliedRoute.current.orient) {
+      appliedRoute.current.orient = orientParam;
+      const next = orientParam ?? (entryOrients?.[0] as Orient) ?? "landscape";
+      send("motion:orient", { orient: next });
+      setOrient(next);
+    }
+    if (rawT !== appliedRoute.current.t && duration) {
+      appliedRoute.current.t = rawT;
+      const nextT = rawT === null ? 0 : Number(rawT);
+      if (Number.isFinite(nextT)) seek(nextT);
+    }
+  }, [ready, duration, orientParam, rawT, entryOrients, send, seek]);
 
   useEffect(() => {
     const onFs = () => setFull(document.fullscreenElement === box.current);
@@ -732,6 +800,14 @@ function materialUrl(src: string) {
   return url;
 }
 
+function standaloneMaterialUrl(src: string) {
+  const url = new URL(src, document.baseURI);
+  url.searchParams.delete("embed");
+  url.searchParams.delete("session");
+  url.searchParams.delete("attempt");
+  return url.href;
+}
+
 /** 素材 Demo 使用自己的播放器，宿主提供嵌入、重载与新标签页。 */
 export function MaterialFrame({ src, title, tools, onMessage }: { src: string; title: string; tools?: ReactNode; onMessage?: (message: MotionMessage) => void }) {
   const frame = useRef<HTMLIFrameElement>(null);
@@ -739,6 +815,7 @@ export function MaterialFrame({ src, title, tools, onMessage }: { src: string; t
   const previousSrc = useRef(embedSrc);
   const localSamples = useRef(false);
   const [request, setRequest] = useState({ src: embedSrc, reload: 0 });
+  const openUrl = standaloneMaterialUrl(localSamples.current ? embedSrc : request.src);
   const navigateFrame = useCallback((url: string) => {
     localSamples.current = false;
     setRequest(r => ({ src: url, reload: r.reload + 1 }));
@@ -782,11 +859,11 @@ export function MaterialFrame({ src, title, tools, onMessage }: { src: string; t
     <div className="stage">
       <StageToolbar content={tools} items={[
         { id: "replay", label: "重新加载", icon: <RotateCcw aria-hidden="true" />, onSelect: retry },
-        { id: "open", label: "新标签页", icon: <ExternalLink aria-hidden="true" />, onSelect: () => window.open(src, "_blank", "noopener") },
+        { id: "open", label: "新标签页", icon: <ExternalLink aria-hidden="true" />, onSelect: () => window.open(openUrl, "_blank", "noopener") },
       ]} />
       <div className="material-frame" data-loading={!ready && !load.interrupted || undefined}>
         <iframe key={request.reload} ref={frame} title={title} allow="autoplay; fullscreen" inert={!ready} />
-        <StageLoadOverlay state={load} src={src} onRetry={retry} />
+        <StageLoadOverlay state={load} src={openUrl} onRetry={retry} />
       </div>
     </div>
   );
