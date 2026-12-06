@@ -44351,6 +44351,11 @@
       "group": "指南"
     },
     {
+      "path": "docs/architecture.md",
+      "title": "Motion Atlas 系统架构书",
+      "group": "指南"
+    },
+    {
       "path": "docs/rhythm.md",
       "title": "节奏方法：曲线、时长、错峰、拍子",
       "group": "指南"
