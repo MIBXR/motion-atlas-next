@@ -1,7 +1,7 @@
 .hf-independent { margin:0; background:var(--hf-paper); }
 .hf-registry,.hf-independent { color-scheme:light dark; --hf-paper:light-dark(#f2f0ed,#201e1c); --hf-surface:light-dark(#fcfaf8,#272522); --hf-ink:light-dark(#292724,#f5f3f1); --hf-muted:light-dark(#615c57,#b8b6b4); --hf-rule:light-dark(#d7d2cc,#49443f); --hf-brand:light-dark(#176b52,#3ce6ac); }
-html[data-theme="dark"] .hf-registry { color-scheme:dark; }
-html[data-theme="light"] .hf-registry { color-scheme:light; }
+html[data-theme="dark"], html[data-theme="dark"] .hf-independent, html[data-theme="dark"] .hf-registry { color-scheme:dark; }
+html[data-theme="light"], html[data-theme="light"] .hf-independent, html[data-theme="light"] .hf-registry { color-scheme:light; }
 .hf-registry { --hf-pad:clamp(12px,2vw,20px); --hf-space:calc(var(--hf-room,100dvh) - 2 * var(--hf-pad)); container-type:inline-size; box-sizing:border-box; width:100%; padding:var(--hf-pad); background:var(--hf-paper); color:var(--hf-ink); font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif; border-radius:12px; }
 .hf-registry * { box-sizing:border-box; }
 .hf-pending :is(.hf-aside,.hf-info) { visibility:hidden; }

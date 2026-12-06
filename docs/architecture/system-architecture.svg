@@ -72,19 +72,19 @@
 
     <g transform="translate(232, 34)" filter="url(#card-shadow)">
       <rect width="208" height="100" rx="8" fill="#FFFFFF" stroke="#BFDBFE"/>
-      <text x="12" y="21" class="sans box-title">时间线播放器宿主</text>
-      <text x="12" y="38" class="mono box-body">site/motion/player.tsx</text>
-      <text x="12" y="56" class="sans box-body">• v:1 motion:* 信封通信</text>
-      <text x="12" y="73" class="sans box-body">• 五阶段加载与单向声音契约</text>
-      <text x="12" y="90" class="sans box-body">• 跳拍刻度、能量曲线与画幅</text>
+      <text x="12" y="21" class="sans box-title">时间线与素材舞台宿主</text>
+      <text x="12" y="38" class="mono box-body">player.tsx · material-demo</text>
+      <text x="12" y="56" class="sans box-body">• v:1 motion:* 与 demo-* 双轨</text>
+      <text x="12" y="73" class="sans box-body">• 五阶段加载、声音与主题联动</text>
+      <text x="12" y="90" class="sans box-body">• 跳拍画幅校正与样例零重载热切</text>
     </g>
 
     <g transform="translate(452, 34)" filter="url(#card-shadow)">
       <rect width="196" height="100" rx="8" fill="#FFFFFF" stroke="#BFDBFE"/>
-      <text x="12" y="21" class="sans box-title">MotionKit 与资源运行时</text>
+      <text x="12" y="21" class="sans box-title">MotionKit 与共享运行时</text>
       <text x="12" y="38" class="mono box-body">kit/ · site/runtime/ · SW</text>
-      <text x="12" y="56" class="sans box-body">• 固定画幅舞台与 render(t)</text>
-      <text x="12" y="73" class="sans box-body">• MP4 / 实时双模式与 replay</text>
+      <text x="12" y="56" class="sans box-body">• 固定画幅舞台、MP4/实时与 replay</text>
+      <text x="12" y="73" class="sans box-body">• embed-demo / embed-theme 双态</text>
       <text x="12" y="90" class="sans box-body">• 128M 内存 LRU + 256M SW</text>
     </g>
 
@@ -109,7 +109,7 @@
     <g transform="translate(236, 34)" filter="url(#card-shadow)">
       <rect width="206" height="58" rx="8" fill="#FFFFFF" stroke="#A7F3D0"/>
       <text x="12" y="22" class="sans box-title">数据与 Agent 包派生</text>
-      <text x="12" y="42" class="mono box-body">data/atlas.json · agent/</text>
+      <text x="12" y="42" class="mono box-body">atlas.json · agent（含 runtime）</text>
     </g>
     <g transform="translate(456, 34)" filter="url(#card-shadow)">
       <rect width="206" height="58" rx="8" fill="#FFFFFF" stroke="#A7F3D0"/>

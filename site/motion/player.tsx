@@ -1,10 +1,12 @@
 import { StageToolbar } from "@/ui/StageToolbar";
 import { LinkButton } from "@/ui/LinkButton";
 import { Button } from "@/registry/components/button/button";
-// Motion Demo 播放器：通过同源 iframe 的 window.__motion 与 motion:* 消息控制时间轴（CONTENT.md 6.2）。
+// Motion Demo 播放器：通过同源 iframe 的 window.__motion、motion:* 消息与素材双向同步协议控制舞台。
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode, type RefObject } from "react";
 import { ExternalLink, Keyboard, Maximize, Minimize, Pause, Play, RectangleHorizontal, RectangleVertical, RotateCcw, SkipBack, SkipForward, Volume2, VolumeX } from "@/ui/icons";
 import { navigate, useRoute, withParams } from "@/core/router";
+import { effectiveTheme, useEffectiveTheme, useTheme, type ResolvedTheme, type ThemePref } from "@/core/store";
+import type { DemoIncomingPacket, DemoSelectPayload, DemoSyncBridge, MaterialFrameWatcher } from "./material-demo";
 
 export interface Beat { t: number; label: string; note?: string }
 type Orient = "landscape" | "portrait";
@@ -73,16 +75,20 @@ interface MotionEnvelope {
 type SendMotion = (type: string, payload?: Record<string, unknown>, versionedOnly?: boolean) => boolean;
 let nextSession = 0;
 
-function isTrustedSameOrigin(event: MessageEvent, expectedUrl: string) {
-  if (event.origin === "null") return false;
+function isTrustedSameOrigin(candidate: MessageEvent | string, expectedUrl: string) {
+  const value = typeof candidate === "string" ? candidate : candidate.origin;
+  if (value === "null") return false;
   try {
     if ("Origin" in globalThis) {
       const { Origin } = globalThis as typeof globalThis & { Origin: {
-        from(value: MessageEvent | string): { isSameOrigin(other: unknown): boolean };
+        from(value: MessageEvent | string): { opaque?: boolean; isSameOrigin(other: unknown): boolean };
       } };
-      return Origin.from(event).isSameOrigin(Origin.from(expectedUrl));
+      const source = Origin.from(candidate);
+      const expected = Origin.from(expectedUrl);
+      return !source.opaque && !expected.opaque && source.isSameOrigin(expected);
     }
-    return new URL(event.origin).origin === new URL(expectedUrl).origin;
+    const source = new URL(value).origin;
+    return source !== "null" && source === new URL(expectedUrl).origin;
   } catch {
     return false;
   }
@@ -99,19 +105,32 @@ const initialLoad: StageLoad = {
 };
 
 function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, reload: number, mode: "timeline" | "material", {
-  onConnect, onReady, onMessage,
+  onConnect, onReady, onMessage, demoSync, mountKey,
 }: {
   onConnect?: (motion: MotionApi) => () => void;
   onReady?: (motion: MotionApi) => void;
   onMessage?: (message: MotionMessage) => void;
+  demoSync?: DemoSyncBridge;
+  mountKey?: string;
 } = {}) {
   const [state, setState] = useState(initialLoad);
+  const theme = useEffectiveTheme();
+  const themePreference = useTheme();
+  const themeRef = useRef<{ theme: ResolvedTheme; preference: ThemePref }>({ theme, preference: themePreference });
+  themeRef.current = { theme, preference: themePreference };
+  const pushThemeRef = useRef<((nextTheme: ResolvedTheme, nextPreference: ThemePref) => void) | null>(null);
   const sender = useRef<SendMotion | null>(null);
   const send = useCallback<SendMotion>((type, payload, versionedOnly) =>
     sender.current?.(type, payload, versionedOnly) ?? false, []);
+  const demoSyncEnabled = mode === "material" && Boolean(demoSync);
   const connectMotion = useEffectEvent((motion: MotionApi) => onConnect?.(motion));
   const readyMotion = useEffectEvent((motion: MotionApi) => onReady?.(motion));
   const receive = useEffectEvent((message: MotionMessage) => onMessage?.(message));
+  const handleWatcher = useEffectEvent((watcher: MaterialFrameWatcher | null) => demoSync?.onWatcher(watcher));
+  const handleDemoStatus = useEffectEvent((phase: LoadPhase) => demoSync?.onStatus(phase));
+  const handleDemoMessage = useEffectEvent((packet: DemoIncomingPacket, info: { documentId: string }) => demoSync?.onMessage(packet, info));
+  const handleDocumentChange = useEffectEvent(() => demoSync?.onDocumentChange());
+  const handleDocumentNavigate = useEffectEvent((info: { url: string; title: string }) => demoSync?.onDocumentNavigate(info));
 
   useLayoutEffect(() => {
     const iframe = frame.current!;
@@ -119,13 +138,21 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
     const { origin } = url;
     const session = ++nextSession;
     const attempt = reload + 1;
-    url.searchParams.set("session", String(session));
-    url.searchParams.set("attempt", String(attempt));
+    const previousDocument = iframe.contentDocument;
+    if (mode === "timeline") {
+      url.searchParams.set("session", String(session));
+      url.searchParams.set("attempt", String(attempt));
+    }
     const timeout = mode === "timeline" ? 120_000 : 90_000;
     const childWindow = () => {
       const child = iframe.contentDocument;
-      if (!child || new URL(child.URL).searchParams.get("session") !== String(session)) return null;
-      return child.defaultView as (Window & { __motion?: MotionApi; MotionKit?: unknown }) | null;
+      if (!child || child === previousDocument || child.URL === "about:blank") return null;
+      if (mode === "timeline") {
+        if (new URL(child.URL).searchParams.get("session") !== String(session)) return null;
+      } else if (!isTrustedSameOrigin(child.URL, url.href)) {
+        return null;
+      }
+      return child.defaultView as (Window & { __motion?: MotionApi; MotionKit?: unknown; AtlasEmbedDemo?: { documentId?: string } }) | null;
     };
     let loading = initialLoad;
     let startedAt = 0;
@@ -149,7 +176,65 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
     let motion: MotionApi | undefined;
     let unsubscribe: (() => void) | undefined;
     let currentDoc: Document | null = null;
+    let documentEvents: AbortController | null = null;
+    let initialSettled = false;
+    let lastReportedDoc: Document | null = null;
     let rebound = 0;
+    let currentTheme: ResolvedTheme = effectiveTheme();
+    let currentPreference: ThemePref = themeRef.current.preference;
+
+    const pushTheme = (notify = true) => {
+      iframe.setAttribute("data-atlas-theme", currentTheme);
+      iframe.setAttribute("data-atlas-theme-preference", currentPreference);
+      if (!notify || !active || origin === "null") return;
+      try {
+        iframe.contentWindow?.postMessage({
+          v: 1,
+          session,
+          type: "theme",
+          theme: currentTheme,
+          preference: currentPreference,
+        }, origin);
+      } catch { /* Ignore frames that have not navigated to a compatible window yet. */ }
+    };
+    pushThemeRef.current = (nextTheme, nextPreference) => {
+      const changed = nextTheme !== currentTheme || nextPreference !== currentPreference;
+      currentTheme = nextTheme;
+      currentPreference = nextPreference;
+      if (changed) pushTheme(true);
+    };
+
+    const postDemo = (type: string, payload: Record<string, unknown>) => {
+      if (!demoSyncEnabled || !active || origin === "null") return false;
+      try {
+        iframe.contentWindow?.postMessage({ v: 1, session, type, payload }, origin);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    const requestDemo = () => postDemo("demo-request", {});
+    const selectDemo = (payload: DemoSelectPayload) => postDemo("demo-select", payload as unknown as Record<string, unknown>);
+    const getLiveUrl = () => {
+      try {
+        const child = iframe.contentDocument;
+        if (!child || child === previousDocument || child.URL === "about:blank") return null;
+        if (!isTrustedSameOrigin(child.URL, url.href)) return null;
+        return child.URL;
+      } catch {
+        return null;
+      }
+    };
+    const getLiveTitle = () => {
+      try {
+        const child = iframe.contentDocument;
+        if (!child || child === previousDocument || child.URL === "about:blank") return "";
+        if (!isTrustedSameOrigin(child.URL, url.href)) return "";
+        return child.title || "";
+      } catch {
+        return "";
+      }
+    };
 
     const rebind = () => {
       versioned = false;
@@ -161,8 +246,10 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
       unsubscribe = undefined;
     };
     const update = (next: Partial<StageLoad>) => {
+      const prevPhase = loading.phase;
       loading = { ...loading, ...next };
       setState(loading);
+      if (demoSyncEnabled && loading.phase !== prevPhase) handleDemoStatus(loading.phase);
     };
     const clearLoadingTimers = () => {
       window.clearInterval(poll);
@@ -170,6 +257,10 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
     };
     const finish = (phase: "ready" | "error" | "stalled") => {
       if (loading.phase === "error" || loading.phase === phase) return;
+      if (phase === "ready") {
+        initialSettled = true;
+        if (demoSyncEnabled && currentDoc && lastReportedDoc === null) lastReportedDoc = currentDoc;
+      }
       clearLoadingTimers();
       update({ phase, visible: phase === "ready" ? loading.visible : true,
         interrupted: phase === "error" && loading.phase === "ready" });
@@ -181,7 +272,7 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
     };
     const hello = () => {
       if (versioned || loading.phase === "error" || performance.now() - helloAt < 1000) return;
-      if (!iframe.contentDocument || iframe.contentDocument.URL === "about:blank") return;
+      if (!iframe.contentDocument || iframe.contentDocument === previousDocument || iframe.contentDocument.URL === "about:blank") return;
       helloAt = performance.now();
       post(envelope("motion:hello", {}));
     };
@@ -246,62 +337,130 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
       delay = window.setTimeout(() => update({ visible: true }), 150);
       poll = window.setInterval(pollLoading, 200);
     };
-    const onLoad = () => {
-      const child = iframe.contentDocument;
-      if (!child || child.URL === "about:blank" || loading.phase === "error") return;
-      if (new URL(child.URL).searchParams.get("session") !== String(session)) {
-        if (rebound < 2) {
-          rebound++;
-          rebind();
-          currentDoc = null;
-          start();
-          iframe.src = url.href;
-        } else finish("error");
-        return;
-      }
-      if (currentDoc && child !== currentDoc) {
+    const bindDocument = (child: Document) => {
+      if (currentDoc === child) return;
+      if (currentDoc) {
+        documentEvents?.abort();
         rebind();
+        if (demoSyncEnabled) handleDocumentChange();
         start();
       }
       currentDoc = child;
+      documentEvents = new AbortController();
+      if (demoSyncEnabled && child.defaultView) {
+        const win = child.defaultView;
+        const emitCurrent = () => {
+          if (!initialSettled || !active || iframe.contentDocument !== child) return;
+          if (!isTrustedSameOrigin(child.URL, url.href)) return;
+          lastReportedDoc = child;
+          handleDocumentNavigate({ url: child.URL, title: child.title || "" });
+        };
+        win.addEventListener("hashchange", emitCurrent, { signal: documentEvents.signal });
+        win.addEventListener("popstate", emitCurrent, { signal: documentEvents.signal });
+        win.addEventListener("pageshow", event => {
+          if (!event.persisted) return;
+          requestDemo();
+          emitCurrent();
+        }, { signal: documentEvents.signal });
+      }
+    };
+    const onLoad = () => {
+      const child = iframe.contentDocument;
+      if (!child || child === previousDocument || child.URL === "about:blank") return;
+      if (mode === "timeline") {
+        if (loading.phase === "error") return;
+        if (new URL(child.URL).searchParams.get("session") !== String(session)) {
+          if (rebound < 2) {
+            rebound++;
+            rebind();
+            currentDoc = null;
+            start();
+            iframe.src = url.href;
+          } else finish("error");
+          return;
+        }
+        if (currentDoc && child !== currentDoc) {
+          rebind();
+          start();
+        }
+        currentDoc = child;
+      } else {
+        if (!isTrustedSameOrigin(child.URL, url.href)) {
+          finish("error");
+          return;
+        }
+        bindDocument(child);
+      }
+      pushTheme(true);
       connect();
       hello();
-      if (gotSignal || versioned) return;
-      if (mode === "material" && !motion && !childWindow()?.MotionKit && !child.documentElement.hasAttribute("data-motion-loading")) {
-        finish("ready");
-        return;
+      if (demoSyncEnabled) requestDemo();
+      if (!gotSignal && !versioned) {
+        if (mode === "material" && !motion && !childWindow()?.MotionKit && !child.documentElement.hasAttribute("data-motion-loading")) {
+          finish("ready");
+        } else {
+          window.clearTimeout(query);
+          query = window.setTimeout(() => {
+            if (!versioned) post({ type: "motion:query" });
+          }, 1000);
+        }
       }
-      window.clearTimeout(query);
-      query = window.setTimeout(() => {
-        if (!versioned) post({ type: "motion:query" });
-      }, 1000);
+      if (demoSyncEnabled && initialSettled && loading.phase !== "error" && currentDoc && lastReportedDoc !== currentDoc) {
+        const wasReported = lastReportedDoc !== null;
+        lastReportedDoc = currentDoc;
+        if (wasReported) handleDocumentNavigate({ url: currentDoc.URL, title: currentDoc.title || "" });
+      }
     };
     const onPageShow = (event: PageTransitionEvent) => {
       if (!event.persisted || loading.phase === "error") return;
       const child = iframe.contentDocument;
-      if (!child || child.URL === "about:blank" || new URL(child.URL).searchParams.get("session") !== String(session)) {
-        rebind();
-        currentDoc = null;
-        start();
-        iframe.src = url.href;
-        return;
+      if (mode === "timeline") {
+        if (!child || child.URL === "about:blank" || new URL(child.URL).searchParams.get("session") !== String(session)) {
+          rebind();
+          currentDoc = null;
+          start();
+          iframe.src = url.href;
+          return;
+        }
+        if (child !== currentDoc) {
+          rebind();
+          currentDoc = child;
+          start();
+        }
+      } else {
+        if (!child || child.URL === "about:blank" || !isTrustedSameOrigin(child.URL, url.href)) return;
+        bindDocument(child);
       }
-      if (child !== currentDoc) {
-        rebind();
-        currentDoc = child;
-        start();
-      }
+      pushTheme(true);
       helloAt = -Infinity;
       connect();
+      if (demoSyncEnabled) requestDemo();
       if (versioned) sender.current?.("motion:query");
       else hello();
     };
-    const onMsg = (ev: MessageEvent<MotionMessage | MotionEnvelope>) => {
-      if (loading.phase === "error" || ev.source !== iframe.contentWindow || typeof ev.data?.type !== "string" || !ev.data.type.startsWith("motion:") ||
-          !isTrustedSameOrigin(ev, url.href)) return;
+    const onMsg = (ev: MessageEvent<MotionMessage | MotionEnvelope | DemoIncomingPacket | { v?: number; session?: number; type?: string }>) => {
+      if (ev.source !== iframe.contentWindow || !isTrustedSameOrigin(ev, url.href)) return;
+      const raw = ev.data;
+      if (!raw || typeof raw !== "object" || typeof raw.type !== "string") return;
+      if ("v" in raw && raw.v === 1 && raw.type === "theme-request" && (!raw.session || raw.session === session)) {
+        pushTheme(true);
+        return;
+      }
+      if (demoSyncEnabled && "v" in raw && raw.v === 1 && raw.type.startsWith("demo-")) {
+        if (raw.session !== session) return;
+        const child = iframe.contentDocument;
+        if (!child || child === previousDocument || child.URL === "about:blank" || !isTrustedSameOrigin(child.URL, url.href)) return;
+        bindDocument(child);
+        const currentDocId = (child.defaultView as (Window & { AtlasEmbedDemo?: { documentId?: string } }) | null)?.AtlasEmbedDemo?.documentId ?? null;
+        const packet = raw as DemoIncomingPacket;
+        if (!currentDocId || packet.payload?.documentId !== currentDocId) return;
+        handleDemoMessage(packet, { documentId: currentDocId });
+        return;
+      }
+      if (loading.phase === "error" || !raw.type.startsWith("motion:")) return;
       let d: MotionMessage;
-      if ("v" in ev.data) {
-        const msg = ev.data;
+      if ("v" in raw) {
+        const msg = raw as MotionEnvelope;
         if (msg.v !== 1 || msg.session !== session || msg.attempt !== attempt ||
             !Number.isSafeInteger(msg.seq) || msg.seq <= received) return;
         received = msg.seq;
@@ -316,7 +475,7 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
       } else {
         if (versioned || !childWindow()) return;
         hello();
-        d = ev.data;
+        d = raw as MotionMessage;
       }
       if (d.type === "motion:loading" || d.type === "motion:ready" || d.type === "motion:error") {
         gotSignal = true;
@@ -356,6 +515,16 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
       receive(d);
     };
 
+    iframe.setAttribute("data-atlas-session", String(session));
+    iframe.setAttribute("data-atlas-attempt", String(attempt));
+    iframe.setAttribute("data-atlas-host", "true");
+    if (demoSyncEnabled) iframe.setAttribute("data-atlas-demo-host", "true");
+    else iframe.removeAttribute("data-atlas-demo-host");
+    pushTheme(false);
+
+    if (demoSyncEnabled) {
+      handleWatcher({ requestDemo, selectDemo, getLiveUrl, getLiveTitle });
+    }
     iframe.addEventListener("load", onLoad);
     window.addEventListener("message", onMsg);
     window.addEventListener("pageshow", onPageShow);
@@ -364,15 +533,22 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
     return () => {
       active = false;
       sender.current = null;
+      pushThemeRef.current = null;
+      if (demoSyncEnabled) handleWatcher(null);
       clearLoadingTimers();
       window.clearTimeout(query);
+      documentEvents?.abort();
       iframe.removeEventListener("load", onLoad);
       window.removeEventListener("message", onMsg);
       window.removeEventListener("pageshow", onPageShow);
       unsubscribe?.();
       (motion ?? childWindow()?.__motion)?.dispose?.();
     };
-  }, [frame, src, reload, mode]);
+  }, [frame, src, reload, mode, demoSyncEnabled, mountKey]);
+
+  useEffect(() => {
+    pushThemeRef.current?.(theme, themePreference);
+  }, [theme, themePreference]);
 
   return { state, send };
 }
@@ -446,6 +622,8 @@ function normBeats(list: Beat[] | undefined, duration: number): Beat[] {
 
 export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, energy, orients: entryOrients }: PlayerProps) {
   const route = useRoute();
+  const routeRef = useRef(route);
+  routeRef.current = route;
   const orientParam = route.params.get("orient") as Orient | null;
   const rawT = route.params.get("t");
   const startT = Number(rawT) || 0;
@@ -469,6 +647,8 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
   const [playing, setPlaying] = useState(false);
   const [runtimeBeats, setRuntimeBeats] = useState<Beat[]>([]);
   const [orients, setOrients] = useState<string[]>(entryOrients ?? []);
+  const orientsRef = useRef<string[]>(orients);
+  orientsRef.current = orients;
   const [orient, setOrient] = useState<Orient>(orientParam ?? (entryOrients?.[0] as Orient) ?? "landscape");
   const [soundWanted, setSoundWanted] = useState<boolean>(() => soundPref());
   const [hasSound, setHasSound] = useState<boolean | null>(null);
@@ -499,6 +679,15 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
   }, []);
 
   useLayoutEffect(() => {
+    const nextOrients = entryOrients ?? [];
+    orientsRef.current = nextOrients;
+    setOrients(nextOrients);
+    setOrient(orientParam ?? (nextOrients[0] as Orient) ?? "landscape");
+    // 切换条目时按新条目画幅重置，避免沿用上一条目的竖屏状态。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demo]);
+
+  useLayoutEffect(() => {
     appliedRoute.current = { orient: orientParam, t: rawT };
     timeRef.current = 0;
     playingRef.current = false;
@@ -509,6 +698,20 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
     setBuffering(false);
   }, [src, reload]);
 
+  const syncOrientFromDemo = useEffectEvent((nextOrient: Orient, supported?: string[]) => {
+    if (supported?.length) {
+      orientsRef.current = supported;
+      setOrients(supported);
+    }
+    setOrient(nextOrient);
+    const effectiveOrients = supported?.length ? supported : orientsRef.current;
+    const defaultOrient = (effectiveOrients[0] as Orient) ?? (entryOrients?.[0] as Orient) ?? "landscape";
+    const nextParam = nextOrient === defaultOrient ? null : nextOrient;
+    appliedRoute.current.orient = nextParam;
+    if (routeRef.current.params.get("orient") !== nextParam) {
+      navigate(withParams(routeRef.current, { orient: nextParam }), { replace: true });
+    }
+  });
   const updatePlaying = useEffectEvent((value: boolean) => {
     if (playingRef.current === value) return;
     playingRef.current = value;
@@ -536,16 +739,16 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
     },
     onReady(m) {
       setDuration(m.duration);
-      if (m.orients?.length) setOrients(m.orients);
-      if (m.orient) setOrient(m.orient as Orient);
+      if (m.orient) syncOrientFromDemo(m.orient as Orient, m.orients);
+      else if (m.orients?.length) { orientsRef.current = m.orients; setOrients(m.orients); }
       const state = m.getState?.();
       if (state) updatePlayback(state);
     },
     onMessage(d) {
       if (d.type === "motion:ready") {
         if (d.markers?.length) setRuntimeBeats(d.markers);
-        if (d.orients?.length) setOrients(d.orients);
-        if (d.orient) setOrient(d.orient);
+        if (d.orient) syncOrientFromDemo(d.orient, d.orients);
+        else if (d.orients?.length) { orientsRef.current = d.orients; setOrients(d.orients); }
         if (typeof d.sound === "boolean") setHasSound(d.sound);
         updatePlayback(d);
       } else if (d.type === "motion:sound") {
@@ -555,8 +758,8 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
       } else if (d.type === "motion:sound-toggle" && ready) {
         toggleSound();
       } else if (d.type === "motion:orient") {
-        if (d.orient) setOrient(d.orient);
-        if (d.supported) setOrients(d.supported);
+        if (d.orient) syncOrientFromDemo(d.orient, d.supported);
+        else if (d.supported?.length) { orientsRef.current = d.supported; setOrients(d.supported); }
       }
     },
   });
@@ -690,6 +893,8 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
 
   const multi = orients.length > 1;
   const portrait = orient === "portrait";
+  const defaultOrient = (orients[0] as Orient) ?? (entryOrients?.[0] as Orient) ?? "landscape";
+  const openHref = multi && orient !== defaultOrient ? `${demo}${demo.includes("?") ? "&" : "?"}orient=${encodeURIComponent(orient)}` : demo;
   const at = (ev: RPointerEvent) => {
     const r = ev.currentTarget.getBoundingClientRect();
     return Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * duration;
@@ -700,7 +905,7 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
     <div className="player" ref={box} data-full={full || undefined}>
       <div className="player-screen" data-orient={orient} data-loading={!ready && !load.interrupted || undefined}>
         <iframe key={src + reload} ref={frame} title={title} allow="autoplay; fullscreen" inert={!ready} />
-        <StageLoadOverlay state={load} src={demo} onRetry={() => setReload(n => n + 1)} />
+        <StageLoadOverlay state={load} src={openHref} onRetry={() => setReload(n => n + 1)} />
         {ready && buffering ? <span className="stage-buffering" role="status">缓冲中…</span> : null}
         {ready && (soundBlocked || playbackBlocked) ? (
           <div className="stage-load-overlay stage-play-blocked">
@@ -773,7 +978,7 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
           </Button>
           <Button variant="secondary" size="sm" className="arc-button" onClick={toggleFull} aria-label={full ? "退出全屏（F）" : "全屏（F）"} title="全屏">{full ? <Minimize /> : <Maximize />}</Button>
           <Button variant={help ? "primary" : "secondary"} size="sm" className="arc-button player-shortcuts-btn" aria-pressed={help} onClick={() => setHelp(!help)} aria-label="键盘快捷键" title="键盘快捷键（?）"><Keyboard /></Button>
-          <LinkButton variant="secondary" size="sm" href={demo} target="_blank" rel="noopener" aria-label="新标签页打开" title="新标签页打开"><ExternalLink /></LinkButton>
+          <LinkButton variant="secondary" size="sm" href={openHref} target="_blank" rel="noopener" aria-label="新标签页打开" title="新标签页打开"><ExternalLink /></LinkButton>
         </div>
       </div>
       {help ? (
@@ -791,15 +996,6 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
   );
 }
 
-function materialUrl(src: string) {
-  const url = new URL(src, document.baseURI);
-  url.searchParams.delete("session");
-  url.searchParams.delete("attempt");
-  url.searchParams.set("embed", "1");
-  url.searchParams.sort();
-  return url;
-}
-
 function standaloneMaterialUrl(src: string) {
   const url = new URL(src, document.baseURI);
   url.searchParams.delete("embed");
@@ -808,62 +1004,42 @@ function standaloneMaterialUrl(src: string) {
   return url.href;
 }
 
-/** 素材 Demo 使用自己的播放器，宿主提供嵌入、重载与新标签页。 */
-export function MaterialFrame({ src, title, tools, onMessage }: { src: string; title: string; tools?: ReactNode; onMessage?: (message: MotionMessage) => void }) {
+/** 素材 Demo 使用自己的播放器，宿主提供嵌入、双向样例热切、主题联动、重载与新标签页。 */
+export function MaterialFrame({ src, mountNonce = 0, reloadKey = 0, title, tools, banner, demoSync, onReplay, onOpenInNewTab }: {
+  src: string;
+  mountNonce?: number;
+  reloadKey?: number;
+  title: string;
+  tools?: ReactNode;
+  banner?: ReactNode;
+  demoSync?: DemoSyncBridge;
+  onReplay?: () => void;
+  onOpenInNewTab?: () => void;
+}) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const embedSrc = materialUrl(src).href;
-  const previousSrc = useRef(embedSrc);
-  const localSamples = useRef(false);
-  const [request, setRequest] = useState({ src: embedSrc, reload: 0 });
-  const openUrl = standaloneMaterialUrl(localSamples.current ? embedSrc : request.src);
-  const navigateFrame = useCallback((url: string) => {
-    localSamples.current = false;
-    setRequest(r => ({ src: url, reload: r.reload + 1 }));
-  }, []);
+  const [attempt, setAttempt] = useState(0);
+  const cleanSrc = standaloneMaterialUrl(src);
+  const mountKey = `${cleanSrc}\0${mountNonce}\0${reloadKey}\0${attempt}`;
+  const { state: load } = useStageLoad(frame, cleanSrc, reloadKey + attempt, "material", { demoSync, mountKey });
   const retry = useCallback(() => {
-    navigateFrame(localSamples.current ? embedSrc : request.src);
-  }, [embedSrc, navigateFrame, request.src]);
-  const { state: load, send } = useStageLoad(frame, request.src, request.reload, "material", {
-    onMessage(message) {
-      if (message.type === "motion:material-state") localSamples.current = true;
-      onMessage?.(message);
-    },
-  });
-  useLayoutEffect(() => {
-    const iframe = frame.current!;
-    const onNavigate = (event: Event) => {
-      const next = materialUrl((event as CustomEvent<string>).detail);
-      const current = materialUrl(request.src);
-      if (next.origin !== current.origin || next.pathname !== current.pathname) return;
-      event.preventDefault();
-      navigateFrame(next.href);
-    };
-    iframe.addEventListener("motion:material-navigate", onNavigate);
-    return () => iframe.removeEventListener("motion:material-navigate", onNavigate);
-  }, [navigateFrame, request]);
-  useLayoutEffect(() => {
-    if (previousSrc.current === embedSrc) return;
-    previousSrc.current = embedSrc;
-    const current = materialUrl(frame.current?.contentDocument?.URL || request.src);
-    if (current.href === embedSrc) return;
-    const next = materialUrl(embedSrc);
-    const demo = next.searchParams.get("demo");
-    current.searchParams.delete("demo");
-    next.searchParams.delete("demo");
-    if (localSamples.current && demo && current.href === next.href &&
-      send("motion:material-demo", { demo }, true)) return;
-    navigateFrame(embedSrc);
-  }, [embedSrc, navigateFrame, request.src, send]);
+    if (onReplay) onReplay();
+    else setAttempt(n => n + 1);
+  }, [onReplay]);
+  const open = useCallback(() => {
+    if (onOpenInNewTab) onOpenInNewTab();
+    else window.open(cleanSrc, "_blank", "noopener");
+  }, [cleanSrc, onOpenInNewTab]);
   const ready = load.phase === "ready";
   return (
     <div className="stage">
       <StageToolbar content={tools} items={[
         { id: "replay", label: "重新加载", icon: <RotateCcw aria-hidden="true" />, onSelect: retry },
-        { id: "open", label: "新标签页", icon: <ExternalLink aria-hidden="true" />, onSelect: () => window.open(openUrl, "_blank", "noopener") },
+        { id: "open", label: "新标签页", icon: <ExternalLink aria-hidden="true" />, onSelect: open },
       ]} />
+      {banner}
       <div className="material-frame" data-loading={!ready && !load.interrupted || undefined}>
-        <iframe key={request.reload} ref={frame} title={title} allow="autoplay; fullscreen" inert={!ready} />
-        <StageLoadOverlay state={load} src={openUrl} onRetry={retry} />
+        <iframe key={mountKey} ref={frame} title={title} allow="autoplay; fullscreen" inert={!ready} />
+        <StageLoadOverlay state={load} src={cleanSrc} onRetry={() => setAttempt(n => n + 1)} />
       </div>
     </div>
   );

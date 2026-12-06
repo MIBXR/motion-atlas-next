@@ -58,7 +58,7 @@
 | `agent/` | 生成 | 根目录仅 `catalog.json`；各类目录含 `index.json` 与 `<id>.json` 资料包 |
 | `previews/` | 生成或截图 | `{cases,patterns,materials}/<id>.<ext>`；变体后缀 `-portrait`、`-mobile`、`-reference`；作者效果图放 `materials/<id>/` |
 | `data/` | 生成：站点运行时数据 | `atlas.json` 保存条目、文档目录与标签；`asset-sources.js` 保存素材地址映射 |
-| `site/` | 站点代码 | 网站源码为 `index.html`、`public/`、`registry/`、`lib/`、`core/`、`ui/`、`motion/`、`vite/`；内容运行时为 `runtime/`、`icons/`；`public/` 下的 `cases.html`、`patterns.html`、`materials.html`、`docs.html`、`lab.html`、`agent.html` 处理对应地址跳转 |
+| `site/` | 站点代码 | 网站源码为 `index.html`、`public/`、`registry/`、`lib/`、`core/`、`ui/`、`motion/`、`vite/`；内容运行时为 `runtime/`（素材解析、缓存、内嵌主题同步、内嵌样例双向同步与滚动条）、`icons/`；`public/` 下的 `cases.html`、`patterns.html`、`materials.html`、`docs.html`、`lab.html`、`agent.html` 处理对应地址跳转 |
 | `kit/` | Demo 运行时 | `motion-kit.js` |
 | `scripts/` | 工具与制作模板 | 构建、播放、截图、渲染、取帧与 CLI；`templates/` 放条目模板；`lib/labels.json` 是标签字典的唯一手工维护处；`build-static.mjs` 生成完整构建与发布包 |
 | 根目录 | 说明与项目配置 | `README.md`、`CONTRIBUTING.md`、`AGENTS.md`、`package.json`、`package-lock.json`、`vite.config.ts`、`tsconfig.json`、`asset-cache-worker.js` |
@@ -162,7 +162,7 @@
 ### 素材
 
 1. 在 `entries/materials/<id>.json` 填写类型、来源、版本、许可、用途、适用／避用、工作流、安装方式与盘点证据。有真实案例时通过 `relatedEntries` 关联，暂无案例时填空数组。
-2. 把可运行样例或完整原文快照放入 `demos/materials/<id>/`，可运行样例使用 `scripts/templates/material-demo/`。按第三方资源规则保存文件。
+2. 把可运行样例或完整原文快照放入 `demos/materials/<id>/`，可运行样例使用 `scripts/templates/material-demo/`。支持深浅色的可运行素材在 `<head>` 引入 `site/runtime/embed-theme.js`（固定美学主题的素材不引入）；提供页内多样例或视图切换的素材在 `<head>` 引入 `site/runtime/embed-demo.js` 并接入 `AtlasEmbedDemo.connect(...)`，使外层下拉框、上下翻页、父地址栏 `?demo=`、重新加载与新标签页保持双向热同步（构建期自动把引用的 `site/runtime/` 脚本打入 Agent 资料包）。按第三方资源规则保存文件。
 3. 叙述性中文用法写入 `docs/materials/<id>.md`，在 `docs/materials/README.md` 增加入口；作者效果图放入 `previews/materials/<id>/`，逐图事实写入 `gallery`。
 4. 运行构建（见[“构建与检查”](#构建与检查)）。
 
@@ -253,7 +253,7 @@ git ls-files --others --ignored --exclude-standard
 
 `relatedEntries` 为 `{ kind, id, note }[]`，`kind` 使用 `case`、`pattern`、`material`，`id` 指向本库条目；`note` 用一句话描述内容或关联关系。
 
-`snapshotPath` 指向本体目录，`snapshotEntry` 是该目录内的主文档相对路径，Agent Skill 的主文档为 `SKILL.md`；可运行素材填写 `demo`。`gallery` 保存 `{ path, caption, kind, sourceUrl, license }`。`gallery.kind` 区分 `work`、`style`、`theme`；`caption` 写明图像或动画的展示形式，`sourceUrl` 和 `license` 保存逐图来源与许可。
+`snapshotPath` 指向本体目录，`snapshotEntry` 是该目录内的主文档相对路径，Agent Skill 的主文档为 `SKILL.md`；可运行素材填写 `demo`，多视图或多样例素材可填写 `demos`（`{ id, title, summary?, entrypoint, group?, component? }[]`）。`gallery` 保存 `{ path, caption, kind, sourceUrl, license }`。`gallery.kind` 区分 `work`、`style`、`theme`；`caption` 写明图像或动画的展示形式，`sourceUrl` 和 `license` 保存逐图来源与许可。
 
 ## 验收与交付
 
@@ -269,13 +269,13 @@ git ls-files --others --ignored --exclude-standard
 网站源码在 `site/`，采用 React + TypeScript strict + Vite。本节约束网站自有界面与条目说明；原作内容和第三方原文按[收录原则](#收录原则)处理。
 
 - **内容路径**：内容挂在站点根目录，条目路径即 URL；开发服务由 `site/vite/atlas-plugin.ts` 挂载，构建时由 `scripts/build-static.mjs` 复制。
-- **URL 状态**：hash 路由保存搜索、筛选、排序、收藏筛选、布局与详情参数。列表使用 `#/cases?q=地图&style=documentary&carriers=video&purpose=story&tech=canvas2d&sort=title&dir=desc&fav=1&view=list`、`#/patterns?types=hud&carriers=console&source=archive-os`、`#/materials?type=agent-skill`；详情使用 `#/cases/map-pilgrimage?orient=portrait&t=12`、`#/materials/hyperframes-registry?demo=product-turntable`；文档使用 `#/docs?path=docs/guide.md&h=站点入口&dq=使用`；收藏为 `#/favorites`，比较使用 `#/compare?ids=archive-os,map-pilgrimage`。搜索输入使用 replace，前进后退恢复筛选与页面滚动位置。
+- **URL 状态**：hash 路由保存搜索、筛选、排序、收藏筛选、布局与详情参数。列表使用 `#/cases?q=地图&style=documentary&carriers=video&purpose=story&tech=canvas2d&sort=title&dir=desc&fav=1&view=list`、`#/patterns?types=hud&carriers=console&source=archive-os`、`#/materials?type=agent-skill`；详情使用 `#/cases/map-pilgrimage?orient=portrait&t=12`、`#/materials/hyperframes-registry?demo=product-turntable`、`#/materials/starlight-bceg-motif?demo=rhythms`（素材 `?demo=` 仅记录已收录样例 id，内嵌切换默认替换当前历史记录，跳至未收录子页时清空 `demo` 参数）；文档使用 `#/docs?path=docs/guide.md&h=站点入口&dq=使用`；收藏为 `#/favorites`，比较使用 `#/compare?ids=archive-os,map-pilgrimage`。搜索输入使用 replace，前进后退恢复筛选与页面滚动位置。
 - **导航与工具**：左侧顺序为总览，参考库（案例、巧思、素材、文档），我的（收藏、比较），工具（节奏实验室、Agent 工作流）。两个工具入口为 `#/tools/rhythm-lab`、`#/tools/workflow`。节奏实验室：节拍器、A/B 吸附对比、打拍录入、曲线、时长与错峰；Agent 工作流：选条目、生成任务说明、获取结构化资料。
 - **详情布局**：详情页由头部与“舞台 + 拆解”组成。视口宽于 1280px 时，左侧 Demo 舞台吸顶，右侧拆解；1280px 及以下上下排列。只有画廊的素材在左栏展示画廊并随页面滚动。头部左侧放标题、副标题和标签，右侧放上一条／下一条、收藏、案例的加入比较、Agent 资料包下载。正文标题使用名称，编号显示在位置导航中。
 - **内容呈现**：可选字段为空时省略整节及小标题，参数表仅在有参数时显示；明确无声、静态等事实可作为机制信息，Agent 取材字段可以独立于页面保留。展示区在加载前预留空间，交互素材按[初始布局](#交互素材的初始布局)接入；画廊按比例预留空间，点击图片在弹窗中浏览，用左右按钮或方向键切换，原图、原帖与许可随图呈现。
 - **列表与筛选**：每个取值按其余筛选条件计数；固定顺序采用标签字典或数据顺序，其余按中文名称排列，不随计数重排。来源案例按案例编号排列。列表提供卡片与紧凑列表两种布局。手机列表顶栏单行显示库名、结果数和「筛选」按钮，搜索、筛选、排序、只看收藏和布局切换都在右侧抽屉内。清除筛选保留排序方式与方向。Registry 样例和比较案例通过 Combobox 按名称搜索。
 - **滚动与章节**：整页由文档滚动，侧栏、工具栏、详情 Demo 舞台与章节条用 sticky 吸附；侧栏、筛选、文档目录与章节目录采用 Arc ScrollArea。`site/core/scroll-guard.ts` 放行用户输入和网站跳转引起的滚动，撤回 iframe 内定位、聚焦引起的父页面滚动。详情章节条随阅读位置高亮，并在条内横向滚到可见位置。
-- **播放与加载**：案例与巧思使用时间轴播放器，提供播放暂停、拖动定位、节拍跳转、横竖屏、声音、全屏和键盘快捷键。声音偏好保存在本地；浏览器尚未允许播放时显示虚线的“已开启、待激活”状态，工作台内点按或按键后再次请求出声。加载进度在总字节未知时按已完成文件数计算，加载失败提供重试。素材 Demo 使用自身播放器，宿主提供样例选择、重载与新标签页打开。
+- **播放与加载**：案例与巧思使用时间轴播放器，提供播放暂停、拖动定位、节拍跳转、横竖屏、声音、全屏和键盘快捷键。声音偏好保存在本地；浏览器尚未允许播放时显示虚线的“已开启、待激活”状态，工作台内点按或按键后再次请求出声。加载进度在总字节未知时按已完成文件数计算，加载失败提供重试。素材 Demo 使用自身播放器，宿主提供样例选择与上下翻页（支持 `site/runtime/embed-demo.js` 零重载双向热切）、深浅主题联动（支持 `site/runtime/embed-theme.js` 的素材）、重载与新标签页打开（保留页内锚点与状态）。
 - **侧栏**：侧栏可收起为图标，悬停显示 Tooltip，收起状态保存在本地；手机导航使用抽屉。
 - **设计语言**：使用 Arc UI foundation token 定义颜色、圆角、间距和阴影，提供浅色、深色、跟随系统三种主题；浅深切换采用 split 变体，由页面正中的细缝向两侧展开，减少动态时直接切换。使用 Button、Theme switch、Tooltip、Scroll area、Combobox、Segmented control、Search field、Drawer、Badge、Empty state、Skeleton、Progress、Slider、Switch、Number field、Code block、Toast stack、Textarea、Accordion、Checkbox、Input、Breadcrumb、Filter toolbar、Dialog、Carousel；站点链接和复制操作使用 `site/ui/LinkButton.tsx`、`site/ui/CopyButton.tsx`。复制成功由按钮显示“已复制”，复制失败和其他操作反馈通过 `site/ui/notifications.tsx` 显示在页面根部的 Toast stack。页面无原生下拉，网站图标来自 lucide-react。网站正文、导航、标签、辅助信息与控件的最终字号至少 12px，Demo 画面文字按作品需要确定。
 - **组件源码**：Arc UI 按 registry 复制在 `site/registry/`、`site/lib/`，包含界面中文文字和轮播布局修正，MIT 许可证随附于 `site/registry/ARC-UI-LICENSE`；更新组件时同样整文件复制。

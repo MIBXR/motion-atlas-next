@@ -35,7 +35,12 @@ function snapshot(): Route {
 function subscribe(cb: () => void) {
   listeners.add(cb);
   window.addEventListener("hashchange", cb);
-  return () => { listeners.delete(cb); window.removeEventListener("hashchange", cb); };
+  window.addEventListener("popstate", cb);
+  return () => {
+    listeners.delete(cb);
+    window.removeEventListener("hashchange", cb);
+    window.removeEventListener("popstate", cb);
+  };
 }
 
 export function useRoute(): Route { return useSyncExternalStore(subscribe, snapshot); }

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 610" width="960" height="610" role="img" aria-labelledby="ma-mk-title ma-mk-desc">
-  <title id="ma-mk-title">MotionKit 确定性时间轴、双模式播放与宿主通信协议</title>
-  <desc id="ma-mk-desc">左侧展示 MotionKit v2 的纯函数时间轴、固定画幅舞台、合成音频、MP4/实时双模式与巧思片段重放；右侧展示播放器宿主与 iframe 通过 v:1 motion:* 信封协同加载、定位、画幅与单向声音状态。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 760" width="960" height="760" role="img" aria-labelledby="ma-mk-title ma-mk-desc">
+  <title id="ma-mk-title">MotionKit 确定性内核、双模式播放与双轨宿主通信协议</title>
+  <desc id="ma-mk-desc">左侧展示 MotionKit v2 的纯函数时间轴、固定画幅舞台、MP4/实时双模式、巧思片段重放与可运行素材双态运行时；右侧展示播放器与素材宿主通过直接子 iframe 门禁及同源 v:1 信封运行时间线播放协议、深浅主题同步与素材样例双向热切协议。</desc>
   <defs>
     <style>
       .sans { font-family: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
@@ -10,7 +10,7 @@
       .sec { font-size: 12px; font-weight: 700; letter-spacing: 0.05em; }
       .bt { font-size: 13px; font-weight: 700; fill: #0F172A; }
       .bd { font-size: 11.5px; fill: #475569; }
-      .msg { font-size: 11px; font-weight: 600; fill: #0F172A; }
+      .msg { font-size: 10.8px; font-weight: 600; fill: #0F172A; }
     </style>
     <marker id="ar-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#2563EB"/>
@@ -21,21 +21,24 @@
     <marker id="ar-o" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#D97706"/>
     </marker>
+    <marker id="ar-p" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#4F46E5"/>
+    </marker>
   </defs>
 
-  <rect x="0.5" y="0.5" width="959" height="609" rx="16" fill="#F8FAFC" stroke="#E2E8F0"/>
-  <text x="32" y="38" class="sans h1">MotionKit 确定性内核、双模式播放与宿主通信协议</text>
-  <text x="32" y="58" class="sans sub">同一份 window.__motion 时间轴接口，同时驱动重型案例 MP4 快播、实时源码交互、巧思片段拼接与离线逐帧出片</text>
+  <rect x="0.5" y="0.5" width="959" height="759" rx="16" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="32" y="38" class="sans h1">MotionKit 确定性内核、双模式播放与双轨宿主通信协议</text>
+  <text x="32" y="58" class="sans sub">时间线案例/巧思走 window.__motion + v:1 motion:* 协议；可运行素材复用与姊妹站对齐的 embed-demo / embed-theme 双向协议</text>
   <line x1="32" y1="74" x2="928" y2="74" stroke="#E2E8F0"/>
 
-  <!-- LEFT PANEL: MOTIONKIT RUNTIME & PLAYBACK MODES -->
-  <rect x="32" y="92" width="430" height="490" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
-  <rect x="32" y="92" width="430" height="34" rx="12" fill="#EEF2FF"/>
-  <rect x="32" y="114" width="430" height="12" fill="#EEF2FF"/>
-  <text x="48" y="114" class="sans sec" fill="#3730A3">A. MotionKit v2 确定性内核与三种接入模式</text>
+  <!-- LEFT PANEL: MOTIONKIT RUNTIME & EMBED SELF-CONTAINMENT -->
+  <rect x="32" y="92" width="420" height="640" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <rect x="32" y="92" width="420" height="34" rx="12" fill="#EEF2FF"/>
+  <rect x="32" y="114" width="420" height="12" fill="#EEF2FF"/>
+  <text x="48" y="114" class="sans sec" fill="#3730A3">A. MotionKit v2 内核与可运行素材双态运行时</text>
 
   <!-- Core Pill: render(t) -->
-  <rect x="48" y="140" width="398" height="114" rx="10" fill="#F8FAFC" stroke="#818CF8"/>
+  <rect x="48" y="140" width="388" height="114" rx="10" fill="#F8FAFC" stroke="#818CF8"/>
   <text x="62" y="162" class="sans bt" fill="#3730A3">确定性时间纯函数契约：画面 = render(t)</text>
   <text x="62" y="182" class="sans bd">• 给定时刻 t（秒）无状态重建 DOM / Canvas / WebGL 画面</text>
   <text x="62" y="200" class="sans bd">• 随机源统一使用 MotionKit.rng(seed)，任意反复 seek 结果一致</text>
@@ -43,75 +46,116 @@
   <text x="62" y="236" class="sans bd">• 零素材 WebAudio 乐谱（MotionKit.audio），与画面共用节拍表</text>
 
   <!-- Mode 1: mountVideo vs mountFilm -->
-  <rect x="48" y="268" width="398" height="148" rx="10" fill="#ECFDF5" stroke="#34D399"/>
+  <rect x="48" y="268" width="388" height="148" rx="10" fill="#ECFDF5" stroke="#34D399"/>
   <text x="62" y="290" class="sans bt" fill="#065F46">双模式案例播放：极速预览 ↔ 实时源码</text>
 
-  <rect x="62" y="302" width="178" height="100" rx="8" fill="#FFFFFF" stroke="#A7F3D0"/>
+  <rect x="62" y="302" width="174" height="100" rx="8" fill="#FFFFFF" stroke="#A7F3D0"/>
   <text x="72" y="322" class="mono bt" fill="#047857">mountVideo（默认）</text>
   <text x="72" y="340" class="sans bd">重型 3D/渲染案例默认播</text>
   <text x="72" y="356" class="sans bd">放预渲染 preview.mp4，</text>
   <text x="72" y="372" class="sans bd">低功耗、毫秒起播；seek</text>
   <text x="72" y="388" class="sans bd">自动等待目标视频帧就绪</text>
 
-  <rect x="254" y="302" width="178" height="100" rx="8" fill="#FFFFFF" stroke="#60A5FA"/>
-  <text x="264" y="322" class="mono bt" fill="#1D4ED8">mountFilm（实时）</text>
-  <text x="264" y="340" class="sans bd">带 ?realtime 或 ?render</text>
-  <text x="264" y="356" class="sans bd">时按需导入 film/ 源码，</text>
-  <text x="264" y="372" class="sans bd">实时执行 renderAt(t)，</text>
-  <text x="264" y="388" class="sans bd">供改代码验证与逐帧出片</text>
+  <rect x="248" y="302" width="174" height="100" rx="8" fill="#FFFFFF" stroke="#60A5FA"/>
+  <text x="258" y="322" class="mono bt" fill="#1D4ED8">mountFilm（实时）</text>
+  <text x="258" y="340" class="sans bd">带 ?realtime 或 ?render</text>
+  <text x="258" y="356" class="sans bd">时按需导入 film/ 源码，</text>
+  <text x="258" y="372" class="sans bd">实时执行 renderAt(t)，</text>
+  <text x="258" y="388" class="sans bd">供改代码验证与逐帧出片</text>
 
   <!-- Mode 2: Pattern Replay & Split -->
-  <rect x="48" y="430" width="398" height="136" rx="10" fill="#FFFBEB" stroke="#F59E0B"/>
+  <rect x="48" y="430" width="388" height="132" rx="10" fill="#FFFBEB" stroke="#F59E0B"/>
   <text x="62" y="452" class="sans bt" fill="#92400E">巧思两类实现：片段重放 vs 机制拆分</text>
   <text x="62" y="474" class="mono bd" fill="#0F172A">1. MotionKit.replay(segments)</text>
-  <text x="62" y="492" class="sans bd">   拼接来源案例 MP4 片段或嵌套实时案例 iframe，叠加巧思 cue</text>
-  <text x="62" y="508" class="sans bd">   说明层；嵌套子页靠 __filmBoot 与 waitForFrame 握手防静默失败</text>
-  <text x="62" y="530" class="mono bd" fill="#0F172A">2. 拆分型 mechanism/</text>
-  <text x="62" y="548" class="sans bd">   独立精简实现单一动作机制，直接复用同一套舞台与时间轴协议</text>
+  <text x="62" y="492" class="sans bd">   拼接来源案例 MP4 片段或嵌套实时案例 iframe，叠加 cue</text>
+  <text x="62" y="508" class="sans bd">   说明层；子页靠 __filmBoot 与 waitForFrame 握手防静默失败</text>
+  <text x="62" y="528" class="mono bd" fill="#0F172A">2. 拆分型 mechanism/</text>
+  <text x="62" y="546" class="sans bd">   独立精简实现单一动作机制，直接复用同一套舞台与时间轴协议</text>
 
-  <!-- RIGHT PANEL: HOST <-> DEMO PROTOCOL -->
-  <rect x="482" y="92" width="446" height="490" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
-  <rect x="482" y="92" width="446" height="34" rx="12" fill="#EFF6FF"/>
-  <rect x="482" y="114" width="446" height="12" fill="#EFF6FF"/>
-  <text x="498" y="114" class="sans sec" fill="#1D4ED8">B. 播放器宿主 ↔ Demo 通信协议（v: 1 信封）</text>
+  <!-- Mode 3: Material Embed Runtime & Isolation -->
+  <rect x="48" y="576" width="388" height="142" rx="10" fill="#F1F5F9" stroke="#94A3B8"/>
+  <text x="62" y="598" class="sans bt" fill="#0F172A">可运行素材双态运行、隔离与历史栈保护</text>
+  <text x="62" y="619" class="sans bd">• 直接子 iframe 门禁：仅读宿主挂载的 data-atlas-session /</text>
+  <text x="62" y="635" class="sans bd">  data-atlas-demo-host，天然隔离嵌套子框（如 hyperframes-player）</text>
+  <text x="62" y="655" class="sans bd">• 独立打开自洽（hosted === false）：零 postMessage，主题按</text>
+  <text x="62" y="671" class="sans bd">  手动 → ?theme= → 工作台偏好 → 系统兜底，页内自管 URL</text>
+  <text x="62" y="691" class="sans bd">• 内嵌态全程 replaceState，不污染后退栈；未接入页由宿主同源</text>
+  <text x="62" y="707" class="sans bd">  被动探测 URL 变化兜底，构建期自动将 runtime 打入 Agent 资料包</text>
+
+  <!-- RIGHT PANEL: DUAL-TRACK HOST <-> DEMO PROTOCOLS -->
+  <rect x="472" y="92" width="456" height="640" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <rect x="472" y="92" width="456" height="34" rx="12" fill="#EFF6FF"/>
+  <rect x="472" y="114" width="456" height="12" fill="#EFF6FF"/>
+  <text x="488" y="114" class="sans sec" fill="#1D4ED8">B. 双轨宿主 ↔ 内嵌 Demo 通信协议（同源 v: 1 信封）</text>
 
   <!-- Two actors -->
-  <rect x="498" y="140" width="166" height="44" rx="8" fill="#EFF6FF" stroke="#60A5FA"/>
-  <text x="581" y="160" text-anchor="middle" class="sans bt" fill="#1E40AF">player.tsx 宿主</text>
-  <text x="581" y="175" text-anchor="middle" class="mono bd">?session=&amp;attempt=</text>
+  <rect x="488" y="138" width="174" height="44" rx="8" fill="#EFF6FF" stroke="#60A5FA"/>
+  <text x="575" y="158" text-anchor="middle" class="sans bt" fill="#1E40AF">工作台宿主（player / demo）</text>
+  <text x="575" y="173" text-anchor="middle" class="mono bd">data-atlas-* · router</text>
 
-  <rect x="746" y="140" width="166" height="44" rx="8" fill="#ECFDF5" stroke="#34D399"/>
-  <text x="829" y="160" text-anchor="middle" class="sans bt" fill="#065F46">Demo window.__motion</text>
-  <text x="829" y="175" text-anchor="middle" class="mono bd">同源校验 · seq 递增</text>
+  <rect x="738" y="138" width="174" height="44" rx="8" fill="#ECFDF5" stroke="#34D399"/>
+  <text x="825" y="158" text-anchor="middle" class="sans bt" fill="#065F46">直接子 iframe（Demo）</text>
+  <text x="825" y="173" text-anchor="middle" class="mono bd">__motion · AtlasEmbed*</text>
 
-  <line x1="581" y1="184" x2="581" y2="564" stroke="#93C5FD" stroke-width="1.8" stroke-dasharray="5 4"/>
-  <line x1="829" y1="184" x2="829" y2="564" stroke="#6EE7B7" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <line x1="575" y1="182" x2="575" y2="718" stroke="#93C5FD" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <line x1="825" y1="182" x2="825" y2="718" stroke="#6EE7B7" stroke-width="1.8" stroke-dasharray="5 4"/>
+
+  <!-- Track 1: Timeline Protocol -->
+  <rect x="488" y="196" width="424" height="260" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="500" y="216" class="sans bt" fill="#1E3A8A">轨道一 · 时间线播放协议（MotionPlayer ↔ MotionKit）</text>
 
   <!-- 1. Handshake & Loading -->
-  <rect x="498" y="202" width="414" height="104" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
-  <text x="510" y="220" class="sans bt" fill="#334155">1. 会话握手与五阶段加载进度</text>
-  <line x1="581" y1="240" x2="822" y2="240" stroke="#2563EB" stroke-width="1.6" marker-end="url(#ar-b)"/>
-  <text x="702" y="235" text-anchor="middle" class="mono msg">motion:hello { session, attempt }</text>
-  <line x1="829" y1="266" x2="588" y2="266" stroke="#059669" stroke-width="1.6" marker-end="url(#ar-g)"/>
-  <text x="702" y="261" text-anchor="middle" class="mono msg">connecting → download → decode → frame → ready</text>
-  <text x="510" y="294" class="sans bd">150ms 防闪屏 · 12s 慢载提示 · 120s 停滞超时 · URL 失配自动重绑</text>
+  <line x1="575" y1="238" x2="818" y2="238" stroke="#2563EB" stroke-width="1.6" marker-end="url(#ar-b)"/>
+  <text x="698" y="233" text-anchor="middle" class="mono msg">motion:hello { session, attempt }</text>
+  <line x1="825" y1="262" x2="582" y2="262" stroke="#059669" stroke-width="1.6" marker-end="url(#ar-g)"/>
+  <text x="698" y="257" text-anchor="middle" class="mono msg">connecting → download → decode → frame → ready</text>
+  <text x="500" y="280" class="sans bd">150ms 防闪屏 · 12s 慢载 · 120s/90s 超时 · 属性与 URL 双重会话兼容</text>
+
+  <line x1="500" y1="292" x2="900" y2="292" stroke="#E2E8F0"/>
 
   <!-- 2. Timeline & Orient -->
-  <rect x="498" y="318" width="414" height="106" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
-  <text x="510" y="336" class="sans bt" fill="#334155">2. 时间轴操控、跳拍与画幅切换</text>
-  <line x1="581" y1="358" x2="822" y2="358" stroke="#2563EB" stroke-width="1.6" marker-end="url(#ar-b)"/>
-  <text x="702" y="353" text-anchor="middle" class="mono msg">motion:play / pause / seek(t) / orient</text>
-  <line x1="829" y1="384" x2="588" y2="384" stroke="#059669" stroke-width="1.6" marker-end="url(#ar-g)"/>
-  <text x="702" y="379" text-anchor="middle" class="mono msg">状态回传 { time, duration, playing, markers, orients }</text>
-  <text x="510" y="410" class="sans bd">切横/竖屏保持当前时刻 t，按 URL → 宿主 → 自动优先级决定画幅</text>
+  <line x1="575" y1="314" x2="818" y2="314" stroke="#2563EB" stroke-width="1.6" marker-end="url(#ar-b)"/>
+  <text x="698" y="309" text-anchor="middle" class="mono msg">motion:play / pause / seek(t) / orient</text>
+  <line x1="825" y1="338" x2="582" y2="338" stroke="#059669" stroke-width="1.6" marker-end="url(#ar-g)"/>
+  <text x="698" y="333" text-anchor="middle" class="mono msg">回传 { time, duration, playing, markers, orient, supported }</text>
+  <text x="500" y="356" class="sans bd">画幅切条目重置；非法 ?orient= 被拒绝后自动双向回收并保持时刻 t</text>
 
-  <!-- 3. Unidirectional Sound Contract -->
-  <rect x="498" y="436" width="414" height="126" rx="8" fill="#FFFBEB" stroke="#FCD34D"/>
-  <text x="510" y="454" class="sans bt" fill="#92400E">3. 单向声音意图契约（解决自动播放拦截）</text>
-  <line x1="581" y1="476" x2="822" y2="476" stroke="#D97706" stroke-width="1.6" marker-end="url(#ar-o)"/>
-  <text x="702" y="471" text-anchor="middle" class="mono msg">motion:setMuted { muted: true | false }</text>
-  <line x1="829" y1="502" x2="588" y2="502" stroke="#059669" stroke-width="1.6" marker-end="url(#ar-g)"/>
-  <text x="702" y="497" text-anchor="middle" class="mono msg">audioRuntimeState: inactive | off | on | paused | blocked</text>
-  <text x="510" y="526" class="sans bd">• 宿主只下发用户意图并持久化偏好，不反向猜音频上下文状态</text>
-  <text x="510" y="544" class="sans bd">• 被浏览器拦截时呈 blocked（虚线按钮），下次点击/按键自动唤醒</text>
+  <line x1="500" y1="368" x2="900" y2="368" stroke="#E2E8F0"/>
+
+  <!-- 3. Sound -->
+  <line x1="575" y1="390" x2="818" y2="390" stroke="#D97706" stroke-width="1.6" marker-end="url(#ar-o)"/>
+  <text x="698" y="385" text-anchor="middle" class="mono msg">motion:setMuted { muted: true | false }（单向意图）</text>
+  <line x1="825" y1="414" x2="582" y2="414" stroke="#059669" stroke-width="1.6" marker-end="url(#ar-g)"/>
+  <text x="698" y="409" text-anchor="middle" class="mono msg">audioRuntimeState: inactive | off | on | paused | blocked</text>
+  <text x="500" y="434" class="sans bd">宿主不反向猜音频状态；被拦截时呈虚线 blocked，下次手势自动唤醒</text>
+  <text x="500" y="449" class="sans bd">iframe 内按 M 发 motion:sound-toggle 交由宿主统一更新偏好</text>
+
+  <!-- Track 2: Theme + Material Bidirectional Sync -->
+  <rect x="488" y="468" width="424" height="250" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="500" y="488" class="sans bt" fill="#92400E">轨道二 · 素材深浅主题与样例双向热切协议（v: 1）</text>
+
+  <!-- 4. Theme -->
+  <line x1="575" y1="510" x2="818" y2="510" stroke="#4F46E5" stroke-width="1.6" marker-end="url(#ar-p)"/>
+  <text x="698" y="505" text-anchor="middle" class="mono msg">首帧前写 data-atlas-theme · 切换推 { type: "theme" }</text>
+  <line x1="825" y1="532" x2="582" y2="532" stroke="#4F46E5" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#ar-p)"/>
+  <text x="698" y="527" text-anchor="middle" class="mono msg">（属性缺失时补发）{ type: "theme-request", session }</text>
+  <text x="500" y="550" class="sans bd">embed-theme.js 在 &lt;head&gt; 同步上色零闪白；固定主题素材不引入</text>
+
+  <line x1="500" y1="562" x2="900" y2="562" stroke="#FDE68A"/>
+
+  <!-- 5. Demo Sync -->
+  <line x1="825" y1="584" x2="582" y2="584" stroke="#059669" stroke-width="1.6" marker-end="url(#ar-g)"/>
+  <text x="698" y="579" text-anchor="middle" class="mono msg">1. 握手：demo-ready { documentId, capabilities, state }</text>
+
+  <line x1="825" y1="610" x2="582" y2="610" stroke="#059669" stroke-width="1.6" marker-end="url(#ar-g)"/>
+  <text x="698" y="605" text-anchor="middle" class="mono msg">2. 内→外：demo-state { seq, state: { id | null, href, title } }</text>
+
+  <line x1="575" y1="636" x2="818" y2="636" stroke="#D97706" stroke-width="1.7" marker-end="url(#ar-o)"/>
+  <text x="698" y="631" text-anchor="middle" class="mono msg">3. 外→内：demo-select { documentId, reqId, target } (400ms)</text>
+
+  <line x1="825" y1="662" x2="582" y2="662" stroke="#059669" stroke-width="1.6" marker-end="url(#ar-g)"/>
+  <text x="698" y="657" text-anchor="middle" class="mono msg">4. 两段确认：demo-ack (accepted→8s) → done | rejected</text>
+
+  <text x="500" y="686" class="sans bd">• 同文档热切零重载，快点由 AbortController 执行 Latest-Wins；</text>
+  <text x="500" y="704" class="sans bd">  超时/rejected 降级冷加载；父 URL 仅记极简 ?demo=，重播/新页保完整 href</text>
 </svg>

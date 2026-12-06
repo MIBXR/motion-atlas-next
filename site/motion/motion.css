@@ -55,6 +55,10 @@
 .player[data-full] .player-bar, .player[data-full] .player-time { color: #fff; }
 .player[data-full] .player-beat { background: oklch(100% 0 0 / .14); color: #fff; }
 
+.demo-picker { display: flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; flex: 1 1 360px; }
+.locate-note { display: flex; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: 14px; background: var(--accent-subtle); font-size: 13px; }
+.locate-note > div { display: grid; gap: 2px; }
+.locate-note .mono { font-size: var(--ui-xs); color: var(--text-secondary); }
 .material-frame { position: relative; height: clamp(420px, calc(100svh - 230px), 1000px); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; background: var(--surface-muted); }
 .material-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .skill-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }

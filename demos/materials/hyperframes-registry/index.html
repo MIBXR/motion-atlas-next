@@ -3,8 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>HyperFrames Registry · 模块与模板</title>
   <link rel="icon" href="data:,">
+  <script src="../../../site/runtime/embed-theme.js" data-color-scheme></script>
+  <script src="../../../site/runtime/embed-demo.js"></script>
   <link rel="stylesheet" href="demo/demo.css">
   <link rel="stylesheet" href="../../../site/runtime/demo-scrollbars.css">
 </head>
@@ -14,8 +17,9 @@
   <script>
     const registryHost = (() => {
       const params = new URLSearchParams(location.search);
-      const session = Number(params.get('session'));
-      const attempt = Number(params.get('attempt'));
+      const frame = (() => { try { return window.frameElement; } catch { return null; } })();
+      const session = Number(params.get('session') || frame?.getAttribute('data-atlas-session') || 0);
+      const attempt = Number(params.get('attempt') || frame?.getAttribute('data-atlas-attempt') || 1);
       const versioned = session > 0;
       let seq = 0, received = 0;
       let loading = { type: 'motion:loading', phase: 'connecting' };
@@ -29,11 +33,7 @@
         if (message?.v === 1 && message.session === session && message.attempt === attempt &&
             Number.isSafeInteger(message.seq) && message.seq > received) {
           received = message.seq;
-          if (message.type === 'motion:hello') {
-            send(loading);
-          } else if (versioned && message.type === 'motion:material-demo' && typeof message.payload?.demo === 'string') {
-            window.dispatchEvent(new CustomEvent('motion:material-demo', { detail: message.payload.demo }));
-          }
+          if (message.type === 'motion:hello' || message.type === 'motion:query') send(loading);
         } else if (!versioned && message?.type === 'motion:query') send(loading);
       });
       return { send, load(message) { loading = message; send(message); } };

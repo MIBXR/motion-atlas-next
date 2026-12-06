@@ -103,6 +103,20 @@
       }
     ],
     "demo": "demos/materials/starlight-bceg-motif/index.html",
+    "demos": [
+      {
+        "id": "tracks",
+        "title": "曲目 · 片段与谱例",
+        "summary": "16 首 TV 原声带曲目的 7-1-3-5 出现位置、音频切片回听、谱例与移调级数。",
+        "entrypoint": "demos/materials/starlight-bceg-motif/index.html?demo=tracks"
+      },
+      {
+        "id": "rhythms",
+        "title": "节奏型 · 移调试听与 MIDI",
+        "summary": "9 种节奏型（R01–R09）的任意大调移调、速度调节、合成试听与 MIDI 下载。",
+        "entrypoint": "demos/materials/starlight-bceg-motif/index.html?demo=rhythms"
+      }
+    ],
     "research": "docs/materials/starlight-bceg-motif.md",
     "licenses": "demos/materials/starlight-bceg-motif/LICENSES.md",
     "preview": "previews/materials/starlight-bceg-motif.jpg"
@@ -275,7 +289,7 @@
     },
     {
       "path": "demos/materials/starlight-bceg-motif/demo/demo.js",
-      "bytes": 26654,
+      "bytes": 29432,
       "role": "source"
     },
     {
@@ -340,12 +354,12 @@
     },
     {
       "path": "demos/materials/starlight-bceg-motif/index.html",
-      "bytes": 1034,
+      "bytes": 1096,
       "role": "source"
     },
     {
       "path": "demos/materials/starlight-bceg-motif/motion-kit.js",
-      "bytes": 171626,
+      "bytes": 171957,
       "role": "source"
     },
     {
@@ -640,13 +654,18 @@
     },
     {
       "path": "entries/materials/starlight-bceg-motif.json",
-      "bytes": 4229,
+      "bytes": 4815,
       "role": "entry"
     },
     {
       "path": "previews/materials/starlight-bceg-motif.jpg",
       "bytes": 80167,
       "role": "preview"
+    },
+    {
+      "path": "site/runtime/embed-demo.js",
+      "bytes": 10829,
+      "role": "source"
     }
   ]
 }

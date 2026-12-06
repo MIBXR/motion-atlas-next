@@ -28,8 +28,7 @@ function retryPanel(host, message, retry, note) {
 
 export async function mountRegistry(root, retry = false) {
   let ready = retry;
-  function setPhase(phase, sample) {
-    if (sample !== undefined) registryHost.send({ type: 'motion:material-state', phase, sample });
+  function setPhase(phase) {
     if (ready) return;
     document.documentElement.dataset.motionLoading = phase === 'ready' ? 'done' : phase;
     ready = phase === 'ready';
@@ -70,20 +69,30 @@ export async function mountRegistry(root, retry = false) {
   const info = root.querySelector('.hf-info');
   const standalone = location.pathname.startsWith(base.pathname);
   const initial = standalone && catalog.find(item => item.name === new URL(location.href).searchParams.get('demo'));
-  slider.value = initial?.kind === 'template' ? 1 : initial && !initial.local ? 2 : 0;
-  let selection, sampleRequest = 0, sampleAbort, muted = true;
+  const scopeOf = item => (item.kind === 'template' ? 1 : item.local ? 0 : 2);
+  slider.value = initial ? String(scopeOf(initial)) : '0';
+  let selection = initial?.name || 'product-turntable';
+  let sampleRequest = 0, sampleAbort, muted = true;
+  let demoConn = null;
 
+  function stateOf(name) {
+    return {
+      id: name,
+      href: `index.html?demo=${encodeURIComponent(name)}`,
+      title: labels.items[name] || name,
+    };
+  }
   function updateToggle() {
     const open = aside.classList.contains('open');
-    toggle.setAttribute('aria-expanded',String(open));
+    toggle.setAttribute('aria-expanded', String(open));
     toggle.textContent = open ? '收起作品目录' : '作品目录 · ' + (labels.items[selection] || selection || '全部条目');
   }
   function renderDirectory() {
     const scope = Number(slider.value);
     const tabs = [...range.querySelectorAll('span')];
-    range.style.setProperty('--scope',String(scope));
-    tabs.forEach((tab,i) => tab.classList.toggle('active',i === scope));
-    slider.setAttribute('aria-valuetext',tabs[scope].textContent);
+    range.style.setProperty('--scope', String(scope));
+    tabs.forEach((tab, i) => tab.classList.toggle('active', i === scope));
+    slider.setAttribute('aria-valuetext', tabs[scope].textContent);
     filter.hidden = scope === 1;
     const query = scope === 1 ? '' : filter.value.trim().toLowerCase();
     const groups = new Map();
@@ -101,13 +110,13 @@ export async function mountRegistry(root, retry = false) {
         group.append(summary);
         group.open = !!query;
         tree.append(group);
-        groups.set(category,group);
+        groups.set(category, group);
       }
       const button = document.createElement('button');
       button.type = 'button';
       button.dataset.name = item.name;
       button.textContent = title + (item.local ? '' : '（官网）');
-      button.setAttribute('aria-current',String(item.name === selection));
+      button.setAttribute('aria-current', String(item.name === selection));
       groups.get(category).append(button);
     }
     const current = [...tree.querySelectorAll('button')].find(button => button.dataset.name === selection) || tree.querySelector('button');
@@ -119,25 +128,45 @@ export async function mountRegistry(root, retry = false) {
       tree.append(empty);
     }
   }
-  async function show(name, retry = false) {
-    const item = catalog.find(item => item.name === name);
-    if (!item) return;
+  function ensureVisibleInDirectory(item) {
+    const scope = Number(slider.value);
+    const inCurrentScope = scope === 2 || (scope === 1 ? item.kind === 'template' : (item.local && item.kind !== 'template'));
+    let button = [...tree.querySelectorAll('button')].find(node => node.dataset.name === item.name);
+    if (!inCurrentScope || !button) {
+      if (!inCurrentScope) slider.value = String(scopeOf(item));
+      if (filter.value) filter.value = '';
+      renderDirectory();
+      button = [...tree.querySelectorAll('button')].find(node => node.dataset.name === item.name);
+    }
+    if (button) {
+      button.parentElement.open = true;
+      button.scrollIntoView({ block: 'nearest' });
+    }
+  }
+  async function show(name, retry = false, { signal, reveal = false } = {}) {
+    const item = catalog.find(entry => entry.name === name);
+    if (!item) return false;
     const request = ++sampleRequest;
     sampleAbort?.abort();
-    sampleAbort = new AbortController();
+    const controller = new AbortController();
+    sampleAbort = controller;
+    if (signal) {
+      if (signal.aborted) { controller.abort(signal.reason); return false; }
+      signal.addEventListener('abort', () => controller.abort(signal.reason), { once: true });
+    }
     let failed = false;
-    const current = () => request === sampleRequest && root.isConnected && !failed;
+    const current = () => request === sampleRequest && root.isConnected && !failed && !controller.signal.aborted;
     const fail = () => {
       if (!current()) return;
       failed = true;
       stage.querySelector('hyperframes-player')?.pause();
-      retryPanel(info, ready ? '画面加载中断' : '页面未能加载', () => show(name, true), ready ? '请点击重试重新载入。' : undefined);
+      retryPanel(info, ready ? '画面加载中断' : '页面未能加载', () => { void show(name, true); }, ready ? '请点击重试重新载入。' : undefined);
       setPhase('ready');
-      registryHost.send({ type: 'motion:material-state', phase: 'error', sample: request });
     };
-    setPhase('download', request);
+    setPhase('download');
     selection = name;
-    for (const button of tree.querySelectorAll('button')) button.setAttribute('aria-current',String(button.dataset.name === name));
+    if (reveal) ensureVisibleInDirectory(item);
+    for (const button of tree.querySelectorAll('button')) button.setAttribute('aria-current', String(button.dataset.name === name));
     updateToggle();
     const previous = stage.querySelector('hyperframes-player');
     if (previous) {
@@ -147,9 +176,9 @@ export async function mountRegistry(root, retry = false) {
     stage.replaceChildren();
     const spec = playable[name];
     stage.hidden = !spec;
-    if (spec) root.style.setProperty('--hf-ratio',String(spec.width/spec.height));
+    if (spec) root.style.setProperty('--hf-ratio', String(spec.width / spec.height));
     info.replaceChildren();
-    if (standalone) {
+    if (standalone && !demoConn) {
       const url = new URL(location.href);
       url.searchParams.set('demo', name);
       history.replaceState(null, '', url);
@@ -168,7 +197,7 @@ export async function mountRegistry(root, retry = false) {
       const state = document.createElement('span');
       code.textContent = command;
       state.textContent = '复制命令';
-      copy.append(code,state);
+      copy.append(code, state);
       copy.onclick = async () => {
         if (window.Site) return window.Site.copy(command, '命令已复制');
         try { await navigator.clipboard.writeText(command); state.textContent = '已复制'; } catch { state.textContent = '复制失败'; }
@@ -181,32 +210,54 @@ export async function mountRegistry(root, retry = false) {
     link.rel = 'noopener';
     link.textContent = item.kind === 'template' ? '查看模板源码' : '查看官网示例';
     actions.append(link);
-    info.append(meta,actions);
+    info.append(meta, actions);
     if (!spec) {
-      setPhase('ready', request);
-      return;
+      setPhase('ready');
+      return true;
     }
     const src = file(spec.src);
-    const html = await fetch(src, { signal: sampleAbort.signal, cache: retry ? 'reload' : 'default' }).then(response => {
+    const html = await fetch(src, { signal: controller.signal, cache: retry ? 'reload' : 'default' }).then(response => {
       if (!response.ok) throw new Error(`${response.status} ${src}`);
       return response.text();
-    }).catch(() => { fail(); return null; });
-    if (html === null || !current()) return;
-    setPhase('frame', request);
+    }).catch(error => {
+      if (error?.name !== 'AbortError' && !controller.signal.aborted) fail();
+      return null;
+    });
+    if (html === null || !current()) return !controller.signal.aborted;
+    setPhase('frame');
     const player = document.createElement('hyperframes-player');
-    player.setAttribute('controls','');
+    player.setAttribute('controls', '');
     player.muted = muted;
-    player.setAttribute('width',spec.width);
-    player.setAttribute('height',spec.height);
-    player.setAttribute('runtime-src',file('vendor/@hyperframes/core@0.8.231/dist/hyperframe.runtime.iife.js'));
-    player.setAttribute('srcdoc',html.replace(/<head\b[^>]*>/i, tag => tag + '<base href="' + src + '"><link rel="stylesheet" href="' + scrollbars + '">'));
-    player.addEventListener('error', fail, { once: true });
-    player.addEventListener('ready', () => {
-      if (!current()) return;
-      if (!matchMedia('(prefers-reduced-motion:reduce)').matches) player.play();
-      requestAnimationFrame(() => requestAnimationFrame(() => { if (current()) setPhase('ready', request); }));
-    }, { once: true });
+    player.setAttribute('width', spec.width);
+    player.setAttribute('height', spec.height);
+    player.setAttribute('runtime-src', file('vendor/@hyperframes/core@0.8.231/dist/hyperframe.runtime.iife.js'));
+    player.setAttribute('srcdoc', html.replace(/<head\b[^>]*>/i, tag => tag + '<base href="' + src + '"><link rel="stylesheet" href="' + scrollbars + '">'));
+    const settled = new Promise(resolve => {
+      let done = false;
+      // 避免远端大媒体首帧较慢时触发宿主 8s 超时冷重载整个目录页。
+      const softTimer = setTimeout(() => finish(true), 6000);
+      const finish = value => {
+        if (done) return;
+        done = true;
+        clearTimeout(softTimer);
+        resolve(value);
+      };
+      controller.signal.addEventListener('abort', () => finish(false), { once: true });
+      player.addEventListener('error', () => {
+        fail();
+        finish(true);
+      }, { once: true });
+      player.addEventListener('ready', () => {
+        if (!current()) { finish(false); return; }
+        if (!matchMedia('(prefers-reduced-motion:reduce)').matches) player.play();
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          if (current()) setPhase('ready');
+          finish(true);
+        }));
+      }, { once: true });
+    });
     stage.replaceChildren(player);
+    return settled;
   }
   toggle.onclick = () => { aside.classList.toggle('open'); updateToggle(); };
   tree.onclick = event => {
@@ -215,17 +266,26 @@ export async function mountRegistry(root, retry = false) {
     const name = button.dataset.name;
     const wasOpen = aside.classList.contains('open');
     aside.classList.remove('open');
-    const changed = name !== selection;
-    show(name);
-    if (changed) registryHost.send({ type: 'motion:material-demo', demo: name });
-    if (wasOpen) toggle.focus({preventScroll:true});
+    void show(name);
+    demoConn?.report(stateOf(name));
+    if (wasOpen) toggle.focus({ preventScroll: true });
   };
   slider.oninput = renderDirectory;
   filter.oninput = renderDirectory;
-  window.addEventListener('motion:material-demo', event => { if (selection !== event.detail) show(event.detail); });
-  selection = initial?.name || 'product-turntable';
   renderDirectory();
-  show(selection);
+  demoConn = window.AtlasEmbedDemo?.connect({
+    read: () => stateOf(selection),
+    select(target, { signal }) {
+      const requested = target.query?.demo ?? target.id;
+      if (!requested || !catalog.some(item => item.name === requested)) return false;
+      if (selection === requested) {
+        ensureVisibleInDirectory(catalog.find(item => item.name === requested));
+        return true;
+      }
+      return show(requested, false, { signal, reveal: true });
+    },
+  }) ?? null;
+  void show(selection);
   root.classList.remove('hf-pending');
   root.inert = false;
 }
