@@ -409,7 +409,10 @@
   const lifetime = new AbortController();
   const cleanups = new Set();
   const channel = new URLSearchParams(hasDOM ? location.search : '');
-  const session = Number(channel.get('session')), attempt = Number(channel.get('attempt'));
+  const hostFrame = (() => { try { return hasDOM ? global.frameElement : null; } catch { return null; } })();
+  const hostedByAtlas = Boolean(inFrame && hostFrame?.hasAttribute('data-atlas-host'));
+  const session = Number(channel.get('session') || hostFrame?.getAttribute('data-atlas-session') || 0);
+  const attempt = Number(channel.get('attempt') || hostFrame?.getAttribute('data-atlas-attempt') || 0);
   const hostOrigin = inFrame && location.origin !== 'null' ? location.origin : null;
   let outgoing = 0, incoming = 0;
   const modernHost = session > 0;
@@ -678,7 +681,7 @@
     }
     post({ type: 'motion:loading', ...detail });
     // 独立打开时显示一条细进度条；嵌入与渲染模式交给宿主或不显示
-    if (!loadingStarted || !hasDOM || p.embed || p.render) return;
+    if (!loadingStarted || !hasDOM || p.embed || hostedByAtlas || p.render) return;
     if ((progress < 1 || detail.error) && !overlay && document.body) {
       overlay = document.createElement('div');
       overlay.className = 'mk-loading';

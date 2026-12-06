@@ -94,13 +94,32 @@ function previewFor(kind, id) {
   return null;
 }
 
+function embedRuntimeFiles(htmlPaths) {
+  const runtime = new Set();
+  for (const p of htmlPaths) {
+    if (!exists(p)) continue;
+    const html = read(p);
+    for (const file of ['site/runtime/embed-theme.js', 'site/runtime/embed-demo.js', 'site/runtime/demo-scrollbars.css']) {
+      if (html.includes(file)) runtime.add(file);
+    }
+  }
+  return [...runtime];
+}
+
 export function entryFiles(e) {
   const kind = (e.snapshotPath || e.demo).split('/')[1];
   const sourceIds = kind === 'patterns' ? (e.sources || []).map(s => s.caseId) : [];
   const dirs = [(e.snapshotPath || demoDir(e.demo)).replace(/\/$/, ''), ...sourceIds.map(id => `demos/cases/${id}`)];
+  const walked = [...new Set(dirs)].flatMap(walk);
+  const htmlFiles = new Set([
+    ...(e.demo ? [e.demo.split(/[?#]/)[0]] : []),
+    ...(e.demos || []).map(demo => demo.entrypoint.split(/[?#]/)[0]),
+    ...walked.filter(p => p.endsWith('.html')),
+  ]);
+  const runtimes = embedRuntimeFiles(htmlFiles);
   const previews = [previewFor(kind, e.id), previewFor(kind, `${e.id}-portrait`)].filter(Boolean);
   const documents = [`docs/${kind}/${e.id}.md`, ...sourceIds.map(id => `docs/cases/${id}.md`), e.research].filter(p => p && exists(p));
-  return [...new Set([...new Set(dirs)].flatMap(walk).concat(`entries/${kind}/${e.id}.json`, sourceIds.map(id => `entries/cases/${id}.json`), previews, documents, (e.gallery || []).map(image => image.path), e.sourceFiles || []))].sort();
+  return [...new Set(walked.concat(runtimes, `entries/${kind}/${e.id}.json`, sourceIds.map(id => `entries/cases/${id}.json`), previews, documents, (e.gallery || []).map(image => image.path), e.sourceFiles || []))].sort();
 }
 
 function promptDoc(kind, e) {
@@ -223,6 +242,7 @@ export function buildAll() {
       mountFilm: '时间纯函数作品提供 renderAt(t)、时长、尺寸与 fps，通过 MotionKit.mountFilm 创建舞台、播放控制与 window.__motion。',
       mountVideo: 'MotionKit.mountVideo 播放预渲染 MP4，并在 seek(t) 完成前等待目标画面。',
       replay: 'MotionKit.replay 按 segments 拼接来源案例的实时画面或预渲染 MP4 片段，通过同一时间轴定位与播放。',
+      materialSync: '可运行素材通过 site/runtime/embed-demo.js 与宿主运行 v:1 双向热切协议（demo-ready / demo-state / demo-select / demo-ack），支持深浅色的素材通过 site/runtime/embed-theme.js 与工作台同步主题。',
       kit: kitFile,
     },
     counts: { cases: cases.length, patterns: patterns.length, materials: materials.length },

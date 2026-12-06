@@ -5,14 +5,15 @@ import Badge from "@/registry/components/badge/badge";
 import { Combobox } from "@/registry/components/combobox/combobox";
 import { Dialog, DialogContent } from "@/registry/components/dialog/dialog";
 import { Carousel } from "@/registry/components/carousel/carousel";
-import { ExternalLink, Play } from "@/ui/icons";
-import { href, navigate, useRoute, withParams } from "@/core/router";
+import { ExternalLink, Play, ChevronLeft, ChevronRight } from "@/ui/icons";
+import { href } from "@/core/router";
 import { openText, TEXT_FILE } from "@/core/open-text";
 import type { Entry } from "@/core/types";
 import { Bullets, CodeLine, DocLinks, EntryLinks, has, KV, Palette, ParamTable, PromptBlock, Prose, RelatedEntries, Section, Sources } from "@/ui/blocks";
 import { DetailLayout, GalleryStage } from "@/ui/DetailPage";
 import { useAtlas } from "@/ui/context";
 import { MaterialFrame, MotionPlayer, seekPlayer, type Beat } from "./player";
+import { useMaterialDemoController, type MaterialDemoEntry } from "./material-demo";
 
 declare global {
   interface Window {
@@ -195,30 +196,84 @@ export function PatternDetail({ e }: { e: Entry }) {
 
 /* ---------- 素材 ---------- */
 
-/** hyperframes-registry 的样例按 ?demo=<name> 切换（CONTENT.md 6.2 素材 Demo）。 */
-function RegistryStage({ e }: { e: Entry }) {
-  const route = useRoute();
-  const [names, setNames] = useState<{ value: string; label: string }[]>([]);
-  const base = e.demo.replace(/index\.html$/, "");
-  // 样例名称用 Demo 自带的 labels.json 中文名。
-  useEffect(() => {
-    Promise.all([fetch(base + "demo/catalog-index.json").then(r => r.json()), fetch(base + "demo/labels.json").then(r => r.json())])
-      .then(([items, labels]) => setNames(items.map(({ name }: { name: string }) => ({ value: name, label: labels.items?.[name] ? `${labels.items[name]} · ${name}` : name }))))
-      .catch(() => setNames([]));
-  }, [base]);
-  const cur = route.params.get("demo") ?? "product-turntable";
-  const selectDemo = (demo: string) => navigate(withParams(route, { demo }), { replace: true });
-  const tools = names.length ? (
-    <>
+function MaterialStage({ e, demos, demosReady = true, defaultDemoId }: {
+  e: Entry;
+  demos?: MaterialDemoEntry[];
+  demosReady?: boolean;
+  defaultDemoId?: string;
+}) {
+  const ctrl = useMaterialDemoController(e, { demos, demosReady, defaultDemoId });
+  const { demos: list, activeDemo: cur, activeIndex: i, unregistered } = ctrl;
+  const countText = unregistered || i < 0 ? `—/${list.length}` : `${i + 1}/${list.length}`;
+  const tools = list.length > 1 ? (
+    <div className="demo-picker">
+      <Button variant="secondary" size="md" aria-label="上一个样例" disabled={i <= 0} onClick={() => ctrl.selectDemo(list[i - 1])}><ChevronLeft /></Button>
       <div className="picker picker-demo">
-        <Combobox label="样例" placeholder="搜索样例" value={cur} onValueChange={v => v && selectDemo(v)} options={names} clearable={false} />
+        <Combobox
+          label={`样例（${countText}）`}
+          placeholder={unregistered ? `页内视图 · ${unregistered.title}` : "搜索样例"}
+          value={cur?.id ?? ""}
+          onValueChange={v => ctrl.selectDemo(list.find(d => d.id === v))}
+          options={list.map(d => ({
+            value: d.id,
+            label: d.title,
+            keywords: [d.group ?? "", d.component ?? "", d.id, ...(d.keywords ?? [])].filter(Boolean),
+          }))}
+          clearable={false}
+        />
       </div>
-      <span className="picker-count muted">{names.findIndex(n => n.value === cur) + 1}/{names.length}</span>
-    </>
+      <span className="picker-count muted">{countText}</span>
+      <Button variant="secondary" size="md" aria-label="下一个样例" disabled={i < 0 || i >= list.length - 1} onClick={() => ctrl.selectDemo(list[i + 1])}><ChevronRight /></Button>
+    </div>
   ) : null;
-  return <MaterialFrame src={`${e.demo}?demo=${encodeURIComponent(cur)}`} title={`${e.title} 样例`} tools={tools} onMessage={({ type, demo }) => {
-    if (type === "motion:material-demo" && typeof demo === "string" && demo !== cur) selectDemo(demo);
-  }} />;
+  const banner = unregistered ? (
+    <div className="locate-note"><div><strong>{unregistered.title}</strong><span className="mono">页内子页</span><span>当前位于素材内部子页面，可通过上方菜单返回已收录样例。</span></div></div>
+  ) : cur?.summary ? (
+    <div className="locate-note"><div><strong>{cur.title}</strong>{cur.component ? <span className="mono">{cur.component}</span> : null}<span>{cur.summary}</span></div></div>
+  ) : null;
+  return (
+    <MaterialFrame
+      src={ctrl.frameSrc}
+      mountNonce={ctrl.mountNonce}
+      reloadKey={ctrl.reloadKey}
+      title={`${e.title} 样例`}
+      tools={tools}
+      banner={banner}
+      demoSync={ctrl.demoSync}
+      onReplay={ctrl.replay}
+      onOpenInNewTab={ctrl.openInNewTab}
+    />
+  );
+}
+
+/** hyperframes-registry 的 456 个目录项从本地清单加载，共用同一套双向同步协议。 */
+function HyperFramesRegistryStage({ e }: { e: Entry }) {
+  const [state, setState] = useState<{ demos: MaterialDemoEntry[]; ready: boolean }>({ demos: [], ready: false });
+  const base = e.demo.replace(/index\.html$/, "");
+  useEffect(() => {
+    let active = true;
+    setState({ demos: [], ready: false });
+    Promise.all([
+      fetch(base + "demo/catalog-index.json").then(r => r.json()),
+      fetch(base + "demo/labels.json").then(r => r.json()),
+    ])
+      .then(([items, labels]: [{ name: string; category: string }[], { items?: Record<string, string>; categories?: Record<string, string> }]) => {
+        if (!active) return;
+        const demos: MaterialDemoEntry[] = items.map(({ name, category }) => ({
+          id: name,
+          title: labels.items?.[name] ? `${labels.items[name]} · ${name}` : name,
+          group: labels.categories?.[category] ?? category,
+          component: name,
+          entrypoint: `${e.demo}?demo=${encodeURIComponent(name)}`,
+        }));
+        setState({ demos, ready: true });
+      })
+      .catch(() => {
+        if (active) setState({ demos: [], ready: true });
+      });
+    return () => { active = false; };
+  }, [base, e.demo]);
+  return <MaterialStage e={e} demos={state.demos} demosReady={state.ready} defaultDemoId="product-turntable" />;
 }
 
 type ImageStatus = "pending" | "loading" | "slow" | "failed" | "ready";
@@ -312,7 +367,7 @@ export function MaterialDetail({ e }: { e: Entry }) {
         {e.upstream?.version ? <Badge>v{e.upstream.version}</Badge> : null}
         {e.license?.name ? <Badge tone="info">{e.license.name}</Badge> : null}
       </>}
-      stage={e.demo ? (e.id === "hyperframes-registry" ? <RegistryStage e={e} /> : <MaterialFrame src={e.demo} title={`${e.title} Demo`} />) : has(e.gallery) ? <GalleryStage e={e}><Gallery e={e} /></GalleryStage> : null}
+      stage={e.demo ? (e.id === "hyperframes-registry" ? <HyperFramesRegistryStage key={e.id} e={e} /> : <MaterialStage key={e.id} e={e} />) : has(e.gallery) ? <GalleryStage e={e}><Gallery e={e} /></GalleryStage> : null}
     >
       {e.demo ? <Section id="gallery" title={`画廊（${e.gallery?.length ?? 0}）`}>{has(e.gallery) ? <Gallery e={e} /> : null}</Section> : null}
       <Section id="install" title="安装与取材"><CodeLine text={e.install} label="复制命令" /><Prose text={e.carrierNote} /></Section>

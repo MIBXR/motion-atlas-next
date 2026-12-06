@@ -114,12 +114,12 @@
     },
     {
       "path": "demos/materials/hyperframes-registry/demo/demo.css",
-      "bytes": 5658,
+      "bytes": 5792,
       "role": "source"
     },
     {
       "path": "demos/materials/hyperframes-registry/demo/demo.js",
-      "bytes": 10997,
+      "bytes": 13116,
       "role": "source"
     },
     {
@@ -1624,7 +1624,7 @@
     },
     {
       "path": "demos/materials/hyperframes-registry/index.html",
-      "bytes": 2780,
+      "bytes": 2945,
       "role": "source"
     },
     {
@@ -2425,6 +2425,16 @@
     {
       "path": "site/runtime/demo-scrollbars.css",
       "bytes": 201,
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-demo.js",
+      "bytes": 10829,
+      "role": "source"
+    },
+    {
+      "path": "site/runtime/embed-theme.js",
+      "bytes": 5513,
       "role": "source"
     }
   ]

@@ -2,8 +2,6 @@ const data = await (await MotionKit.load.fetch('demo/data/motif.json')).json();
 const VF = Vex.Flow;
 const app = document.querySelector('#app');
 const audio = document.querySelector('#audio');
-const query = new URLSearchParams(location.search);
-const mode = query.get('demo') || 'tracks';
 const labels = data.intro.evidenceLabels;
 const palette = getComputedStyle(document.documentElement);
 const white = palette.getPropertyValue('--white').trim();
@@ -22,7 +20,31 @@ const icon = type => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">$
 const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = seconds => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 const keyLabel = key => (Array.isArray(key) ? key : [key]).map(k => k.replace(' major', ' 大调').replaceAll('Bb', 'B♭').replaceAll('Eb', 'E♭').replaceAll('Ab', 'A♭').replaceAll('Db', 'D♭').replaceAll('Gb', 'G♭').replaceAll('#', '♯')).join(' / ');
-document.querySelector(`[data-mode="${mode}"]`).setAttribute('aria-current', 'page');
+const validMode = value => (value === 'tracks' || value === 'rhythms' ? value : null);
+const defaultTrackNo = data.tracks.find(t => t.scores.length).no;
+
+let currentMode = validMode(new URLSearchParams(location.search).get('demo')) ?? 'tracks';
+let lastTrackNo = defaultTrackNo;
+let currentHash = location.hash || '';
+let demoConn = null;
+
+function buildHref(modeName = currentMode, hash = currentHash) {
+  const cleanHash = hash ? (hash.startsWith('#') ? hash : `#${hash}`) : '';
+  return `index.html?demo=${encodeURIComponent(modeName)}${cleanHash}`;
+}
+function stateOf() {
+  return {
+    id: currentMode,
+    href: buildHref(),
+    title: currentMode === 'tracks' ? '曲目' : '节奏型',
+  };
+}
+function reportState() {
+  if (demoConn) demoConn.report(stateOf());
+  else {
+    try { history.replaceState(history.state, '', buildHref()); } catch { /* ignore */ }
+  }
+}
 
 function drawNotation(host, score, degrees) {
   host.replaceChildren();
@@ -136,21 +158,21 @@ function drawNotation(host, score, degrees) {
   }
 }
 
-let selectedTrack, clipIndex = 0, playRequest = 0, retryTime = null;
+let selectedTrack = null, clipIndex = 0, playRequest = 0, retryTime = null;
 const audioFiles = new Map();
 function audioErrorMessage(error) {
   return error?.name === 'NotAllowedError' ? '浏览器阻止了自动播放，请再次点击试听' : '音频加载失败，请重试';
 }
-function preserveEmbedLinks(root) {
-  if (!query.has('embed')) return;
+function bindInternalLinks(root) {
+  if (!root) return;
   for (const link of root.querySelectorAll('a[href^="?demo="]')) {
-    const url = new URL(link.href);
-    url.searchParams.set('embed', '1');
-    link.href = url.href;
     link.addEventListener('click', event => {
-      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      const navigation = new CustomEvent('motion:material-navigate', { cancelable: true, detail: url.href });
-      if (window.frameElement?.dispatchEvent(navigation) === false) event.preventDefault();
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const url = new URL(link.getAttribute('href'), location.href);
+      const targetMode = validMode(url.searchParams.get('demo'));
+      if (!targetMode) return;
+      event.preventDefault();
+      renderMode(targetMode, { hash: url.hash, notify: true });
     });
   }
 }
@@ -177,24 +199,26 @@ function groupScores(scores) {
   return [...groups.values()];
 }
 
-function selectTrack(no) {
+function selectTrack(no, { notify = true } = {}) {
   playRequest++;
   retryTime = null;
   audio.pause();
-  selectedTrack = data.tracks.find(t => t.no === no);
+  selectedTrack = data.tracks.find(t => t.no === no) || data.tracks.find(t => t.no === defaultTrackNo);
+  lastTrackNo = selectedTrack.no;
+  currentHash = `#track-${selectedTrack.no}`;
   clipIndex = 0;
   audio.removeAttribute('src');
   audio.dataset.clip = selectedTrack.clips[0].file;
   audio.load();
   notationJobs.length = 0;
   for (const button of document.querySelectorAll('.track-choice')) {
-    if (Number(button.dataset.track) === no) button.setAttribute('aria-current', 'true');
+    if (Number(button.dataset.track) === selectedTrack.no) button.setAttribute('aria-current', 'true');
     else button.removeAttribute('aria-current');
   }
   const detail = document.querySelector('.track-detail');
-  detail.dataset.track = no;
+  detail.dataset.track = selectedTrack.no;
   const correction = selectedTrack.videoNo !== selectedTrack.ostNo ? ` · 视频标为 ${selectedTrack.videoTitle}，音频来自 OST ${selectedTrack.ostNo} ${selectedTrack.ostTitle}` : '';
-  detail.innerHTML = `<div class="album-head"><img class="cover" src="demo/assets/cover.jpg" alt="少女歌剧 TV 原声带封面"><div><div class="title-row"><span class="badge">${String(no).padStart(2, '0')}</span><h1>${escape(selectedTrack.title)}</h1></div><p class="track-meta">音频估计约 ${Math.round(selectedTrack.tempo)} BPM · ${selectedTrack.meter || '拍号未标'}${escape(correction)}</p></div></div><div class="position-bar" aria-label="OST 片段位置">${selectedTrack.clips.map((c, i) => `<button class="clip-range" data-clip="${i}" style="left:${c.trackT0 / selectedTrack.ostDuration * 100}%;width:${(c.trackT1 - c.trackT0) / selectedTrack.ostDuration * 100}%" aria-label="播放 ${fmt(c.trackT0)} 至 ${fmt(c.trackT1)}"></button>`).join('')}<span class="playhead"></span></div><div class="transport"><button class="icon-button" id="toggle-play" aria-label="播放">${icon('play')}<span>播放</span></button><time id="position-time"></time></div><div class="score-list"></div>`;
+  detail.innerHTML = `<div class="album-head"><img class="cover" src="demo/assets/cover.jpg" alt="少女歌剧 TV 原声带封面"><div><div class="title-row"><span class="badge">${String(selectedTrack.no).padStart(2, '0')}</span><h1>${escape(selectedTrack.title)}</h1></div><p class="track-meta">音频估计约 ${Math.round(selectedTrack.tempo)} BPM · ${selectedTrack.meter || '拍号未标'}${escape(correction)}</p></div></div><div class="position-bar" aria-label="OST 片段位置">${selectedTrack.clips.map((c, i) => `<button class="clip-range" data-clip="${i}" style="left:${c.trackT0 / selectedTrack.ostDuration * 100}%;width:${(c.trackT1 - c.trackT0) / selectedTrack.ostDuration * 100}%" aria-label="播放 ${fmt(c.trackT0)} 至 ${fmt(c.trackT1)}"></button>`).join('')}<span class="playhead"></span></div><div class="transport"><button class="icon-button" id="toggle-play" aria-label="播放">${icon('play')}<span>播放</span></button><time id="position-time"></time></div><div class="score-list"></div>`;
   for (const button of detail.querySelectorAll('[data-clip]')) button.addEventListener('click', event => {
     const rect = detail.querySelector('.position-bar').getBoundingClientRect();
     const clip = selectedTrack.clips[Number(button.dataset.clip)];
@@ -226,18 +250,20 @@ function selectTrack(no) {
   }
   resize.disconnect();
   resize.observe(detail);
-  preserveEmbedLinks(detail);
+  bindInternalLinks(detail);
   updatePosition();
+  if (notify) reportState();
 }
 
 async function playAt(time) {
+  if (!selectedTrack) return;
   const i = selectedTrack.clips.findIndex(c => time >= c.trackT0 && time < c.trackT1);
   if (i < 0) throw new Error('时刻不在收录片段内');
   const clip = selectedTrack.clips[i];
   const request = ++playRequest;
   const status = document.querySelector('.audio-status');
   retryTime = time;
-  status.textContent = '正在加载音频…';
+  if (status) status.textContent = '正在加载音频…';
   audio.pause();
   if (!audioFiles.has(clip.file)) {
     audioFiles.set(clip.file, fetch(clip.file).then(response => {
@@ -260,7 +286,7 @@ async function playAt(time) {
     await audio.play();
     if (request !== playRequest) return;
     retryTime = null;
-    status.textContent = '';
+    if (status) status.textContent = '';
     updatePosition();
   } catch (error) {
     if (request !== playRequest) return;
@@ -270,10 +296,11 @@ async function playAt(time) {
       audio.removeAttribute('src');
       audio.load();
     }
-    status.textContent = audioErrorMessage(error);
+    if (status) status.textContent = audioErrorMessage(error);
   }
 }
 function toggleAudio() {
+  if (!selectedTrack) return;
   if (retryTime !== null || !audio.getAttribute('src')) playAt(retryTime ?? selectedTrack.clips[clipIndex].trackT0);
   else if (audio.paused) {
     const clip = selectedTrack.clips[clipIndex];
@@ -283,16 +310,19 @@ function toggleAudio() {
 }
 function updatePosition() {
   if (!selectedTrack) return;
-  const time = selectedTrack.clips[clipIndex].trackT0 + audio.currentTime;
-  document.querySelector('.playhead').style.left = `${time / selectedTrack.ostDuration * 100}%`;
-  document.querySelector('#position-time').textContent = `${fmt(time)} / ${fmt(selectedTrack.ostDuration)}`;
+  const playhead = document.querySelector('.playhead');
+  const timeEl = document.querySelector('#position-time');
   const button = document.querySelector('#toggle-play');
+  if (!playhead || !timeEl || !button) return;
+  const time = selectedTrack.clips[clipIndex].trackT0 + audio.currentTime;
+  playhead.style.left = `${time / selectedTrack.ostDuration * 100}%`;
+  timeEl.textContent = `${fmt(time)} / ${fmt(selectedTrack.ostDuration)}`;
   button.setAttribute('aria-label', audio.paused ? '播放' : '暂停');
   button.innerHTML = icon(audio.paused ? 'play' : 'pause') + `<span>${audio.paused ? '播放' : '暂停'}</span>`;
   for (const card of document.querySelectorAll('.score-card')) card.classList.toggle('is-playing', !audio.paused && card.windows.some(w => time >= w.trackT0 && time < w.trackT1));
 }
 audio.addEventListener('ended', async () => {
-  if (clipIndex + 1 < selectedTrack.clips.length) {
+  if (selectedTrack && clipIndex + 1 < selectedTrack.clips.length) {
     await playAt(selectedTrack.clips[clipIndex + 1].trackT0);
   }
   updatePosition();
@@ -310,7 +340,7 @@ let oscillators = [], synthTimer, synthPlaying = false, lastCell = null, synthRe
 function stopSynth() {
   synthRequest++;
   clearTimeout(synthTimer);
-  for (const osc of oscillators) osc.stop();
+  for (const osc of oscillators) { try { osc.stop(); } catch { /* ignore */ } }
   oscillators = [];
   synthPlaying = false;
   document.querySelectorAll('[data-synth]').forEach(b => b.innerHTML = icon('play') + '<span>播放</span>');
@@ -356,7 +386,7 @@ async function playCells(cells) {
   stopSynth();
   const request = synthRequest;
   const status = document.querySelector('.rhythm-controls .audio-status');
-  status.textContent = '';
+  if (status) status.textContent = '';
   try {
     if (!context) {
       context = new AudioContext();
@@ -370,7 +400,7 @@ async function playCells(cells) {
     }
     await context.resume();
   } catch (error) {
-    if (request === synthRequest) status.textContent = audioErrorMessage(error);
+    if (request === synthRequest && status) status.textContent = audioErrorMessage(error);
     return;
   }
   if (request !== synthRequest) return;
@@ -402,44 +432,86 @@ async function playCells(cells) {
   synthTimer = setTimeout(stopSynth, Math.max(0, (time - context.currentTime + .9) * 1000));
 }
 
-if (mode === 'tracks') {
-  app.innerHTML = `<div class="track-layout"><aside class="track-list" aria-label="原声带曲目">${data.tracks.map(t => `<button class="track-choice" data-track="${t.no}"><span class="badge">${String(t.no).padStart(2, '0')}</span><span class="track-name">${escape(t.title)}</span><span class="score-count">${t.scores.length} 张</span></button>`).join('')}</aside><section class="track-detail" aria-label="曲目片段与谱例"></section></div>`;
-  for (const button of app.querySelectorAll('[data-track]')) button.addEventListener('click', () => selectTrack(Number(button.dataset.track)));
-  const initial = Number(location.hash.replace('#track-', '')) || data.tracks.find(t => t.scores.length).no;
-  selectTrack(initial);
-} else {
-  app.innerHTML = `<div class="rhythm-page"><div class="rhythm-controls"><label>大调<select id="key-select" aria-label="大调">${keyNames.map((k, i) => `<option value="${i}">${escape(k.replace('b', '♭').replace('#', '♯'))}</option>`).join('')}</select></label><label>速度<input id="tempo" type="range" min="40" max="200" value="92" aria-label="速度"><output for="tempo">92 BPM</output></label><button class="icon-button" id="play-all">${icon('play')}<span>全部播放</span></button></div><div class="rhythm-cards">${data.cells.map(cell => `<article class="rhythm-card" id="${cell.id}"><div class="rhythm-heading"><h2>${cell.id}</h2><span>${cell.meter || '拍号未标'}</span></div><div class="notation"></div><div class="time-grid" aria-label="音高与时值网格"></div><div class="rhythm-footer"><span class="source-links">${cell.sourceTracks.length ? cell.sourceTracks.map(no => `<a href="?demo=tracks#track-${no}">${String(no).padStart(2, '0')} ${escape(data.tracks.find(t => t.no === no).title)}</a>`).join('') : '片头 · 片尾'}</span><button class="icon-button" data-synth="${cell.id}">${icon('play')}<span>播放</span></button><a class="download" download="${cell.id}.mid" href="${cell.midi}">${icon('download')}MIDI（C 调）</a></div></article>`).join('')}</div></div>`;
-  renderRhythms();
-  const status = document.createElement('span');
-  status.className = 'audio-status';
-  status.setAttribute('role', 'status');
-  document.querySelector('.rhythm-controls').append(status);
-  resize.observe(document.querySelector('.rhythm-page'));
-  document.querySelector('#key-select').addEventListener('change', () => { stopSynth(); renderRhythms(); });
-  document.querySelector('#tempo').addEventListener('input', event => { document.querySelector('output').textContent = `${event.target.value} BPM`; stopSynth(); });
-  for (const button of app.querySelectorAll('[data-synth]')) button.addEventListener('click', () => {
-    const cell = data.cells.find(c => c.id === button.dataset.synth);
-    if (synthPlaying && lastCell === cell.id) stopSynth();
-    else { lastCell = cell.id; playCells([cell]); }
-  });
-  document.querySelector('#play-all').addEventListener('click', () => { if (synthPlaying) stopSynth(); else { lastCell = null; playCells(data.cells); } });
-  if (location.hash) requestAnimationFrame(() => document.querySelector(location.hash)?.scrollIntoView());
+function renderMode(nextMode, { hash = '', notify = false } = {}) {
+  stopSynth();
+  playRequest++;
+  retryTime = null;
+  audio.pause();
+  resize.disconnect();
+  notationJobs.length = 0;
+  currentMode = nextMode;
+  for (const link of document.querySelectorAll('.topbar [data-mode]')) {
+    if (link.dataset.mode === nextMode) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  if (nextMode === 'tracks') {
+    selectedTrack = null;
+    app.innerHTML = `<div class="track-layout"><aside class="track-list" aria-label="原声带曲目">${data.tracks.map(t => `<button class="track-choice" data-track="${t.no}"><span class="badge">${String(t.no).padStart(2, '0')}</span><span class="track-name">${escape(t.title)}</span><span class="score-count">${t.scores.length} 张</span></button>`).join('')}</aside><section class="track-detail" aria-label="曲目片段与谱例"></section></div>`;
+    for (const button of app.querySelectorAll('[data-track]')) {
+      button.addEventListener('click', () => selectTrack(Number(button.dataset.track), { notify: true }));
+    }
+    const requested = Number((hash || '').replace(/^#track-/, '')) || lastTrackNo || defaultTrackNo;
+    selectTrack(requested, { notify: false });
+    const activeButton = app.querySelector(`[data-track="${selectedTrack.no}"]`);
+    if (activeButton) activeButton.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  } else {
+    selectedTrack = null;
+    currentHash = hash && /^#R\d+$/i.test(hash) ? hash : '';
+    app.innerHTML = `<div class="rhythm-page"><div class="rhythm-controls"><label>大调<select id="key-select" aria-label="大调">${keyNames.map((k, i) => `<option value="${i}">${escape(k.replace('b', '♭').replace('#', '♯'))}</option>`).join('')}</select></label><label>速度<input id="tempo" type="range" min="40" max="200" value="92" aria-label="速度"><output for="tempo">92 BPM</output></label><button class="icon-button" id="play-all">${icon('play')}<span>全部播放</span></button></div><div class="rhythm-cards">${data.cells.map(cell => `<article class="rhythm-card" id="${cell.id}"><div class="rhythm-heading"><h2>${cell.id}</h2><span>${cell.meter || '拍号未标'}</span></div><div class="notation"></div><div class="time-grid" aria-label="音高与时值网格"></div><div class="rhythm-footer"><span class="source-links">${cell.sourceTracks.length ? cell.sourceTracks.map(no => `<a href="?demo=tracks#track-${no}">${String(no).padStart(2, '0')} ${escape(data.tracks.find(t => t.no === no).title)}</a>`).join('') : '片头 · 片尾'}</span><button class="icon-button" data-synth="${cell.id}">${icon('play')}<span>播放</span></button><a class="download" download="${cell.id}.mid" href="${cell.midi}">${icon('download')}MIDI（C 调）</a></div></article>`).join('')}</div></div>`;
+    renderRhythms();
+    const status = document.createElement('span');
+    status.className = 'audio-status';
+    status.setAttribute('role', 'status');
+    document.querySelector('.rhythm-controls').append(status);
+    resize.observe(document.querySelector('.rhythm-page'));
+    document.querySelector('#key-select').addEventListener('change', () => { stopSynth(); renderRhythms(); });
+    document.querySelector('#tempo').addEventListener('input', event => { document.querySelector('output').textContent = `${event.target.value} BPM`; stopSynth(); });
+    for (const button of app.querySelectorAll('[data-synth]')) button.addEventListener('click', () => {
+      const cell = data.cells.find(c => c.id === button.dataset.synth);
+      if (synthPlaying && lastCell === cell.id) stopSynth();
+      else { lastCell = cell.id; playCells([cell]); }
+    });
+    document.querySelector('#play-all').addEventListener('click', () => { if (synthPlaying) stopSynth(); else { lastCell = null; playCells(data.cells); } });
+    bindInternalLinks(app);
+    if (currentHash) requestAnimationFrame(() => document.querySelector(currentHash)?.scrollIntoView({ block: 'start' }));
+    else window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+  if (notify) reportState();
 }
-preserveEmbedLinks(document);
+
+bindInternalLinks(document.querySelector('.topbar'));
+renderMode(currentMode, { hash: location.hash, notify: false });
+demoConn = window.AtlasEmbedDemo?.connect({
+  read: stateOf,
+  select(target) {
+    const req = validMode(target.query?.demo ?? target.id);
+    if (!req) return false;
+    const hash = target.hash ? `#${target.hash}` : '';
+    renderMode(req, { hash, notify: false });
+    return true;
+  },
+}) ?? null;
+
+window.addEventListener('popstate', () => {
+  if (window.AtlasEmbedDemo?.hosted) return;
+  const next = validMode(new URLSearchParams(location.search).get('demo')) ?? 'tracks';
+  renderMode(next, { hash: location.hash, notify: false });
+});
+
 document.addEventListener('keydown', event => {
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(event.target.tagName)) return;
   if (event.code === 'Space') {
     event.preventDefault();
-    if (mode === 'tracks') toggleAudio();
+    if (currentMode === 'tracks') toggleAudio();
     else if (synthPlaying) stopSynth();
     else playCells(lastCell ? data.cells.filter(c => c.id === lastCell) : data.cells);
   }
-  if (mode === 'tracks' && ['ArrowUp', 'ArrowDown'].includes(event.code)) {
+  if (currentMode === 'tracks' && selectedTrack && ['ArrowUp', 'ArrowDown'].includes(event.code)) {
     event.preventDefault();
     const index = data.tracks.indexOf(selectedTrack);
     const next = Math.min(data.tracks.length - 1, Math.max(0, index + (event.code === 'ArrowDown' ? 1 : -1)));
-    selectTrack(data.tracks[next].no);
-    document.querySelector(`[data-track="${selectedTrack.no}"]`).scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    selectTrack(data.tracks[next].no, { notify: true });
+    document.querySelector(`[data-track="${selectedTrack.no}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 });
 await document.fonts.ready;

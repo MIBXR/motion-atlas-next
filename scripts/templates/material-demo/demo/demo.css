@@ -1,5 +1,9 @@
-body { margin: 0; background: #101114; color: #f4f1ea; font: 16px/1.5 sans-serif; }
+:root { color-scheme: light dark; --bg: light-dark(#f6f4ef, #101114); --ink: light-dark(#1a1b1f, #f4f1ea); --accent: light-dark(#b45309, #ffcf4a); }
+html[data-theme="dark"] { color-scheme: dark; }
+html[data-theme="light"] { color-scheme: light; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 sans-serif; }
 nav { display: flex; gap: 24px; padding: 24px; }
-a { color: #ffcf4a; }
+a { color: var(--accent); text-underline-offset: 4px; }
+a[aria-current="page"] { font-weight: 700; }
 main { min-height: 70vh; display: grid; place-items: center; }
-#sample { padding: 24px; border: 2px solid #ffcf4a; font-size: 32px; }
+#sample { padding: 24px; border: 2px solid var(--accent); font-size: 32px; }

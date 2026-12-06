@@ -17,19 +17,34 @@ function makeStore<T>(read: () => T, keys: () => string[]) {
 
 /* 主题 */
 export type ThemePref = "light" | "dark" | "system";
+export type ResolvedTheme = "light" | "dark";
 const THEME_KEY = "atlas-workbench-theme";
 const media = window.matchMedia("(prefers-color-scheme: dark)");
 const themeStore = makeStore<ThemePref>(() => (localStorage.getItem(THEME_KEY) as ThemePref) || "system", () => [THEME_KEY]);
+const resolvedListeners = new Set<() => void>();
+let resolvedTheme: ResolvedTheme = "light";
 function applyTheme() {
   const pref = themeStore.get();
   const dark = pref === "dark" || (pref === "system" && media.matches);
-  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  const next: ResolvedTheme = dark ? "dark" : "light";
+  document.documentElement.dataset.theme = next;
+  if (next !== resolvedTheme) {
+    resolvedTheme = next;
+    resolvedListeners.forEach(fn => fn());
+  }
 }
 applyTheme();
 media.addEventListener("change", applyTheme);
+window.addEventListener("storage", e => { if (e.key === null || e.key === THEME_KEY) applyTheme(); });
 export const useTheme = themeStore.use;
+export function useEffectiveTheme(): ResolvedTheme {
+  return useSyncExternalStore(
+    cb => { resolvedListeners.add(cb); return () => resolvedListeners.delete(cb); },
+    () => resolvedTheme,
+  );
+}
 export function setTheme(pref: ThemePref) { localStorage.setItem(THEME_KEY, pref); themeStore.emit(); applyTheme(); }
-export const effectiveTheme = (): "light" | "dark" => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+export const effectiveTheme = (): ResolvedTheme => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 
 /** 主题切换走 Arc theme-switch 的 split 变体：新外观从页面正中的细缝向两侧展开（View Transition）。 */
 export function switchTheme(pref: ThemePref) {
