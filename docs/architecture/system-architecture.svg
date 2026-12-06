@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 660" width="960" height="660" role="img" aria-labelledby="ma-arch-title ma-arch-desc">
+  <title id="ma-arch-title">Motion Atlas 四层系统总体架构</title>
+  <desc id="ma-arch-desc">展示 Motion Atlas 从内容真源与唯一 MotionKit 运行时、构建与副本同步层、工作台播放与节奏实验室层到三类消费入口的整体架构。</desc>
+  <defs>
+    <style>
+      .sans { font-family: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+      .mono { font-family: "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .h1 { font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .sub { font-size: 12.5px; fill: #475569; }
+      .layer-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; }
+      .box-title { font-size: 13px; font-weight: 700; fill: #0F172A; }
+      .box-body { font-size: 11.5px; fill: #475569; }
+      .arrow-label { font-size: 11px; font-weight: 600; fill: #334155; }
+    </style>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#64748B"/>
+    </marker>
+    <filter id="card-shadow" x="-2%" y="-4%" width="104%" height="112%">
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="959" height="659" rx="16" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="32" y="38" class="sans h1">Motion Atlas 四层系统总体架构</text>
+  <text x="32" y="58" class="sans sub">面向时间线影像与交互操作台的纯静态参考库：以确定性 MotionKit 为内核，同时驱动浏览器实时播放与离线逐帧成片</text>
+  <line x1="32" y1="74" x2="928" y2="74" stroke="#E2E8F0"/>
+
+  <!-- LAYER 4: CONSUMERS -->
+  <g transform="translate(32, 92)">
+    <rect x="0" y="0" width="896" height="104" rx="12" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.2"/>
+    <text x="16" y="22" class="sans layer-tag" fill="#B45309">LAYER 4 · 消费与产出入口</text>
+    <text x="180" y="22" class="sans sub" fill="#92400E">浏览器交互浏览、命令行逐帧渲染出片与 AI Agent 自动化选型</text>
+
+    <g transform="translate(16, 34)" filter="url(#card-shadow)">
+      <rect width="278" height="56" rx="8" fill="#FFFFFF" stroke="#FCD34D"/>
+      <text x="14" y="22" class="sans box-title">Web 工作台与节奏实验室</text>
+      <text x="14" y="41" class="sans box-body">时间轴拖动 · 跳拍 · 横竖屏 · 能量曲线 · 练节奏</text>
+    </g>
+    <g transform="translate(309, 34)" filter="url(#card-shadow)">
+      <rect width="278" height="56" rx="8" fill="#FFFFFF" stroke="#FCD34D"/>
+      <text x="14" y="22" class="sans box-title">离线逐帧出片与采图管线</text>
+      <text x="14" y="41" class="mono box-body" font-size="10.5">render / capture / shot.mjs → MP4</text>
+    </g>
+    <g transform="translate(602, 34)" filter="url(#card-shadow)">
+      <rect width="278" height="56" rx="8" fill="#FFFFFF" stroke="#FCD34D"/>
+      <text x="14" y="22" class="sans box-title">AI Agent 与 CLI 通道</text>
+      <text x="14" y="41" class="mono box-body" font-size="10.5">atlas.mjs · motion-atlas skill</text>
+    </g>
+  </g>
+
+  <!-- Arrows Layer 3/2 -> Layer 4 -->
+  <line x1="187" y1="226" x2="187" y2="198" stroke="#64748B" stroke-width="1.6" marker-end="url(#arr-slate)"/>
+  <line x1="480" y1="226" x2="480" y2="198" stroke="#64748B" stroke-width="1.6" marker-end="url(#arr-slate)"/>
+  <line x1="773" y1="406" x2="773" y2="198" stroke="#64748B" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arr-slate)"/>
+  <rect x="708" y="280" width="130" height="22" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="773" y="295" text-anchor="middle" class="sans arrow-label">离线直读资料包/CLI</text>
+
+  <!-- LAYER 3: WORKBENCH & RUNTIME -->
+  <g transform="translate(32, 228)">
+    <rect x="0" y="0" width="664" height="148" rx="12" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.2"/>
+    <text x="16" y="22" class="sans layer-tag" fill="#1D4ED8">LAYER 3 · 工作台前端与时间线运行时</text>
+    <text x="242" y="22" class="mono sub" fill="#1E40AF">React 19 + TypeScript + Vite 8 + MotionKit v2</text>
+
+    <g transform="translate(16, 34)" filter="url(#card-shadow)">
+      <rect width="204" height="100" rx="8" fill="#FFFFFF" stroke="#BFDBFE"/>
+      <text x="12" y="21" class="sans box-title">工作台壳层与工具页</text>
+      <text x="12" y="38" class="mono box-body">site/{core,ui,lab,agent}/</text>
+      <text x="12" y="56" class="sans box-body">• Hash 路由、搜索与比较页</text>
+      <text x="12" y="73" class="sans box-body">• 节奏实验室（节拍/曲线/WAV）</text>
+      <text x="12" y="90" class="sans box-body">• 文档中心与 Agent 生成器</text>
+    </g>
+
+    <g transform="translate(232, 34)" filter="url(#card-shadow)">
+      <rect width="208" height="100" rx="8" fill="#FFFFFF" stroke="#BFDBFE"/>
+      <text x="12" y="21" class="sans box-title">时间线播放器宿主</text>
+      <text x="12" y="38" class="mono box-body">site/motion/player.tsx</text>
+      <text x="12" y="56" class="sans box-body">• v:1 motion:* 信封通信</text>
+      <text x="12" y="73" class="sans box-body">• 五阶段加载与单向声音契约</text>
+      <text x="12" y="90" class="sans box-body">• 跳拍刻度、能量曲线与画幅</text>
+    </g>
+
+    <g transform="translate(452, 34)" filter="url(#card-shadow)">
+      <rect width="196" height="100" rx="8" fill="#FFFFFF" stroke="#BFDBFE"/>
+      <text x="12" y="21" class="sans box-title">MotionKit 与资源运行时</text>
+      <text x="12" y="38" class="mono box-body">kit/ · site/runtime/ · SW</text>
+      <text x="12" y="56" class="sans box-body">• 固定画幅舞台与 render(t)</text>
+      <text x="12" y="73" class="sans box-body">• MP4 / 实时双模式与 replay</text>
+      <text x="12" y="90" class="sans box-body">• 128M 内存 LRU + 256M SW</text>
+    </g>
+
+    <line x1="440" y1="84" x2="452" y2="84" stroke="#2563EB" stroke-width="1.8"/>
+  </g>
+
+  <!-- Arrow Layer 2 -> Layer 3 -->
+  <line x1="364" y1="406" x2="364" y2="378" stroke="#64748B" stroke-width="1.6" marker-end="url(#arr-slate)"/>
+  <text x="374" y="396" class="sans arrow-label">运行期加载 data/atlas.json 与双模式 Demo</text>
+
+  <!-- LAYER 2: BUILD & DELIVERY -->
+  <g transform="translate(32, 408)">
+    <rect x="0" y="0" width="896" height="106" rx="12" fill="#ECFDF5" stroke="#34D399" stroke-width="1.2"/>
+    <text x="16" y="22" class="sans layer-tag" fill="#047857">LAYER 2 · 构建、运行时同步与静态发布管线</text>
+    <text x="292" y="22" class="mono sub" fill="#065F46">scripts/build.mjs · check.mjs · build-static.mjs</text>
+
+    <g transform="translate(16, 34)" filter="url(#card-shadow)">
+      <rect width="206" height="58" rx="8" fill="#FFFFFF" stroke="#A7F3D0"/>
+      <text x="12" y="22" class="sans box-title">MotionKit 副本同步</text>
+      <text x="12" y="42" class="mono box-body" font-size="10.5">kit/ → demos/*/motion-kit.js</text>
+    </g>
+    <g transform="translate(236, 34)" filter="url(#card-shadow)">
+      <rect width="206" height="58" rx="8" fill="#FFFFFF" stroke="#A7F3D0"/>
+      <text x="12" y="22" class="sans box-title">数据与 Agent 包派生</text>
+      <text x="12" y="42" class="mono box-body">data/atlas.json · agent/</text>
+    </g>
+    <g transform="translate(456, 34)" filter="url(#card-shadow)">
+      <rect width="206" height="58" rx="8" fill="#FFFFFF" stroke="#A7F3D0"/>
+      <text x="12" y="22" class="sans box-title">MP4 与条目门禁校验</text>
+      <text x="12" y="42" class="sans box-body">核对时长/帧率 · LF · 引用</text>
+    </g>
+    <g transform="translate(676, 34)" filter="url(#card-shadow)">
+      <rect width="204" height="58" rx="8" fill="#FFFFFF" stroke="#A7F3D0"/>
+      <text x="12" y="22" class="sans box-title">双模式静态打包</text>
+      <text x="12" y="42" class="mono box-body">dist/（local | --site SHA）</text>
+    </g>
+  </g>
+
+  <!-- Arrow Layer 1 -> Layer 2 -->
+  <line x1="480" y1="542" x2="480" y2="516" stroke="#64748B" stroke-width="1.6" marker-end="url(#arr-slate)"/>
+  <text x="490" y="534" class="sans arrow-label">npm run build 同步运行时并派生全站产物</text>
+
+  <!-- LAYER 1: CONTENT SOURCE -->
+  <g transform="translate(32, 544)">
+    <rect x="0" y="0" width="896" height="96" rx="12" fill="#EEF2FF" stroke="#818CF8" stroke-width="1.2"/>
+    <text x="16" y="22" class="sans layer-tag" fill="#4338CA">LAYER 1 · 内容与运行时真源层（Git 唯一手工维护边界）</text>
+    <text x="358" y="22" class="sans sub" fill="#3730A3">同 id 对齐案例、巧思、素材与唯一运行时源码</text>
+
+    <g transform="translate(16, 34)" filter="url(#card-shadow)">
+      <rect width="206" height="48" rx="8" fill="#FFFFFF" stroke="#C7D2FE"/>
+      <text x="12" y="20" class="mono box-title">entries/</text>
+      <text x="12" y="38" class="sans box-body">70 案例 · 179 巧思 · 10 素材 JSON</text>
+    </g>
+    <g transform="translate(236, 34)" filter="url(#card-shadow)">
+      <rect width="206" height="48" rx="8" fill="#FFFFFF" stroke="#C7D2FE"/>
+      <text x="12" y="20" class="mono box-title">demos/</text>
+      <text x="12" y="38" class="sans box-body">film/ · video/preview.mp4 · 许可</text>
+    </g>
+    <g transform="translate(456, 34)" filter="url(#card-shadow)">
+      <rect width="206" height="48" rx="8" fill="#FFFFFF" stroke="#C7D2FE"/>
+      <text x="12" y="20" class="mono box-title">kit/motion-kit.js</text>
+      <text x="12" y="38" class="sans box-body">唯一确定性时间轴与音频运行时</text>
+    </g>
+    <g transform="translate(676, 34)" filter="url(#card-shadow)">
+      <rect width="204" height="48" rx="8" fill="#FFFFFF" stroke="#C7D2FE"/>
+      <text x="12" y="20" class="mono box-title">docs/ &amp; labels.json</text>
+      <text x="12" y="38" class="sans box-body">指南、渲染管线、研究与标签字典</text>
+    </g>
+  </g>
+</svg>

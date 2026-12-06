@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="ma-rc-title ma-rc-desc">
+  <title id="ma-rc-title">Motion Atlas 离线逐帧渲染出片管线与两级媒体缓存</title>
+  <desc id="ma-rc-desc">上半部分展示 scripts/render.mjs 通过无头浏览器逐帧 seek 截帧、离线渲染 WAV 并用 ffmpeg 合成 MP4 的出片链路；下半部分展示线上剥离大媒体后的 128 MiB 跨 iframe 内存 LRU 与 256 MiB Service Worker 两级缓存。</desc>
+  <defs>
+    <style>
+      .sans { font-family: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+      .mono { font-family: "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .h1 { font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .sub { font-size: 12.5px; fill: #475569; }
+      .sec { font-size: 12px; font-weight: 700; letter-spacing: 0.05em; }
+      .bt { font-size: 13px; font-weight: 700; fill: #0F172A; }
+      .bd { font-size: 11.5px; fill: #475569; }
+    </style>
+    <marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="ar-e" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="ar-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#D97706"/>
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="959" height="539" rx="16" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="32" y="38" class="sans h1">离线逐帧出片管线与浏览器两级媒体缓存</text>
+  <text x="32" y="58" class="sans sub">从网页实时 Demo 确定性导出视频成片，并在静态托管下通过 L1 内存 LRU + L2 Service Worker 兼顾秒切与带宽</text>
+  <line x1="32" y1="74" x2="928" y2="74" stroke="#E2E8F0"/>
+
+  <!-- TOP HALF: FRAME-BY-FRAME RENDERING -->
+  <text x="32" y="100" class="sans sec" fill="#B45309">A. 离线逐帧渲染与视频合成管线（Node.js + CDP + ffmpeg）</text>
+
+  <!-- Step 1 -->
+  <rect x="32" y="114" width="184" height="142" rx="10" fill="#FFFBEB" stroke="#F59E0B"/>
+  <text x="46" y="138" class="mono bt" fill="#92400E">scripts/render.mjs</text>
+  <text x="46" y="158" class="sans bd">解析参数：</text>
+  <text x="46" y="176" class="mono bd">--orient --fps</text>
+  <text x="46" y="194" class="mono bd">--from --to --audio</text>
+  <text x="46" y="218" class="sans bd">必要时自动拉起本地</text>
+  <text x="46" y="236" class="mono bd">scripts/serve.mjs</text>
+
+  <line x1="216" y1="185" x2="250" y2="185" stroke="#475569" stroke-width="1.6" marker-end="url(#ar)"/>
+
+  <!-- Step 2 -->
+  <rect x="252" y="114" width="234" height="142" rx="10" fill="#FFFFFF" stroke="#60A5FA"/>
+  <text x="266" y="138" class="sans bt" fill="#1E40AF">无头 Chrome / Edge（CDP）</text>
+  <text x="266" y="158" class="mono bd">?render=1&amp;embed=1&amp;orient=…</text>
+  <line x1="266" y1="168" x2="472" y2="168" stroke="#E2E8F0"/>
+  <text x="266" y="188" class="sans bd">1. 视口锁定 1920×1080 或 1080×1920</text>
+  <text x="266" y="207" class="sans bd">2. 等待 __motion.ready 资源就绪</text>
+  <text x="266" y="226" class="sans bd">3. 按帧循环 await __motion.seek(t)</text>
+  <text x="266" y="245" class="sans bd">   逐帧无丢帧截图（不依赖实时帧率）</text>
+
+  <!-- Split to Frames & Audio -->
+  <path d="M 486 154 L 520 154" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#ar)"/>
+  <path d="M 486 218 L 520 218" fill="none" stroke="#D97706" stroke-width="1.6" marker-end="url(#ar-a)"/>
+
+  <!-- Frames + Audio -->
+  <rect x="522" y="114" width="184" height="66" rx="10" fill="#EEF2FF" stroke="#818CF8"/>
+  <text x="536" y="136" class="sans bt" fill="#3730A3">图像帧序列</text>
+  <text x="536" y="156" class="mono bd">frame-0001.png / .jpg</text>
+  <text x="536" y="172" class="sans bd">同步支持 capture / shot 采图</text>
+
+  <rect x="522" y="190" width="184" height="66" rx="10" fill="#FFFBEB" stroke="#F59E0B"/>
+  <text x="536" y="212" class="sans bt" fill="#92400E">离线合成音轨</text>
+  <text x="536" y="232" class="mono bd">__motion.audio → .wav</text>
+  <text x="536" y="248" class="sans bd">48kHz PCM 离线渲染导出</text>
+
+  <path d="M 706 147 L 728 147 L 728 185 L 746 185" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#ar)"/>
+  <path d="M 706 223 L 728 223 L 728 185 L 746 185" fill="none" stroke="#D97706" stroke-width="1.6"/>
+
+  <!-- Output MP4 -->
+  <rect x="748" y="130" width="180" height="110" rx="10" fill="#ECFDF5" stroke="#34D399"/>
+  <text x="762" y="154" class="sans bt" fill="#065F46">ffmpeg 封装成片</text>
+  <text x="762" y="174" class="mono bd">renders/&lt;name&gt;.mp4</text>
+  <text x="762" y="196" class="sans bd">• 可交付分享的成片视频</text>
+  <text x="762" y="214" class="sans bd">• 也可回填为重型案例</text>
+  <text x="762" y="230" class="mono bd">  video/preview.mp4</text>
+
+  <!-- Divider -->
+  <line x1="32" y1="286" x2="928" y2="286" stroke="#CBD5E1" stroke-dasharray="6 4"/>
+
+  <!-- BOTTOM HALF: TWO-TIER MEDIA CACHE -->
+  <text x="32" y="312" class="sans sec" fill="#047857">B. 静态发布媒体剥离与浏览器两级缓存架构（L1 内存 + L2 Service Worker）</text>
+
+  <!-- Demo / Replay iframe -->
+  <rect x="32" y="330" width="184" height="176" rx="10" fill="#EFF6FF" stroke="#60A5FA"/>
+  <text x="46" y="354" class="sans bt">工作台与嵌套 Demo</text>
+  <text x="46" y="376" class="sans bd">• 案例预览与巧思重放</text>
+  <text x="46" y="394" class="sans bd">  频繁复用同一组资源</text>
+  <text x="46" y="416" class="sans bd">• --site 打包时将 demos/</text>
+  <text x="46" y="434" class="sans bd">  媒体剥离到固定 Commit</text>
+  <text x="46" y="454" class="mono bd" fill="#1E40AF">data/asset-sources.js</text>
+  <text x="46" y="476" class="sans bd">• 由 asset-runtime.js 统一</text>
+  <text x="46" y="494" class="sans bd">  解析本地/远端地址</text>
+
+  <line x1="216" y1="418" x2="250" y2="418" stroke="#475569" stroke-width="1.6" marker-end="url(#ar)"/>
+
+  <!-- L1 Memory LRU -->
+  <rect x="252" y="330" width="218" height="176" rx="10" fill="#FFFFFF" stroke="#818CF8"/>
+  <text x="266" y="354" class="sans bt" fill="#3730A3">L1 · 跨 iframe 内存 LRU</text>
+  <text x="266" y="374" class="mono bd">MotionKit.load._store</text>
+  <line x1="266" y1="384" x2="456" y2="384" stroke="#E2E8F0"/>
+  <text x="266" y="404" class="sans bd">• 上限 128 MiB（LRU 淘汰）</text>
+  <text x="266" y="424" class="sans bd">• 挂在父窗口上，子 iframe 直接</text>
+  <text x="266" y="442" class="sans bd">  共享已拉取字节，避免重复下载</text>
+  <text x="266" y="464" class="sans bd">• 按需重建有效 Blob URL，防跨</text>
+  <text x="266" y="482" class="sans bd">  iframe 卸载引发死亡 Blob 死锁</text>
+
+  <line x1="470" y1="418" x2="504" y2="418" stroke="#059669" stroke-width="1.6" marker-end="url(#ar-e)"/>
+
+  <!-- L2 SW Cache -->
+  <rect x="506" y="330" width="222" height="176" rx="10" fill="#ECFDF5" stroke="#34D399"/>
+  <text x="520" y="354" class="sans bt" fill="#065F46">L2 · Service Worker 持久缓存</text>
+  <text x="520" y="374" class="mono bd">asset-cache-worker.js</text>
+  <line x1="520" y1="384" x2="714" y2="384" stroke="#A7F3D0"/>
+  <text x="520" y="404" class="sans bd">• 按 40 位 commit 建独立缓存桶，</text>
+  <text x="520" y="422" class="sans bd">  发版激活自动清理旧版本桶</text>
+  <text x="520" y="442" class="sans bd">• 总上限 256 MiB / 单文件 ≤ 16 MiB</text>
+  <text x="520" y="464" class="sans bd">• 仅缓存不可变非视频静态媒体；</text>
+  <text x="520" y="482" class="sans bd">  MP4 视频交由浏览器原生流式分段</text>
+
+  <line x1="728" y1="388" x2="762" y2="388" stroke="#059669" stroke-width="1.6" marker-end="url(#ar-e)"/>
+  <line x1="728" y1="454" x2="762" y2="454" stroke="#D97706" stroke-width="1.6" marker-end="url(#ar-a)"/>
+
+  <!-- Origins -->
+  <rect x="764" y="352" width="164" height="64" rx="8" fill="#FFFFFF" stroke="#34D399"/>
+  <text x="778" y="376" class="sans bt">同源本地静态资源</text>
+  <text x="778" y="396" class="sans bd">开发服 / 本地 dist 托管</text>
+
+  <rect x="764" y="428" width="164" height="66" rx="8" fill="#FFFBEB" stroke="#F59E0B"/>
+  <text x="778" y="452" class="sans bt">GitHub Raw 镜像</text>
+  <text x="778" y="470" class="mono bd">raw.github.../SHA/</text>
+  <text x="778" y="486" class="sans bd">固定提交不可变媒体原件</text>
+</svg>

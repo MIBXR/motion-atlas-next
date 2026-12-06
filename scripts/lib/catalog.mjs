@@ -309,7 +309,7 @@ function buildDocs(generated) {
     return { path: p, title: docTitle(generated[p] ?? read(p), p), group };
   });
   const coll = new Intl.Collator('zh-CN');
-  const pinned = ['docs/guide.md', 'docs/rhythm.md', 'docs/prompting.md', 'docs/methodology.md', 'docs/pipeline.md'];
+  const pinned = ['docs/guide.md', 'docs/architecture.md', 'docs/rhythm.md', 'docs/prompting.md', 'docs/methodology.md', 'docs/pipeline.md'];
   const rank = p => { const i = pinned.indexOf(p); return i < 0 ? pinned.length : i; };
   return docs.sort((a, b) => rank(a.path) - rank(b.path) || coll.compare(a.title, b.title) || a.path.localeCompare(b.path));
 }

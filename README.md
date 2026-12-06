@@ -100,4 +100,4 @@ npm run dev
 
 站点使用的 Arc UI 许可见 [ARC-UI-LICENSE](site/registry/ARC-UI-LICENSE)。第三方代码、字体、图像与音视频的许可和署名保存在各条目本体的许可文件及 `LICENSES.md` 中。
 
-[使用指南](docs/guide.md) · [贡献指南](CONTRIBUTING.md) · [维护约束](AGENTS.md)
+[使用指南](docs/guide.md) · [系统架构](docs/architecture.md) · [贡献指南](CONTRIBUTING.md) · [维护约束](AGENTS.md)
