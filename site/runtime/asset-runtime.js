@@ -1,8 +1,18 @@
 (() => {
-  const root = new URL('../../', document.currentScript.src);
-  const sources = globalThis.MotionAtlasAssetSources.assets;
+  'use strict';
+  const root = new URL('../../', document.currentScript?.src || document.baseURI);
+  const registry = globalThis.MotionAtlasAssetSources || { assets: {} };
+  const sources = registry.assets || {};
+  const hasSources = Object.keys(sources).length > 0;
+  const baseMirror = typeof registry.baseUrl === 'string' ? registry.baseUrl : '';
+  const skipScheme = /^(?:data:|blob:|#|mailto:|tel:|javascript:)/i;
+
+  const nativeFetch = globalThis.fetch.bind(globalThis);
+  const nativeSetAttribute = Element.prototype.setAttribute;
+  const nativeInnerHTML = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+
   const resolve = (value, base = document.baseURI) => {
-    if (typeof value !== 'string' || !value || /^(?:data:|blob:|#|mailto:|tel:|javascript:)/i.test(value)) return value;
+    if (typeof value !== 'string' || !value || skipScheme.test(value)) return value;
     try {
       const url = new URL(value, base);
       if (url.origin !== root.origin || !url.pathname.startsWith(root.pathname)) return value;
@@ -12,59 +22,135 @@
       return value;
     }
   };
-  const css = value => value.replace(/url\(\s*(['"]?)(.*?)\1\s*\)/gi, (all, quote, url) => `url("${resolve(url)}")`);
-  const nativeFetch = globalThis.fetch.bind(globalThis);
+  const sourceSet = value => {
+    if (typeof value !== 'string' || !value || value.includes('data:')) return value;
+    return value.split(',').map(part => {
+      const [url, ...descriptor] = part.trim().split(/\s+/);
+      return [resolve(url), ...descriptor].join(' ');
+    }).join(', ');
+  };
+  const isMirrorUrl = url => {
+    if (!baseMirror || location.protocol === 'file:' || typeof url !== 'string' || !url.startsWith(baseMirror)) return false;
+    try { return new URL(url).origin !== location.origin; } catch { return false; }
+  };
+  const ensureMirrorCors = (el, target, isSrcset = false) => {
+    if (!(el instanceof HTMLImageElement) || el.hasAttribute('crossorigin')) return;
+    const needsCors = isSrcset
+      ? typeof target === 'string' && !target.includes('data:') && target.split(',').some(part => isMirrorUrl(part.trim().split(/\s+/)[0]))
+      : isMirrorUrl(target);
+    if (needsCors) el.crossOrigin = 'anonymous';
+  };
+  const css = value => value.replace(/url\(\s*(['"]?)(.*?)\1\s*\)/gi, (all, quote, url) => {
+    const next = resolve(url);
+    return next === url ? all : `url("${next}")`;
+  });
   const fetchAsset = (input, options) => {
-    const original = input instanceof Request ? input.url : String(input);
+    const original = input instanceof Request ? input.url : input instanceof URL ? input.href : String(input);
     const target = resolve(original);
     return nativeFetch(target === original ? input : input instanceof Request ? new Request(target, input) : target, options);
   };
   const info = (value, base = document.baseURI) => {
-    const url = new URL(value, base);
-    return sources[decodeURIComponent(url.pathname.slice(root.pathname.length))] || Object.values(sources).find(asset => asset.url === url.href);
+    try {
+      const url = new URL(value, base);
+      return sources[decodeURIComponent(url.pathname.slice(root.pathname.length))] || Object.values(sources).find(asset => asset.url === url.href);
+    } catch {
+      return undefined;
+    }
   };
   globalThis.MotionAtlasAssets = Object.freeze({ resolve, fetch: fetchAsset, info });
   globalThis.fetch = fetchAsset;
 
-  // Resolve before native setters start loading, including detached preload images.
-  for (const [prototype, attribute] of [[HTMLImageElement.prototype, 'src'], [HTMLMediaElement.prototype, 'src'], [HTMLSourceElement.prototype, 'src'], [HTMLVideoElement.prototype, 'poster']]) {
+  // Resolve and attach CORS before native setters start loading, including detached preload images.
+  for (const [prototype, attribute] of [
+    [HTMLImageElement.prototype, 'src'],
+    [HTMLImageElement.prototype, 'srcset'],
+    [HTMLMediaElement.prototype, 'src'],
+    [HTMLSourceElement.prototype, 'src'],
+    [HTMLVideoElement.prototype, 'poster'],
+  ]) {
     const descriptor = Object.getOwnPropertyDescriptor(prototype, attribute);
+    if (!descriptor?.set) continue;
     Object.defineProperty(prototype, attribute, { ...descriptor, set(value) {
-      const target = resolve(value);
-      if (target !== value && this instanceof HTMLImageElement) this.crossOrigin = 'anonymous';
+      const raw = value == null ? '' : String(value);
+      const target = attribute === 'srcset' ? sourceSet(raw) : resolve(raw);
+      if (attribute === 'src' || attribute === 'srcset') ensureMirrorCors(this, target, attribute === 'srcset');
       descriptor.set.call(this, target);
     } });
   }
-  const nativeSetAttribute = Element.prototype.setAttribute;
   Element.prototype.setAttribute = function (name, value) {
-    if (/^(?:img|video|audio|source)$/i.test(this.localName) && /^(?:src|poster)$/i.test(name) ||
-        this.localName === 'a' && /^href$/i.test(name)) value = resolve(value);
+    const raw = String(value);
+    if (/^(?:img|video|audio|source)$/i.test(this.localName) && /^(?:src|srcset|poster)$/i.test(name)) {
+      const isSrcset = /^srcset$/i.test(name);
+      const target = isSrcset ? sourceSet(raw) : resolve(raw);
+      if (/^(?:src|srcset)$/i.test(name)) ensureMirrorCors(this, target, isSrcset);
+      return nativeSetAttribute.call(this, name, target);
+    }
+    if (this.localName === 'a' && /^href$/i.test(name)) {
+      return nativeSetAttribute.call(this, name, resolve(raw));
+    }
     return nativeSetAttribute.call(this, name, value);
   };
-  globalThis.FontFace = new Proxy(FontFace, { construct(Target, args, NewTarget) {
-    if (typeof args[1] === 'string') args[1] = css(args[1]);
-    return Reflect.construct(Target, args, NewTarget);
-  } });
+  if (typeof FontFace === 'function') {
+    globalThis.FontFace = new Proxy(FontFace, { construct(Target, args, NewTarget) {
+      if (typeof args[1] === 'string') args[1] = css(args[1]);
+      return Reflect.construct(Target, args, NewTarget);
+    } });
+  }
+  if (nativeInnerHTML?.set && nativeInnerHTML?.get) {
+    Object.defineProperty(Element.prototype, 'innerHTML', {
+      ...nativeInnerHTML,
+      set(value) {
+        if (hasSources && this instanceof HTMLElement && typeof value === 'string' && /(?:<(?:img|video|audio|source)\b|url\s*\()/i.test(value)) {
+          const tpl = document.createElement('template');
+          nativeInnerHTML.set.call(tpl, value);
+          let changed = false;
+          for (const el of tpl.content.querySelectorAll('img,video,audio,source,[style]')) {
+            if (/^(?:img|video|audio|source)$/i.test(el.localName)) {
+              for (const attr of ['src', 'srcset', 'poster']) {
+                const raw = el.getAttribute(attr);
+                if (!raw) continue;
+                const next = attr === 'srcset' ? sourceSet(raw) : resolve(raw);
+                if (next !== raw) {
+                  if (attr === 'src' || attr === 'srcset') ensureMirrorCors(el, next, attr === 'srcset');
+                  nativeSetAttribute.call(el, attr, next);
+                  changed = true;
+                }
+              }
+            }
+            const style = el.getAttribute('style');
+            if (style?.includes('url(')) {
+              const next = css(style);
+              if (next !== style) {
+                nativeSetAttribute.call(el, 'style', next);
+                changed = true;
+              }
+            }
+          }
+          if (changed) value = nativeInnerHTML.get.call(tpl);
+        }
+        nativeInnerHTML.set.call(this, value);
+      },
+    });
+  }
   const prepare = (scope, descendants = true) => {
     const elements = scope.nodeType === 1 ? [scope] : [];
     if (descendants && scope.querySelectorAll) elements.push(...scope.querySelectorAll('img,video,audio,source,a[href],[style]'));
     for (const element of elements) {
-      for (const attribute of ['src', 'poster']) {
+      for (const attribute of ['src', 'srcset', 'poster']) {
         if (!/^(?:img|video|audio|source)$/i.test(element.localName) || !element.hasAttribute(attribute)) continue;
-        const value = element.getAttribute(attribute), target = resolve(value);
-        if (value !== target) {
-          if (element instanceof HTMLImageElement) element.crossOrigin = 'anonymous';
-          element.setAttribute(attribute, target);
-        }
+        const value = element.getAttribute(attribute);
+        const target = attribute === 'srcset' ? sourceSet(value) : resolve(value);
+        if (attribute === 'src' || attribute === 'srcset') ensureMirrorCors(element, target, attribute === 'srcset');
+        if (value !== target) nativeSetAttribute.call(element, attribute, target);
       }
       if (element.localName === 'a' && element.hasAttribute('href')) {
         const value = element.getAttribute('href'), target = resolve(value);
-        if (value !== target) element.setAttribute('href', target);
+        if (value !== target) nativeSetAttribute.call(element, 'href', target);
       }
       const style = element.getAttribute('style');
       if (style?.includes('url(')) {
         const target = css(style);
-        if (target !== style) element.setAttribute('style', target);
+        if (target !== style) nativeSetAttribute.call(element, 'style', target);
       }
     }
   };
@@ -73,7 +159,7 @@
       if (row.type === 'attributes') prepare(row.target, false);
       else for (const node of row.addedNodes) if (node.nodeType === 1) prepare(node);
     }
-  }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['src', 'poster', 'style', 'href'] });
+  }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['src', 'srcset', 'poster', 'style', 'href'] });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => prepare(document), { once: true });
   else prepare(document);
 })();
