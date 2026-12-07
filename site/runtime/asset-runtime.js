@@ -9,6 +9,7 @@
 
   const nativeFetch = globalThis.fetch.bind(globalThis);
   const nativeSetAttribute = Element.prototype.setAttribute;
+  const nativeStyleSetProperty = typeof CSSStyleDeclaration !== 'undefined' ? CSSStyleDeclaration.prototype.setProperty : null;
   const nativeInnerHTML = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
 
   const resolve = (value, base = document.baseURI) => {
@@ -40,10 +41,14 @@
       : isMirrorUrl(target);
     if (needsCors) el.crossOrigin = 'anonymous';
   };
-  const css = value => value.replace(/url\(\s*(['"]?)(.*?)\1\s*\)/gi, (all, quote, url) => {
-    const next = resolve(url);
-    return next === url ? all : `url("${next}")`;
-  });
+  const css = value => {
+    if (typeof value !== 'string' || !/url\s*\(/i.test(value)) return value;
+    return value.replace(/url\(\s*(['"]?)(.*?)\1\s*\)/gi, (all, quote, url) => {
+      const trimmed = url.trim();
+      const next = resolve(trimmed);
+      return next === trimmed ? all : `url("${next}")`;
+    });
+  };
   const fetchAsset = (input, options) => {
     const original = input instanceof Request ? input.url : input instanceof URL ? input.href : String(input);
     const target = resolve(original);
@@ -88,8 +93,41 @@
     if (this.localName === 'a' && /^href$/i.test(name)) {
       return nativeSetAttribute.call(this, name, resolve(raw));
     }
+    if (/^style$/i.test(name) && /url\s*\(/i.test(raw)) {
+      return nativeSetAttribute.call(this, name, css(raw));
+    }
     return nativeSetAttribute.call(this, name, value);
   };
+  if (typeof nativeStyleSetProperty === 'function') {
+    CSSStyleDeclaration.prototype.setProperty = function (property, value, priority) {
+      const next = typeof value === 'string' && /url\s*\(/i.test(value) ? css(value) : value;
+      return nativeStyleSetProperty.call(this, property, next, priority);
+    };
+  }
+  if (typeof CSSStyleDeclaration !== 'undefined') {
+    const styleSample = document.documentElement?.style;
+    const findStyleDescriptor = prop => {
+      let proto = styleSample ? Object.getPrototypeOf(styleSample) : CSSStyleDeclaration.prototype;
+      while (proto && proto !== Object.prototype) {
+        const desc = Object.getOwnPropertyDescriptor(proto, prop);
+        if (desc?.set) return { proto, desc };
+        proto = Object.getPrototypeOf(proto);
+      }
+      return null;
+    };
+    for (const prop of ['cssText', 'background', 'backgroundImage', 'mask', 'maskImage', 'webkitMask', 'webkitMaskImage', 'borderImage', 'borderImageSource', 'listStyle', 'listStyleImage', 'cursor', 'content']) {
+      const found = findStyleDescriptor(prop);
+      if (!found) continue;
+      const { proto, desc } = found;
+      Object.defineProperty(proto, prop, {
+        ...desc,
+        set(value) {
+          const next = typeof value === 'string' && /url\s*\(/i.test(value) ? css(value) : value;
+          desc.set.call(this, next);
+        },
+      });
+    }
+  }
   if (typeof FontFace === 'function') {
     globalThis.FontFace = new Proxy(FontFace, { construct(Target, args, NewTarget) {
       if (typeof args[1] === 'string') args[1] = css(args[1]);

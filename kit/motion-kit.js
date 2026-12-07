@@ -73,7 +73,7 @@
     }();
   })();
   const atlasRoot = hasDOM && document.currentScript?.src.match(/^(.*\/)(?:kit|demos\/(?:cases|patterns|materials)\/[^/]+)\/motion-kit\.js(?:\?.*)?$/)?.[1];
-  const assetCacheReady = sharedStoreOnly ? null : Promise.race([global.AtlasAssetCache?.ready || (atlasRoot ? new Promise(resolve => {
+  const assetCacheReady = sharedStoreOnly ? null : Promise.race([global.AtlasAssetCache?.ready || (atlasRoot && global.MotionAtlasAssetSources ? new Promise(resolve => {
     const script = document.createElement('script');
     script.src = new URL('site/runtime/asset-cache.js', atlasRoot);
     script.dataset.motionOptional = '1';
