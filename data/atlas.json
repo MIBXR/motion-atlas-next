@@ -1168,6 +1168,7 @@
           "preview": "previews/cases/keeling-curve.jpg",
           "previewPortrait": null,
           "research": "docs/cases/keeling-curve.md",
+          "fidelity": "demos/cases/keeling-curve/fidelity.md",
           "licenses": "demos/cases/keeling-curve/LICENSES.md",
           "prompt": "prompts/cases/keeling-curve.md",
           "agent": "agent/cases/keeling-curve.json"
