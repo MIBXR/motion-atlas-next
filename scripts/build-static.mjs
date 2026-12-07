@@ -247,6 +247,67 @@ if (!site && commit) {
   catalog.source = catalogSource(commit);
   fs.writeFileSync(catalogPath, JSON.stringify(catalog, null, 2) + '\n');
 }
+if (site) {
+  assertDistPublishContract(output, pureSnapshots, commit, bytes);
+}
 const omittedBytes = Object.values(sources.assets).reduce((sum, asset) => sum + asset.bytes, 0);
 console.log(`static site ready · dist/ · ${site ? 'site' : 'local'} · ${count} files · ${bytes} bytes (${(bytes / 1024 / 1024).toFixed(2)} MiB)`);
 if (site) console.log(`GitHub media · ${Object.keys(sources.assets).length} files · ${omittedBytes} bytes · commit ${sources.commit}`);
+
+function assertDistPublishContract(distDir, snapshots, expectedCommit, totalBytes) {
+  const violations = [];
+  const distDemosDir = path.join(distDir, 'demos');
+  if (fs.existsSync(distDemosDir)) {
+    const checkDemos = directory => {
+      for (const item of fs.readdirSync(directory, { withFileTypes: true })) {
+        const target = path.join(directory, item.name);
+        const rel = repoPath(distDir, target);
+        if (item.isDirectory()) {
+          if (item.name === 'source' && /^demos\/(?:cases|patterns|materials)\/[^/]+\/source(?:\/|$)/.test(rel)) {
+            violations.push(`dist/demos contains forbidden source/ directory: ${rel}`);
+            continue;
+          }
+          checkDemos(target);
+        } else if (item.isFile()) {
+          if (/^demos\/(?:cases|patterns|materials)\/[^/]+\/source\//.test(rel)) {
+            violations.push(`dist/demos contains forbidden source/ file: ${rel}`);
+          }
+          if (snapshots.some(prefix => rel.startsWith(prefix))) {
+            violations.push(`dist/demos contains forbidden pure-snapshot file: ${rel}`);
+          }
+        }
+      }
+    };
+    checkDemos(distDemosDir);
+  }
+  for (const prefix of snapshots) {
+    const dir = path.join(distDir, prefix.slice(0, -1));
+    if (fs.existsSync(dir)) violations.push(`dist/ contains forbidden pure-snapshot directory: ${prefix}`);
+  }
+  if (fs.existsSync(path.join(distDir, 'entries'))) violations.push('dist/entries/ must not exist in published output');
+  if (fs.existsSync(path.join(distDir, 'scripts'))) violations.push('dist/scripts/ must not exist in published output');
+  const distDataDir = path.join(distDir, 'data');
+  const dataEntries = fs.existsSync(distDataDir) ? fs.readdirSync(distDataDir).sort() : [];
+  if (dataEntries.length !== 1 || dataEntries[0] !== 'asset-sources.js') {
+    violations.push(`dist/data/ must contain only ["asset-sources.js"], found ${JSON.stringify(dataEntries)}`);
+  }
+  const catalogPath = path.join(distDir, 'agent/catalog.json');
+  const assetSourcesPath = path.join(distDir, 'data/asset-sources.js');
+  if (!fs.existsSync(catalogPath)) violations.push('dist/agent/catalog.json is missing');
+  if (!fs.existsSync(assetSourcesPath)) violations.push('dist/data/asset-sources.js is missing');
+  if (fs.existsSync(catalogPath) && fs.existsSync(assetSourcesPath)) {
+    const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
+    const assetMatch = fs.readFileSync(assetSourcesPath, 'utf8').match(/(?:globalThis|window|self)\.MotionAtlasAssetSources\s*=\s*(\{[\s\S]*\})\s*;\s*$/);
+    const assetData = assetMatch ? JSON.parse(assetMatch[1]) : null;
+    const catalogCommit = catalog?.source?.commit;
+    const assetCommit = assetData?.commit;
+    if (!expectedCommit || catalogCommit !== expectedCommit || assetCommit !== expectedCommit) {
+      violations.push(`commit mismatch: --commit=${expectedCommit}, catalog=${catalogCommit}, asset-sources=${assetCommit}`);
+    }
+  }
+  if (violations.length) {
+    throw new Error(`dist-publish-contract FAILED (${violations.length} violations):\n- ${violations.join('\n- ')}`);
+  }
+  if (totalBytes > 200000000) console.warn(`Warning: dist exceeds 200 MB: ${totalBytes} bytes.`);
+  console.log(`dist-publish-contract PASS (0 source/, 0 pure-snapshot, minimal dist/data, commit ${expectedCommit}).`);
+}
