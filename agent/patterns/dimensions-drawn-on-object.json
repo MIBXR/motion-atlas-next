@@ -188,16 +188,6 @@
       "role": "source"
     },
     {
-      "path": "demos/cases/lemo-teardown/film/voice/out/dur.json",
-      "bytes": 127,
-      "role": "asset"
-    },
-    {
-      "path": "demos/cases/lemo-teardown/film/voice/out/words.json",
-      "bytes": 1227,
-      "role": "asset"
-    },
-    {
       "path": "demos/cases/lemo-teardown/fonts/Inter.ttf",
       "bytes": 876576,
       "role": "font"
@@ -239,7 +229,7 @@
     },
     {
       "path": "demos/cases/lemo-teardown/index.html",
-      "bytes": 4088,
+      "bytes": 4024,
       "role": "source"
     },
     {
@@ -259,7 +249,7 @@
     },
     {
       "path": "demos/cases/lemo-teardown/source/README.md",
-      "bytes": 2521,
+      "bytes": 2627,
       "role": "process"
     },
     {
@@ -355,6 +345,16 @@
     {
       "path": "demos/cases/lemo-teardown/source/voice/lines.json",
       "bytes": 1228,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-teardown/source/voice/out/dur.json",
+      "bytes": 127,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-teardown/source/voice/out/words.json",
+      "bytes": 1227,
       "role": "process"
     },
     {

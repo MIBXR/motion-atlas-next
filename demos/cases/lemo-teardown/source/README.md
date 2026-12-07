@@ -25,6 +25,8 @@
 | `tools/step2mesh.mjs` | 用occt-import-js 0.0.23把STEP三角化。 |
 | `tools/subcheck.mjs` | 上游字幕排版核对工具。 |
 | `voice/lines.json` | 旁白文本与语音配置。 |
+| `voice/out/dur.json` | 原旁白逐句实长。 |
+| `voice/out/words.json` | 原旁白词级时刻。 |
 
 在仓库外组装 `styles/teardown/demo/`：把本目录文件放回相同相对路径，把 `../film/` 中的作品文件放到demo根，`../fonts/` 放到demo/fonts，恢复 `film/` 入口内已记录的本库相对路径。共用的 `core/` 与制作依赖在[lemo-opuscar素材](../../../materials/lemo-opuscar/core/README.md)。
 

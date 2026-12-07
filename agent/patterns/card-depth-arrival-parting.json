@@ -110,7 +110,7 @@
     },
     {
       "path": "demos/cases/mg-aurora-glass/fidelity.md",
-      "bytes": 4331,
+      "bytes": 4333,
       "role": "doc"
     },
     {
@@ -124,14 +124,14 @@
       "role": "asset"
     },
     {
-      "path": "demos/cases/mg-aurora-glass/film/main.js",
-      "bytes": 46612,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-aurora-glass/film/out/env.json",
+      "path": "demos/cases/mg-aurora-glass/film/data/env.json",
       "bytes": 7901,
       "role": "asset"
+    },
+    {
+      "path": "demos/cases/mg-aurora-glass/film/main.js",
+      "bytes": 46613,
+      "role": "source"
     },
     {
       "path": "demos/cases/mg-aurora-glass/film/setup.js",
@@ -185,7 +185,7 @@
     },
     {
       "path": "demos/cases/mg-aurora-glass/index.html",
-      "bytes": 2091,
+      "bytes": 2092,
       "role": "source"
     },
     {
@@ -215,7 +215,7 @@
     },
     {
       "path": "entries/cases/mg-aurora-glass.json",
-      "bytes": 16722,
+      "bytes": 16725,
       "role": "entry"
     },
     {

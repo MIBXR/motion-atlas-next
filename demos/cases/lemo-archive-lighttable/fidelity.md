@@ -10,7 +10,7 @@
 | film/index.html | 字体URL定位到本案例fonts/。 | 接入本地路径。 |
 | audio/film.m4a | 由Release公开成片以-c:a copy提取。 | 保留原成片混音。 |
 | source/ | 保存上游不参与成品运行的制作文件与原始来源、许可证据；stills留在上游。 | 保留重建所需资料。 |
-| film/film.js | assets/tex/改为../assets/tex/；out/cues.json由原export.mjs生成。 | 原图与字幕路径接入。 |
+| film/film.js | assets/tex/改为../assets/tex/；data/cues.json由原export.mjs生成。 | 原图与字幕路径接入。 |
 
 ## 适配层
 

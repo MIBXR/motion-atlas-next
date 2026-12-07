@@ -4289,7 +4289,7 @@
           },
           {
             "name": "字标与后期",
-            "role": "Sora 轻字重字标由玻璃 o 连接；颗粒、抖动与暗角完成后期，波形读取 film/out/env.json。"
+            "role": "Sora 轻字重字标由玻璃 o 连接；颗粒、抖动与暗角完成后期，波形读取 film/data/env.json。"
           }
         ],
         "composition": {
@@ -4356,7 +4356,7 @@
             "how": "调整字标、透镜轨迹和字母接合位置。"
           },
           {
-            "field": "film/cues.json、film/out/env.json",
+            "field": "film/cues.json、film/data/env.json",
             "how": "调整画音节点和配乐音量包络；source/audio.py 保存原作生成过程。"
           },
           {
@@ -4386,7 +4386,7 @@
           },
           {
             "scope": "共享贴图与运行数据",
-            "notes": "`assets/textures/grain/grain_fine_2048.png` 原样取自上述固定提交的共享贴图，是原作程序化颗粒，按 MIT 许可提供。`film/out/env.json` 是原作 `source/audio.py` 生成的音量包络，按原作 MIT 许可提供。\n\n本案例没有 vendor 包。"
+            "notes": "`assets/textures/grain/grain_fine_2048.png` 原样取自上述固定提交的共享贴图，是原作程序化颗粒，按 MIT 许可提供。`film/data/env.json` 是原作 `source/audio.py` 生成的音量包络，按原作 MIT 许可提供。\n\n本案例没有 vendor 包。"
           },
           {
             "scope": "配乐",

@@ -8,7 +8,7 @@ const RW = Math.round(W * DPR), RH = Math.round(H * DPR);
 const QW = Math.max(8, Math.round(RW / 4)), QH = Math.max(8, Math.round(RH / 4));
 
 const cues = await (await MotionKit.load.fetch('./film/cues.json')).json();
-const ENV = await (await MotionKit.load.fetch('./film/out/env.json')).json();
+const ENV = await (await MotionKit.load.fetch('./film/data/env.json')).json();
 
 // ------------------------------------------------------------------ math
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));

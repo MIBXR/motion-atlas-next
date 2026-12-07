@@ -723,7 +723,7 @@ async function load() {
   ims.forEach((im, i) => { tex(i, im); gl.uniform1i(U(samp[i]), i); });
   TG_IMG = ims[9];
   gl.uniform4f(U('uTg'), ...itU(IT.tg)); gl.uniform4f(U('uNews'), ...itU(IT.news)); gl.uniform4f(U('uP2'), ...itU(IT.p2)); gl.uniform4f(U('uP3'), ...itU(IT.p3));
-  try { const r = await fetch('out/cues.json'); if (r.ok) CUES = await r.json(); } catch {}
+  try { const r = await fetch('data/cues.json'); if (r.ok) CUES = await r.json(); } catch {}
   window.SUBCHECK_CUES = CUES;
 }
 window.__filmBoot = load().then(() => { window.render(0); window.READY = true; });

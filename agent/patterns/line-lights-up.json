@@ -196,7 +196,7 @@
     },
     {
       "path": "demos/cases/lemo-archive-lighttable/fidelity.md",
-      "bytes": 4533,
+      "bytes": 4534,
       "role": "doc"
     },
     {
@@ -205,19 +205,19 @@
       "role": "license"
     },
     {
+      "path": "demos/cases/lemo-archive-lighttable/film/data/cues.json",
+      "bytes": 1356,
+      "role": "asset"
+    },
+    {
       "path": "demos/cases/lemo-archive-lighttable/film/film.js",
-      "bytes": 45171,
+      "bytes": 45172,
       "role": "source"
     },
     {
       "path": "demos/cases/lemo-archive-lighttable/film/index.html",
       "bytes": 1102,
       "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-archive-lighttable/film/out/cues.json",
-      "bytes": 1356,
-      "role": "asset"
     },
     {
       "path": "demos/cases/lemo-archive-lighttable/film/timeline.js",
@@ -291,7 +291,7 @@
     },
     {
       "path": "demos/cases/lemo-archive-lighttable/index.html",
-      "bytes": 2962,
+      "bytes": 2963,
       "role": "source"
     },
     {
