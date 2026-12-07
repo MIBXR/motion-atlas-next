@@ -185,12 +185,7 @@
     },
     {
       "path": "demos/cases/lemo-whiteboard/index.html",
-      "bytes": 2466,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-whiteboard/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2479,
       "role": "source"
     },
     {
@@ -255,12 +250,7 @@
     },
     {
       "path": "demos/patterns/stroke-order-equation-sync/index.html",
-      "bytes": 828,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/stroke-order-equation-sync/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 841,
       "role": "source"
     },
     {
@@ -272,6 +262,11 @@
       "path": "entries/patterns/stroke-order-equation-sync.json",
       "bytes": 2747,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/stroke-order-equation-sync.jpg",

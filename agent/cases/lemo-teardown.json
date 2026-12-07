@@ -443,7 +443,7 @@
     },
     {
       "path": "demos/cases/lemo-teardown/index.html",
-      "bytes": 4024,
+      "bytes": 4037,
       "role": "source"
     },
     {
@@ -455,11 +455,6 @@
       "path": "demos/cases/lemo-teardown/licenses/LICENSE_MIT",
       "bytes": 1064,
       "role": "license"
-    },
-    {
-      "path": "demos/cases/lemo-teardown/motion-kit.js",
-      "bytes": 171957,
-      "role": "source"
     },
     {
       "path": "demos/cases/lemo-teardown/source/CREDITS",
@@ -690,6 +685,11 @@
       "path": "entries/cases/lemo-teardown.json",
       "bytes": 9675,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-teardown.jpg",

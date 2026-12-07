@@ -596,12 +596,7 @@
     },
     {
       "path": "demos/cases/mg-pixel/index.html",
-      "bytes": 2128,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-pixel/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2141,
       "role": "source"
     },
     {
@@ -618,6 +613,11 @@
       "path": "entries/cases/mg-pixel.json",
       "bytes": 22301,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/mg-pixel.jpg",

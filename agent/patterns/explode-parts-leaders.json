@@ -237,12 +237,7 @@
     },
     {
       "path": "demos/cases/lemo-hologram-hud/index.html",
-      "bytes": 2251,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-hologram-hud/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2264,
       "role": "source"
     },
     {
@@ -502,7 +497,7 @@
     },
     {
       "path": "demos/cases/lemo-teardown/index.html",
-      "bytes": 4024,
+      "bytes": 4037,
       "role": "source"
     },
     {
@@ -514,11 +509,6 @@
       "path": "demos/cases/lemo-teardown/licenses/LICENSE_MIT",
       "bytes": 1064,
       "role": "license"
-    },
-    {
-      "path": "demos/cases/lemo-teardown/motion-kit.js",
-      "bytes": 171957,
-      "role": "source"
     },
     {
       "path": "demos/cases/lemo-teardown/source/CREDITS",
@@ -867,12 +857,7 @@
     },
     {
       "path": "demos/cases/mg-paperclip/index.html",
-      "bytes": 2456,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-paperclip/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2469,
       "role": "source"
     },
     {
@@ -912,12 +897,7 @@
     },
     {
       "path": "demos/patterns/explode-parts-leaders/index.html",
-      "bytes": 1393,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/explode-parts-leaders/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1406,
       "role": "source"
     },
     {
@@ -939,6 +919,11 @@
       "path": "entries/patterns/explode-parts-leaders.json",
       "bytes": 3446,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/explode-parts-leaders.jpg",

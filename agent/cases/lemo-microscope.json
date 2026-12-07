@@ -495,18 +495,13 @@
     },
     {
       "path": "demos/cases/lemo-microscope/index.html",
-      "bytes": 2662,
+      "bytes": 2675,
       "role": "source"
     },
     {
       "path": "demos/cases/lemo-microscope/licenses/OpenSlide-index.yaml",
       "bytes": 632,
       "role": "asset"
-    },
-    {
-      "path": "demos/cases/lemo-microscope/motion-kit.js",
-      "bytes": 171957,
-      "role": "source"
     },
     {
       "path": "demos/cases/lemo-microscope/source/CREDITS",
@@ -607,6 +602,11 @@
       "path": "entries/cases/lemo-microscope.json",
       "bytes": 10113,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-microscope.jpg",

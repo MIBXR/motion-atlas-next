@@ -238,18 +238,13 @@
     },
     {
       "path": "demos/cases/lemo-spy-titles/index.html",
-      "bytes": 3121,
+      "bytes": 3134,
       "role": "source"
     },
     {
       "path": "demos/cases/lemo-spy-titles/licenses/CREDITS_music.txt",
       "bytes": 297,
       "role": "doc"
-    },
-    {
-      "path": "demos/cases/lemo-spy-titles/motion-kit.js",
-      "bytes": 171957,
-      "role": "source"
     },
     {
       "path": "demos/cases/lemo-spy-titles/source/CREDITS",
@@ -318,12 +313,7 @@
     },
     {
       "path": "demos/patterns/diagonal-strip-shatter-title/index.html",
-      "bytes": 1006,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/diagonal-strip-shatter-title/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1019,
       "role": "source"
     },
     {
@@ -335,6 +325,11 @@
       "path": "entries/patterns/diagonal-strip-shatter-title.json",
       "bytes": 3518,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/diagonal-strip-shatter-title.jpg",

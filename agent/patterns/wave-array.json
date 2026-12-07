@@ -4312,18 +4312,13 @@
     },
     {
       "path": "demos/cases/archive-os/index.html",
-      "bytes": 701,
+      "bytes": 714,
       "role": "source"
     },
     {
       "path": "demos/cases/archive-os/licenses/PR15-ATTRIBUTION.md",
       "bytes": 1948,
       "role": "doc"
-    },
-    {
-      "path": "demos/cases/archive-os/motion-kit.js",
-      "bytes": 171957,
-      "role": "source"
     },
     {
       "path": "demos/cases/archive-os/source/rhinelabui/LICENSE",
@@ -4982,12 +4977,7 @@
     },
     {
       "path": "demos/cases/mg-liquid/index.html",
-      "bytes": 1759,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-liquid/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1772,
       "role": "source"
     },
     {
@@ -5037,7 +5027,7 @@
     },
     {
       "path": "demos/patterns/wave-array/index.html",
-      "bytes": 516,
+      "bytes": 529,
       "role": "source"
     },
     {
@@ -5067,12 +5057,7 @@
     },
     {
       "path": "demos/patterns/wave-array/mechanism/scene.html",
-      "bytes": 4938,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/wave-array/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 4951,
       "role": "source"
     },
     {
@@ -5099,6 +5084,11 @@
       "path": "entries/patterns/wave-array.json",
       "bytes": 7880,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/wave-array-portrait.jpg",

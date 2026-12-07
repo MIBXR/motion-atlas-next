@@ -317,12 +317,7 @@
     },
     {
       "path": "demos/cases/lemo-transit-map/index.html",
-      "bytes": 2394,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-transit-map/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2407,
       "role": "source"
     },
     {
@@ -407,12 +402,7 @@
     },
     {
       "path": "demos/cases/map-pilgrimage/index.html",
-      "bytes": 7729,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/map-pilgrimage/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 7742,
       "role": "source"
     },
     {
@@ -527,12 +517,7 @@
     },
     {
       "path": "demos/cases/mg-isometric/index.html",
-      "bytes": 2932,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-isometric/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2945,
       "role": "source"
     },
     {
@@ -727,12 +712,7 @@
     },
     {
       "path": "demos/cases/mg-paperclip/index.html",
-      "bytes": 2456,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-paperclip/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2469,
       "role": "source"
     },
     {
@@ -772,7 +752,7 @@
     },
     {
       "path": "demos/patterns/route-draw-marker/index.html",
-      "bytes": 534,
+      "bytes": 547,
       "role": "source"
     },
     {
@@ -792,7 +772,7 @@
     },
     {
       "path": "demos/patterns/route-draw-marker/mechanism/scene.html",
-      "bytes": 7887,
+      "bytes": 7900,
       "role": "source"
     },
     {
@@ -803,11 +783,6 @@
     {
       "path": "demos/patterns/route-draw-marker/mechanism/style.css",
       "bytes": 41282,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/route-draw-marker/motion-kit.js",
-      "bytes": 171957,
       "role": "source"
     },
     {
@@ -839,6 +814,11 @@
       "path": "entries/patterns/route-draw-marker.json",
       "bytes": 9167,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/route-draw-marker-portrait.jpg",

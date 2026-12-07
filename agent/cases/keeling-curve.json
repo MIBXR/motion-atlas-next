@@ -558,12 +558,7 @@
     },
     {
       "path": "demos/cases/keeling-curve/index.html",
-      "bytes": 1445,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/keeling-curve/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1458,
       "role": "source"
     },
     {
@@ -645,6 +640,11 @@
       "path": "entries/cases/keeling-curve.json",
       "bytes": 24151,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/keeling-curve.jpg",

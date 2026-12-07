@@ -2330,12 +2330,7 @@
     },
     {
       "path": "demos/cases/lemo-halftone-dossier/index.html",
-      "bytes": 2100,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-halftone-dossier/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2113,
       "role": "source"
     },
     {
@@ -2377,6 +2372,11 @@
       "path": "entries/cases/lemo-halftone-dossier.json",
       "bytes": 10602,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-halftone-dossier.jpg",

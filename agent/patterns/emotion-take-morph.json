@@ -154,7 +154,7 @@
     },
     {
       "path": "demos/cases/pdoom-video/film/index.html",
-      "bytes": 1622,
+      "bytes": 1635,
       "role": "source"
     },
     {
@@ -264,12 +264,7 @@
     },
     {
       "path": "demos/cases/pdoom-video/index.html",
-      "bytes": 2751,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/pdoom-video/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2764,
       "role": "source"
     },
     {
@@ -334,12 +329,7 @@
     },
     {
       "path": "demos/patterns/emotion-take-morph/index.html",
-      "bytes": 1364,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/emotion-take-morph/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1377,
       "role": "source"
     },
     {
@@ -356,6 +346,11 @@
       "path": "entries/patterns/emotion-take-morph.json",
       "bytes": 4980,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/emotion-take-morph.jpg",

@@ -175,12 +175,7 @@
     },
     {
       "path": "demos/cases/lemo-ascii-crt/index.html",
-      "bytes": 2125,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-ascii-crt/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2138,
       "role": "source"
     },
     {
@@ -235,12 +230,7 @@
     },
     {
       "path": "demos/patterns/text-sorts-into-image/index.html",
-      "bytes": 814,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/text-sorts-into-image/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 827,
       "role": "source"
     },
     {
@@ -252,6 +242,11 @@
       "path": "entries/patterns/text-sorts-into-image.json",
       "bytes": 2872,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/text-sorts-into-image.jpg",

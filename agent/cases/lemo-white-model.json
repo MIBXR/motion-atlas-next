@@ -447,12 +447,7 @@
     },
     {
       "path": "demos/cases/lemo-white-model/index.html",
-      "bytes": 3472,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-white-model/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 3485,
       "role": "source"
     },
     {
@@ -639,6 +634,11 @@
       "path": "entries/cases/lemo-white-model.json",
       "bytes": 9984,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-white-model.jpg",

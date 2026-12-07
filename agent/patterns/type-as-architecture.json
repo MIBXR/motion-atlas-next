@@ -227,18 +227,13 @@
     },
     {
       "path": "demos/cases/lemo-spy-titles/index.html",
-      "bytes": 3121,
+      "bytes": 3134,
       "role": "source"
     },
     {
       "path": "demos/cases/lemo-spy-titles/licenses/CREDITS_music.txt",
       "bytes": 297,
       "role": "doc"
-    },
-    {
-      "path": "demos/cases/lemo-spy-titles/motion-kit.js",
-      "bytes": 171957,
-      "role": "source"
     },
     {
       "path": "demos/cases/lemo-spy-titles/source/CREDITS",
@@ -307,12 +302,7 @@
     },
     {
       "path": "demos/patterns/type-as-architecture/index.html",
-      "bytes": 792,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/type-as-architecture/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 805,
       "role": "source"
     },
     {
@@ -324,6 +314,11 @@
       "path": "entries/patterns/type-as-architecture.json",
       "bytes": 3217,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/type-as-architecture.jpg",

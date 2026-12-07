@@ -1,7 +1,7 @@
 /*!
  * Motion Kit v2 · Motion Atlas
  * 无依赖的确定性动效运行时：时间轴 seek、缓动、节拍、文字揭示；固定画幅舞台；合成声音引擎与乐谱调度；预加载；控制条。
- * 复制本文件到页面旁边即可使用：<script src="motion-kit.js"></script>
+ * 按相对路径直接引用仓库内唯一真源即可使用：<script src="../../../kit/motion-kit.js"></script>
  * 约定：时间驱动的作品把画面写成 render(t) 纯函数，并通过 MotionKit.expose() 暴露 window.__motion，
  *       站点刻度条与 scripts/render.mjs 逐帧渲染都依赖这个协议。完整说明见 docs/pipeline.md。
  */
@@ -72,7 +72,7 @@
       }
     }();
   })();
-  const atlasRoot = hasDOM && document.currentScript?.src.match(/^(.*\/)demos\/(?:cases|patterns|materials)\/[^/]+\/motion-kit\.js(?:\?.*)?$/)?.[1];
+  const atlasRoot = hasDOM && document.currentScript?.src.match(/^(.*\/)(?:kit|demos\/(?:cases|patterns|materials)\/[^/]+)\/motion-kit\.js(?:\?.*)?$/)?.[1];
   const assetCacheReady = sharedStoreOnly ? null : Promise.race([global.AtlasAssetCache?.ready || (atlasRoot ? new Promise(resolve => {
     const script = document.createElement('script');
     script.src = new URL('site/runtime/asset-cache.js', atlasRoot);

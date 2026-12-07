@@ -291,17 +291,12 @@
     },
     {
       "path": "demos/cases/lemo-archive-lighttable/index.html",
-      "bytes": 2963,
+      "bytes": 2976,
       "role": "source"
     },
     {
       "path": "demos/cases/lemo-archive-lighttable/licenses/CC-BY-3.0.html",
       "bytes": 51105,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-archive-lighttable/motion-kit.js",
-      "bytes": 171957,
       "role": "source"
     },
     {
@@ -5986,7 +5981,7 @@
     },
     {
       "path": "demos/cases/lemo-caption-news/film/index.html",
-      "bytes": 933,
+      "bytes": 946,
       "role": "source"
     },
     {
@@ -6046,7 +6041,7 @@
     },
     {
       "path": "demos/cases/lemo-caption-news/index.html",
-      "bytes": 2827,
+      "bytes": 2840,
       "role": "source"
     },
     {
@@ -6057,11 +6052,6 @@
     {
       "path": "demos/cases/lemo-caption-news/licenses/CC-BY-3.0.html",
       "bytes": 51105,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-caption-news/motion-kit.js",
-      "bytes": 171957,
       "role": "source"
     },
     {
@@ -6201,12 +6191,7 @@
     },
     {
       "path": "demos/patterns/line-lights-up/index.html",
-      "bytes": 1946,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/line-lights-up/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1959,
       "role": "source"
     },
     {
@@ -6223,6 +6208,11 @@
       "path": "entries/patterns/line-lights-up.json",
       "bytes": 3347,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/line-lights-up.jpg",

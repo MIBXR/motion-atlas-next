@@ -1396,12 +1396,7 @@
     },
     {
       "path": "demos/cases/mg-3d-render/index.html",
-      "bytes": 2163,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-3d-render/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2176,
       "role": "source"
     },
     {
@@ -1486,12 +1481,7 @@
     },
     {
       "path": "demos/patterns/capsule-sweep-lift/index.html",
-      "bytes": 1701,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/capsule-sweep-lift/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1714,
       "role": "source"
     },
     {
@@ -1508,6 +1498,11 @@
       "path": "entries/patterns/capsule-sweep-lift.json",
       "bytes": 2803,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/capsule-sweep-lift.jpg",

@@ -339,12 +339,7 @@
     },
     {
       "path": "demos/cases/lemo-satellite-briefing/index.html",
-      "bytes": 3171,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-satellite-briefing/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 3184,
       "role": "source"
     },
     {
@@ -489,12 +484,7 @@
     },
     {
       "path": "demos/patterns/time-rings-locked-frame/index.html",
-      "bytes": 864,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/time-rings-locked-frame/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 877,
       "role": "source"
     },
     {
@@ -526,6 +516,11 @@
       "path": "entries/patterns/time-rings-locked-frame.json",
       "bytes": 2987,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/time-rings-locked-frame.jpg",

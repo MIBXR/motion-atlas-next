@@ -26,8 +26,6 @@ const sources = site ? assetSources(ROOT, directories, commit) : { assets: {} };
 const pureSnapshots = site ? pureSnapshotPrefixes() : [];
 const output = path.join(ROOT, 'dist');
 const repoPath = (root, file) => path.relative(root, file).split(path.sep).join('/');
-const kitPath = 'kit/motion-kit.js';
-const kitBytes = site ? fs.readFileSync(path.join(ROOT, kitPath)) : null;
 const moved = new Map();
 await build({ configFile: path.join(ROOT, 'vite.config.ts') });
 
@@ -37,10 +35,6 @@ for (const directory of directories) {
     filter(file) {
       const filename = repoPath(ROOT, file);
       if (sources.assets[filename] || (site && isSourceArchivePath(filename, pureSnapshots))) return false;
-      if (kitBytes && /^demos\/.*\/motion-kit\.js$/.test(filename) && fs.readFileSync(file).equals(kitBytes)) {
-        moved.set(filename, kitPath);
-        return false;
-      }
       return true;
     },
   });
@@ -215,15 +209,11 @@ const coreRoles = new Set(['source', 'doc', 'entry', 'license']);
 let bytes = 0, count = 0;
 for (const filename of filenames) {
   const file = path.join(output, filename);
-  if (site && (demoRuntime.test(filename) || /\.(?:html|css)$/.test(filename) || filename === kitPath)) {
+  if (site && (demoRuntime.test(filename) || /\.(?:html|css)$/.test(filename))) {
     const text = fs.readFileSync(file, 'utf8');
     let rewritten = demoRuntime.test(filename) ? rewriteMoved(text, filename) : text;
     if (filename.endsWith('.html')) rewritten = rewriteHTML(rewritten, filename, sources);
     else if (filename.endsWith('.css')) rewritten = rewriteCSS(rewritten, filename, sources);
-    else if (filename === kitPath) {
-      // The shared kit also loads the asset cache from the site root.
-      rewritten = rewritten.replace('demos\\/(?:cases|patterns|materials)\\/[^/]+\\/motion-kit', '(?:kit|demos\\/(?:cases|patterns|materials)\\/[^/]+)\\/motion-kit');
-    }
     if (rewritten !== text) fs.writeFileSync(file, rewritten);
   } else if (site && /\.json$/i.test(filename)) {
     const text = fs.readFileSync(file, 'utf8');

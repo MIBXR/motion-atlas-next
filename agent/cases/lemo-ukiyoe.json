@@ -444,12 +444,7 @@
     },
     {
       "path": "demos/cases/lemo-ukiyoe/index.html",
-      "bytes": 2412,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-ukiyoe/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2425,
       "role": "source"
     },
     {
@@ -506,6 +501,11 @@
       "path": "entries/cases/lemo-ukiyoe.json",
       "bytes": 9828,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-ukiyoe.jpg",

@@ -629,12 +629,7 @@
     },
     {
       "path": "demos/cases/butterfly-garden-score/index.html",
-      "bytes": 2478,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/butterfly-garden-score/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2491,
       "role": "source"
     },
     {
@@ -801,6 +796,11 @@
       "path": "entries/cases/butterfly-garden-score.json",
       "bytes": 10449,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/butterfly-garden-score.jpg",

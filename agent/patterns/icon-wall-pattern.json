@@ -176,12 +176,7 @@
     },
     {
       "path": "demos/cases/lemo-pictogram-motion/index.html",
-      "bytes": 2580,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-pictogram-motion/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2593,
       "role": "source"
     },
     {
@@ -246,12 +241,7 @@
     },
     {
       "path": "demos/patterns/icon-wall-pattern/index.html",
-      "bytes": 811,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/icon-wall-pattern/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 824,
       "role": "source"
     },
     {
@@ -263,6 +253,11 @@
       "path": "entries/patterns/icon-wall-pattern.json",
       "bytes": 2515,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/icon-wall-pattern.jpg",

@@ -230,7 +230,7 @@
     },
     {
       "path": "demos/cases/lemo-teardown/index.html",
-      "bytes": 4024,
+      "bytes": 4037,
       "role": "source"
     },
     {
@@ -242,11 +242,6 @@
       "path": "demos/cases/lemo-teardown/licenses/LICENSE_MIT",
       "bytes": 1064,
       "role": "license"
-    },
-    {
-      "path": "demos/cases/lemo-teardown/motion-kit.js",
-      "bytes": 171957,
-      "role": "source"
     },
     {
       "path": "demos/cases/lemo-teardown/source/CREDITS",
@@ -475,12 +470,7 @@
     },
     {
       "path": "demos/patterns/orbit-explode-3d/index.html",
-      "bytes": 847,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/orbit-explode-3d/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 860,
       "role": "source"
     },
     {
@@ -492,6 +482,11 @@
       "path": "entries/patterns/orbit-explode-3d.json",
       "bytes": 2994,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/orbit-explode-3d.jpg",

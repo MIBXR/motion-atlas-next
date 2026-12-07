@@ -443,12 +443,7 @@
     },
     {
       "path": "demos/cases/ink-press/index.html",
-      "bytes": 2430,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/ink-press/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2443,
       "role": "source"
     },
     {
@@ -508,12 +503,7 @@
     },
     {
       "path": "demos/patterns/page-cam-25d/index.html",
-      "bytes": 1080,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/page-cam-25d/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1093,
       "role": "source"
     },
     {
@@ -525,6 +515,11 @@
       "path": "entries/patterns/page-cam-25d.json",
       "bytes": 3156,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/page-cam-25d.jpg",

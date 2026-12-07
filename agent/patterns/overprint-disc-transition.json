@@ -212,12 +212,7 @@
     },
     {
       "path": "demos/cases/lemo-risograph/index.html",
-      "bytes": 2374,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-risograph/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2387,
       "role": "source"
     },
     {
@@ -282,12 +277,7 @@
     },
     {
       "path": "demos/patterns/overprint-disc-transition/index.html",
-      "bytes": 853,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/overprint-disc-transition/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 866,
       "role": "source"
     },
     {
@@ -299,6 +289,11 @@
       "path": "entries/patterns/overprint-disc-transition.json",
       "bytes": 2536,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/overprint-disc-transition.jpg",

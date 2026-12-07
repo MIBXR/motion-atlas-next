@@ -286,12 +286,7 @@
     },
     {
       "path": "demos/cases/lemo-woodcut/index.html",
-      "bytes": 2986,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-woodcut/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2999,
       "role": "source"
     },
     {
@@ -376,12 +371,7 @@
     },
     {
       "path": "demos/patterns/mirrored-block-pull-print/index.html",
-      "bytes": 1412,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/mirrored-block-pull-print/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1425,
       "role": "source"
     },
     {
@@ -393,6 +383,11 @@
       "path": "entries/patterns/mirrored-block-pull-print.json",
       "bytes": 3609,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/mirrored-block-pull-print.jpg",

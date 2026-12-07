@@ -226,12 +226,7 @@
     },
     {
       "path": "demos/cases/mg-flat-vector/index.html",
-      "bytes": 2596,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-flat-vector/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2609,
       "role": "source"
     },
     {
@@ -246,12 +241,7 @@
     },
     {
       "path": "demos/patterns/dot-drop-wordmark/index.html",
-      "bytes": 1835,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/dot-drop-wordmark/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1848,
       "role": "source"
     },
     {
@@ -263,6 +253,11 @@
       "path": "entries/patterns/dot-drop-wordmark.json",
       "bytes": 4682,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/dot-drop-wordmark.jpg",

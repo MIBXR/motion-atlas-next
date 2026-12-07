@@ -8394,7 +8394,7 @@
     },
     {
       "path": "demos/cases/lemo-kino-montage/film/index.html",
-      "bytes": 49440,
+      "bytes": 49453,
       "role": "source"
     },
     {
@@ -8444,12 +8444,7 @@
     },
     {
       "path": "demos/cases/lemo-kino-montage/index.html",
-      "bytes": 2684,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-kino-montage/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2697,
       "role": "source"
     },
     {
@@ -8554,12 +8549,7 @@
     },
     {
       "path": "demos/patterns/constructivist-diagonal-montage/index.html",
-      "bytes": 1617,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/constructivist-diagonal-montage/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1630,
       "role": "source"
     },
     {
@@ -8571,6 +8561,11 @@
       "path": "entries/patterns/constructivist-diagonal-montage.json",
       "bytes": 2724,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/constructivist-diagonal-montage.jpg",

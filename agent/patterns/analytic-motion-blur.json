@@ -201,12 +201,7 @@
     },
     {
       "path": "demos/cases/mg-morph/index.html",
-      "bytes": 2250,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-morph/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2263,
       "role": "source"
     },
     {
@@ -346,12 +341,7 @@
     },
     {
       "path": "demos/cases/mg-paperclip/index.html",
-      "bytes": 2456,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-paperclip/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2469,
       "role": "source"
     },
     {
@@ -391,12 +381,7 @@
     },
     {
       "path": "demos/patterns/analytic-motion-blur/index.html",
-      "bytes": 1594,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/analytic-motion-blur/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1607,
       "role": "source"
     },
     {
@@ -413,6 +398,11 @@
       "path": "entries/patterns/analytic-motion-blur.json",
       "bytes": 3423,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/analytic-motion-blur.jpg",

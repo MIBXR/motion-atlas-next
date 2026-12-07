@@ -429,18 +429,13 @@
     },
     {
       "path": "demos/cases/lemo-news-package/index.html",
-      "bytes": 2336,
+      "bytes": 2349,
       "role": "source"
     },
     {
       "path": "demos/cases/lemo-news-package/licenses/LICENSE-world-atlas",
       "bytes": 734,
       "role": "license"
-    },
-    {
-      "path": "demos/cases/lemo-news-package/motion-kit.js",
-      "bytes": 171957,
-      "role": "source"
     },
     {
       "path": "demos/cases/lemo-news-package/source/CREDITS",
@@ -551,6 +546,11 @@
       "path": "entries/cases/lemo-news-package.json",
       "bytes": 10131,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-news-package.jpg",

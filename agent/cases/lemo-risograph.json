@@ -433,12 +433,7 @@
     },
     {
       "path": "demos/cases/lemo-risograph/index.html",
-      "bytes": 2374,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-risograph/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2387,
       "role": "source"
     },
     {
@@ -505,6 +500,11 @@
       "path": "entries/cases/lemo-risograph.json",
       "bytes": 10576,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-risograph.jpg",

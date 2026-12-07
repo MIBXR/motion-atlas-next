@@ -407,12 +407,7 @@
     },
     {
       "path": "demos/cases/lemo-silkscreen-poster/index.html",
-      "bytes": 2359,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-silkscreen-poster/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2372,
       "role": "source"
     },
     {
@@ -489,6 +484,11 @@
       "path": "entries/cases/lemo-silkscreen-poster.json",
       "bytes": 10020,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-silkscreen-poster.jpg",

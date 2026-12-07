@@ -478,12 +478,7 @@
     },
     {
       "path": "demos/cases/map-pilgrimage/index.html",
-      "bytes": 7729,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/map-pilgrimage/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 7742,
       "role": "source"
     },
     {
@@ -495,6 +490,11 @@
       "path": "entries/cases/map-pilgrimage.json",
       "bytes": 20565,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/map-pilgrimage-portrait.jpg",

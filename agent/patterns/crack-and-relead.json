@@ -223,12 +223,7 @@
     },
     {
       "path": "demos/cases/lemo-stained-glass/index.html",
-      "bytes": 2535,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-stained-glass/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2548,
       "role": "source"
     },
     {
@@ -323,12 +318,7 @@
     },
     {
       "path": "demos/patterns/crack-and-relead/index.html",
-      "bytes": 803,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/crack-and-relead/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 816,
       "role": "source"
     },
     {
@@ -340,6 +330,11 @@
       "path": "entries/patterns/crack-and-relead.json",
       "bytes": 2525,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/crack-and-relead.jpg",

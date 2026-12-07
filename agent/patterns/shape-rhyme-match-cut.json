@@ -226,18 +226,13 @@
     },
     {
       "path": "demos/cases/lemo-spy-titles/index.html",
-      "bytes": 3121,
+      "bytes": 3134,
       "role": "source"
     },
     {
       "path": "demos/cases/lemo-spy-titles/licenses/CREDITS_music.txt",
       "bytes": 297,
       "role": "doc"
-    },
-    {
-      "path": "demos/cases/lemo-spy-titles/motion-kit.js",
-      "bytes": 171957,
-      "role": "source"
     },
     {
       "path": "demos/cases/lemo-spy-titles/source/CREDITS",
@@ -306,12 +301,7 @@
     },
     {
       "path": "demos/patterns/shape-rhyme-match-cut/index.html",
-      "bytes": 833,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/shape-rhyme-match-cut/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 846,
       "role": "source"
     },
     {
@@ -323,6 +313,11 @@
       "path": "entries/patterns/shape-rhyme-match-cut.json",
       "bytes": 3368,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/shape-rhyme-match-cut.jpg",

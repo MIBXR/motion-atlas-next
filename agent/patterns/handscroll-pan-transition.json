@@ -222,12 +222,7 @@
     },
     {
       "path": "demos/cases/lemo-ukiyoe/index.html",
-      "bytes": 2412,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-ukiyoe/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2425,
       "role": "source"
     },
     {
@@ -282,12 +277,7 @@
     },
     {
       "path": "demos/patterns/handscroll-pan-transition/index.html",
-      "bytes": 1380,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/handscroll-pan-transition/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1393,
       "role": "source"
     },
     {
@@ -299,6 +289,11 @@
       "path": "entries/patterns/handscroll-pan-transition.json",
       "bytes": 2676,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/handscroll-pan-transition.jpg",

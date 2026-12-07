@@ -493,18 +493,13 @@
     },
     {
       "path": "demos/cases/lemo-spy-titles/index.html",
-      "bytes": 3121,
+      "bytes": 3134,
       "role": "source"
     },
     {
       "path": "demos/cases/lemo-spy-titles/licenses/CREDITS_music.txt",
       "bytes": 297,
       "role": "doc"
-    },
-    {
-      "path": "demos/cases/lemo-spy-titles/motion-kit.js",
-      "bytes": 171957,
-      "role": "source"
     },
     {
       "path": "demos/cases/lemo-spy-titles/source/CREDITS",
@@ -575,6 +570,11 @@
       "path": "entries/cases/lemo-spy-titles.json",
       "bytes": 11658,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-spy-titles.jpg",

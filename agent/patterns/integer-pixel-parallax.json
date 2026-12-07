@@ -183,12 +183,7 @@
     },
     {
       "path": "demos/cases/mg-pixel/index.html",
-      "bytes": 2128,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-pixel/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2141,
       "role": "source"
     },
     {
@@ -203,12 +198,7 @@
     },
     {
       "path": "demos/patterns/integer-pixel-parallax/index.html",
-      "bytes": 1261,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/integer-pixel-parallax/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1274,
       "role": "source"
     },
     {
@@ -220,6 +210,11 @@
       "path": "entries/patterns/integer-pixel-parallax.json",
       "bytes": 3127,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/integer-pixel-parallax.jpg",

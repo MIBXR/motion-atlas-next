@@ -212,12 +212,7 @@
     },
     {
       "path": "demos/cases/mg-line-art/index.html",
-      "bytes": 2256,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-line-art/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2269,
       "role": "source"
     },
     {
@@ -267,12 +262,7 @@
     },
     {
       "path": "demos/patterns/continuous-line-narrative/index.html",
-      "bytes": 1709,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/continuous-line-narrative/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1722,
       "role": "source"
     },
     {
@@ -284,6 +274,11 @@
       "path": "entries/patterns/continuous-line-narrative.json",
       "bytes": 3821,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/continuous-line-narrative.jpg",

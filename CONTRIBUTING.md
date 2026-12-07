@@ -76,7 +76,6 @@
 | `assets/`、`fonts/`、`audio/` | 运行素材、完整字体及音轨与各自许可 |
 | `vendor/<库>@<版本>/` | 固定版本第三方库及许可原文 |
 | `licenses/` | 其余第三方许可与署名原文（如有） |
-| `motion-kit.js` | 运行时副本 |
 | `source/` | 制作脚本、输入数据、上游源码与使用说明（零运行依赖，不随线上 `dist/` 分发） |
 | `fidelity.md` | 复刻对照，内容见文档分工 |
 | `LICENSES.md` | 许可索引（指向运行体内的许可原文） |
@@ -85,8 +84,7 @@
 
 | 路径 | 内容 |
 | --- | --- |
-| `index.html` | 入口；重放型仅内联 `MotionKit.replay` 配置，拆分型加载 `mechanism/` |
-| `motion-kit.js` | 由构建同步的运行时副本 |
+| `index.html` | 入口（直接相对引用 `../../../kit/motion-kit.js`）；重放型仅内联 `MotionKit.replay` 配置，拆分型加载 `mechanism/` |
 | `mechanism/` | 拆分型的机制代码、配置、样式与子页面 |
 | `assets/` | 本巧思独有的素材；来源案例素材直接引用 |
 | `source/` | 机制的可编辑源码与制作资料（零运行依赖，不随线上 `dist/` 分发） |
@@ -149,7 +147,7 @@
 
 ## 新增流程
 
-首次运行 `npm install`；复制模板后运行 `npm run build`，由构建生成条目内的 `motion-kit.js` 副本，`npm run dev` 后在 `http://localhost:5311` 查看。新取值（新载体、新巧思类型等）需在 `scripts/lib/labels.json` 中补中文名。
+首次运行 `npm install`；复制模板后运行 `npm run build`，各 Demo HTML 按相对路径直接引用唯一的 `kit/motion-kit.js`（导出时自动携带），`npm run dev` 后在 `http://localhost:5311` 查看。新取值（新载体、新巧思类型等）需在 `scripts/lib/labels.json` 中补中文名。
 
 ### 案例
 
@@ -196,10 +194,10 @@ node scripts/capture.mjs --only <id>    # 生成指定条目的预览截图
 
 1. `no-runtime-source-ref`：非 `source/` 与非纯快照运行文件及条目入口字段不得引用 `demos/*/*/source/` 或纯快照归档目录；
 2. `no-license-only-in-source`：所有 `LICENSES.md` 链接的许可原文不得仅落在 `source/` 目录内；
-3. `demo-tree-hygiene`：非快照运行目录禁止 `.map`、子目录 `.gitignore`／`.gitattributes`、`node_modules/`、`out/`，且 `vendor/*` 严格遵循 `<pkg>@<ver>`（或 `@scope/<pkg>@<ver>`）命名；
+3. `demo-tree-hygiene`：非快照运行目录禁止 `.map`、子目录 `.gitignore`／`.gitattributes`、`node_modules/`、`out/` 与 `motion-kit.js` 副本，且 `vendor/*` 严格遵循 `<pkg>@<ver>`（或 `@scope/<pkg>@<ver>`）命名；
 4. `entry-and-orphan-parity`：三库 `order` 整数唯一性、案例／巧思双向引用、素材 `relatedEntries` 可达性以及 `entries/` 与 `demos/`、`previews/`、`docs/` 零孤立文件／目录对齐；
 5. `html-css-and-markdown-links`：所有非快照 HTML／CSS 局部静态引用与 `docs/`、`prompts/`、`fidelity.md`、`LICENSES.md` 相对链接存在且符合线上发布路由契约；
-6. `no-stale-generated-artifacts`：内存中比对 `data/atlas.json`、`prompts/`、`agent/`、`docs/cases/README.md`、`README.md` 计数块、`motion-kit.js` 副本与 HyperFrames 初始布局，确保与真源同步；
+6. `no-stale-generated-artifacts`：内存中比对 `data/atlas.json`、`prompts/`、`agent/`、`docs/cases/README.md`、`README.md` 计数块与 HyperFrames 初始布局，确保与真源同步；
 7. `no-monkey-patch-or-whitelist`：防止构建或运行脚本回潮硬编码白名单与源码热补丁；
 8. `repro-script-inputs`：校验 `fidelity.md` 与 `source/audio.py` 等复现脚本声明的本地相对输入真实存在。
 

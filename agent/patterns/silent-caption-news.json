@@ -5678,7 +5678,7 @@
     },
     {
       "path": "demos/cases/lemo-caption-news/film/index.html",
-      "bytes": 933,
+      "bytes": 946,
       "role": "source"
     },
     {
@@ -5738,7 +5738,7 @@
     },
     {
       "path": "demos/cases/lemo-caption-news/index.html",
-      "bytes": 2827,
+      "bytes": 2840,
       "role": "source"
     },
     {
@@ -5749,11 +5749,6 @@
     {
       "path": "demos/cases/lemo-caption-news/licenses/CC-BY-3.0.html",
       "bytes": 51105,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-caption-news/motion-kit.js",
-      "bytes": 171957,
       "role": "source"
     },
     {
@@ -5893,12 +5888,7 @@
     },
     {
       "path": "demos/patterns/silent-caption-news/index.html",
-      "bytes": 1687,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/silent-caption-news/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1700,
       "role": "source"
     },
     {
@@ -5910,6 +5900,11 @@
       "path": "entries/patterns/silent-caption-news.json",
       "bytes": 3340,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/silent-caption-news.jpg",

@@ -205,12 +205,7 @@
     },
     {
       "path": "demos/cases/lemo-dark-keynote/index.html",
-      "bytes": 2228,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-dark-keynote/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2241,
       "role": "source"
     },
     {
@@ -295,12 +290,7 @@
     },
     {
       "path": "demos/patterns/clutter-snap-grid/index.html",
-      "bytes": 811,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/clutter-snap-grid/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 824,
       "role": "source"
     },
     {
@@ -312,6 +302,11 @@
       "path": "entries/patterns/clutter-snap-grid.json",
       "bytes": 2860,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/clutter-snap-grid.jpg",

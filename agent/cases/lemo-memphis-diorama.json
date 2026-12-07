@@ -445,12 +445,7 @@
     },
     {
       "path": "demos/cases/lemo-memphis-diorama/index.html",
-      "bytes": 2558,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-memphis-diorama/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2571,
       "role": "source"
     },
     {
@@ -492,6 +487,11 @@
       "path": "entries/cases/lemo-memphis-diorama.json",
       "bytes": 12108,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-memphis-diorama.jpg",

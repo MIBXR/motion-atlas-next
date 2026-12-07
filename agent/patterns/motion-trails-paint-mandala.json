@@ -220,12 +220,7 @@
     },
     {
       "path": "demos/cases/lemo-impasto/index.html",
-      "bytes": 2437,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-impasto/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2450,
       "role": "source"
     },
     {
@@ -265,12 +260,7 @@
     },
     {
       "path": "demos/patterns/motion-trails-paint-mandala/index.html",
-      "bytes": 798,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/motion-trails-paint-mandala/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 811,
       "role": "source"
     },
     {
@@ -282,6 +272,11 @@
       "path": "entries/patterns/motion-trails-paint-mandala.json",
       "bytes": 3053,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/motion-trails-paint-mandala.jpg",

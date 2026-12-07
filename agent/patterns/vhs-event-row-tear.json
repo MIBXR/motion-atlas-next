@@ -180,12 +180,7 @@
     },
     {
       "path": "demos/cases/mg-synthwave/index.html",
-      "bytes": 1976,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-synthwave/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1989,
       "role": "source"
     },
     {
@@ -275,12 +270,7 @@
     },
     {
       "path": "demos/patterns/vhs-event-row-tear/index.html",
-      "bytes": 1423,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/vhs-event-row-tear/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1436,
       "role": "source"
     },
     {
@@ -292,6 +282,11 @@
       "path": "entries/patterns/vhs-event-row-tear.json",
       "bytes": 2979,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/vhs-event-row-tear.jpg",

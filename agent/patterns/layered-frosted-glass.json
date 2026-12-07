@@ -185,12 +185,7 @@
     },
     {
       "path": "demos/cases/mg-aurora-glass/index.html",
-      "bytes": 2092,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-aurora-glass/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2105,
       "role": "source"
     },
     {
@@ -205,12 +200,7 @@
     },
     {
       "path": "demos/patterns/layered-frosted-glass/index.html",
-      "bytes": 1385,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/layered-frosted-glass/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1398,
       "role": "source"
     },
     {
@@ -222,6 +212,11 @@
       "path": "entries/patterns/layered-frosted-glass.json",
       "bytes": 2334,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/layered-frosted-glass.jpg",

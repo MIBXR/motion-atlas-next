@@ -254,12 +254,7 @@
     },
     {
       "path": "demos/cases/lemo-backrooms/index.html",
-      "bytes": 3314,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-backrooms/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 3327,
       "role": "source"
     },
     {
@@ -389,12 +384,7 @@
     },
     {
       "path": "demos/patterns/tracking-tear-cut/index.html",
-      "bytes": 814,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/tracking-tear-cut/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 827,
       "role": "source"
     },
     {
@@ -426,6 +416,11 @@
       "path": "entries/patterns/tracking-tear-cut.json",
       "bytes": 2792,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/tracking-tear-cut.jpg",

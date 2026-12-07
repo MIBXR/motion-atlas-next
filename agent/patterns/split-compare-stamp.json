@@ -2237,12 +2237,7 @@
     },
     {
       "path": "demos/cases/lemo-halftone-dossier/index.html",
-      "bytes": 2100,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-halftone-dossier/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2113,
       "role": "source"
     },
     {
@@ -4857,7 +4852,7 @@
     },
     {
       "path": "demos/cases/lemo-telestrator/film/index.html",
-      "bytes": 64587,
+      "bytes": 64600,
       "role": "source"
     },
     {
@@ -4927,12 +4922,7 @@
     },
     {
       "path": "demos/cases/lemo-telestrator/index.html",
-      "bytes": 2877,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-telestrator/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2890,
       "role": "source"
     },
     {
@@ -5077,12 +5067,7 @@
     },
     {
       "path": "demos/cases/map-pilgrimage/index.html",
-      "bytes": 7729,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/map-pilgrimage/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 7742,
       "role": "source"
     },
     {
@@ -5257,12 +5242,7 @@
     },
     {
       "path": "demos/cases/mg-hanazi/index.html",
-      "bytes": 2291,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-hanazi/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2304,
       "role": "source"
     },
     {
@@ -5302,7 +5282,7 @@
     },
     {
       "path": "demos/patterns/split-compare-stamp/index.html",
-      "bytes": 509,
+      "bytes": 522,
       "role": "source"
     },
     {
@@ -5322,7 +5302,7 @@
     },
     {
       "path": "demos/patterns/split-compare-stamp/mechanism/scene.html",
-      "bytes": 7889,
+      "bytes": 7902,
       "role": "source"
     },
     {
@@ -5333,11 +5313,6 @@
     {
       "path": "demos/patterns/split-compare-stamp/mechanism/style.css",
       "bytes": 41282,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/split-compare-stamp/motion-kit.js",
-      "bytes": 171957,
       "role": "source"
     },
     {
@@ -5369,6 +5344,11 @@
       "path": "entries/patterns/split-compare-stamp.json",
       "bytes": 7235,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/split-compare-stamp-portrait.jpg",

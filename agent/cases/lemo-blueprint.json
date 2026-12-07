@@ -439,12 +439,7 @@
     },
     {
       "path": "demos/cases/lemo-blueprint/index.html",
-      "bytes": 2402,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-blueprint/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2415,
       "role": "source"
     },
     {
@@ -521,6 +516,11 @@
       "path": "entries/cases/lemo-blueprint.json",
       "bytes": 10249,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-blueprint.jpg",

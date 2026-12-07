@@ -2928,7 +2928,7 @@
     },
     {
       "path": "demos/cases/lemo-telestrator/film/index.html",
-      "bytes": 64587,
+      "bytes": 64600,
       "role": "source"
     },
     {
@@ -2998,12 +2998,7 @@
     },
     {
       "path": "demos/cases/lemo-telestrator/index.html",
-      "bytes": 2877,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-telestrator/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2890,
       "role": "source"
     },
     {
@@ -3115,6 +3110,11 @@
       "path": "entries/cases/lemo-telestrator.json",
       "bytes": 11498,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-telestrator.jpg",

@@ -303,17 +303,12 @@
     },
     {
       "path": "demos/cases/lemo-archive-lighttable/index.html",
-      "bytes": 2963,
+      "bytes": 2976,
       "role": "source"
     },
     {
       "path": "demos/cases/lemo-archive-lighttable/licenses/CC-BY-3.0.html",
       "bytes": 51105,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-archive-lighttable/motion-kit.js",
-      "bytes": 171957,
       "role": "source"
     },
     {
@@ -538,12 +533,7 @@
     },
     {
       "path": "demos/cases/mg-paperclip/index.html",
-      "bytes": 2456,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-paperclip/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2469,
       "role": "source"
     },
     {
@@ -583,12 +573,7 @@
     },
     {
       "path": "demos/patterns/element-flight-regroup/index.html",
-      "bytes": 1394,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/element-flight-regroup/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1407,
       "role": "source"
     },
     {
@@ -605,6 +590,11 @@
       "path": "entries/patterns/element-flight-regroup.json",
       "bytes": 4103,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/element-flight-regroup.jpg",

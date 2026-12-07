@@ -477,12 +477,7 @@
     },
     {
       "path": "demos/cases/lemo-shadow-puppet/index.html",
-      "bytes": 2520,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-shadow-puppet/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2533,
       "role": "source"
     },
     {
@@ -559,6 +554,11 @@
       "path": "entries/cases/lemo-shadow-puppet.json",
       "bytes": 10296,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-shadow-puppet.jpg",

@@ -370,12 +370,7 @@
     },
     {
       "path": "demos/cases/butterfly-garden-score/index.html",
-      "bytes": 2478,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/butterfly-garden-score/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2491,
       "role": "source"
     },
     {
@@ -535,12 +530,7 @@
     },
     {
       "path": "demos/patterns/key-change-color-flip/index.html",
-      "bytes": 1489,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/key-change-color-flip/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1502,
       "role": "source"
     },
     {
@@ -557,6 +547,11 @@
       "path": "entries/patterns/key-change-color-flip.json",
       "bytes": 4445,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/key-change-color-flip.jpg",

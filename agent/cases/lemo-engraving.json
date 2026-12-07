@@ -438,12 +438,7 @@
     },
     {
       "path": "demos/cases/lemo-engraving/index.html",
-      "bytes": 2438,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-engraving/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2451,
       "role": "source"
     },
     {
@@ -530,6 +525,11 @@
       "path": "entries/cases/lemo-engraving.json",
       "bytes": 10603,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-engraving.jpg",

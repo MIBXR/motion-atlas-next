@@ -244,12 +244,7 @@
     },
     {
       "path": "demos/cases/lemo-shadow-puppet/index.html",
-      "bytes": 2520,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-shadow-puppet/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2533,
       "role": "source"
     },
     {
@@ -324,12 +319,7 @@
     },
     {
       "path": "demos/patterns/lamp-count-light-state/index.html",
-      "bytes": 1111,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/lamp-count-light-state/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1124,
       "role": "source"
     },
     {
@@ -341,6 +331,11 @@
       "path": "entries/patterns/lamp-count-light-state.json",
       "bytes": 3092,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/lamp-count-light-state.jpg",

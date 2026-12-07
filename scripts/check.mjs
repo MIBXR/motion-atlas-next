@@ -260,6 +260,7 @@ trackGate('demo-tree-hygiene', () => {
       } else if (item.isFile()) {
         if (item.name.endsWith('.map')) fail('demo-tree-hygiene', rel, 'forbidden source map (.map)');
         if (item.name === '.gitignore' || item.name === '.gitattributes') fail('demo-tree-hygiene', rel, 'forbidden sub-directory dotfile');
+        if (item.name === 'motion-kit.js') fail('demo-tree-hygiene', rel, 'forbidden motion-kit.js copy under demos/ (reference kit/motion-kit.js directly)');
       }
     }
   };
@@ -456,7 +457,7 @@ trackGate('html-css-and-markdown-links', () => {
 
 // --- Gate 6: no-stale-generated-artifacts ---
 trackGate('no-stale-generated-artifacts', () => {
-  const { files, kitTargets } = buildAll();
+  const { files } = buildAll();
   const registryInitial = buildHyperFramesInitial();
   let filesChecked = 0;
 
@@ -465,17 +466,6 @@ trackGate('no-stale-generated-artifacts', () => {
   const initialAbs = path.join(root, registryInitial.path);
   if (!fs.existsSync(initialAbs) || fs.readFileSync(initialAbs, 'utf8') !== registryInitial.content) {
     fail('no-stale-generated-artifacts', registryInitial.path, 'stale generated file (run npm run build)');
-  }
-
-  // Check kit/motion-kit.js copies
-  const kitBytes = fs.readFileSync(path.join(root, 'kit/motion-kit.js'));
-  for (const dir of kitTargets) {
-    filesChecked++;
-    const dest = `${dir}/motion-kit.js`;
-    const abs = path.join(root, dest);
-    if (!fs.existsSync(abs) || !fs.readFileSync(abs).equals(kitBytes)) {
-      fail('no-stale-generated-artifacts', dest, 'out of sync with kit/motion-kit.js (run npm run build)');
-    }
   }
 
   // Check buildAll() outputs: agent/**, prompts/**, data/**, docs/cases/README.md, README.md
@@ -501,7 +491,7 @@ trackGate('no-stale-generated-artifacts', () => {
 
 // --- Gate 7: no-monkey-patch-or-whitelist ---
 trackGate('no-monkey-patch-or-whitelist', () => {
-  const forbidden = ['runtimeSourceFiles', 'directMediaScripts', 'localCharacterImages', 'patchCharacterImages'];
+  const forbidden = ['runtimeSourceFiles', 'directMediaScripts', 'localCharacterImages', 'patchCharacterImages', 'kitBytes'];
   const targets = ['scripts/build-static.mjs', 'scripts/lib/site-assets.mjs', 'site/runtime/asset-runtime.js'];
   for (const rel of targets) {
     const full = path.join(root, rel);

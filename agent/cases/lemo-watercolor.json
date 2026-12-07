@@ -536,7 +536,7 @@
     },
     {
       "path": "demos/cases/lemo-watercolor/index.html",
-      "bytes": 2285,
+      "bytes": 2298,
       "role": "source"
     },
     {
@@ -548,11 +548,6 @@
       "path": "demos/cases/lemo-watercolor/licenses/LICENSE-world-atlas",
       "bytes": 734,
       "role": "license"
-    },
-    {
-      "path": "demos/cases/lemo-watercolor/motion-kit.js",
-      "bytes": 171957,
-      "role": "source"
     },
     {
       "path": "demos/cases/lemo-watercolor/source/CREDITS",
@@ -683,6 +678,11 @@
       "path": "entries/cases/lemo-watercolor.json",
       "bytes": 11657,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-watercolor.jpg",

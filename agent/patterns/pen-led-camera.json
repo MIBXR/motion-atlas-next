@@ -267,12 +267,7 @@
     },
     {
       "path": "demos/cases/lemo-whiteboard/index.html",
-      "bytes": 2466,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-whiteboard/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2479,
       "role": "source"
     },
     {
@@ -407,12 +402,7 @@
     },
     {
       "path": "demos/cases/mg-line-art/index.html",
-      "bytes": 2256,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-line-art/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2269,
       "role": "source"
     },
     {
@@ -462,12 +452,7 @@
     },
     {
       "path": "demos/patterns/pen-led-camera/index.html",
-      "bytes": 1863,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/pen-led-camera/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1876,
       "role": "source"
     },
     {
@@ -484,6 +469,11 @@
       "path": "entries/patterns/pen-led-camera.json",
       "bytes": 4598,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/pen-led-camera.jpg",

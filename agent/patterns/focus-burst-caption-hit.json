@@ -276,12 +276,7 @@
     },
     {
       "path": "demos/cases/mg-hanazi/index.html",
-      "bytes": 2291,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-hanazi/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2304,
       "role": "source"
     },
     {
@@ -311,12 +306,7 @@
     },
     {
       "path": "demos/patterns/focus-burst-caption-hit/index.html",
-      "bytes": 1455,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/focus-burst-caption-hit/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1468,
       "role": "source"
     },
     {
@@ -328,6 +318,11 @@
       "path": "entries/patterns/focus-burst-caption-hit.json",
       "bytes": 2918,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/focus-burst-caption-hit-portrait.jpg",

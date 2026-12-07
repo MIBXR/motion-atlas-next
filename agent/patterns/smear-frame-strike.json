@@ -248,12 +248,7 @@
     },
     {
       "path": "demos/cases/mg-cel-boil/index.html",
-      "bytes": 2718,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-cel-boil/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2731,
       "role": "source"
     },
     {
@@ -323,12 +318,7 @@
     },
     {
       "path": "demos/patterns/smear-frame-strike/index.html",
-      "bytes": 1605,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/smear-frame-strike/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1618,
       "role": "source"
     },
     {
@@ -340,6 +330,11 @@
       "path": "entries/patterns/smear-frame-strike.json",
       "bytes": 3584,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/smear-frame-strike.jpg",

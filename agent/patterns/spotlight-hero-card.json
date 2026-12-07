@@ -455,12 +455,7 @@
     },
     {
       "path": "demos/cases/ink-press/index.html",
-      "bytes": 2430,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/ink-press/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2443,
       "role": "source"
     },
     {
@@ -520,12 +515,7 @@
     },
     {
       "path": "demos/patterns/spotlight-hero-card/index.html",
-      "bytes": 1395,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/spotlight-hero-card/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1408,
       "role": "source"
     },
     {
@@ -537,6 +527,11 @@
       "path": "entries/patterns/spotlight-hero-card.json",
       "bytes": 3296,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/spotlight-hero-card.jpg",

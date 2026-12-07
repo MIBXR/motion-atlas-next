@@ -302,12 +302,7 @@
     },
     {
       "path": "demos/cases/lemo-circuit-board/index.html",
-      "bytes": 2671,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-circuit-board/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2684,
       "role": "source"
     },
     {
@@ -437,12 +432,7 @@
     },
     {
       "path": "demos/cases/mg-flat-vector/index.html",
-      "bytes": 2596,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-flat-vector/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2609,
       "role": "source"
     },
     {
@@ -457,12 +447,7 @@
     },
     {
       "path": "demos/patterns/push-through-window/index.html",
-      "bytes": 1682,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/push-through-window/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1695,
       "role": "source"
     },
     {
@@ -479,6 +464,11 @@
       "path": "entries/patterns/push-through-window.json",
       "bytes": 4326,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/push-through-window.jpg",

@@ -213,12 +213,7 @@
     },
     {
       "path": "demos/cases/lemo-swiss-motion/index.html",
-      "bytes": 2658,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-swiss-motion/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2671,
       "role": "source"
     },
     {
@@ -273,12 +268,7 @@
     },
     {
       "path": "demos/patterns/grid-reveals-score/index.html",
-      "bytes": 862,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/grid-reveals-score/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 875,
       "role": "source"
     },
     {
@@ -290,6 +280,11 @@
       "path": "entries/patterns/grid-reveals-score.json",
       "bytes": 3532,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/grid-reveals-score.jpg",

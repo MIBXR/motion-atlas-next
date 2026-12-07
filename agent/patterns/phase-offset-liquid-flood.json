@@ -205,12 +205,7 @@
     },
     {
       "path": "demos/cases/mg-liquid/index.html",
-      "bytes": 1759,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-liquid/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1772,
       "role": "source"
     },
     {
@@ -245,12 +240,7 @@
     },
     {
       "path": "demos/patterns/phase-offset-liquid-flood/index.html",
-      "bytes": 1392,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/phase-offset-liquid-flood/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1405,
       "role": "source"
     },
     {
@@ -262,6 +252,11 @@
       "path": "entries/patterns/phase-offset-liquid-flood.json",
       "bytes": 3214,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/phase-offset-liquid-flood.jpg",

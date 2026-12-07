@@ -385,12 +385,7 @@
     },
     {
       "path": "demos/cases/lemo-paper-lantern/index.html",
-      "bytes": 2448,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-paper-lantern/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2461,
       "role": "source"
     },
     {
@@ -482,6 +477,11 @@
       "path": "entries/cases/lemo-paper-lantern.json",
       "bytes": 10128,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-paper-lantern.jpg",

@@ -3219,7 +3219,7 @@
     },
     {
       "path": "demos/cases/lemo-visual-investigation/film/index.html",
-      "bytes": 48094,
+      "bytes": 48107,
       "role": "source"
     },
     {
@@ -3289,12 +3289,7 @@
     },
     {
       "path": "demos/cases/lemo-visual-investigation/index.html",
-      "bytes": 2508,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-visual-investigation/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2521,
       "role": "source"
     },
     {
@@ -3384,12 +3379,7 @@
     },
     {
       "path": "demos/patterns/multi-source-timeline/index.html",
-      "bytes": 1313,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/multi-source-timeline/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1326,
       "role": "source"
     },
     {
@@ -3401,6 +3391,11 @@
       "path": "entries/patterns/multi-source-timeline.json",
       "bytes": 2909,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/multi-source-timeline.jpg",

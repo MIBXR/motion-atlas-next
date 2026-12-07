@@ -287,12 +287,7 @@
     },
     {
       "path": "demos/cases/lemo-brick-toy/index.html",
-      "bytes": 3136,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-brick-toy/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 3149,
       "role": "source"
     },
     {
@@ -437,12 +432,7 @@
     },
     {
       "path": "demos/patterns/snap-build-collapse-rebuild/index.html",
-      "bytes": 1201,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/snap-build-collapse-rebuild/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1214,
       "role": "source"
     },
     {
@@ -454,6 +444,11 @@
       "path": "entries/patterns/snap-build-collapse-rebuild.json",
       "bytes": 3224,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/snap-build-collapse-rebuild.jpg",

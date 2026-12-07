@@ -235,12 +235,7 @@
     },
     {
       "path": "demos/cases/lemo-papercut-red/index.html",
-      "bytes": 2510,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-papercut-red/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2523,
       "role": "source"
     },
     {
@@ -320,12 +315,7 @@
     },
     {
       "path": "demos/patterns/holes-are-light/index.html",
-      "bytes": 789,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/holes-are-light/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 802,
       "role": "source"
     },
     {
@@ -337,6 +327,11 @@
       "path": "entries/patterns/holes-are-light.json",
       "bytes": 2999,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/holes-are-light.jpg",

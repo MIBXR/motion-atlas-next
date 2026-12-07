@@ -389,7 +389,7 @@
     },
     {
       "path": "demos/cases/pdoom-video/film/index.html",
-      "bytes": 1622,
+      "bytes": 1635,
       "role": "source"
     },
     {
@@ -499,12 +499,7 @@
     },
     {
       "path": "demos/cases/pdoom-video/index.html",
-      "bytes": 2751,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/pdoom-video/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2764,
       "role": "source"
     },
     {
@@ -576,6 +571,11 @@
       "path": "entries/cases/pdoom-video.json",
       "bytes": 13469,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/pdoom-video.jpg",

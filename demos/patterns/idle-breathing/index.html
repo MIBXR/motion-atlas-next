@@ -11,7 +11,7 @@
   <div class="meter"><span id="label" aria-live="polite"></span><div class="track"><i id="idleBar"></i><b id="thresh"></b></div><canvas id="wave" width="620" height="90" aria-label="两个周期叠加的呼吸曲线"></canvas></div>
   <button type="button" id="poke">模拟一次操作</button>
 </main>
-<script src="motion-kit.js"></script>
+<script src="../../../kit/motion-kit.js"></script>
 <script type="module">
 await MotionKit.load.prepare({ styles: ['mechanism/style.css'], modules: ['mechanism/script.js'], data: ['mechanism/config.js'] });
 await MotionKit.load.script('mechanism/config.js');

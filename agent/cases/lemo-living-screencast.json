@@ -459,12 +459,7 @@
     },
     {
       "path": "demos/cases/lemo-living-screencast/index.html",
-      "bytes": 2365,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-living-screencast/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2378,
       "role": "source"
     },
     {
@@ -516,6 +511,11 @@
       "path": "entries/cases/lemo-living-screencast.json",
       "bytes": 11224,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-living-screencast.jpg",

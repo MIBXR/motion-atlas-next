@@ -217,12 +217,7 @@
     },
     {
       "path": "demos/cases/lemo-ascii-crt/index.html",
-      "bytes": 2125,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-ascii-crt/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2138,
       "role": "source"
     },
     {
@@ -357,12 +352,7 @@
     },
     {
       "path": "demos/cases/mg-pixel/index.html",
-      "bytes": 2128,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-pixel/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2141,
       "role": "source"
     },
     {
@@ -377,12 +367,7 @@
     },
     {
       "path": "demos/patterns/crt-boot-shell/index.html",
-      "bytes": 1429,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/crt-boot-shell/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1442,
       "role": "source"
     },
     {
@@ -399,6 +384,11 @@
       "path": "entries/patterns/crt-boot-shell.json",
       "bytes": 3980,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/crt-boot-shell.jpg",

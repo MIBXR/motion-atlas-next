@@ -454,12 +454,7 @@
     },
     {
       "path": "demos/cases/ink-press/index.html",
-      "bytes": 2430,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/ink-press/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2443,
       "role": "source"
     },
     {
@@ -519,12 +514,7 @@
     },
     {
       "path": "demos/patterns/paper-title-card/index.html",
-      "bytes": 1368,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/paper-title-card/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1381,
       "role": "source"
     },
     {
@@ -536,6 +526,11 @@
       "path": "entries/patterns/paper-title-card.json",
       "bytes": 3295,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/paper-title-card.jpg",

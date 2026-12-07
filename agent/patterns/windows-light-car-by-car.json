@@ -302,12 +302,7 @@
     },
     {
       "path": "demos/cases/lemo-art-deco/index.html",
-      "bytes": 3043,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-art-deco/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 3056,
       "role": "source"
     },
     {
@@ -512,12 +507,7 @@
     },
     {
       "path": "demos/cases/lemo-paper-lantern/index.html",
-      "bytes": 2448,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-paper-lantern/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2461,
       "role": "source"
     },
     {
@@ -607,12 +597,7 @@
     },
     {
       "path": "demos/patterns/windows-light-car-by-car/index.html",
-      "bytes": 1115,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/windows-light-car-by-car/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1128,
       "role": "source"
     },
     {
@@ -629,6 +614,11 @@
       "path": "entries/patterns/windows-light-car-by-car.json",
       "bytes": 3751,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/windows-light-car-by-car.jpg",

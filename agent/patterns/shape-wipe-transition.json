@@ -238,12 +238,7 @@
     },
     {
       "path": "demos/cases/mg-flat-vector/index.html",
-      "bytes": 2596,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-flat-vector/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2609,
       "role": "source"
     },
     {
@@ -428,12 +423,7 @@
     },
     {
       "path": "demos/cases/mg-hanazi/index.html",
-      "bytes": 2291,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-hanazi/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2304,
       "role": "source"
     },
     {
@@ -553,12 +543,7 @@
     },
     {
       "path": "demos/cases/mg-morph/index.html",
-      "bytes": 2250,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-morph/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2263,
       "role": "source"
     },
     {
@@ -578,12 +563,7 @@
     },
     {
       "path": "demos/patterns/shape-wipe-transition/index.html",
-      "bytes": 2326,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/shape-wipe-transition/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2339,
       "role": "source"
     },
     {
@@ -605,6 +585,11 @@
       "path": "entries/patterns/shape-wipe-transition.json",
       "bytes": 5671,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/shape-wipe-transition-portrait.jpg",

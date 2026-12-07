@@ -4248,18 +4248,13 @@
     },
     {
       "path": "demos/cases/archive-os/index.html",
-      "bytes": 701,
+      "bytes": 714,
       "role": "source"
     },
     {
       "path": "demos/cases/archive-os/licenses/PR15-ATTRIBUTION.md",
       "bytes": 1948,
       "role": "doc"
-    },
-    {
-      "path": "demos/cases/archive-os/motion-kit.js",
-      "bytes": 171957,
-      "role": "source"
     },
     {
       "path": "demos/cases/archive-os/source/rhinelabui/LICENSE",
@@ -4808,7 +4803,7 @@
     },
     {
       "path": "demos/patterns/idle-breathing/index.html",
-      "bytes": 907,
+      "bytes": 920,
       "role": "source"
     },
     {
@@ -4827,11 +4822,6 @@
       "role": "source"
     },
     {
-      "path": "demos/patterns/idle-breathing/motion-kit.js",
-      "bytes": 171957,
-      "role": "source"
-    },
-    {
       "path": "docs/cases/archive-os.md",
       "bytes": 2503,
       "role": "doc"
@@ -4845,6 +4835,11 @@
       "path": "entries/patterns/idle-breathing.json",
       "bytes": 2816,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/idle-breathing.jpg",

@@ -222,12 +222,7 @@
     },
     {
       "path": "demos/cases/lemo-blueprint/index.html",
-      "bytes": 2402,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-blueprint/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2415,
       "role": "source"
     },
     {
@@ -302,12 +297,7 @@
     },
     {
       "path": "demos/patterns/symbol-becomes-real/index.html",
-      "bytes": 778,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/symbol-becomes-real/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 791,
       "role": "source"
     },
     {
@@ -319,6 +309,11 @@
       "path": "entries/patterns/symbol-becomes-real.json",
       "bytes": 2512,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/symbol-becomes-real.jpg",

@@ -176,12 +176,7 @@
     },
     {
       "path": "demos/cases/lemo-transit-map/index.html",
-      "bytes": 2394,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-transit-map/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2407,
       "role": "source"
     },
     {
@@ -231,12 +226,7 @@
     },
     {
       "path": "demos/patterns/network-growth-odometer/index.html",
-      "bytes": 808,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/network-growth-odometer/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 821,
       "role": "source"
     },
     {
@@ -248,6 +238,11 @@
       "path": "entries/patterns/network-growth-odometer.json",
       "bytes": 2854,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/network-growth-odometer.jpg",

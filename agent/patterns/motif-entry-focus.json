@@ -386,12 +386,7 @@
     },
     {
       "path": "demos/cases/butterfly-garden-score/index.html",
-      "bytes": 2478,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/butterfly-garden-score/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2491,
       "role": "source"
     },
     {
@@ -551,12 +546,7 @@
     },
     {
       "path": "demos/patterns/motif-entry-focus/index.html",
-      "bytes": 1994,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/motif-entry-focus/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2007,
       "role": "source"
     },
     {
@@ -573,6 +563,11 @@
       "path": "entries/patterns/motif-entry-focus.json",
       "bytes": 4920,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/motif-entry-focus.jpg",

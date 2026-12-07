@@ -235,12 +235,7 @@
     },
     {
       "path": "demos/cases/lemo-papercut-red/index.html",
-      "bytes": 2510,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-papercut-red/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2523,
       "role": "source"
     },
     {
@@ -320,12 +315,7 @@
     },
     {
       "path": "demos/patterns/fold-cut-unfold-replicate/index.html",
-      "bytes": 807,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/fold-cut-unfold-replicate/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 820,
       "role": "source"
     },
     {
@@ -337,6 +327,11 @@
       "path": "entries/patterns/fold-cut-unfold-replicate.json",
       "bytes": 3148,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/fold-cut-unfold-replicate.jpg",

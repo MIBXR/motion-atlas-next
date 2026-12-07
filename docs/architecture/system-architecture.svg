@@ -103,8 +103,8 @@
 
     <g transform="translate(16, 34)" filter="url(#card-shadow)">
       <rect width="206" height="58" rx="8" fill="#FFFFFF" stroke="#A7F3D0"/>
-      <text x="12" y="22" class="sans box-title">MotionKit 副本同步</text>
-      <text x="12" y="42" class="mono box-body" font-size="10.5">kit/ → demos/*/motion-kit.js</text>
+      <text x="12" y="22" class="sans box-title">共享运行时自动采集</text>
+      <text x="12" y="42" class="mono box-body" font-size="10.5">kit/ &amp; site/runtime → 导出</text>
     </g>
     <g transform="translate(236, 34)" filter="url(#card-shadow)">
       <rect width="206" height="58" rx="8" fill="#FFFFFF" stroke="#A7F3D0"/>

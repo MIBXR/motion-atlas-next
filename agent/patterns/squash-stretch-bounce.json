@@ -327,12 +327,7 @@
     },
     {
       "path": "demos/cases/mg-cel-boil/index.html",
-      "bytes": 2718,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-cel-boil/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2731,
       "role": "source"
     },
     {
@@ -467,12 +462,7 @@
     },
     {
       "path": "demos/cases/mg-flat-vector/index.html",
-      "bytes": 2596,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-flat-vector/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2609,
       "role": "source"
     },
     {
@@ -597,12 +587,7 @@
     },
     {
       "path": "demos/cases/mg-liquid/index.html",
-      "bytes": 1759,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-liquid/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1772,
       "role": "source"
     },
     {
@@ -637,12 +622,7 @@
     },
     {
       "path": "demos/patterns/squash-stretch-bounce/index.html",
-      "bytes": 2976,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/squash-stretch-bounce/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2989,
       "role": "source"
     },
     {
@@ -664,6 +644,11 @@
       "path": "entries/patterns/squash-stretch-bounce.json",
       "bytes": 7232,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/squash-stretch-bounce.jpg",

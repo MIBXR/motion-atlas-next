@@ -254,12 +254,7 @@
     },
     {
       "path": "demos/cases/lemo-backrooms/index.html",
-      "bytes": 3314,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-backrooms/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 3327,
       "role": "source"
     },
     {
@@ -389,12 +384,7 @@
     },
     {
       "path": "demos/patterns/autofocus-hunting-reveal/index.html",
-      "bytes": 802,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/autofocus-hunting-reveal/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 815,
       "role": "source"
     },
     {
@@ -426,6 +416,11 @@
       "path": "entries/patterns/autofocus-hunting-reveal.json",
       "bytes": 2825,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/autofocus-hunting-reveal.jpg",

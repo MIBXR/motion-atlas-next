@@ -505,12 +505,7 @@
     },
     {
       "path": "demos/cases/lemo-ink-wash/index.html",
-      "bytes": 2653,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-ink-wash/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2666,
       "role": "source"
     },
     {
@@ -587,6 +582,11 @@
       "path": "entries/cases/lemo-ink-wash.json",
       "bytes": 10111,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-ink-wash.jpg",

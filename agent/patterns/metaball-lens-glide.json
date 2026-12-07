@@ -189,12 +189,7 @@
     },
     {
       "path": "demos/cases/mg-aurora-glass/index.html",
-      "bytes": 2092,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-aurora-glass/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2105,
       "role": "source"
     },
     {
@@ -209,12 +204,7 @@
     },
     {
       "path": "demos/patterns/metaball-lens-glide/index.html",
-      "bytes": 1415,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/metaball-lens-glide/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1428,
       "role": "source"
     },
     {
@@ -226,6 +216,11 @@
       "path": "entries/patterns/metaball-lens-glide.json",
       "bytes": 3436,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/metaball-lens-glide.jpg",

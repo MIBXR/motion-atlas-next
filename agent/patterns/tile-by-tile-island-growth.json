@@ -195,12 +195,7 @@
     },
     {
       "path": "demos/cases/lemo-lowpoly-island/index.html",
-      "bytes": 3101,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-lowpoly-island/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 3114,
       "role": "source"
     },
     {
@@ -340,12 +335,7 @@
     },
     {
       "path": "demos/patterns/tile-by-tile-island-growth/index.html",
-      "bytes": 827,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/tile-by-tile-island-growth/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 840,
       "role": "source"
     },
     {
@@ -377,6 +367,11 @@
       "path": "entries/patterns/tile-by-tile-island-growth.json",
       "bytes": 3055,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/tile-by-tile-island-growth.jpg",

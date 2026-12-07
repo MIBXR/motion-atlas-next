@@ -390,12 +390,7 @@
     },
     {
       "path": "demos/cases/lemo-midcentury-toon/index.html",
-      "bytes": 2261,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-midcentury-toon/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2274,
       "role": "source"
     },
     {
@@ -477,6 +472,11 @@
       "path": "entries/cases/lemo-midcentury-toon.json",
       "bytes": 8576,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-midcentury-toon.jpg",

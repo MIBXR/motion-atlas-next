@@ -206,12 +206,7 @@
     },
     {
       "path": "demos/cases/lemo-midcentury-toon/index.html",
-      "bytes": 2261,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-midcentury-toon/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2274,
       "role": "source"
     },
     {
@@ -291,12 +286,7 @@
     },
     {
       "path": "demos/patterns/counter-rotate-pullback/index.html",
-      "bytes": 826,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/counter-rotate-pullback/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 839,
       "role": "source"
     },
     {
@@ -308,6 +298,11 @@
       "path": "entries/patterns/counter-rotate-pullback.json",
       "bytes": 2411,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/counter-rotate-pullback.jpg",

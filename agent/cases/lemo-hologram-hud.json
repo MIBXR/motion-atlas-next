@@ -367,12 +367,7 @@
     },
     {
       "path": "demos/cases/lemo-hologram-hud/index.html",
-      "bytes": 2251,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-hologram-hud/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2264,
       "role": "source"
     },
     {
@@ -489,6 +484,11 @@
       "path": "entries/cases/lemo-hologram-hud.json",
       "bytes": 8375,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-hologram-hud.jpg",

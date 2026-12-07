@@ -476,12 +476,7 @@
     },
     {
       "path": "demos/cases/lemo-chalkboard/index.html",
-      "bytes": 2639,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-chalkboard/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2652,
       "role": "source"
     },
     {
@@ -563,6 +558,11 @@
       "path": "entries/cases/lemo-chalkboard.json",
       "bytes": 11353,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-chalkboard.jpg",

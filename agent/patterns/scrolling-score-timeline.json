@@ -363,12 +363,7 @@
     },
     {
       "path": "demos/cases/butterfly-garden-score/index.html",
-      "bytes": 2478,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/butterfly-garden-score/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2491,
       "role": "source"
     },
     {
@@ -528,12 +523,7 @@
     },
     {
       "path": "demos/patterns/scrolling-score-timeline/index.html",
-      "bytes": 1351,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/scrolling-score-timeline/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1364,
       "role": "source"
     },
     {
@@ -550,6 +540,11 @@
       "path": "entries/patterns/scrolling-score-timeline.json",
       "bytes": 4192,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/scrolling-score-timeline.jpg",

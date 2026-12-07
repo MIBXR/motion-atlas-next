@@ -281,12 +281,7 @@
     },
     {
       "path": "demos/cases/lemo-lowpoly-island/index.html",
-      "bytes": 3101,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-lowpoly-island/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 3114,
       "role": "source"
     },
     {
@@ -461,17 +456,12 @@
     },
     {
       "path": "demos/cases/map-pilgrimage/index.html",
-      "bytes": 7729,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/map-pilgrimage/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 7742,
       "role": "source"
     },
     {
       "path": "demos/patterns/day-night-flip/index.html",
-      "bytes": 7828,
+      "bytes": 7841,
       "role": "source"
     },
     {
@@ -487,11 +477,6 @@
     {
       "path": "demos/patterns/day-night-flip/mechanism/style.css",
       "bytes": 41282,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/day-night-flip/motion-kit.js",
-      "bytes": 171957,
       "role": "source"
     },
     {
@@ -513,6 +498,11 @@
       "path": "entries/patterns/day-night-flip.json",
       "bytes": 5849,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/day-night-flip-portrait.jpg",

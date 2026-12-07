@@ -181,12 +181,7 @@
     },
     {
       "path": "demos/cases/mg-synthwave/index.html",
-      "bytes": 1976,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-synthwave/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1989,
       "role": "source"
     },
     {
@@ -276,12 +271,7 @@
     },
     {
       "path": "demos/patterns/tape-rewind-chrome-slam/index.html",
-      "bytes": 1398,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/tape-rewind-chrome-slam/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1411,
       "role": "source"
     },
     {
@@ -293,6 +283,11 @@
       "path": "entries/patterns/tape-rewind-chrome-slam.json",
       "bytes": 3161,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/tape-rewind-chrome-slam.jpg",

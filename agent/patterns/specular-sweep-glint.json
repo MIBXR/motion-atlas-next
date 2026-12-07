@@ -248,12 +248,7 @@
     },
     {
       "path": "demos/cases/lemo-dark-keynote/index.html",
-      "bytes": 2228,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-dark-keynote/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2241,
       "role": "source"
     },
     {
@@ -448,12 +443,7 @@
     },
     {
       "path": "demos/cases/mg-liquid/index.html",
-      "bytes": 1759,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-liquid/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1772,
       "role": "source"
     },
     {
@@ -573,12 +563,7 @@
     },
     {
       "path": "demos/cases/mg-synthwave/index.html",
-      "bytes": 1976,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-synthwave/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1989,
       "role": "source"
     },
     {
@@ -668,12 +653,7 @@
     },
     {
       "path": "demos/patterns/specular-sweep-glint/index.html",
-      "bytes": 1865,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/specular-sweep-glint/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1878,
       "role": "source"
     },
     {
@@ -695,6 +675,11 @@
       "path": "entries/patterns/specular-sweep-glint.json",
       "bytes": 4681,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/specular-sweep-glint.jpg",

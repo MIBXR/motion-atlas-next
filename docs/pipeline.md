@@ -7,7 +7,7 @@
 - **预加载** `MotionKit.preload()`：资源就绪后才宣告 ready，站点可显示进度。
 - **宿主通信**：同源宿主发送带会话号的播放、定位、画幅和声音命令，Demo 回报加载进度和运行状态。
 
-参考模板位于 `scripts/templates/`：`case-film/`（时间纯函数作品）、`case-native/`（作品自接 MotionKit）、`pattern-replay/`（片段重放）、`pattern-split/`（入口与 `mechanism/`）和 `material-demo/`（可运行素材）。复制模板后运行构建，由构建生成条目内的 `motion-kit.js` 副本。
+参考模板位于 `scripts/templates/`：`case-film/`（时间纯函数作品）、`case-native/`（作品自接 MotionKit）、`pattern-replay/`（片段重放）、`pattern-split/`（入口与 `mechanism/`）和 `material-demo/`（可运行素材）。模板已通过相对路径直接引用 `../../../kit/motion-kit.js`，复制后运行构建即可同步数据与资料包。
 
 ## mountFilm 与 replay
 

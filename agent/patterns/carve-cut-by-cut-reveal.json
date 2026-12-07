@@ -255,12 +255,7 @@
     },
     {
       "path": "demos/cases/lemo-engraving/index.html",
-      "bytes": 2438,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-engraving/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2451,
       "role": "source"
     },
     {
@@ -530,12 +525,7 @@
     },
     {
       "path": "demos/cases/lemo-woodcut/index.html",
-      "bytes": 2986,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-woodcut/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2999,
       "role": "source"
     },
     {
@@ -620,12 +610,7 @@
     },
     {
       "path": "demos/patterns/carve-cut-by-cut-reveal/index.html",
-      "bytes": 1081,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/carve-cut-by-cut-reveal/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1094,
       "role": "source"
     },
     {
@@ -642,6 +627,11 @@
       "path": "entries/patterns/carve-cut-by-cut-reveal.json",
       "bytes": 3731,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/carve-cut-by-cut-reveal.jpg",

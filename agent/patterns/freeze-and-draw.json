@@ -2664,7 +2664,7 @@
     },
     {
       "path": "demos/cases/lemo-telestrator/film/index.html",
-      "bytes": 64587,
+      "bytes": 64600,
       "role": "source"
     },
     {
@@ -2734,12 +2734,7 @@
     },
     {
       "path": "demos/cases/lemo-telestrator/index.html",
-      "bytes": 2877,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-telestrator/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2890,
       "role": "source"
     },
     {
@@ -2849,12 +2844,7 @@
     },
     {
       "path": "demos/patterns/freeze-and-draw/index.html",
-      "bytes": 1195,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/freeze-and-draw/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1208,
       "role": "source"
     },
     {
@@ -2866,6 +2856,11 @@
       "path": "entries/patterns/freeze-and-draw.json",
       "bytes": 2928,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/freeze-and-draw.jpg",

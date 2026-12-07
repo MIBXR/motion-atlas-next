@@ -445,12 +445,7 @@
     },
     {
       "path": "demos/cases/lemo-crayon-book/index.html",
-      "bytes": 2270,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-crayon-book/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2283,
       "role": "source"
     },
     {
@@ -532,6 +527,11 @@
       "path": "entries/cases/lemo-crayon-book.json",
       "bytes": 9634,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-crayon-book.jpg",

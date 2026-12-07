@@ -211,12 +211,7 @@
     },
     {
       "path": "demos/cases/lemo-living-screencast/index.html",
-      "bytes": 2365,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-living-screencast/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2378,
       "role": "source"
     },
     {
@@ -266,12 +261,7 @@
     },
     {
       "path": "demos/patterns/mascot-on-ui-edges/index.html",
-      "bytes": 1118,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/mascot-on-ui-edges/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1131,
       "role": "source"
     },
     {
@@ -283,6 +273,11 @@
       "path": "entries/patterns/mascot-on-ui-edges.json",
       "bytes": 3133,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/mascot-on-ui-edges.jpg",

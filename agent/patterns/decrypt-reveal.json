@@ -4275,18 +4275,13 @@
     },
     {
       "path": "demos/cases/archive-os/index.html",
-      "bytes": 701,
+      "bytes": 714,
       "role": "source"
     },
     {
       "path": "demos/cases/archive-os/licenses/PR15-ATTRIBUTION.md",
       "bytes": 1948,
       "role": "doc"
-    },
-    {
-      "path": "demos/cases/archive-os/motion-kit.js",
-      "bytes": 171957,
-      "role": "source"
     },
     {
       "path": "demos/cases/archive-os/source/rhinelabui/LICENSE",
@@ -4835,7 +4830,7 @@
     },
     {
       "path": "demos/patterns/decrypt-reveal/index.html",
-      "bytes": 1735,
+      "bytes": 1748,
       "role": "source"
     },
     {
@@ -4866,11 +4861,6 @@
     {
       "path": "demos/patterns/decrypt-reveal/mechanism/style.css",
       "bytes": 2749,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/decrypt-reveal/motion-kit.js",
-      "bytes": 171957,
       "role": "source"
     },
     {
@@ -4962,6 +4952,11 @@
       "path": "entries/patterns/decrypt-reveal.json",
       "bytes": 6315,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/decrypt-reveal-portrait.jpg",

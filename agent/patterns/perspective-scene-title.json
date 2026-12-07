@@ -366,12 +366,7 @@
     },
     {
       "path": "demos/cases/butterfly-garden-score/index.html",
-      "bytes": 2478,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/butterfly-garden-score/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2491,
       "role": "source"
     },
     {
@@ -531,12 +526,7 @@
     },
     {
       "path": "demos/patterns/perspective-scene-title/index.html",
-      "bytes": 1379,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/perspective-scene-title/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1392,
       "role": "source"
     },
     {
@@ -553,6 +543,11 @@
       "path": "entries/patterns/perspective-scene-title.json",
       "bytes": 4714,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/perspective-scene-title.jpg",

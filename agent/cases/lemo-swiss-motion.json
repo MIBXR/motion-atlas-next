@@ -481,12 +481,7 @@
     },
     {
       "path": "demos/cases/lemo-swiss-motion/index.html",
-      "bytes": 2658,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-swiss-motion/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2671,
       "role": "source"
     },
     {
@@ -543,6 +538,11 @@
       "path": "entries/cases/lemo-swiss-motion.json",
       "bytes": 11857,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-swiss-motion.jpg",

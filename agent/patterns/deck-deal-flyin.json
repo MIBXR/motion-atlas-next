@@ -444,12 +444,7 @@
     },
     {
       "path": "demos/cases/ink-press/index.html",
-      "bytes": 2430,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/ink-press/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2443,
       "role": "source"
     },
     {
@@ -509,12 +504,7 @@
     },
     {
       "path": "demos/patterns/deck-deal-flyin/index.html",
-      "bytes": 1187,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/deck-deal-flyin/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1200,
       "role": "source"
     },
     {
@@ -526,6 +516,11 @@
       "path": "entries/patterns/deck-deal-flyin.json",
       "bytes": 3051,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/deck-deal-flyin.jpg",

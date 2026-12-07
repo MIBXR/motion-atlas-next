@@ -369,12 +369,7 @@
     },
     {
       "path": "demos/cases/map-pilgrimage/index.html",
-      "bytes": 7729,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/map-pilgrimage/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 7742,
       "role": "source"
     },
     {
@@ -1664,12 +1659,7 @@
     },
     {
       "path": "demos/cases/mg-3d-render/index.html",
-      "bytes": 2163,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-3d-render/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2176,
       "role": "source"
     },
     {
@@ -1844,12 +1834,7 @@
     },
     {
       "path": "demos/cases/mg-aurora-glass/index.html",
-      "bytes": 2092,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-aurora-glass/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2105,
       "role": "source"
     },
     {
@@ -1944,12 +1929,7 @@
     },
     {
       "path": "demos/cases/mg-bauhaus/index.html",
-      "bytes": 2020,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-bauhaus/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2033,
       "role": "source"
     },
     {
@@ -2189,12 +2169,7 @@
     },
     {
       "path": "demos/cases/mg-collage/index.html",
-      "bytes": 2700,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-collage/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2713,
       "role": "source"
     },
     {
@@ -2324,12 +2299,7 @@
     },
     {
       "path": "demos/cases/mg-line-art/index.html",
-      "bytes": 2256,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-line-art/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2269,
       "role": "source"
     },
     {
@@ -2469,12 +2439,7 @@
     },
     {
       "path": "demos/cases/mg-morph/index.html",
-      "bytes": 2250,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-morph/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2263,
       "role": "source"
     },
     {
@@ -2504,7 +2469,7 @@
     },
     {
       "path": "demos/patterns/film-grain/index.html",
-      "bytes": 509,
+      "bytes": 522,
       "role": "source"
     },
     {
@@ -2529,7 +2494,7 @@
     },
     {
       "path": "demos/patterns/film-grain/mechanism/scene.html",
-      "bytes": 7891,
+      "bytes": 7904,
       "role": "source"
     },
     {
@@ -2540,11 +2505,6 @@
     {
       "path": "demos/patterns/film-grain/mechanism/style.css",
       "bytes": 41282,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/film-grain/motion-kit.js",
-      "bytes": 171957,
       "role": "source"
     },
     {
@@ -2596,6 +2556,11 @@
       "path": "entries/patterns/film-grain.json",
       "bytes": 11364,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/film-grain-portrait.jpg",

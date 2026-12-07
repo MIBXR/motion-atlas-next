@@ -337,12 +337,7 @@
     },
     {
       "path": "demos/cases/mg-collage/index.html",
-      "bytes": 2700,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-collage/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2713,
       "role": "source"
     },
     {
@@ -402,12 +397,7 @@
     },
     {
       "path": "demos/patterns/snip-rattle-pop-lid/index.html",
-      "bytes": 1622,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/snip-rattle-pop-lid/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1635,
       "role": "source"
     },
     {
@@ -419,6 +409,11 @@
       "path": "entries/patterns/snip-rattle-pop-lid.json",
       "bytes": 3221,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/snip-rattle-pop-lid.jpg",

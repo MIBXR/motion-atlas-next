@@ -370,12 +370,7 @@
     },
     {
       "path": "demos/cases/lemo-ascii-crt/index.html",
-      "bytes": 2125,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-ascii-crt/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2138,
       "role": "source"
     },
     {
@@ -432,6 +427,11 @@
       "path": "entries/cases/lemo-ascii-crt.json",
       "bytes": 9699,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-ascii-crt.jpg",

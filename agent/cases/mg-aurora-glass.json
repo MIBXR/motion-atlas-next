@@ -382,12 +382,7 @@
     },
     {
       "path": "demos/cases/mg-aurora-glass/index.html",
-      "bytes": 2092,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-aurora-glass/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2105,
       "role": "source"
     },
     {
@@ -404,6 +399,11 @@
       "path": "entries/cases/mg-aurora-glass.json",
       "bytes": 16725,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/mg-aurora-glass.jpg",

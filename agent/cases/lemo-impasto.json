@@ -410,12 +410,7 @@
     },
     {
       "path": "demos/cases/lemo-impasto/index.html",
-      "bytes": 2437,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-impasto/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2450,
       "role": "source"
     },
     {
@@ -457,6 +452,11 @@
       "path": "entries/cases/lemo-impasto.json",
       "bytes": 9748,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-impasto.jpg",

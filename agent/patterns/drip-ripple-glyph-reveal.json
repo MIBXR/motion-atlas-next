@@ -205,12 +205,7 @@
     },
     {
       "path": "demos/cases/mg-liquid/index.html",
-      "bytes": 1759,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-liquid/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1772,
       "role": "source"
     },
     {
@@ -245,12 +240,7 @@
     },
     {
       "path": "demos/patterns/drip-ripple-glyph-reveal/index.html",
-      "bytes": 1391,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/drip-ripple-glyph-reveal/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1404,
       "role": "source"
     },
     {
@@ -262,6 +252,11 @@
       "path": "entries/patterns/drip-ripple-glyph-reveal.json",
       "bytes": 2930,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/drip-ripple-glyph-reveal.jpg",

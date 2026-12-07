@@ -424,12 +424,7 @@
     },
     {
       "path": "demos/cases/lemo-pictogram-motion/index.html",
-      "bytes": 2580,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-pictogram-motion/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2593,
       "role": "source"
     },
     {
@@ -496,6 +491,11 @@
       "path": "entries/cases/lemo-pictogram-motion.json",
       "bytes": 10793,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-pictogram-motion.jpg",

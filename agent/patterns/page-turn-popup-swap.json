@@ -415,12 +415,7 @@
     },
     {
       "path": "demos/cases/lemo-paper-popup/index.html",
-      "bytes": 4770,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-paper-popup/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 4783,
       "role": "source"
     },
     {
@@ -630,12 +625,7 @@
     },
     {
       "path": "demos/patterns/page-turn-popup-swap/index.html",
-      "bytes": 1463,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/page-turn-popup-swap/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1476,
       "role": "source"
     },
     {
@@ -647,6 +637,11 @@
       "path": "entries/patterns/page-turn-popup-swap.json",
       "bytes": 3341,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/page-turn-popup-swap.jpg",

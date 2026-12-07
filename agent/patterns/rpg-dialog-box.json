@@ -283,12 +283,7 @@
     },
     {
       "path": "demos/cases/lemo-hd-2d/index.html",
-      "bytes": 2397,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-hd-2d/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2410,
       "role": "source"
     },
     {
@@ -513,12 +508,7 @@
     },
     {
       "path": "demos/cases/mg-pixel/index.html",
-      "bytes": 2128,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-pixel/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2141,
       "role": "source"
     },
     {
@@ -533,12 +523,7 @@
     },
     {
       "path": "demos/patterns/rpg-dialog-box/index.html",
-      "bytes": 1476,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/rpg-dialog-box/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1489,
       "role": "source"
     },
     {
@@ -555,6 +540,11 @@
       "path": "entries/patterns/rpg-dialog-box.json",
       "bytes": 3751,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/rpg-dialog-box.jpg",

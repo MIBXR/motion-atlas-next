@@ -201,12 +201,7 @@
     },
     {
       "path": "demos/cases/mg-aurora-glass/index.html",
-      "bytes": 2092,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-aurora-glass/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2105,
       "role": "source"
     },
     {
@@ -311,12 +306,7 @@
     },
     {
       "path": "demos/cases/mg-morph/index.html",
-      "bytes": 2250,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-morph/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2263,
       "role": "source"
     },
     {
@@ -336,12 +326,7 @@
     },
     {
       "path": "demos/patterns/shape-docks-wordmark/index.html",
-      "bytes": 1602,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/shape-docks-wordmark/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1615,
       "role": "source"
     },
     {
@@ -358,6 +343,11 @@
       "path": "entries/patterns/shape-docks-wordmark.json",
       "bytes": 3229,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/shape-docks-wordmark.jpg",

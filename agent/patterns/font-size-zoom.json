@@ -174,12 +174,7 @@
     },
     {
       "path": "demos/cases/lemo-ascii-crt/index.html",
-      "bytes": 2125,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-ascii-crt/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2138,
       "role": "source"
     },
     {
@@ -234,12 +229,7 @@
     },
     {
       "path": "demos/patterns/font-size-zoom/index.html",
-      "bytes": 788,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/font-size-zoom/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 801,
       "role": "source"
     },
     {
@@ -251,6 +241,11 @@
       "path": "entries/patterns/font-size-zoom.json",
       "bytes": 2690,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/font-size-zoom.jpg",

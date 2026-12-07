@@ -256,12 +256,7 @@
     },
     {
       "path": "demos/cases/lemo-crayon-book/index.html",
-      "bytes": 2270,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-crayon-book/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2283,
       "role": "source"
     },
     {
@@ -341,12 +336,7 @@
     },
     {
       "path": "demos/patterns/wax-resist-wash-reveal/index.html",
-      "bytes": 808,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/wax-resist-wash-reveal/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 821,
       "role": "source"
     },
     {
@@ -358,6 +348,11 @@
       "path": "entries/patterns/wax-resist-wash-reveal.json",
       "bytes": 3039,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/wax-resist-wash-reveal.jpg",

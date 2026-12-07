@@ -549,17 +549,12 @@
     },
     {
       "path": "demos/cases/lemo-archive-lighttable/index.html",
-      "bytes": 2963,
+      "bytes": 2976,
       "role": "source"
     },
     {
       "path": "demos/cases/lemo-archive-lighttable/licenses/CC-BY-3.0.html",
       "bytes": 51105,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-archive-lighttable/motion-kit.js",
-      "bytes": 171957,
       "role": "source"
     },
     {
@@ -666,6 +661,11 @@
       "path": "entries/cases/lemo-archive-lighttable.json",
       "bytes": 11382,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-archive-lighttable.jpg",

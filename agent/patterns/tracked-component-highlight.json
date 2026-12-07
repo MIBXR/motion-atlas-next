@@ -230,12 +230,7 @@
     },
     {
       "path": "demos/cases/lemo-chalkboard/index.html",
-      "bytes": 2639,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-chalkboard/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2652,
       "role": "source"
     },
     {
@@ -315,12 +310,7 @@
     },
     {
       "path": "demos/patterns/tracked-component-highlight/index.html",
-      "bytes": 1076,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/tracked-component-highlight/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1089,
       "role": "source"
     },
     {
@@ -332,6 +322,11 @@
       "path": "entries/patterns/tracked-component-highlight.json",
       "bytes": 2960,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/tracked-component-highlight.jpg",

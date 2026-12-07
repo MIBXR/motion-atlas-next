@@ -183,12 +183,7 @@
     },
     {
       "path": "demos/cases/lemo-whiteboard/index.html",
-      "bytes": 2466,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-whiteboard/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2479,
       "role": "source"
     },
     {
@@ -253,12 +248,7 @@
     },
     {
       "path": "demos/patterns/eraser-rewind/index.html",
-      "bytes": 801,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/eraser-rewind/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 814,
       "role": "source"
     },
     {
@@ -270,6 +260,11 @@
       "path": "entries/patterns/eraser-rewind.json",
       "bytes": 2439,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/eraser-rewind.jpg",

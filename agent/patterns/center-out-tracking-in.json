@@ -199,12 +199,7 @@
     },
     {
       "path": "demos/cases/mg-line-art/index.html",
-      "bytes": 2256,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-line-art/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2269,
       "role": "source"
     },
     {
@@ -254,12 +249,7 @@
     },
     {
       "path": "demos/patterns/center-out-tracking-in/index.html",
-      "bytes": 1570,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/center-out-tracking-in/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1583,
       "role": "source"
     },
     {
@@ -271,6 +261,11 @@
       "path": "entries/patterns/center-out-tracking-in.json",
       "bytes": 3629,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/center-out-tracking-in.jpg",

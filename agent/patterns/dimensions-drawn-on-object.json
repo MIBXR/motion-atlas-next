@@ -229,7 +229,7 @@
     },
     {
       "path": "demos/cases/lemo-teardown/index.html",
-      "bytes": 4024,
+      "bytes": 4037,
       "role": "source"
     },
     {
@@ -241,11 +241,6 @@
       "path": "demos/cases/lemo-teardown/licenses/LICENSE_MIT",
       "bytes": 1064,
       "role": "license"
-    },
-    {
-      "path": "demos/cases/lemo-teardown/motion-kit.js",
-      "bytes": 171957,
-      "role": "source"
     },
     {
       "path": "demos/cases/lemo-teardown/source/CREDITS",
@@ -474,12 +469,7 @@
     },
     {
       "path": "demos/patterns/dimensions-drawn-on-object/index.html",
-      "bytes": 800,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/dimensions-drawn-on-object/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 813,
       "role": "source"
     },
     {
@@ -491,6 +481,11 @@
       "path": "entries/patterns/dimensions-drawn-on-object.json",
       "bytes": 2758,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/dimensions-drawn-on-object.jpg",

@@ -199,12 +199,7 @@
     },
     {
       "path": "demos/cases/lemo-hologram-hud/index.html",
-      "bytes": 2251,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-hologram-hud/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2264,
       "role": "source"
     },
     {
@@ -319,12 +314,7 @@
     },
     {
       "path": "demos/patterns/scan-in-wireframe-to-solid/index.html",
-      "bytes": 1101,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/scan-in-wireframe-to-solid/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1114,
       "role": "source"
     },
     {
@@ -336,6 +326,11 @@
       "path": "entries/patterns/scan-in-wireframe-to-solid.json",
       "bytes": 2678,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/scan-in-wireframe-to-solid.jpg",

@@ -346,12 +346,7 @@
     },
     {
       "path": "demos/cases/lemo-backrooms/index.html",
-      "bytes": 3314,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-backrooms/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 3327,
       "role": "source"
     },
     {
@@ -20611,7 +20606,7 @@
     },
     {
       "path": "demos/cases/lemo-countdown/film/index.html",
-      "bytes": 47798,
+      "bytes": 47811,
       "role": "source"
     },
     {
@@ -20686,12 +20681,7 @@
     },
     {
       "path": "demos/cases/lemo-countdown/index.html",
-      "bytes": 2942,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-countdown/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2955,
       "role": "source"
     },
     {
@@ -20826,12 +20816,7 @@
     },
     {
       "path": "demos/cases/map-pilgrimage/index.html",
-      "bytes": 7729,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/map-pilgrimage/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 7742,
       "role": "source"
     },
     {
@@ -20856,7 +20841,7 @@
     },
     {
       "path": "demos/patterns/corner-hud/index.html",
-      "bytes": 7824,
+      "bytes": 7837,
       "role": "source"
     },
     {
@@ -20872,11 +20857,6 @@
     {
       "path": "demos/patterns/corner-hud/mechanism/style.css",
       "bytes": 41282,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/corner-hud/motion-kit.js",
-      "bytes": 171957,
       "role": "source"
     },
     {
@@ -20903,6 +20883,11 @@
       "path": "entries/patterns/corner-hud.json",
       "bytes": 6111,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/corner-hud-portrait.jpg",

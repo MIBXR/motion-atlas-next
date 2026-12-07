@@ -19,7 +19,7 @@ Motion Atlas 是一个**面向按时间线播放的影像视频、交互操作�
 
 1. **时间确定性（Determinism）**：时间驱动的作品将任意时刻 `t` 的画面表达为无状态纯函数 `render(t)`，使工作台时间轴拖拽、跨节拍跳转、巧思片段拼接与离线逐帧截帧获得完全一致的画面结果。
 2. **极速浏览与可改源码双模式**：重型 3D 或高开销案例默认以预渲染 MP4 低功耗毫秒起播，需要修改或出片时通过 `?realtime` / `?render` 无缝切回实时源码运行，两者共享同一套播放控制界面。
-3. **单一运行时真源与双态自洽**：时间线 Demo 共用零依赖的 [`kit/motion-kit.js`](../kit/motion-kit.js)（构建期自动同步副本到各条目目录），可运行素材共用 [`site/runtime/embed-demo.js`](../site/runtime/embed-demo.js) 与 [`site/runtime/embed-theme.js`](../site/runtime/embed-theme.js)（构建期自动采集进 Agent 资料包与导出清单）；所有 Demo 既可在工作台 `<iframe>` 内双向协同，也可独立打开或导出后零报错运行。
+3. **单一运行时真源与双态自洽**：时间线 Demo 通过相对路径直接引用唯一真源 [`kit/motion-kit.js`](../kit/motion-kit.js)（不留仓库副本，构建期自动采集进 Agent 资料包与导出清单），可运行素材共用 [`site/runtime/embed-demo.js`](../site/runtime/embed-demo.js) 与 [`site/runtime/embed-theme.js`](../site/runtime/embed-theme.js)；所有 Demo 既可在工作台 `<iframe>` 内双向协同，也可独立打开或导出后零报错运行。
 4. **纯静态与离线成片一体**：网站本身零后端依赖，而仓库内置基于 CDP（Chrome DevTools Protocol）与 `ffmpeg` 的命令行渲染管线，可直接把网页 Demo 逐帧导出为带音轨的 MP4 视频。
 5. **人机双通道消费**：同一份 `entries/` + `demos/` + `docs/` 内容真源在构建期同时生成面向人类的工作台数据与面向 AI Agent 的结构化目录、Prompt 文档和离线资料包。
 
@@ -36,7 +36,7 @@ Motion Atlas 采用自底向上的**四层纯静态架构**，以 `kit/motion-ki
 | 层级 | 核心目录 | 职责概述 |
 | --- | --- | --- |
 | **Layer 1 · 内容与运行时真源层** | `entries/`、`demos/`、`kit/motion-kit.js`、`docs/`、`scripts/lib/labels.json` | 唯一的手工维护边界。同 `id` 对齐案例、巧思与素材，遵循四层目录隔离契约（运行体、固定版本 `vendor/<pkg>@<ver>/`、随运行体留存的字体与许可、零运行依赖的 `source/`）；`kit/motion-kit.js` 是时间线案例与巧思共享运行时的唯一修改入口。 |
-| **Layer 2 · 构建与静态发布层** | `scripts/build.mjs`、`scripts/lib/catalog.mjs`、`check.mjs`、`build-static.mjs` | 将 `kit/motion-kit.js` 同步到各 Demo 副本，生成 HyperFrames 初始布局、站点合集 `data/atlas.json`、`prompts/` 与 `agent/` 资料包（自动扫描并打包素材入口引用的 `site/runtime/` 脚本）；执行 9 项零例外防回归门禁（`check.mjs` 8 项静态校验 + MP4 时长/帧率校验 + `build-static.mjs` 收尾的 `dist-publish-contract` 断言）；按本地全量或 `--site` 固定 Commit 镜像模式输出 `dist/`。 |
+| **Layer 2 · 构建与静态发布层** | `scripts/build.mjs`、`scripts/lib/catalog.mjs`、`check.mjs`、`build-static.mjs` | 生成站点合集 `data/atlas.json`、`prompts/` 与 `agent/` 资料包（自动扫描并打包 Demo 引用的 `kit/motion-kit.js` 与 `site/runtime/` 脚本）；执行 9 项零例外防回归门禁（`check.mjs` 8 项静态校验 + MP4 时长/帧率校验 + `build-static.mjs` 收尾的 `dist-publish-contract` 断言）；按本地全量或 GitHub 镜像模式输出 `dist/`。 |
 | **Layer 3 · 工作台与运行时层** | `site/{core,ui,motion,lab,agent,registry,runtime}/`、`asset-cache-worker.js` | 基于 React 19 与 Arc UI 的浏览器 SPA，集成时间线播放器宿主 `player.tsx`、素材样例双向同步控制器 `material-demo.ts`、共享内嵌运行时（`embed-demo.js` / `embed-theme.js` / `asset-runtime.js`）、节奏实验室、Agent 工作流生成器以及两级资源缓存体系。 |
 | **Layer 4 · 消费与产出入口层** | 网页工作台、`scripts/render.mjs` 渲染工具链、`scripts/atlas.mjs` CLI | 分别服务于设计师交互看片/浏览素材/练节奏、本地逐帧导出成片与预览图，以及 AI Agent 选型和导出源码。 |
 
@@ -125,7 +125,7 @@ Motion Atlas 的后端零依赖并不意味着放弃视频产出与大媒体性�
 | --- | --- | --- | --- |
 | **时间模型** | 确定性纯函数 `render(t)` + 固定像素舞台缩放 | `requestAnimationFrame` 帧增量累加 + 响应式百分比布局 | 唯有纯函数才能同时支撑自由拖时间轴、跳拍、巧思跨片段重放与无头浏览器零丢帧逐帧渲染；固定像素缩放保证横竖两套构图在任意尺寸下几何精确一致。 |
 | **重型案例播放** | 默认预渲染 MP4（`mountVideo`）+ `?realtime`/`?render` 切实时源码（`mountFilm`） | 一律实时渲染，或只放视频不留源码 | 解决重型 3D / 粒子 / 多轨作品在普通设备上的发热与首帧卡顿，同时完整保留可改、可复现、可重新出片的原始源码；由 `check.mjs` 自动守护视频与条目时长帧率一致。 |
-| **运行时分发** | 唯一源 `kit/motion-kit.js` 同步副本 + `catalog.mjs` 自动将 `site/runtime/` 打入资料包 | 运行期动态加载跨目录公共路径，或手工维护每个条目的运行时清单 | 兼顾“单点维护零漂移”与“任意条目独立打开或经 `atlas.mjs export` 导出即可运行”。 |
+| **运行时分发** | Git 唯一真源 `kit/motion-kit.js` 相对路径直引 + `catalog.mjs` 自动采集 `kit/` 与 `site/runtime/` 进资料包与导出树 | 在每个 Demo 目录维护 250 份副本，或手工维护每个条目的运行时清单 | 彻底消除 ~41 MiB 冗余副本与构建期源码补丁，同时保证本地、线上与 `atlas.mjs export` 保留仓库相对树即可直接运行。 |
 | **声音状态管理** | 宿主单向意图（`setMuted`）+ Demo 回报运行态（含 `blocked`） | 宿主假设播放即有声，或强行尝试静音解锁 | 正面应对现代浏览器自动播放限制，让界面如实反馈“已开启、待手势激活”，避免按钮状态与实际声音脱节。 |
 | **素材双向同步** | 物理加载与逻辑样例解耦 + 与姊妹站一致的 `v: 1` `demo-*` / `theme` 协议 + 极简 `?demo=` + `replaceState` | 为每个素材手写 `motion:material-*` 特例、在 `frameElement` 派发自定义事件，或每次切换冷重载 `iframe.src` | 消除 `hyperframes-registry` 与 `starlight-bceg-motif` 切换时的重载闪烁与状态漂移，天然隔离嵌套子 iframe、保护浏览器后退栈，同时通过超时降级与同源被动探测兜底未接入素材。 |
 | **两级资源缓存** | 128 MiB 跨 iframe 内存 LRU（存字节按需建 Blob）+ 256 MiB SW 缓存（排除视频） | 仅靠浏览器默认 HTTP 缓存，或把 MP4 整包塞进 SW | 跨 iframe 内存共享让巧思片段重放与重播毫秒命中且规避死亡 Blob；SW 排除大视频避免挤爆配额并保留原生 Range 拖动体验。 |

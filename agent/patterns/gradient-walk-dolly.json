@@ -294,7 +294,7 @@
     },
     {
       "path": "demos/cases/lemo-watercolor/index.html",
-      "bytes": 2285,
+      "bytes": 2298,
       "role": "source"
     },
     {
@@ -306,11 +306,6 @@
       "path": "demos/cases/lemo-watercolor/licenses/LICENSE-world-atlas",
       "bytes": 734,
       "role": "license"
-    },
-    {
-      "path": "demos/cases/lemo-watercolor/motion-kit.js",
-      "bytes": 171957,
-      "role": "source"
     },
     {
       "path": "demos/cases/lemo-watercolor/source/CREDITS",
@@ -439,12 +434,7 @@
     },
     {
       "path": "demos/patterns/gradient-walk-dolly/index.html",
-      "bytes": 874,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/gradient-walk-dolly/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 887,
       "role": "source"
     },
     {
@@ -456,6 +446,11 @@
       "path": "entries/patterns/gradient-walk-dolly.json",
       "bytes": 3391,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/gradient-walk-dolly.jpg",

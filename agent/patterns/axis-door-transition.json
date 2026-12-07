@@ -277,12 +277,7 @@
     },
     {
       "path": "demos/cases/lemo-art-deco/index.html",
-      "bytes": 3043,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-art-deco/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 3056,
       "role": "source"
     },
     {
@@ -372,12 +367,7 @@
     },
     {
       "path": "demos/patterns/axis-door-transition/index.html",
-      "bytes": 799,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/axis-door-transition/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 812,
       "role": "source"
     },
     {
@@ -389,6 +379,11 @@
       "path": "entries/patterns/axis-door-transition.json",
       "bytes": 2631,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/axis-door-transition.jpg",

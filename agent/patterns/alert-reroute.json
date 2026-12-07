@@ -203,17 +203,12 @@
     },
     {
       "path": "demos/cases/map-pilgrimage/index.html",
-      "bytes": 7729,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/map-pilgrimage/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 7742,
       "role": "source"
     },
     {
       "path": "demos/patterns/alert-reroute/index.html",
-      "bytes": 7827,
+      "bytes": 7840,
       "role": "source"
     },
     {
@@ -232,11 +227,6 @@
       "role": "source"
     },
     {
-      "path": "demos/patterns/alert-reroute/motion-kit.js",
-      "bytes": 171957,
-      "role": "source"
-    },
-    {
       "path": "docs/cases/map-pilgrimage.md",
       "bytes": 6404,
       "role": "doc"
@@ -250,6 +240,11 @@
       "path": "entries/patterns/alert-reroute.json",
       "bytes": 5497,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/alert-reroute-portrait.jpg",

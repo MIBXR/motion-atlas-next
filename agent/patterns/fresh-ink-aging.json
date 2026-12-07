@@ -204,12 +204,7 @@
     },
     {
       "path": "demos/cases/mg-line-art/index.html",
-      "bytes": 2256,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-line-art/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2269,
       "role": "source"
     },
     {
@@ -259,12 +254,7 @@
     },
     {
       "path": "demos/patterns/fresh-ink-aging/index.html",
-      "bytes": 1552,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/fresh-ink-aging/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1565,
       "role": "source"
     },
     {
@@ -276,6 +266,11 @@
       "path": "entries/patterns/fresh-ink-aging.json",
       "bytes": 3404,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/fresh-ink-aging.jpg",

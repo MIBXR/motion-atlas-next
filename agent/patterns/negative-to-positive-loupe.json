@@ -277,17 +277,12 @@
     },
     {
       "path": "demos/cases/lemo-archive-lighttable/index.html",
-      "bytes": 2963,
+      "bytes": 2976,
       "role": "source"
     },
     {
       "path": "demos/cases/lemo-archive-lighttable/licenses/CC-BY-3.0.html",
       "bytes": 51105,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-archive-lighttable/motion-kit.js",
-      "bytes": 171957,
       "role": "source"
     },
     {
@@ -392,12 +387,7 @@
     },
     {
       "path": "demos/patterns/negative-to-positive-loupe/index.html",
-      "bytes": 851,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/negative-to-positive-loupe/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 864,
       "role": "source"
     },
     {
@@ -409,6 +399,11 @@
       "path": "entries/patterns/negative-to-positive-loupe.json",
       "bytes": 3151,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/negative-to-positive-loupe.jpg",

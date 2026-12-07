@@ -263,12 +263,7 @@
     },
     {
       "path": "demos/cases/map-pilgrimage/index.html",
-      "bytes": 7729,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/map-pilgrimage/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 7742,
       "role": "source"
     },
     {
@@ -443,12 +438,7 @@
     },
     {
       "path": "demos/cases/mg-hanazi/index.html",
-      "bytes": 2291,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-hanazi/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2304,
       "role": "source"
     },
     {
@@ -598,12 +588,7 @@
     },
     {
       "path": "demos/cases/mg-paperclip/index.html",
-      "bytes": 2456,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-paperclip/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2469,
       "role": "source"
     },
     {
@@ -683,7 +668,7 @@
     },
     {
       "path": "demos/patterns/collect-counter/index.html",
-      "bytes": 509,
+      "bytes": 522,
       "role": "source"
     },
     {
@@ -703,7 +688,7 @@
     },
     {
       "path": "demos/patterns/collect-counter/mechanism/scene.html",
-      "bytes": 7885,
+      "bytes": 7898,
       "role": "source"
     },
     {
@@ -714,11 +699,6 @@
     {
       "path": "demos/patterns/collect-counter/mechanism/style.css",
       "bytes": 41282,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/collect-counter/motion-kit.js",
-      "bytes": 171957,
       "role": "source"
     },
     {
@@ -745,6 +725,11 @@
       "path": "entries/patterns/collect-counter.json",
       "bytes": 8348,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/collect-counter-portrait.jpg",

@@ -237,12 +237,7 @@
     },
     {
       "path": "demos/cases/lemo-white-model/index.html",
-      "bytes": 3472,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-white-model/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 3485,
       "role": "source"
     },
     {
@@ -427,12 +422,7 @@
     },
     {
       "path": "demos/patterns/projection-layers-by-time/index.html",
-      "bytes": 836,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/projection-layers-by-time/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 849,
       "role": "source"
     },
     {
@@ -444,6 +434,11 @@
       "path": "entries/patterns/projection-layers-by-time.json",
       "bytes": 3274,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/projection-layers-by-time.jpg",

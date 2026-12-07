@@ -1415,12 +1415,7 @@
     },
     {
       "path": "demos/cases/mg-3d-render/index.html",
-      "bytes": 2163,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-3d-render/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2176,
       "role": "source"
     },
     {
@@ -1505,12 +1500,7 @@
     },
     {
       "path": "demos/patterns/macro-hero-focus-relay/index.html",
-      "bytes": 2081,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/macro-hero-focus-relay/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2094,
       "role": "source"
     },
     {
@@ -1527,6 +1517,11 @@
       "path": "entries/patterns/macro-hero-focus-relay.json",
       "bytes": 3228,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/macro-hero-focus-relay.jpg",

@@ -209,12 +209,7 @@
     },
     {
       "path": "demos/cases/mg-liquid/index.html",
-      "bytes": 1759,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-liquid/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1772,
       "role": "source"
     },
     {
@@ -249,12 +244,7 @@
     },
     {
       "path": "demos/patterns/liquid-neck-leap/index.html",
-      "bytes": 1391,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/liquid-neck-leap/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1404,
       "role": "source"
     },
     {
@@ -266,6 +256,11 @@
       "path": "entries/patterns/liquid-neck-leap.json",
       "bytes": 3601,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/liquid-neck-leap.jpg",

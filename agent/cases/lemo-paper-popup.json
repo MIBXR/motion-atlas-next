@@ -707,12 +707,7 @@
     },
     {
       "path": "demos/cases/lemo-paper-popup/index.html",
-      "bytes": 4770,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-paper-popup/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 4783,
       "role": "source"
     },
     {
@@ -924,6 +919,11 @@
       "path": "entries/cases/lemo-paper-popup.json",
       "bytes": 12616,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-paper-popup.jpg",

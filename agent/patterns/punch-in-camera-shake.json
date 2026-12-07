@@ -388,12 +388,7 @@
     },
     {
       "path": "demos/cases/mg-collage/index.html",
-      "bytes": 2700,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-collage/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2713,
       "role": "source"
     },
     {
@@ -623,12 +618,7 @@
     },
     {
       "path": "demos/cases/mg-hanazi/index.html",
-      "bytes": 2291,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-hanazi/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2304,
       "role": "source"
     },
     {
@@ -658,12 +648,7 @@
     },
     {
       "path": "demos/patterns/punch-in-camera-shake/index.html",
-      "bytes": 2471,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/punch-in-camera-shake/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2484,
       "role": "source"
     },
     {
@@ -680,6 +665,11 @@
       "path": "entries/patterns/punch-in-camera-shake.json",
       "bytes": 4309,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 171996,
+      "role": "source"
     },
     {
       "path": "previews/patterns/punch-in-camera-shake-portrait.jpg",
