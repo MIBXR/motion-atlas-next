@@ -1480,11 +1480,6 @@
       "role": "process"
     },
     {
-      "path": "demos/cases/mg-3d-render/source/out/events.json",
-      "bytes": 419481,
-      "role": "process"
-    },
-    {
       "path": "demos/cases/mg-3d-render/video/preview.mp4",
       "bytes": 10721180,
       "role": "asset"

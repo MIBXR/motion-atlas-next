@@ -290,11 +290,6 @@
       "role": "process"
     },
     {
-      "path": "demos/cases/lemo-hd-2d/source/music/measure.json",
-      "bytes": 4704,
-      "role": "process"
-    },
-    {
       "path": "demos/cases/lemo-hd-2d/source/sfx_events.json",
       "bytes": 682,
       "role": "process"

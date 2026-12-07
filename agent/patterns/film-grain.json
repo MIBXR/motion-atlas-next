@@ -1748,11 +1748,6 @@
       "role": "process"
     },
     {
-      "path": "demos/cases/mg-3d-render/source/out/events.json",
-      "bytes": 419481,
-      "role": "process"
-    },
-    {
       "path": "demos/cases/mg-3d-render/video/preview.mp4",
       "bytes": 10721180,
       "role": "asset"
@@ -2365,11 +2360,6 @@
     {
       "path": "demos/cases/mg-line-art/source/index.html",
       "bytes": 566,
-      "role": "process"
-    },
-    {
-      "path": "demos/cases/mg-line-art/source/out/timing.json",
-      "bytes": 8840,
       "role": "process"
     },
     {

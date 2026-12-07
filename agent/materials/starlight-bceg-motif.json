@@ -639,12 +639,7 @@
     },
     {
       "path": "demos/materials/starlight-bceg-motif/vendor/vexflow@4.2.5/vexflow.js",
-      "bytes": 992373,
-      "role": "vendor"
-    },
-    {
-      "path": "demos/materials/starlight-bceg-motif/vendor/vexflow@4.2.5/vexflow.js.map",
-      "bytes": 2276005,
+      "bytes": 992338,
       "role": "vendor"
     },
     {
