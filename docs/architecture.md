@@ -35,8 +35,8 @@ Motion Atlas 采用自底向上的**四层纯静态架构**，以 `kit/motion-ki
 
 | 层级 | 核心目录 | 职责概述 |
 | --- | --- | --- |
-| **Layer 1 · 内容与运行时真源层** | `entries/`、`demos/`、`kit/motion-kit.js`、`docs/`、`scripts/lib/labels.json` | 唯一的手工维护边界。同 `id` 对齐案例、巧思与素材；`kit/motion-kit.js` 是共享时间轴与音频引擎的唯一修改入口。 |
-| **Layer 2 · 构建与静态发布层** | `scripts/build.mjs`、`scripts/lib/catalog.mjs`、`check.mjs`、`build-static.mjs` | 将 `kit/motion-kit.js` 同步到各 Demo 副本，生成 HyperFrames 初始布局、站点合集 `data/atlas.json`、`prompts/` 与 `agent/` 资料包（自动扫描并打包素材入口引用的 `site/runtime/` 脚本）；校验 MP4 时长/帧率与条目一致性；按本地或 `--site` 固定 Commit 镜像模式输出 `dist/`。 |
+| **Layer 1 · 内容与运行时真源层** | `entries/`、`demos/`、`kit/motion-kit.js`、`docs/`、`scripts/lib/labels.json` | 唯一的手工维护边界。同 `id` 对齐案例、巧思与素材，遵循四层目录隔离契约（运行体、固定版本 `vendor/<pkg>@<ver>/`、随运行体留存的字体与许可、零运行依赖的 `source/`）；`kit/motion-kit.js` 是时间线案例与巧思共享运行时的唯一修改入口。 |
+| **Layer 2 · 构建与静态发布层** | `scripts/build.mjs`、`scripts/lib/catalog.mjs`、`check.mjs`、`build-static.mjs` | 将 `kit/motion-kit.js` 同步到各 Demo 副本，生成 HyperFrames 初始布局、站点合集 `data/atlas.json`、`prompts/` 与 `agent/` 资料包（自动扫描并打包素材入口引用的 `site/runtime/` 脚本）；执行 9 项零例外防回归门禁（`check.mjs` 8 项静态校验 + MP4 时长/帧率校验 + `build-static.mjs` 收尾的 `dist-publish-contract` 断言）；按本地全量或 `--site` 固定 Commit 镜像模式输出 `dist/`。 |
 | **Layer 3 · 工作台与运行时层** | `site/{core,ui,motion,lab,agent,registry,runtime}/`、`asset-cache-worker.js` | 基于 React 19 与 Arc UI 的浏览器 SPA，集成时间线播放器宿主 `player.tsx`、素材样例双向同步控制器 `material-demo.ts`、共享内嵌运行时（`embed-demo.js` / `embed-theme.js` / `asset-runtime.js`）、节奏实验室、Agent 工作流生成器以及两级资源缓存体系。 |
 | **Layer 4 · 消费与产出入口层** | 网页工作台、`scripts/render.mjs` 渲染工具链、`scripts/atlas.mjs` CLI | 分别服务于设计师交互看片/浏览素材/练节奏、本地逐帧导出成片与预览图，以及 AI Agent 选型和导出源码。 |
 
@@ -113,7 +113,7 @@ Motion Atlas 的后端零依赖并不意味着放弃视频产出与大媒体性�
 
 ### 5.2 静态剥离与浏览器两级媒体缓存
 
-- **构建期剥离（[`scripts/build-static.mjs`](../scripts/build-static.mjs)）**：本地打包保留全部媒体；线上发布（`--site --commit <40位SHA>`）将 `demos/` 内全部媒体与其他目录 `>= 128 KiB` 媒体剥离并改写 HTML/CSS 至固定 Commit 的 `raw.githubusercontent.com` 地址，同时生成 `data/asset-sources.js` 并在每个 HTML 头部注入 `site/runtime/asset-runtime.js`。
+- **构建期剥离与发布契约（[`scripts/build-static.mjs`](../scripts/build-static.mjs)）**：本地打包保留全部内容（约 2.7 GB）；线上发布（`--site --commit <40位SHA>`）遵循最小发布面契约（约 56 MiB）：彻底剔除 `demos/*/*/source/`、纯快照素材目录以及已内联的 `data/atlas.json`、`entries/` 与 `scripts/templates/`（`dist/data/` 仅保留 `asset-sources.js`），将 `demos/` 内全部运行媒体（0 B 阈值）与非 `demos/` 目录 `>= 32 KiB` 媒体（工作区未提交/改动媒体自动保留本地防 404）剥离并改写 HTML/CSS 至固定 Commit 的 `raw.githubusercontent.com` 地址，向 `dist/agent/catalog.json` 注入一致的 `source.commit` / `source.baseUrl`，在 HTML 头部注入同步拦截 `fetch`/`Image`/`HTMLMediaElement`/`FontFace`/`a[href]` 并自动补齐 `crossOrigin="anonymous"` 的 `site/runtime/asset-runtime.js`，在文档阅读器中将 `source/`、纯快照与 `site/`/`scripts/` 仓库源码链接路由至固定提交 GitHub，收尾执行 `dist-publish-contract` 硬断言。
 - **L1 · 跨 iframe 共享内存 LRU 缓存**：`MotionKit.load._store` 挂载在父窗口上，预算 **128 MiB**。案例与巧思重放子 iframe 直接共享父窗口缓存的原始字节，并在各自文档内按需创建有效的 Blob URL（避免某子 iframe 卸载后释放旧 Blob URL 引发跨页“死亡 Blob”死锁）。
 - **L2 · Service Worker 持久化缓存（[`asset-cache-worker.js`](../asset-cache-worker.js)）**：按 40 位 Commit 哈希建立独立缓存桶（`motion-atlas-media-v2-<SHA>`），发版激活时自动清理旧版本桶；总上限 **256 MiB**、单文件上限 **16 MiB**，仅缓存不可变的非视频静态媒体（图片、字体、音频等），而 MP4 视频主动排除在外，交由浏览器原生 HTTP Range 流式缓冲与拖动。
 

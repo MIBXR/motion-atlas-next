@@ -437,17 +437,18 @@ ffmpeg -y -framerate 30 -i renders/map-pilgrimage/frame-%05d.png -i renders/map-
 
 ## 十三、发布素材地址
 
-完整本地包包含全部运行文件和素材。发布包的 `data/asset-sources.js` 记录源提交与素材地址，图像、音视频、字体与模型等媒体按所在目录分发：
+完整本地包（`npm run build:local`）包含全部运行文件和素材。线上发布包（`npm run build:site -- --commit <提交号>`）遵循最小发布面契约：不复制已被 Vite 内联的 `data/atlas.json`、`entries/` 与 `scripts/templates/`（`dist/data/` 仅保留 `asset-sources.js`），并彻底剔除所有 `demos/*/*/source/` 目录与纯快照素材归档目录。发布包的 `dist/data/asset-sources.js` 记录源提交与素材地址，进入 `dist/` 的图像、音视频、字体、三维模型与二进制数据等媒体按所在目录分发：
 
-- `demos/` 下的全部媒体（含案例、巧思、素材本体与素材快照），不论大小，均从固定源提交的 GitHub 地址加载。
-- `agent/`、`data/`、`docs/`、`entries/`、`kit/`、`previews/`、`prompts/`、`scripts/templates/`、`site/runtime/`、`site/icons/` 中的媒体，至少 128 KiB 时从固定源提交的 GitHub 地址加载，较小文件随站点部署。
+- `demos/` 下（不含 `source/` 与纯快照归档目录）的全部运行媒体，不论大小（0 B 阈值），均从固定源提交的 GitHub 地址加载。
+- `agent/`、`docs/`、`kit/`、`previews/`、`prompts/`、`site/runtime/`、`site/icons/` 中的媒体，至少 32 KiB（32,768 字节）时从固定源提交的 GitHub 地址加载，较小文件随站点部署。
+- **未提交媒体保护**：在存在未提交改动的工作区执行 `build:site` 时，新增或修改的本地媒体保留在 `dist/` 本地，不映射为尚未推送的远端 SHA URL。
 
-JS、CSS、HTML、JSON 等非媒体文件随站点部署。
+JS、CSS、HTML、JSON 等非媒体运行文件随站点部署。
 
-`MotionAtlasAssets.resolve(url)` 解析图片、字体与 `fetch` 使用的素材地址；MotionKit 提供预加载、缓存、进度与就绪通知。地图瓦片及清单外请求使用其配置地址，发布模式需要访问对应网络来源。
+`site/runtime/asset-runtime.js` 提供 `MotionAtlasAssets.resolve(url)` 并同步拦截 `fetch`、`Image`、`HTMLMediaElement`、`FontFace` 与 `a[href]`，同时为映射到 GitHub Raw 的图片自动补齐 `crossOrigin="anonymous"`，保障 Canvas/WebGL 像素读取与 `LICENSES.md` / 详情文件清单中的音频与二进制链接在线可达；MotionKit 提供预加载、缓存、进度与就绪通知。地图瓦片及清单外请求使用其配置地址，发布模式需要访问对应网络来源。
 
 服务工作线程只把固定提交清单中的合格静态素材写入版本化 Cache API 存储桶，命中时直接读取。视频和 Range 请求交给网络，未版本化素材使用原生 HTTP 缓存。资源解析或解码失败时可按 URL 驱逐，并绕过坏条目重取。
 
-文字快照由条目的 `snapshotPath` 确定，完整保存在源码与本地包内，原始素材与目录结构保持原样。发布副本的 HTML/CSS 改写素材地址并接入素材解析器，网站动态设置的封面等素材地址由运行时解析。快照内的 Markdown、许可等原文不改写。
+纯快照素材由条目的 `snapshotPath` 确定，完整保存在 Git 源码、本地包与 Agent 导出包内，原始素材与目录结构保持原样，不进入线上 `dist/`（作者效果图画廊保存在 `previews/materials/<id>/`）。在线阅读器（`site/core/markdown.ts`）自动将 `demos/*/*/source/`、纯快照归档及 `site/`/`scripts/` 仓库源码链接路由至固定提交的 GitHub Raw / Blob / Tree 地址，文档页“原文”按钮同样直链对应远端文件。构建收尾会向 `dist/agent/catalog.json` 注入与 `dist/data/asset-sources.js` 一致的 `source.commit` / `source.baseUrl`，并执行 `dist-publish-contract` 硬断言。
 
 使用 `npm run build:site -- --commit <提交号>` 生成发布包；提交号为 `MIBXR/motion-atlas-next` 中已推送的 40 位十六进制 Git 提交号。

@@ -27,7 +27,7 @@ type L = Record<string, any>;
 const ENUM: Record<string, string> = { gpu: "GPU（WebGL / three.js）", video: "视频" };
 const lab = (labels: L, path: string[], v: string) => path.reduce<any>((o, k) => o?.[k], labels)?.[v] ?? v;
 
-/** 能量曲线：优先 energySegments，其次等间距 energy 样本（CONTENT.md 6.2 节拍与能量）。 */
+/** 能量曲线：优先 energySegments，其次等间距 energy 样本。 */
 export function energyPoints(e: Entry): [number, number][] | undefined {
   const d = e.rhythm?.duration;
   if (has(e.energySegments) && d) return e.energySegments.flatMap((s: L) => [[s.t0 / d, s.from], [s.t1 / d, s.to]] as [number, number][]);

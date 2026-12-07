@@ -1,4 +1,4 @@
-// Markdown 渲染：相对链接与图片以当前文档路径为基准（CONTENT.md 5 节）。
+// Markdown 渲染：相对链接与图片以当前文档路径为基准。
 import { marked } from "marked";
 import { href } from "./router";
 import { KIND_NAME, type Entry, type Kind } from "./types";
