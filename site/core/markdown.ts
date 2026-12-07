@@ -8,7 +8,7 @@ export interface TocItem { id: string; text: string; level: number }
 const BASE = "https://content.local/";
 const REPOSITORY = "MIBXR/motion-atlas-next";
 const SOURCE_PATH = /^demos\/(?:cases|patterns|materials)\/[^/]+\/source(?:\/|$)/;
-const REPO_SOURCE_PATH = /^(?:site\/(?:motion|core|ui|lib|lab|agent|registry|vite)|scripts)(?:\/|$)/;
+const REPO_SOURCE_PATH = /^(?:site\/(?:app|core|ui|lib|tools|registry|vite)|scripts)(?:\/|$)|^entries\/labels\.json$/;
 let pureSnapshotPrefixes: string[] = [];
 
 export function configurePublishedArchives(materials: readonly Entry[]) {

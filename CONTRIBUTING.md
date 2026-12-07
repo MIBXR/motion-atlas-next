@@ -51,16 +51,16 @@
 
 | 一级目录 | 角色 | 组织 |
 | --- | --- | --- |
-| `entries/` | 内容源：条目 | `{cases,patterns,materials}/<id>.json` |
+| `entries/` | 内容源：条目与字典 | `{cases,patterns,materials}/<id>.json`；`labels.json` 是标签字典的唯一手工维护处 |
 | `demos/` | 内容源：条目本体 | `{cases,patterns,materials}/<id>/` |
 | `docs/` | 内容源：给人读的文档 | 根目录放通用文档；`{cases,patterns,materials}/<id>.md` 放单条文档；`readme/` 放 README 配图 |
 | `prompts/` | 生成 | `{cases,patterns,materials}/<id>.md`，条目有 prompt 才生成 |
 | `agent/` | 生成 | 根目录仅 `catalog.json`；各类目录含 `index.json` 与 `<id>.json` 资料包 |
 | `previews/` | 生成或截图 | `{cases,patterns,materials}/<id>.<ext>`；变体后缀 `-portrait`、`-mobile`、`-reference`；作者效果图放 `materials/<id>/` |
 | `data/` | 生成：站点运行时数据 | `atlas.json` 保存条目、文档目录与标签；`asset-sources.js` 保存素材地址映射 |
-| `site/` | 站点代码 | 网站源码为 `index.html`、`public/`、`registry/`、`lib/`、`core/`、`ui/`、`motion/`、`vite/`；内容运行时为 `runtime/`（素材解析、缓存、内嵌主题同步、内嵌样例双向同步与滚动条）、`icons/`；`public/` 下的 `cases.html`、`patterns.html`、`materials.html`、`docs.html`、`lab.html`、`agent.html` 处理对应地址跳转 |
+| `site/` | 站点代码 | 网站源码为 `index.html`、`public/`、`app/`、`core/`、`ui/`、`tools/`（`lab/`、`agent/`）、`lib/`、`registry/`、`vite/`；内容运行时为 `runtime/`（素材解析、缓存、内嵌主题同步、内嵌样例双向同步与滚动条）、`icons/`；`public/` 下的 `cases.html`、`patterns.html`、`materials.html`、`docs.html`、`lab.html`、`agent.html` 处理对应地址跳转 |
 | `kit/` | Demo 运行时 | `motion-kit.js` |
-| `scripts/` | 工具与制作模板 | 构建、播放、截图、渲染、取帧与 CLI；`templates/` 放条目模板；`lib/labels.json` 是标签字典的唯一手工维护处；`build-static.mjs` 生成完整构建与发布包 |
+| `scripts/` | 工具与制作模板 | 构建、播放、截图、渲染、取帧、发布导出（`export-site.mjs`）与 CLI；`templates/` 放条目模板；`build-static.mjs` 生成完整构建与发布包 |
 | 根目录 | 说明与项目配置 | `README.md`、`CONTRIBUTING.md`、`AGENTS.md`、`package.json`、`package-lock.json`、`vite.config.ts`、`tsconfig.json`、`asset-cache-worker.js` |
 
 ### 条目本体
@@ -141,13 +141,13 @@
 
 文档中心的目录和搜索共用 `docs/` 中的使用指南、设计研究、索引和素材用法。`docs/review.md` 从本指南的[验收与交付](#验收与交付)进入。Prompt、复刻对照、许可和素材原文通过对应条目打开，相对路径随资料包保留。
 
-文档目录使用 Arc tree-view，按 `scripts/lib/labels.json` 的 `DOC_GROUPS.path` 分组。标题取正文一级标题、frontmatter 的 `title/name` 或文件名。阅读目录中的文档时自动展开所在分组并定位。分组标题吸顶，手机端通过“返回目录”进入目录。站内 Markdown 链接使用阅读器，三份根目录文档的链接指向 GitHub。
+文档目录使用 Arc tree-view，按 `entries/labels.json` 的 `DOC_GROUPS.path` 分组。标题取正文一级标题、frontmatter 的 `title/name` 或文件名。阅读目录中的文档时自动展开所在分组并定位。分组标题吸顶，手机端通过“返回目录”进入目录。站内 Markdown 链接使用阅读器，三份根目录文档的链接指向 GitHub。
 
 `README.md` 介绍项目并提供入口；本文件集中说明收录规则、目录规范、新增流程与字段；`AGENTS.md` 规定仓库修改操作。
 
 ## 新增流程
 
-首次运行 `npm install`；复制模板后运行 `npm run build`，各 Demo HTML 按相对路径直接引用唯一的 `kit/motion-kit.js`（导出时自动携带），`npm run dev` 后在 `http://localhost:5311` 查看。新取值（新载体、新巧思类型等）需在 `scripts/lib/labels.json` 中补中文名。
+首次运行 `npm install`；复制模板后运行 `npm run build`，各 Demo HTML 按相对路径直接引用唯一的 `kit/motion-kit.js`（导出时自动携带），`npm run dev` 后在 `http://localhost:5311` 查看。新取值（新载体、新巧思类型等）需在 `entries/labels.json` 中补中文名。
 
 ### 案例
 
@@ -235,7 +235,7 @@ git ls-files --others --ignored --exclude-standard
 
 案例必填 `id`、`title`、`carriers`、`style`、`purpose`、`tech`、`summary`、`prompt`、`demo`、`composition`。
 
-`carriers`、`style`、`purpose`、`tech` 的取值与中文名在 `scripts/lib/labels.json` 中定义，由 `scripts/lib/catalog.mjs` 的 `TAXONOMY` 读取。
+`carriers`、`style`、`purpose`、`tech` 的取值与中文名在 `entries/labels.json` 中定义，由 `scripts/lib/catalog.mjs` 的 `TAXONOMY` 读取。
 
 | 字段 | 说明 |
 | --- | --- |

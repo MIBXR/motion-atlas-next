@@ -418,7 +418,7 @@ trackGate('html-css-and-markdown-links', () => {
   const isOnlineReachable = p => {
     if (/^(README|CONTRIBUTING|AGENTS)\.md$/.test(p)) return true;
     if (/^entries\/(?:cases|patterns|materials)\/[^/]+\.json$/.test(p)) return true;
-    if (/^(?:site\/(?:motion|core|ui|lib|lab|agent|registry|vite)|scripts)(?:\/|$)/.test(p)) return true;
+    if (/^(?:site\/(?:app|core|ui|lib|tools|registry|vite)|scripts)(?:\/|$)|^entries\/labels\.json$/.test(p)) return true;
     if (isSourceArchivePath(p, pureSnapshots)) return true;
     if (/^(?:agent|demos|docs|kit|previews|prompts|site\/runtime|site\/icons)\//.test(p) || p === 'asset-cache-worker.js') return true;
     return false;

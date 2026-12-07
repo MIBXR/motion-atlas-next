@@ -327,7 +327,7 @@ Demo → 父页面
 
 ### 素材双向同步与深浅主题协议
 
-可运行素材由 `MaterialFrame` + `site/motion/material-demo.ts` 托管，在直接子 `<iframe>` 上额外挂载 `data-atlas-demo-host` 与 `data-atlas-theme` 属性，并与姊妹站 Web Atlas 共用同一套 `v: 1` 轻量运行时：
+可运行素材由 `MaterialFrame` + `site/app/material-demo.ts` 托管，在直接子 `<iframe>` 上额外挂载 `data-atlas-demo-host` 与 `data-atlas-theme` 属性，并与姊妹站 Web Atlas 共用同一套 `v: 1` 轻量运行时：
 
 - **样例双向热切（`site/runtime/embed-demo.js`）**：Demo 通过 `window.AtlasEmbedDemo.connect({ read, select })` 接入，使用文档级 `documentId`（UUID）与 `session` 防串台，天然隔离嵌套子 iframe。握手发送 `demo-ready`，页内切换发送 `demo-state`（按 `seq` 去重，并在宿主发起的 `select` 期间吸收回声），外层切换发送 `demo-select`（400ms 存活超时；异步切换先回 `demo-ack (accepted)` 将超时延至 8000ms，完成后回 `done`，连续快点以 `AbortController` 执行 Latest-Wins；超时或 `rejected` 自动降级冷加载 `iframe.src`）。内嵌态全程使用 `history.replaceState` 保护浏览器后退栈；未收录子页上报 `id: null` 时清空父 `?demo=` 并显示“页内视图”提示，重播与新标签页仍保留完整 `href`；未接入脚本的页面由宿主同源被动探测 URL 兜底。
 - **深浅主题同步（`site/runtime/embed-theme.js`）**：支持深浅色的素材在 `<head>` 引入此脚本，首帧同步读取 `data-atlas-theme` 避免闪白，运行期响应 `{ v: 1, session, type: 'theme' }`（缺失属性时发 `theme-request`）；独立打开时按手动覆盖 → `?theme=` → 同源工作台偏好 → 系统偏好依次兜底。固定主题素材不引入。
@@ -350,7 +350,7 @@ Demo → 父页面
 
 `rates` 添加速率菜单；`step: 'frames'` 添加前后逐帧按钮，方向键暂停并按 fps 步进。
 
-按钮节点只创建一次，状态变化时切换属性（`data-playing`、`data-sound`、`data-orient`），使一次按下与抬起始终落在同一节点上。网站详情页的播放器位于 `site/motion/player.tsx`，播放按钮保持同一节点；舞台、工具栏与时间轴按视口布局，就绪后允许定位，横竖切换保持当前时刻，全屏时提供控制条。
+按钮节点只创建一次，状态变化时切换属性（`data-playing`、`data-sound`、`data-orient`），使一次按下与抬起始终落在同一节点上。网站详情页的播放器位于 `site/app/player.tsx`，播放按钮保持同一节点；舞台、工具栏与时间轴按视口布局，就绪后允许定位，横竖切换保持当前时刻，全屏时提供控制条。
 
 ## 九、逐帧渲染成视频
 

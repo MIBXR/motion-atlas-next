@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const labels = JSON.parse(fs.readFileSync(new URL('./labels.json', import.meta.url), 'utf8'));
+const labels = JSON.parse(fs.readFileSync(new URL('../../entries/labels.json', import.meta.url), 'utf8'));
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const SCHEMA_VERSION = 1;
@@ -159,8 +159,8 @@ export function buildAll() {
   // README 计数块
   if (exists('README.md')) {
     const readme = read('README.md');
-    const block = `<!-- counts:start -->\n**${cases.length} 个案例**　·　**${patterns.length} 个巧思**　·　**${materials.length} 个素材**　·　**${cases.filter((c) => c.timeline).length} 个可逐帧渲染的 Demo**\n<!-- counts:end -->`;
-    files['README.md'] = readme.replace(/<!-- counts:start -->[\s\S]*?<!-- counts:end -->/, block);
+    const block = `<!-- atlas-counts:start -->\n**${cases.length} 个案例**　·　**${patterns.length} 个巧思**　·　**${materials.length} 个素材**　·　**${cases.filter((c) => c.timeline).length} 个可逐帧渲染的 Demo**\n<!-- atlas-counts:end -->`;
+    files['README.md'] = readme.replace(/<!-- atlas-counts:start -->[\s\S]*?<!-- atlas-counts:end -->/, block);
   }
 
   // Agent 资料包

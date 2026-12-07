@@ -1,11 +1,7 @@
 {
   "compilerOptions": {
     "target": "ES2023",
-    "lib": [
-      "ES2023",
-      "DOM",
-      "DOM.Iterable"
-    ],
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "jsx": "react-jsx",
@@ -15,20 +11,9 @@
     "noEmit": true,
     "isolatedModules": true,
     "allowImportingTsExtensions": true,
-    "types": [
-      "vite/client",
-      "node"
-    ],
-    "paths": {
-      "@/*": [
-        "./site/*"
-      ]
-    },
+    "types": ["vite/client", "node"],
+    "paths": { "@/*": ["./site/*"] },
     "resolveJsonModule": true
   },
-  "include": [
-    "site/**/*.ts",
-    "site/**/*.tsx",
-    "vite.config.ts"
-  ]
+  "include": ["site/**/*.ts", "site/**/*.tsx", "vite.config.ts"]
 }

@@ -35,9 +35,9 @@ Motion Atlas 采用自底向上的**四层纯静态架构**，以 `kit/motion-ki
 
 | 层级 | 核心目录 | 职责概述 |
 | --- | --- | --- |
-| **Layer 1 · 内容与运行时真源层** | `entries/`、`demos/`、`kit/motion-kit.js`、`docs/`、`scripts/lib/labels.json` | 唯一的手工维护边界。同 `id` 对齐案例、巧思与素材，遵循四层目录隔离契约（运行体、固定版本 `vendor/<pkg>@<ver>/`、随运行体留存的字体与许可、零运行依赖的 `source/`）；`kit/motion-kit.js` 是时间线案例与巧思共享运行时的唯一修改入口。 |
-| **Layer 2 · 构建与静态发布层** | `scripts/build.mjs`、`scripts/lib/catalog.mjs`、`check.mjs`、`build-static.mjs` | 生成站点合集 `data/atlas.json`、`prompts/` 与 `agent/` 资料包（自动扫描并打包 Demo 引用的 `kit/motion-kit.js` 与 `site/runtime/` 脚本）；执行 9 项零例外防回归门禁（`check.mjs` 8 项静态校验 + MP4 时长/帧率校验 + `build-static.mjs` 收尾的 `dist-publish-contract` 断言）；按本地全量或 GitHub 镜像模式输出 `dist/`。 |
-| **Layer 3 · 工作台与运行时层** | `site/{core,ui,motion,lab,agent,registry,runtime}/`、`asset-cache-worker.js` | 基于 React 19 与 Arc UI 的浏览器 SPA，集成时间线播放器宿主 `player.tsx`、素材样例双向同步控制器 `material-demo.ts`、共享内嵌运行时（`embed-demo.js` / `embed-theme.js` / `asset-runtime.js`）、节奏实验室、Agent 工作流生成器以及两级资源缓存体系。 |
+| **Layer 1 · 内容与运行时真源层** | `entries/`（含 `labels.json`）、`demos/`、`kit/motion-kit.js`、`docs/` | 唯一的手工维护边界。同 `id` 对齐案例、巧思与素材，遵循四层目录隔离契约（运行体、固定版本 `vendor/<pkg>@<ver>/`、随运行体留存的字体与许可、零运行依赖的 `source/`）；`kit/motion-kit.js` 是时间线案例与巧思共享运行时的唯一修改入口。 |
+| **Layer 2 · 构建与静态发布层** | `scripts/build.mjs`、`scripts/lib/catalog.mjs`、`check.mjs`、`build-static.mjs`、`export-site.mjs` | 生成站点合集 `data/atlas.json`、`prompts/` 与 `agent/` 资料包（自动扫描并打包 Demo 引用的 `kit/motion-kit.js` 与 `site/runtime/` 脚本）；执行 9 项零例外防回归门禁（`check.mjs` 8 项静态校验 + MP4 时长/帧率校验 + `build-static.mjs` 收尾的 `dist-publish-contract` 断言）；按本地全量或 GitHub 镜像模式输出 `dist/`。 |
+| **Layer 3 · 工作台与运行时层** | `site/{app,core,ui,tools,registry,runtime}/`、`asset-cache-worker.js` | 基于 React 19 与 Arc UI 构建的浏览器 SPA，集成时间线播放器宿主 `site/app/player.tsx`、素材样例双向同步控制器 `site/app/material-demo.ts`、共享内嵌运行时（`embed-demo.js` / `embed-theme.js` / `asset-runtime.js`）、节奏实验室（`site/tools/lab/`）、Agent 工作流生成器（`site/tools/agent/`）以及两级资源缓存体系。 |
 | **Layer 4 · 消费与产出入口层** | 网页工作台、`scripts/render.mjs` 渲染工具链、`scripts/atlas.mjs` CLI | 分别服务于设计师交互看片/浏览素材/练节奏、本地逐帧导出成片与预览图，以及 AI Agent 选型和导出源码。 |
 
 ---
@@ -65,7 +65,7 @@ Motion Atlas 的运行时由两条互补的通信轨道组成：案例与巧思�
 
 ### 3.3 轨道一：时间线播放器宿主 ↔ Demo 通信协议
 
-工作台时间线播放器（[`site/motion/player.tsx`](../site/motion/player.tsx) 中的 `MotionPlayer`）在直接子 `<iframe>` 上挂载 `data-atlas-session` / `data-atlas-attempt` / `data-atlas-host` 属性并携带 `?session=<n>&attempt=<m>`，通过同源 `v: 1` `motion:*` 信封（`{ v: 1, session, attempt, seq, type, payload }`）控制内嵌时间线 Demo：
+工作台时间线播放器（[`site/app/player.tsx`](../site/app/player.tsx) 中的 `MotionPlayer`）在直接子 `<iframe>` 上挂载 `data-atlas-session` / `data-atlas-attempt` / `data-atlas-host` 属性并携带 `?session=<n>&attempt=<m>`，通过同源 `v: 1` `motion:*` 信封（`{ v: 1, session, attempt, seq, type, payload }`）控制内嵌时间线 Demo：
 
 - **会话校验与自动重绑**：宿主通过 `session` 严格隔离旧页面或重播前的残留消息；若检测到时间线 `iframe` 内部 URL 丢失会话参数，支持有限次数自动重绑并重建握手（`motion:hello`）。
 - **五阶段加载状态机**：Demo 顺序上报 `connecting → download → decode → frame → ready`，宿主按 150ms 防闪屏、12s 慢载提示与 120s 停滞超时呈现加载层；支持总字节未知时按文件完成数展示进度。
@@ -74,11 +74,11 @@ Motion Atlas 的运行时由两条互补的通信轨道组成：案例与巧思�
 
 ### 3.4 轨道二：可运行素材双向同步与深浅主题协议
 
-可运行素材（如 456 项目录的 `hyperframes-registry`、包含曲目/节奏型双视图与锚点互跳的 `starlight-bceg-motif`，以及 `scripts/templates/material-demo/`）通过与姊妹站 Web Atlas 对齐的共享协议与 `MaterialFrame` + [`site/motion/material-demo.ts`](../site/motion/material-demo.ts) 协同运行：
+可运行素材（如 456 项目录的 `hyperframes-registry`、包含曲目/节奏型双视图与锚点互跳的 `starlight-bceg-motif`，以及 `scripts/templates/material-demo/`）通过与姊妹站 Web Atlas 对齐的共享协议与 `MaterialFrame` + [`site/app/material-demo.ts`](../site/app/material-demo.ts) 协同运行：
 
 - **直接子 `<iframe>` 门禁与嵌套隔离**：宿主在加载素材 `<iframe>` 前写入 `data-atlas-session`、`data-atlas-attempt`、`data-atlas-host`、`data-atlas-demo-host` 与 `data-atlas-theme`，不向素材 `iframe.src` 注入 `?session=` / `?attempt=` 污染地址。只有直接子 `<iframe>` 能通过门禁并校验 **同源 + `v: 1` + `session`**，天然隔离素材内部嵌套的子 iframe（如 `<hyperframes-player>` 的 `srcdoc` 预览框）。
 - **深浅色主题同步（[`site/runtime/embed-theme.js`](../site/runtime/embed-theme.js)）**：支持深浅色切换的素材（如 `hyperframes-registry`、素材模板）在 `<head>` 同步读取 `data-atlas-theme` 上色，首帧零闪白；工作台切换主题时经 `{ v: 1, session, type: 'theme' }` 实时联动；独立打开时（`hosted === false`）零 `postMessage`，按 `页内手动(sessionStorage) → URL ?theme= → 同源工作台偏好(localStorage) → 系统 prefers-color-scheme` 依次兜底。具有固定舞台视觉的素材（如 `starlight-bceg-motif`）与固定美学案例/巧思不引入此脚本。
-- **样例双向热切协议（[`site/runtime/embed-demo.js`](../site/runtime/embed-demo.js) + [`site/motion/material-demo.ts`](../site/motion/material-demo.ts)）**：
+- **样例双向热切协议（[`site/runtime/embed-demo.js`](../site/runtime/embed-demo.js) + [`site/app/material-demo.ts`](../site/app/material-demo.ts)）**：
   - **物理加载与逻辑样例解耦**：宿主区分“物理重载请求（`loadRequest`）”与“逻辑当前样例（`displayed` / `pendingDemoId`）”，同一套控制器同时支持条目 JSON 中的静态 `demos[]`（如 `starlight-bceg-motif`）与异步拉取的动态目录（如 `hyperframes-registry` 的 456 项，加载完成前暂存协议上报并在就绪后自动对账）。
   - **文档身份锁与两段确认**：每份 HTML 文档启动时生成唯一 `documentId`（UUID），跨页跳转自动换锁重握手（`demo-ready` / `demo-request`）。外层下拉框、上下翻页或浏览器前进/后退切样例时，同文档路径先发 `demo-select`（400ms 存活超时）；同步切换立即回 `demo-ack (done)`，异步切换（如加载 HyperFrames 模块）立即回 `demo-ack (accepted)` 将超时延至 8000ms，就绪后再回 `done`；连续快速点击由 `AbortController` 自动中止旧请求（Latest-Wins，旧请求回 `rejected: 'superseded'`）；超时或 `rejected` 自动无缝降级冷加载 `iframe.src`。
   - **内 → 外同步与极简 URL / 历史栈保护**：页内切换样例、切换曲目或点击跨视图链接时，通过 `demo-state`（单调 `seq` 去重，且在宿主发起的 `inFlight` 期间吸收回声）实时同步外层下拉框、计数、摘要条与父 URL。父地址栏只记录已收录的极简 `?demo=<id>`，内嵌态页内与外层切换统一使用 `history.replaceState`（配合 `router.ts` 同时监听 `hashchange` 与 `popstate`），确保点击一次浏览器后退即可返回列表页；内部细粒度锚点或附加参数（如 `starlight-bceg-motif` 的 `#track-4` / `#R01`）保留在 `href` 中，供“重新加载”与“新标签页”原样还原。
@@ -93,9 +93,9 @@ Motion Atlas 的运行时由两条互补的通信轨道组成：案例与巧思�
 | 子系统 | 关键模块 | 设计要点 |
 | --- | --- | --- |
 | **路由、检索与持久化** | `site/core/router.ts`、`search.ts`、`store.ts`、`markdown.ts` | 纯 Hash 路由（`#/<kind>/<id>`），同时订阅 `hashchange` 与 `popstate` 保证前进/后退同步；筛选条件、对比列表、画幅与样例均编码在 URL 中；主题（含 `useEffectiveTheme()`）与收藏（`ma-favorites`）存于 `localStorage` 并在同源标签间同步；文档中心实时渲染 `docs/` Markdown 并自动生成章节目录。 |
-| **时间线与素材舞台** | `site/motion/player.tsx`、`material-demo.ts`、`details.tsx` | 案例与巧思使用 `MotionPlayer`（播放/暂停、节拍跳转、能量曲线进度条、横竖屏双向校正、声音开关、全屏与完整键盘快捷键）；可运行素材统一使用 `MaterialStage` + `MaterialFrame`（上一项/搜索下拉/下一项、零重载双向热切、深浅主题联动、重新加载与新标签页还原当前视图）。 |
-| **节奏实验室** | `site/lab/`（`engine/` + 交互面板） | 独立的 WebAudio 节奏实验工具：支持拍号/BPM/多音色节拍器、打拍测速与事件录入、A 原始 / B 量化吸附对比、自定义三次贝塞尔曲线与错峰预览，并可直接导出 CSS 变量、MotionKit 乐谱、Prompt 与 WAV 音频。 |
-| **Agent 工作流页** | `site/agent/` | 面向多条目组合任务的可视化挑选器，支持按载体、风格与巧思角色筛选候选并组装结构化任务说明与资料包入口。 |
+| **时间线与素材舞台** | `site/app/player.tsx`、`material-demo.ts`、`details.tsx` | 案例与巧思使用 `MotionPlayer`（播放/暂停、节拍跳转、能量曲线进度条、横竖屏双向校正、声音开关、全屏与完整键盘快捷键）；可运行素材统一使用 `MaterialStage` + `MaterialFrame`（上一项/搜索下拉/下一项、零重载双向热切、深浅主题联动、重新加载与新标签页还原当前视图）。 |
+| **节奏实验室** | `site/tools/lab/`（`engine/` + 交互面板） | 独立的 WebAudio 节奏实验工具：支持拍号/BPM/多音色节拍器、打拍测速与事件录入、A 原始 / B 量化吸附对比、自定义三次贝塞尔曲线与错峰预览，并可直接导出 CSS 变量、MotionKit 乐谱、Prompt 与 WAV 音频。 |
+| **Agent 工作流页** | `site/tools/agent/` | 面向多条目组合任务的可视化挑选器，支持按载体、风格与巧思角色筛选候选并组装结构化任务说明与资料包入口。 |
 
 ---
 
@@ -136,20 +136,19 @@ Motion Atlas 的后端零依赖并不意味着放弃视频产出与大媒体性�
 
 ```text
 motion-atlas-next/
-├── entries/                 # [真源] cases / patterns / materials 结构化条目 JSON
+├── entries/                 # [真源] cases / patterns / materials 结构化条目 JSON 与 labels.json 字典
 ├── demos/                   # [真源] 作品源码 film/、预渲染 video/preview.mp4、可运行素材与许可
 ├── kit/motion-kit.js        # [真源] 唯一确定性时间轴、舞台、合成音频与预加载运行时
 ├── docs/                    # [真源] 人类阅读文档（指南、本架构书、渲染管线、节奏方法与研究）
 ├── previews/                # [真源/采图] 封面与竖屏预览图
 ├── site/
+│   ├── app/                 # Motion Atlas 专属入口、时间线播放器宿主（player.tsx）与素材双向同步控制器（material-demo.ts）
 │   ├── core/                # Hash 路由（hashchange + popstate）、Markdown 渲染、搜索、主题/收藏存储
 │   ├── ui/                  # 工作台壳层、列表/详情/比较/收藏/文档页
-│   ├── motion/              # 时间线播放器宿主（player.tsx）、素材双向同步控制器（material-demo.ts）与详情页
-│   ├── lab/                 # 节奏实验室（WebAudio 节拍器、打拍、量化、缓动曲线与导出）
-│   ├── agent/               # Agent 工作流任务生成器
+│   ├── tools/               # 交互实验工具：节奏实验室（lab/）与 Agent 工作流生成器（agent/）
 │   ├── registry/            # Arc UI 组件库原件与基础样式 Token
 │   └── runtime/             # 共享运行时（embed-demo.js / embed-theme.js / asset-runtime.js / asset-cache.js）
-├── scripts/                 # build / check / build-static / render / capture / shot / atlas CLI / 模板
+├── scripts/                 # build / check / build-static / export-site / render / capture / shot / atlas CLI / 模板
 ├── asset-cache-worker.js    # 固定 Commit 静态媒体 Service Worker 缓存（256 MiB，排除视频）
 └── data/ · prompts/ · agent/ # [构建生成] data/atlas.json、复用 Prompt 与 Agent 资料包
 ```

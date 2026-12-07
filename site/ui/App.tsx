@@ -15,8 +15,8 @@ import { DetailPage } from "./DetailPage";
 import { DocsPage } from "./DocsPage";
 import { ComparePage } from "./ComparePage";
 import { FavoritesPage } from "./FavoritesPage";
-import { LabPage } from "../lab/LabPage";
-import { AgentPage } from "../agent/AgentPage";
+import { LabPage } from "@/tools/lab/LabPage";
+import { AgentPage } from "@/tools/agent/AgentPage";
 import { ToastStackProvider } from "@/registry/components/toast-stack/toast-stack";
 import { Notifications } from "./notifications";
 
