@@ -1,45 +1,45 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { build } from 'vite';
+import { fileURLToPath } from 'node:url';
 import { ROOT } from './lib/catalog.mjs';
 import { assetSources, isSourceArchivePath, pureSnapshotPrefixes, rewriteCSS, rewriteHTML } from './lib/site-assets.mjs';
-import './build.mjs';
 
-const args = process.argv.slice(2);
-let site = false, commit;
-for (let i = 0; i < args.length; i++) {
-  if (args[i] === '--site') site = true;
-  else if (args[i] === '--commit') commit = args[++i];
-  else throw new Error('Usage: node scripts/build-static.mjs [--site --commit <40-character commit>]');
-}
-if (commit !== undefined && !/^[0-9a-f]{40}$/i.test(commit)) {
-  throw new Error('--commit must be a 40-character hexadecimal commit');
-}
 const catalogSource = sha => ({
   repository: 'MIBXR/motion-atlas-next',
   commit: sha,
   baseUrl: `https://raw.githubusercontent.com/MIBXR/motion-atlas-next/${sha}/`,
 });
 const directories = ['agent', 'demos', 'docs', 'kit', 'previews', 'prompts', 'site/runtime', 'site/icons'];
-const sources = site ? assetSources(ROOT, directories, commit) : { assets: {} };
-const pureSnapshots = site ? pureSnapshotPrefixes() : [];
 const output = path.join(ROOT, 'dist');
 const repoPath = (root, file) => path.relative(root, file).split(path.sep).join('/');
-const moved = new Map();
-await build({ configFile: path.join(ROOT, 'vite.config.ts') });
 
-for (const directory of directories) {
-  fs.cpSync(path.join(ROOT, directory), path.join(output, directory), {
-    recursive: true,
-    filter(file) {
-      const filename = repoPath(ROOT, file);
-      if (sources.assets[filename] || (site && isSourceArchivePath(filename, pureSnapshots))) return false;
-      return true;
-    },
-  });
-}
-fs.copyFileSync(path.join(ROOT, 'asset-cache-worker.js'), path.join(output, 'asset-cache-worker.js'));
+export function prepareStatic(assetsMode = 'local', commit) {
+  if (assetsMode !== 'local' && assetsMode !== 'github') {
+    throw new Error('Usage: node scripts/build-static.mjs --assets=local|github [--commit <40-digit hex>]');
+  }
+  const site = assetsMode === 'github';
+  if (commit !== undefined && !/^[0-9a-f]{40}$/i.test(commit)) {
+    throw new Error('--commit must be a 40-character hexadecimal commit');
+  }
+  if (!fs.existsSync(output)) {
+    throw new Error('dist/ not found. Run `vite build` before scripts/build-static.mjs.');
+  }
+  const sources = site ? assetSources(ROOT, directories, commit) : { assets: {} };
+  const pureSnapshots = site ? pureSnapshotPrefixes() : [];
+  const moved = new Map();
+
+  for (const directory of directories) {
+    fs.cpSync(path.join(ROOT, directory), path.join(output, directory), {
+      recursive: true,
+      filter(file) {
+        const filename = repoPath(ROOT, file);
+        if (sources.assets[filename] || (site && isSourceArchivePath(filename, pureSnapshots))) return false;
+        return true;
+      },
+    });
+  }
+  fs.copyFileSync(path.join(ROOT, 'asset-cache-worker.js'), path.join(output, 'asset-cache-worker.js'));
 
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const scriptOrStyle = /\.(?:m?js|css)$/i;
@@ -240,9 +240,22 @@ if (!site && commit) {
 if (site) {
   assertDistPublishContract(output, pureSnapshots, commit, bytes);
 }
-const omittedBytes = Object.values(sources.assets).reduce((sum, asset) => sum + asset.bytes, 0);
-console.log(`static site ready · dist/ · ${site ? 'site' : 'local'} · ${count} files · ${bytes} bytes (${(bytes / 1024 / 1024).toFixed(2)} MiB)`);
-if (site) console.log(`GitHub media · ${Object.keys(sources.assets).length} files · ${omittedBytes} bytes · commit ${sources.commit}`);
+  const omittedBytes = Object.values(sources.assets).reduce((sum, asset) => sum + asset.bytes, 0);
+  console.log(`static site ready · dist/ · ${assetsMode} · ${count} files · ${bytes} bytes (${(bytes / 1024 / 1024).toFixed(2)} MiB)`);
+  if (site) console.log(`GitHub media · ${Object.keys(sources.assets).length} files · ${omittedBytes} bytes · commit ${sources.commit}`);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2);
+  let assetsMode = 'local', commit;
+  while (args.length) {
+    const arg = args.shift();
+    if (/^--assets=(?:local|github)$/.test(arg)) assetsMode = arg.split('=')[1];
+    else if (arg === '--commit' && args.length) commit = args.shift();
+    else throw new Error('Usage: node scripts/build-static.mjs --assets=local|github [--commit <40-digit hex>]');
+  }
+  prepareStatic(assetsMode, commit);
+}
 
 function assertDistPublishContract(distDir, snapshots, expectedCommit, totalBytes) {
   const violations = [];

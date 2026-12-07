@@ -230,7 +230,7 @@ npm run preview
 
 ### 修改与预览
 
-修改档案内容从 [`content/archives.json`](content/archives.json) 入手，字段与操作步骤见 [档案修改说明](content/README.md)。在 Motion Atlas 根目录运行 `npm run build:archive` 生成档案终端页面，再通过根目录静态服务器查看。
+修改档案内容从 [`content/archives.json`](content/archives.json) 入手，字段与操作步骤见 [档案修改说明](content/README.md)。在 Motion Atlas 根目录运行 `node demos/cases/archive-os/source/rhinelabui/build.mjs` 生成档案终端页面，再通过根目录静态服务器查看。
 
 | 本地调试路径 | 用途 |
 | --- | --- |

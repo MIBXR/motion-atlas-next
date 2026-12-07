@@ -4268,12 +4268,12 @@
     },
     {
       "path": "demos/cases/archive-os/source/rhinelabui/README.md",
-      "bytes": 23196,
+      "bytes": 23230,
       "role": "process"
     },
     {
       "path": "demos/cases/archive-os/source/rhinelabui/UPSTREAM.md",
-      "bytes": 6432,
+      "bytes": 6484,
       "role": "process"
     },
     {
@@ -4328,7 +4328,7 @@
     },
     {
       "path": "demos/cases/archive-os/source/rhinelabui/content/README.md",
-      "bytes": 2554,
+      "bytes": 2588,
       "role": "process"
     },
     {
@@ -4823,7 +4823,7 @@
     },
     {
       "path": "docs/cases/archive-os.md",
-      "bytes": 2503,
+      "bytes": 2561,
       "role": "doc"
     },
     {

@@ -23,7 +23,7 @@
 ## 修改与预览
 
 1. 编辑 JSON 中对应档案的字段。修改分类名称时，同时更新 `categories`、`columns` 和各档案的 `category`。
-2. 在 Motion Atlas 根目录运行 `npm run build:archive`，生成档案终端页面。需要同步下载文案时，更新 `demos/cases/archive-os/app/archives/` 中对应的 TXT。
+2. 在 Motion Atlas 根目录运行 `node demos/cases/archive-os/source/rhinelabui/build.mjs`，生成档案终端页面。需要同步下载文案时，更新 `demos/cases/archive-os/app/archives/` 中对应的 TXT。
 3. 通过根目录静态服务器查看标题、详情、检索和下载结果。
 
 当前五列、每列八份与原片布局、循环阵列相连；调整这些数量需要同步修改阵列逻辑。编号用于关联已有收藏与下载文件。

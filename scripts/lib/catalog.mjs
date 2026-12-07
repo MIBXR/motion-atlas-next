@@ -206,7 +206,7 @@ export function buildAll() {
   for (const r of materials) {
     const snapshotDocuments = (r.snapshotFiles || []).filter(p => p.endsWith('.md') && p !== r.snapshotPath + r.snapshotEntry).map(p => [p, read(p)]);
     const bundle = {
-      schemaVersion: SCHEMA_VERSION, kind: 'materials', id: r.id, material: r,
+      schemaVersion: SCHEMA_VERSION, kind: 'material', id: r.id, material: r,
       documents: {
         ...entryDocuments(r),
         ...(r.snapshotPath ? { snapshot: read(r.snapshotPath + r.snapshotEntry), references: Object.fromEntries(snapshotDocuments) } : {}),
@@ -328,47 +328,6 @@ function buildDocs(generated) {
   const pinned = ['docs/guide.md', 'docs/architecture.md', 'docs/rhythm.md', 'docs/prompting.md', 'docs/methodology.md', 'docs/pipeline.md'];
   const rank = p => { const i = pinned.indexOf(p); return i < 0 ? pinned.length : i; };
   return docs.sort((a, b) => rank(a.path) - rank(b.path) || coll.compare(a.title, b.title) || a.path.localeCompare(b.path));
-}
-
-export function buildHyperFramesInitial() {
-  const registryRoot = 'demos/materials/hyperframes-registry/demo/';
-  const registryData = name => JSON.parse(read(registryRoot + name));
-  const registryCatalog = registryData('catalog-index.json');
-  const registryPlayable = registryData('local-items.json');
-  const registryLabels = registryData('labels.json');
-  const registryInitial = Object.fromEntries(Object.entries(registryPlayable).map(([name, spec]) => {
-    const item = registryCatalog.find(entry => entry.name === name);
-    return [name, {
-      title: registryLabels.items[name] || name,
-      meta: [registryLabels.categories[item.category] || item.category, item.kind === 'template' ? '项目模板' : item.kind === 'block' ? '独立场景' : '场景组件', name, spec.duration + ' 秒', spec.width + ' × ' + spec.height].join(' · '),
-      command: item.kind === 'template' ? 'npx hyperframes init <项目> --example ' + name : 'npx hyperframes add ' + name,
-      url: item.url,
-      link: item.kind === 'template' ? '查看模板源码' : '查看官网示例',
-      ratio: spec.width / spec.height,
-    }];
-  }));
-  const registryMarkup = '<div class="hf-layout"><aside class="hf-aside"><button class="hf-toggle" type="button"></button></aside><div class="hf-main"><div class="hf-stage"></div><section class="hf-info"><p class="hf-meta"></p><div class="hf-actions"><button class="hf-command" type="button"><code></code><span>复制命令</span></button><a></a></div></section></div></div>';
-  const content = `/* 由 scripts/build.mjs 从 Registry 数据生成，请勿手改 */
-(() => {
-  const items = ${JSON.stringify(registryInitial)};
-  const base = new URL('../', document.currentScript.src).pathname;
-  window.prepareHyperFramesRegistry = root => {
-    const requested = location.pathname.startsWith(base) && new URLSearchParams(location.search).get('demo');
-    const item = items[requested] || items['product-turntable'];
-    root.classList.add('hf-pending');
-    root.inert = true;
-    root.style.setProperty('--hf-ratio', String(item.ratio));
-    root.innerHTML = ${JSON.stringify(registryMarkup)};
-    root.querySelector('.hf-toggle').textContent = '作品目录 · ' + item.title;
-    root.querySelector('.hf-meta').textContent = item.meta;
-    root.querySelector('code').textContent = item.command;
-    const link = root.querySelector('.hf-actions a');
-    link.href = item.url;
-    link.textContent = item.link;
-  };
-})();
-`;
-  return { path: registryRoot + 'initial.js', content };
 }
 
 export { rel, walk, exists, read };

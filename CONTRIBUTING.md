@@ -111,7 +111,7 @@
 
 #### 交互素材的初始布局
 
-交互素材在详情页和独立入口同步建立布局与初始画幅，再加载模块、数据和媒体；布局样式在入口 HTML 中直接加载，空间由现有容器宽度与可用高度确定，手机按内容排布。HyperFrames Registry 的初始布局由构建从本地可播条目的 Registry 数据生成，独立入口按 `?demo=` 选择初始条目；切换条目时先更新画幅和说明，再请求画面。
+交互素材在详情页和独立入口同步建立布局与初始画幅，再加载模块、数据和媒体；布局样式在入口 HTML 中直接加载，空间由现有容器宽度与可用高度确定，手机按内容排布。HyperFrames Registry 的初始布局由 `demos/materials/hyperframes-registry/source/build.mjs` 从本地可播条目的 Registry 数据生成，独立入口按 `?demo=` 选择初始条目；切换条目时先更新画幅和说明，再请求画面。
 
 素材类型及站点名称统一为：
 
@@ -197,7 +197,7 @@ node scripts/capture.mjs --only <id>    # 生成指定条目的预览截图
 3. `demo-tree-hygiene`：非快照运行目录禁止 `.map`、子目录 `.gitignore`／`.gitattributes`、`node_modules/`、`out/` 与 `motion-kit.js` 副本，且 `vendor/*` 严格遵循 `<pkg>@<ver>`（或 `@scope/<pkg>@<ver>`）命名；
 4. `entry-and-orphan-parity`：三库 `order` 整数唯一性、案例／巧思双向引用、素材 `relatedEntries` 可达性以及 `entries/` 与 `demos/`、`previews/`、`docs/` 零孤立文件／目录对齐；
 5. `html-css-and-markdown-links`：所有非快照 HTML／CSS 局部静态引用与 `docs/`、`prompts/`、`fidelity.md`、`LICENSES.md` 相对链接存在且符合线上发布路由契约；
-6. `no-stale-generated-artifacts`：内存中比对 `data/atlas.json`、`prompts/`、`agent/`、`docs/cases/README.md`、`README.md` 计数块与 HyperFrames 初始布局，确保与真源同步；
+6. `no-stale-generated-artifacts`：内存中比对 `data/atlas.json`、`prompts/`、`agent/`、`docs/cases/README.md` 与 `README.md` 计数块，确保与真源同步；
 7. `no-monkey-patch-or-whitelist`：防止构建或运行脚本回潮硬编码白名单与源码热补丁；
 8. `repro-script-inputs`：校验 `fidelity.md` 与 `source/audio.py` 等复现脚本声明的本地相对输入真实存在。
 

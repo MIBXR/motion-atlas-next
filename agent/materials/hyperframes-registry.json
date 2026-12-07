@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "kind": "materials",
+  "kind": "material",
   "id": "hyperframes-registry",
   "material": {
     "id": "hyperframes-registry",
@@ -419,7 +419,7 @@
     },
     {
       "path": "demos/materials/hyperframes-registry/demo/initial.js",
-      "bytes": 20429,
+      "bytes": 20465,
       "role": "source"
     },
     {
@@ -1624,12 +1624,17 @@
     },
     {
       "path": "demos/materials/hyperframes-registry/source/USAGE.md",
-      "bytes": 1252,
+      "bytes": 1452,
       "role": "process"
     },
     {
       "path": "demos/materials/hyperframes-registry/source/build-catalog-index.mjs",
       "bytes": 2930,
+      "role": "process"
+    },
+    {
+      "path": "demos/materials/hyperframes-registry/source/build.mjs",
+      "bytes": 3254,
       "role": "process"
     },
     {

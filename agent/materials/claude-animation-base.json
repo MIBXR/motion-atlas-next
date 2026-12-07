@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "kind": "materials",
+  "kind": "material",
   "id": "claude-animation-base",
   "material": {
     "id": "claude-animation-base",

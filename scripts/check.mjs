@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { buildAll, buildHyperFramesInitial, walk } from './lib/catalog.mjs';
+import { buildAll, walk } from './lib/catalog.mjs';
 import { demoSourcePath, isSourceArchivePath, pureSnapshotPrefixes } from './lib/site-assets.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -458,20 +458,11 @@ trackGate('html-css-and-markdown-links', () => {
 // --- Gate 6: no-stale-generated-artifacts ---
 trackGate('no-stale-generated-artifacts', () => {
   const { files } = buildAll();
-  const registryInitial = buildHyperFramesInitial();
   let filesChecked = 0;
 
-  // Check hyperframes-registry/demo/initial.js
-  filesChecked++;
-  const initialAbs = path.join(root, registryInitial.path);
-  if (!fs.existsSync(initialAbs) || fs.readFileSync(initialAbs, 'utf8') !== registryInitial.content) {
-    fail('no-stale-generated-artifacts', registryInitial.path, 'stale generated file (run npm run build)');
-  }
-
   // Check buildAll() outputs: agent/**, prompts/**, data/**, docs/cases/README.md, README.md
-  for (const [rel, rawContent] of Object.entries(files)) {
+  for (const [rel, expected] of Object.entries(files)) {
     filesChecked++;
-    const expected = rel.startsWith('agent/') ? rawContent.replace(/MIBXR\/motion-atlas(?!-next)/g, 'MIBXR/motion-atlas-next') : rawContent;
     const abs = path.join(root, rel);
     if (!fs.existsSync(abs)) {
       fail('no-stale-generated-artifacts', rel, 'missing generated file (run npm run build)');
