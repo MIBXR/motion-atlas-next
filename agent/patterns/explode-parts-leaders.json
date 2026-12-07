@@ -357,7 +357,7 @@
     },
     {
       "path": "demos/cases/lemo-teardown/LICENSES.md",
-      "bytes": 1165,
+      "bytes": 1191,
       "role": "license"
     },
     {
@@ -504,6 +504,16 @@
       "path": "demos/cases/lemo-teardown/index.html",
       "bytes": 4024,
       "role": "source"
+    },
+    {
+      "path": "demos/cases/lemo-teardown/licenses/LICENSE_CC",
+      "bytes": 18657,
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/lemo-teardown/licenses/LICENSE_MIT",
+      "bytes": 1064,
+      "role": "license"
     },
     {
       "path": "demos/cases/lemo-teardown/motion-kit.js",
