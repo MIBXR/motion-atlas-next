@@ -97,9 +97,42 @@
     }
     return nativeSetAttribute.call(this, name, value);
   };
+  const STYLE_TARGETS_KEY = Symbol.for('atlas.assetRuntime.styleTargets');
+  function sameOriginRoot(win) {
+    let cur = win;
+    while (cur && cur.parent && cur.parent !== cur) {
+      try {
+        void cur.parent.document;
+        cur = cur.parent;
+      } catch {
+        break;
+      }
+    }
+    return cur;
+  }
+  function getSharedStyleTargets() {
+    try {
+      const rootWin = sameOriginRoot(globalThis);
+      let existing = rootWin?.[STYLE_TARGETS_KEY];
+      if (typeof existing?.get === 'function' && typeof existing?.set === 'function') return existing;
+      if (rootWin?.opener) {
+        try {
+          void rootWin.opener.document;
+          const openerRoot = sameOriginRoot(rootWin.opener);
+          const openerMap = openerRoot?.[STYLE_TARGETS_KEY];
+          if (typeof openerMap?.get === 'function' && typeof openerMap?.set === 'function') existing = openerMap;
+        } catch {}
+      }
+      const map = existing || new WeakMap();
+      if (rootWin) Object.defineProperty(rootWin, STYLE_TARGETS_KEY, { value: map, configurable: true });
+      return map;
+    } catch {
+      return new WeakMap();
+    }
+  }
   const styleProxies = new WeakMap();
-  const styleTargets = new WeakMap();
-  const unwrapStyle = value => styleTargets.get(value) ?? value;
+  const styleTargets = getSharedStyleTargets();
+  const unwrapStyle = value => (value && (typeof value === 'object' || typeof value === 'function') ? styleTargets.get(value) : undefined) ?? value;
   const wrappedStyleProtos = new Set();
   for (const seed of [
     document.documentElement?.style && Object.getPrototypeOf(document.documentElement.style),
