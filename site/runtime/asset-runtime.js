@@ -9,7 +9,6 @@
 
   const nativeFetch = globalThis.fetch.bind(globalThis);
   const nativeSetAttribute = Element.prototype.setAttribute;
-  const nativeStyleSetProperty = typeof CSSStyleDeclaration !== 'undefined' ? CSSStyleDeclaration.prototype.setProperty : null;
   const nativeInnerHTML = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
 
   const resolve = (value, base = document.baseURI) => {
@@ -98,20 +97,59 @@
     }
     return nativeSetAttribute.call(this, name, value);
   };
-  if (typeof nativeStyleSetProperty === 'function') {
-    CSSStyleDeclaration.prototype.setProperty = function (property, value, priority) {
-      const next = typeof value === 'string' && /url\s*\(/i.test(value) ? css(value) : value;
-      return nativeStyleSetProperty.call(this, property, next, priority);
-    };
-  }
   const styleProxies = new WeakMap();
+  const styleTargets = new WeakMap();
+  const unwrapStyle = value => styleTargets.get(value) ?? value;
+  const wrappedStyleProtos = new Set();
+  for (const seed of [
+    document.documentElement?.style && Object.getPrototypeOf(document.documentElement.style),
+    globalThis.CSSStyleProperties?.prototype,
+    globalThis.CSSStyleDeclaration?.prototype,
+  ]) {
+    for (let proto = seed; proto && proto !== Object.prototype; proto = Object.getPrototypeOf(proto)) {
+      if (wrappedStyleProtos.has(proto)) continue;
+      wrappedStyleProtos.add(proto);
+      for (const key of Reflect.ownKeys(proto)) {
+        if (key === 'constructor') continue;
+        const desc = Object.getOwnPropertyDescriptor(proto, key);
+        if (!desc || !desc.configurable) continue;
+        if (typeof desc.value === 'function') {
+          const orig = desc.value;
+          const wrapped = key === 'setProperty'
+            ? function (...args) {
+                if (typeof args[1] === 'string' && /url\s*\(/i.test(args[1])) {
+                  args[1] = css(args[1]);
+                }
+                return orig.apply(unwrapStyle(this), args);
+              }
+            : function (...args) {
+                return orig.apply(unwrapStyle(this), args);
+              };
+          Object.defineProperty(proto, key, { ...desc, value: wrapped });
+        } else if (desc.get || desc.set) {
+          const origGet = desc.get;
+          const origSet = desc.set;
+          Object.defineProperty(proto, key, {
+            ...desc,
+            ...(origGet ? {
+              get() {
+                return origGet.call(unwrapStyle(this));
+              },
+            } : {}),
+            ...(origSet ? {
+              set(value) {
+                const next = typeof value === 'string' && /url\s*\(/i.test(value) ? css(value) : value;
+                origSet.call(unwrapStyle(this), next);
+              },
+            } : {}),
+          });
+        }
+      }
+    }
+  }
   const styleProxyHandler = {
     get(target, prop) {
-      const value = target[prop];
-      if (typeof value !== 'function') return value;
-      const own = Object.getOwnPropertyDescriptor(target, prop);
-      if (own && !own.configurable && !own.writable) return value;
-      return value.bind(target);
+      return target[prop];
     },
     set(target, prop, value) {
       if (typeof prop === 'string' && typeof value === 'string' && /url\s*\(/i.test(value)) {
@@ -135,6 +173,7 @@
         if (!proxy) {
           proxy = new Proxy(nativeStyle, styleProxyHandler);
           styleProxies.set(nativeStyle, proxy);
+          styleTargets.set(proxy, nativeStyle);
         }
         return proxy;
       },
