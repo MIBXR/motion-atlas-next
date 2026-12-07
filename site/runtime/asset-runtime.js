@@ -104,29 +104,47 @@
       return nativeStyleSetProperty.call(this, property, next, priority);
     };
   }
-  if (typeof CSSStyleDeclaration !== 'undefined') {
-    const styleSample = document.documentElement?.style;
-    const findStyleDescriptor = prop => {
-      let proto = styleSample ? Object.getPrototypeOf(styleSample) : CSSStyleDeclaration.prototype;
-      while (proto && proto !== Object.prototype) {
-        const desc = Object.getOwnPropertyDescriptor(proto, prop);
-        if (desc?.set) return { proto, desc };
-        proto = Object.getPrototypeOf(proto);
+  const styleProxies = new WeakMap();
+  const styleProxyHandler = {
+    get(target, prop) {
+      const value = target[prop];
+      if (typeof value !== 'function') return value;
+      const own = Object.getOwnPropertyDescriptor(target, prop);
+      if (own && !own.configurable && !own.writable) return value;
+      return value.bind(target);
+    },
+    set(target, prop, value) {
+      if (typeof prop === 'string' && typeof value === 'string' && /url\s*\(/i.test(value)) {
+        value = css(value);
       }
-      return null;
-    };
-    for (const prop of ['cssText', 'background', 'backgroundImage', 'mask', 'maskImage', 'webkitMask', 'webkitMaskImage', 'borderImage', 'borderImageSource', 'listStyle', 'listStyleImage', 'cursor', 'content']) {
-      const found = findStyleDescriptor(prop);
-      if (!found) continue;
-      const { proto, desc } = found;
-      Object.defineProperty(proto, prop, {
-        ...desc,
+      target[prop] = value;
+      return true;
+    },
+  };
+  for (const Ctor of [globalThis.HTMLElement, globalThis.SVGElement, globalThis.MathMLElement]) {
+    const proto = Ctor?.prototype;
+    if (!proto) continue;
+    const desc = Object.getOwnPropertyDescriptor(proto, 'style');
+    if (!desc?.get || desc.configurable === false) continue;
+    Object.defineProperty(proto, 'style', {
+      ...desc,
+      get() {
+        const nativeStyle = desc.get.call(this);
+        if (!nativeStyle || typeof nativeStyle !== 'object') return nativeStyle;
+        let proxy = styleProxies.get(nativeStyle);
+        if (!proxy) {
+          proxy = new Proxy(nativeStyle, styleProxyHandler);
+          styleProxies.set(nativeStyle, proxy);
+        }
+        return proxy;
+      },
+      ...(desc.set ? {
         set(value) {
           const next = typeof value === 'string' && /url\s*\(/i.test(value) ? css(value) : value;
           desc.set.call(this, next);
         },
-      });
-    }
+      } : {}),
+    });
   }
   if (typeof FontFace === 'function') {
     globalThis.FontFace = new Proxy(FontFace, { construct(Target, args, NewTarget) {
