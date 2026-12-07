@@ -6,6 +6,7 @@ import { Combobox } from "@/registry/components/combobox/combobox";
 import { Dialog, DialogContent } from "@/registry/components/dialog/dialog";
 import { Carousel } from "@/registry/components/carousel/carousel";
 import { ExternalLink, Play, ChevronLeft, ChevronRight } from "@/ui/icons";
+import { publishedSourceUrls } from "@/core/markdown";
 import { href } from "@/core/router";
 import { openText, TEXT_FILE } from "@/core/open-text";
 import type { Entry } from "@/core/types";
@@ -40,7 +41,8 @@ function FileList({ files }: { files?: string[] }) {
     <ul className="file-list">
       {files!.map(f => {
         const p = f.replace(/\\/g, "/");
-        return <li key={f}>{p.endsWith(".md") ? <a className="mono" href={href("/docs", { path: p })}>{p}</a> : <a className="mono" href={p} target="_blank" rel="noopener" onClick={TEXT_FILE.test(p) ? openText : undefined}>{p}</a>}</li>;
+        const sourceUrl = publishedSourceUrls(p)?.repository;
+        return <li key={f}>{p.endsWith(".md") ? <a className="mono" href={href("/docs", { path: p })}>{p}</a> : <a className="mono" href={sourceUrl ?? p} target="_blank" rel="noopener" onClick={!sourceUrl && TEXT_FILE.test(p) ? openText : undefined}>{p}</a>}</li>;
       })}
     </ul>
   );

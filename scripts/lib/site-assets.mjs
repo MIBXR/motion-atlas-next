@@ -3,7 +3,8 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 export const ASSET_THRESHOLD = 128 * 1024;
-const extensions = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif', '.gif', '.svg', '.mp4', '.webm', '.mp3', '.wav', '.ogg', '.m4a', '.aac', '.flac', '.woff', '.woff2', '.otf', '.ttf', '.glb', '.gltf', '.bin', '.blend', '.hdr', '.ply']);
+const extensions = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif', '.gif', '.svg', '.mp4', '.webm', '.mp3', '.wav', '.ogg', '.m4a', '.aac', '.flac', '.woff', '.woff2', '.otf', '.ttf', '.glb', '.gltf', '.bin', '.blend', '.hdr', '.ply', '.kicad_pcb', '.step']);
+export const demoSourcePath = /^demos\/(?:cases|patterns|materials)\/[^/]+\/source(?:\/|$)/;
 
 function git(root, args) {
   const result = spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
@@ -16,12 +17,13 @@ export function assetSources(root, folders, commit) {
   const baseUrl = `https://raw.githubusercontent.com/MIBXR/motion-atlas-next/${commit}/`;
   const assets = {};
   for (const filename of git(root, ['ls-files', '-co', '--exclude-standard', '-z']).split('\0').filter(Boolean)) {
+    if (demoSourcePath.test(filename)) continue;
     if (!folders.some(folder => filename.startsWith(folder + '/')) || !extensions.has(path.posix.extname(filename).toLowerCase())) continue;
     const bytes = fs.statSync(path.join(root, filename)).size;
     if (!filename.startsWith('demos/') && bytes < ASSET_THRESHOLD) continue;
     assets[filename] = { url: baseUrl + filename.split('/').map(encodeURIComponent).join('/'), bytes };
   }
-  return { commit, thresholdBytes: ASSET_THRESHOLD, assets };
+  return { commit, baseUrl, thresholdBytes: ASSET_THRESHOLD, assets };
 }
 
 const origin = 'https://motion-atlas.invalid';

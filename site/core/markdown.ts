@@ -6,6 +6,22 @@ import { KIND_NAME, type Kind } from "./types";
 export interface TocItem { id: string; text: string; level: number }
 
 const BASE = "https://content.local/";
+const REPOSITORY = "MIBXR/motion-atlas-next";
+
+export function publishedSourceUrls(path: string) {
+  if (!/^demos\/(?:cases|patterns|materials)\/[^/]+\/source\//.test(path)) return;
+  const sources = (globalThis as typeof globalThis & {
+    MotionAtlasAssetSources?: { commit?: string; baseUrl?: string };
+  }).MotionAtlasAssetSources;
+  if (!sources?.commit || !/^[0-9a-f]{40}$/i.test(sources.commit)) return;
+  const { commit, baseUrl } = sources;
+  const isDir = path.endsWith("/");
+  const encodedPath = (isDir ? path.slice(0, -1) : path).split("/").map(encodeURIComponent).join("/");
+  return {
+    raw: (baseUrl || `https://raw.githubusercontent.com/${REPOSITORY}/${commit}/`) + encodedPath,
+    repository: `https://github.com/${REPOSITORY}/${isDir ? "tree" : "blob"}/${commit}/${encodedPath}`,
+  };
+}
 
 export function slugify(text: string): string {
   return text.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, "").replace(/\s+/g, "-");
@@ -13,11 +29,11 @@ export function slugify(text: string): string {
 
 export function repositoryDocumentUrl(path: string, anchor?: string | null) {
   if (!/^(README|CONTRIBUTING|AGENTS)\.md$/.test(path)) return;
-  return `https://github.com/MIBXR/motion-atlas-next/blob/main/${path}${anchor ? "#" + encodeURIComponent(anchor) : ""}`;
+  return `https://github.com/${REPOSITORY}/blob/main/${path}${anchor ? "#" + encodeURIComponent(anchor) : ""}`;
 }
 
 /** 把内容根相对路径转换成工作台里的目标：文档、条目或直接打开的文件。 */
-export function resolveLocal(target: string, fromDoc: string): { kind: "doc" | "entry" | "file" | "external"; url: string } {
+export function resolveLocal(target: string, fromDoc: string, image = false): { kind: "doc" | "entry" | "file" | "external"; url: string } {
   if (/^(mailto:|tel:|javascript:)/i.test(target)) return { kind: "external", url: target };
   const u = new URL(target, BASE + fromDoc);
   if (u.origin + "/" !== BASE) return { kind: "external", url: u.href };
@@ -26,7 +42,12 @@ export function resolveLocal(target: string, fromDoc: string): { kind: "doc" | "
   const repositoryUrl = repositoryDocumentUrl(p, hash);
   if (repositoryUrl) return { kind: "external", url: repositoryUrl };
   if (p === "docs.html" && u.searchParams.get("file")) return { kind: "doc", url: href("/docs", { path: u.searchParams.get("file")!, h: hash }) };
-  if (/\.md$/i.test(p)) return { kind: "doc", url: href("/docs", { path: p, h: hash }) };
+  const markdown = /\.md$/i.test(p);
+  const source = publishedSourceUrls(p);
+  if (source && (image || !markdown)) {
+    return { kind: "external", url: image ? source.raw + u.search + u.hash : source.repository + u.hash };
+  }
+  if (markdown) return { kind: "doc", url: href("/docs", { path: p, h: hash }) };
   const entry = /^entries\/(cases|patterns|materials)\/([^/]+)\.json$/.exec(p);
   if (entry) return { kind: "entry", url: href(`/${entry[1]}/${entry[2]}`) };
   if (/^demos\/(cases|materials|patterns)\/[^/]+\/$/.test(p)) p += "index.html";
@@ -59,7 +80,7 @@ export function renderMarkdown(md: string, docPath: string): { html: string; toc
     if (t.kind === "external" || t.kind === "file") { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener"); }
   });
   root.querySelectorAll("img[src]").forEach(img => {
-    const t = resolveLocal(img.getAttribute("src")!, docPath);
+    const t = resolveLocal(img.getAttribute("src")!, docPath, true);
     img.setAttribute("src", t.kind === "external" ? t.url : t.url.replace(/#.*$/, ""));
     img.setAttribute("loading", "lazy");
   });

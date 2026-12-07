@@ -1,8 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { build } from 'vite';
 import { ROOT } from './lib/catalog.mjs';
-import { assetSources, rewriteCSS, rewriteHTML } from './lib/site-assets.mjs';
+import { assetSources, demoSourcePath, rewriteCSS, rewriteHTML } from './lib/site-assets.mjs';
 import './build.mjs';
 
 const args = process.argv.slice(2);
@@ -15,12 +16,153 @@ for (let i = 0; i < args.length; i++) {
 const directories = ['agent', 'data', 'demos', 'docs', 'entries', 'kit', 'previews', 'prompts', 'scripts/templates', 'site/runtime', 'site/icons'];
 const sources = site ? assetSources(ROOT, directories, commit) : { assets: {} };
 const output = path.join(ROOT, 'dist');
+const repoPath = (root, file) => path.relative(root, file).split(path.sep).join('/');
+const kitPath = 'kit/motion-kit.js';
+const kitBytes = site ? fs.readFileSync(path.join(ROOT, kitPath)) : null;
+const moved = new Map();
 await build({ configFile: path.join(ROOT, 'vite.config.ts') });
 
 for (const directory of directories) {
-  fs.cpSync(path.join(ROOT, directory), path.join(output, directory), { recursive: true, filter: file => !sources.assets[path.relative(ROOT, file).split(path.sep).join('/')] });
+  fs.cpSync(path.join(ROOT, directory), path.join(output, directory), {
+    recursive: true,
+    filter(file) {
+      const filename = repoPath(ROOT, file);
+      if (sources.assets[filename] || (site && demoSourcePath.test(filename))) return false;
+      if (kitBytes && /^demos\/.*\/motion-kit\.js$/.test(filename) && fs.readFileSync(file).equals(kitBytes)) {
+        moved.set(filename, kitPath);
+        return false;
+      }
+      return true;
+    },
+  });
 }
 fs.copyFileSync(path.join(ROOT, 'asset-cache-worker.js'), path.join(output, 'asset-cache-worker.js'));
+
+const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+const scriptOrStyle = /\.(?:m?js|css)$/i;
+const demoRuntime = /^demos\/.*\.(?:html?|m?js|css)$/i;
+const reference = /(["'`])([^"'`\s<>\\]+\.(?:m?js|css)(?:[?#][^"'`\s<>\\]*)?)\1|\burl\(\s*([^"')\s]+)\s*\)/gi;
+const externalURL = /^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i;
+const demoRoot = filename => filename.split('/').slice(0, 3).join('/');
+
+function referencePath(value, filename) {
+  const [pathname] = value.split(/[?#]/, 1);
+  if (pathname.includes('${')) return;
+  let decoded;
+  try { decoded = decodeURIComponent(pathname); } catch { return; }
+  return pathname.startsWith('/') ? decoded.slice(1) : path.posix.normalize(path.posix.join(path.posix.dirname(filename), decoded));
+}
+
+function vendorDependencies(filename, text) {
+  const dependencies = [];
+  for (const [, , value] of text.matchAll(/(["'\x60])(\.\.?\/[^"'\x60\s]+)\1/g)) dependencies.push(value);
+  const urls = filename.endsWith('.css')
+    ? /(?:\burl\(\s*|@import\s+)(?:["'])?([^"')\s;]+)/gi
+    : /\bnew\s+URL\(\s*["']([^"']+)["']/g;
+  for (const [, value] of text.matchAll(urls)) {
+    if (!externalURL.test(value) && !value.startsWith('/')) dependencies.push(value);
+  }
+  return dependencies;
+}
+
+function vendorGroup(copies) {
+  const basename = path.posix.basename(copies[0]);
+  if (copies.some(copy => path.posix.basename(copy) !== basename)) return;
+  const members = new Map();
+  const names = new Set([basename]);
+  for (const name of names) {
+    const files = copies.map(copy => path.posix.join(path.posix.dirname(copy), name));
+    if (files.some(file => !fs.existsSync(path.join(output, file)))) return;
+    const bytes = fs.readFileSync(path.join(output, files[0]));
+    const hash = sha256(bytes);
+    if (files.slice(1).some(file => sha256(fs.readFileSync(path.join(output, file))) !== hash)) return;
+    members.set(name, { files, hash });
+    for (const dependency of vendorDependencies(name, bytes.toString('utf8'))) {
+      if (!/^\.\/[^/?#]+$/.test(dependency) || !scriptOrStyle.test(dependency)) return;
+      names.add(dependency.slice(2));
+    }
+  }
+  return members;
+}
+
+function shareVendor(filenames) {
+  const groups = new Map();
+  for (const filename of filenames) {
+    if (!filename.startsWith('demos/') || !filename.includes('/vendor/') || !scriptOrStyle.test(filename)) continue;
+    const file = path.join(output, filename);
+    if (fs.statSync(file).size < 51200) continue;
+    const hash = sha256(fs.readFileSync(file));
+    if (!groups.has(hash)) groups.set(hash, []);
+    groups.get(hash).push(filename);
+  }
+
+  const byBasename = new Map(), copiesToKeep = new Set();
+  const candidates = [...groups].filter(([, copies]) => copies.length >= 2).flatMap(([hash, copies]) => {
+    if (!vendorDependencies(copies[0], fs.readFileSync(path.join(output, copies[0]), 'utf8')).length) {
+      return [{ copies: copies.map(file => [[file, 'site/vendor-shared/' + hash.slice(0, 8) + '-' + path.posix.basename(copies[0])]]), coupled: false }];
+    }
+    const members = vendorGroup(copies);
+    if (!members) return [];
+    const groupHash = sha256(JSON.stringify([...members].sort(([a], [b]) => a.localeCompare(b)).map(([name, { hash }]) => [name, hash]))).slice(0, 8);
+    const dir = 'site/vendor-shared/' + groupHash;
+    return [{ copies: copies.map((_, index) => [...members].map(([name, { files }]) => [files[index], dir + '/' + name])), coupled: true }];
+  }).sort((a, b) => Number(b.coupled) - Number(a.coupled));
+
+  for (const group of candidates) {
+    for (const copy of group.copies) {
+      for (const [filename] of copy) {
+        const name = path.posix.basename(filename);
+        if (!byBasename.has(name)) byBasename.set(name, new Set());
+        byBasename.get(name).add(filename);
+      }
+    }
+  }
+  const basenames = [...byBasename.keys()];
+  for (const filename of filenames) {
+    if (!demoRuntime.test(filename)) continue;
+    const text = fs.readFileSync(path.join(output, filename), 'utf8');
+    if (!basenames.some(name => text.includes(name))) continue;
+    for (const [, , quoted, unquoted] of text.matchAll(reference)) {
+      const value = quoted ?? unquoted;
+      if (externalURL.test(value)) continue;
+      const basename = path.posix.basename(value.split(/[?#]/, 1)[0]);
+      if (!byBasename.has(basename) || filenames.has(referencePath(value, filename))) continue;
+      for (const copy of byBasename.get(basename)) {
+        if (demoRoot(copy) === demoRoot(filename)) copiesToKeep.add(copy);
+      }
+    }
+  }
+
+  const shared = new Set();
+  for (const group of candidates) {
+    const copies = group.copies.filter(copy => copy.every(([file]) => !copiesToKeep.has(file) && !moved.has(file)));
+    if (copies.length < 2) continue;
+    for (const copy of copies) {
+      for (const [file, target] of copy) {
+        if (!shared.has(target)) {
+          fs.mkdirSync(path.join(output, path.posix.dirname(target)), { recursive: true });
+          fs.copyFileSync(path.join(output, file), path.join(output, target));
+          shared.add(target);
+        }
+        moved.set(file, target);
+        fs.unlinkSync(path.join(output, file));
+      }
+    }
+  }
+  return shared;
+}
+
+function rewriteMoved(text, filename) {
+  return text.replace(reference, (all, quote, quoted, unquoted) => {
+    const value = quoted ?? unquoted;
+    if (externalURL.test(value)) return all;
+    const target = moved.get(referencePath(value, filename));
+    if (!target) return all;
+    const suffix = value.slice(value.split(/[?#]/, 1)[0].length);
+    const url = path.posix.relative(path.posix.dirname(filename), target) + suffix;
+    return all.replace(value, url);
+  });
+}
 
 const files = [], names = new Set();
 function collect(directory) {
@@ -49,13 +191,38 @@ for (const file of files) {
 }
 console.log(`%40 paths · ${rewrittenFiles} files · ${replacements} replacements`);
 
-if (site) fs.writeFileSync(path.join(output, 'data/asset-sources.js'), `globalThis.MotionAtlasAssetSources = ${JSON.stringify(sources)};\n`);
+let filenames = new Set(files.map(file => repoPath(output, file)));
+if (site) {
+  const shared = shareVendor(filenames);
+  filenames = new Set([...filenames].filter(filename => !moved.has(filename)).concat([...shared]));
+  fs.writeFileSync(path.join(output, 'data/asset-sources.js'), `globalThis.MotionAtlasAssetSources = ${JSON.stringify(sources)};\n`);
+}
+
+const coreRoles = new Set(['source', 'doc', 'entry', 'license']);
 let bytes = 0, count = 0;
-for (const file of files) {
-  const filename = path.relative(output, file).split(path.sep).join('/');
-  if (site && /\.(?:html|css)$/.test(filename)) {
+for (const filename of filenames) {
+  const file = path.join(output, filename);
+  if (site && (demoRuntime.test(filename) || /\.(?:html|css)$/.test(filename) || filename === kitPath)) {
     const text = fs.readFileSync(file, 'utf8');
-    fs.writeFileSync(file, filename.endsWith('.html') ? rewriteHTML(text, filename, sources) : rewriteCSS(text, filename, sources));
+    let rewritten = demoRuntime.test(filename) ? rewriteMoved(text, filename) : text;
+    if (filename.endsWith('.html')) rewritten = rewriteHTML(rewritten, filename, sources);
+    else if (filename.endsWith('.css')) rewritten = rewriteCSS(rewritten, filename, sources);
+    else if (filename === kitPath) {
+      // The shared kit also loads the asset cache from the site root.
+      rewritten = rewritten.replace('demos\\/(?:cases|patterns|materials)\\/[^/]+\\/motion-kit', '(?:kit|demos\\/(?:cases|patterns|materials)\\/[^/]+)\\/motion-kit');
+    }
+    if (rewritten !== text) fs.writeFileSync(file, rewritten);
+  } else if (site && /\.json$/i.test(filename)) {
+    const text = fs.readFileSync(file, 'utf8');
+    let data;
+    try { data = JSON.parse(text); } catch { data = undefined; }
+    if (data !== undefined) {
+      if (/^agent\/patterns\/(?!index\.json$)[^/]+\.json$/.test(filename)) {
+        const caseDirs = data.sourceCases.map(({ caseId }) => `demos/cases/${caseId}/`);
+        data.files = data.files.filter(({ path, role }) => coreRoles.has(role) || !caseDirs.some(dir => path.startsWith(dir)));
+      }
+      fs.writeFileSync(file, JSON.stringify(data));
+    }
   }
   count++;
   bytes += fs.statSync(file).size;
