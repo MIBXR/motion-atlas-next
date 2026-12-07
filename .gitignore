@@ -18,3 +18,5 @@ Thumbs.db
 dev/shots/
 !demos/materials/hyperframes-registry/vendor/kinetic-type-a-roll/a-roll.mp4
 !demos/cases/*/video/preview.mp4
+!demos/cases/mg-3d-render/assets/frames/
+!demos/cases/mg-3d-render/assets/frames/*.webp

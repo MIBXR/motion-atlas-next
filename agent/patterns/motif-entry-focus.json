@@ -130,11 +130,6 @@
   "entrypoint": "demos/patterns/motif-entry-focus/index.html",
   "files": [
     {
-      "path": "demos/cases/butterfly-garden-score/.gitignore",
-      "bytes": 56,
-      "role": "asset"
-    },
-    {
       "path": "demos/cases/butterfly-garden-score/LICENSES.md",
       "bytes": 1320,
       "role": "license"

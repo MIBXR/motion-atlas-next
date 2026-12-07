@@ -111,11 +111,6 @@
       "role": "license"
     },
     {
-      "path": "demos/cases/mg-3d-render/assets/.gitignore",
-      "bytes": 24,
-      "role": "asset"
-    },
-    {
       "path": "demos/cases/mg-3d-render/assets/frames/0000.webp",
       "bytes": 125356,
       "role": "asset"
