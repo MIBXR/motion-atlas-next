@@ -92,7 +92,7 @@
   "files": [
     {
       "path": "demos/cases/lemo-spy-titles/LICENSES.md",
-      "bytes": 1462,
+      "bytes": 1389,
       "role": "license"
     },
     {
@@ -229,6 +229,11 @@
       "path": "demos/cases/lemo-spy-titles/index.html",
       "bytes": 3121,
       "role": "source"
+    },
+    {
+      "path": "demos/cases/lemo-spy-titles/licenses/CREDITS_music.txt",
+      "bytes": 297,
+      "role": "doc"
     },
     {
       "path": "demos/cases/lemo-spy-titles/motion-kit.js",

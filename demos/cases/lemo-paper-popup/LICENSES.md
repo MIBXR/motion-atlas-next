@@ -4,7 +4,7 @@
 
 - 作品代码：[film/LICENSE](film/LICENSE)，MIT；LemoLab × Claude Opus 5.5，作者Lemomo（[@lemomo-ai](https://github.com/lemomo-ai)）。
 - [audio/film.m4a](audio/film.m4a) 流复制自 [Release成片](https://github.com/lemomo-ai/lemo-opuscar/releases/download/films/paper-popup.mp4)，[CC BY 4.0原文](audio/CC-BY-4.0.txt)，署名LemoLab并链接来源，混音保持原样。
-- 上游完整署名：[audio/CREDITS](audio/CREDITS)；制作文件的原始声明：[source/CREDITS](source/CREDITS)。
+- 上游完整署名：[audio/CREDITS](audio/CREDITS)。
 - Kokoro-82M语音模型（hexgrad）：[Apache-2.0](audio/Apache-2.0.txt)。
 - 字体均为SIL OFL 1.1：[OFL-fredoka.txt](fonts/OFL-fredoka.txt)、[OFL-imfellenglish.txt](fonts/OFL-imfellenglish.txt)、[OFL-lilitaone.txt](fonts/OFL-lilitaone.txt)、[OFL-zcoolkuaile.txt](fonts/OFL-zcoolkuaile.txt)。
 - 配乐“Dreamy Flashback” Kevin MacLeod（incompetech.com），CC BY 4.0；0–16.2秒，开场桌面，1.6秒淡出。 [逐曲署名与许可](audio/LICENSE-Dreamy-Flashback.txt)。

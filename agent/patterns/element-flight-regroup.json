@@ -118,7 +118,7 @@
   "files": [
     {
       "path": "demos/cases/lemo-archive-lighttable/LICENSES.md",
-      "bytes": 3234,
+      "bytes": 3214,
       "role": "license"
     },
     {
@@ -304,6 +304,11 @@
     {
       "path": "demos/cases/lemo-archive-lighttable/index.html",
       "bytes": 2962,
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/lemo-archive-lighttable/licenses/CC-BY-3.0.html",
+      "bytes": 51105,
       "role": "source"
     },
     {
@@ -588,7 +593,7 @@
     },
     {
       "path": "entries/cases/lemo-archive-lighttable.json",
-      "bytes": 11384,
+      "bytes": 11382,
       "role": "entry"
     },
     {

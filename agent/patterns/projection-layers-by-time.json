@@ -92,7 +92,7 @@
   "files": [
     {
       "path": "demos/cases/lemo-white-model/LICENSES.md",
-      "bytes": 2389,
+      "bytes": 2384,
       "role": "license"
     },
     {
@@ -437,7 +437,7 @@
     },
     {
       "path": "entries/cases/lemo-white-model.json",
-      "bytes": 9986,
+      "bytes": 9984,
       "role": "entry"
     },
     {

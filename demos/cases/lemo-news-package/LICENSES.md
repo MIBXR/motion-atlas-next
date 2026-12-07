@@ -11,7 +11,7 @@
 
 | 素材 | 作者 | 许可 | 原地址 |
 | --- | --- | --- | --- |
-| 欧洲地图轮廓 | Natural Earth，world-atlas 2.0.2 | Natural Earth公有领域；[world-atlas ISC](source/vendor/LICENSE-world-atlas) | https://www.naturalearthdata.com/ 、https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json |
+| 欧洲地图轮廓 | Natural Earth，world-atlas 2.0.2 | Natural Earth公有领域；[world-atlas ISC](licenses/LICENSE-world-atlas) | https://www.naturalearthdata.com/ 、https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json |
 | KOSPI收盘数据 | Korea Exchange，经Naver Finance取得 | 事实数据 | https://api.stock.naver.com/chart/domestic/index/KOSPI |
 | 机房、晶圆示意底图 | LemoLab，以Codex CLI image_gen生成 | 原作示意素材；提示词随制作文件保存 | [原图与来源](source/SOURCES.md) |
 

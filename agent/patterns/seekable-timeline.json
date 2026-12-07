@@ -178,7 +178,7 @@
   "files": [
     {
       "path": "demos/cases/archive-os/LICENSES.md",
-      "bytes": 637,
+      "bytes": 680,
       "role": "license"
     },
     {
@@ -4350,6 +4350,11 @@
       "path": "demos/cases/archive-os/index.html",
       "bytes": 701,
       "role": "source"
+    },
+    {
+      "path": "demos/cases/archive-os/licenses/PR15-ATTRIBUTION.md",
+      "bytes": 1948,
+      "role": "doc"
     },
     {
       "path": "demos/cases/archive-os/motion-kit.js",

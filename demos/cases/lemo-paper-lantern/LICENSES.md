@@ -11,4 +11,4 @@
 - Noto Serif SC，Adobe／Google，按影片字符制作子集：[SIL OFL 1.1](fonts/OFL-NotoSerifSC.txt)。
 - Three.js 0.170.0：[MIT原文](vendor/three@0.170.0/LICENSE)。
 
-制作文件的原始声明：[source/CREDITS](source/CREDITS)；[固定提交CREDITS](https://github.com/lemomo-ai/lemo-opuscar/blob/bebbbe1aa92a3cb4bb6f83500e61b23a17d1aa00/styles/paper-lantern/demo/CREDITS)。
+上游完整署名：[audio/CREDITS](audio/CREDITS)；[固定提交CREDITS](https://github.com/lemomo-ai/lemo-opuscar/blob/bebbbe1aa92a3cb4bb6f83500e61b23a17d1aa00/styles/paper-lantern/demo/CREDITS)。

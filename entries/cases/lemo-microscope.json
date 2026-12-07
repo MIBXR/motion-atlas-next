@@ -291,7 +291,7 @@
     },
     {
       "scope": "第三方素材与声音",
-      "notes": "PathAI Ventana-1.bif三色染色人肝全玻片扫描和扫描仪自带玻片照片，OpenSlide托管，CC0。 90 BPM原配乐、玻璃主题、物镜转盘与伺服声、计数滴答和焦面扫声、Kokoro af_heart旁白。 原始记录见[source/CREDITS](source/CREDITS)，许可索引见[LICENSES.md](LICENSES.md)。"
+      "notes": "PathAI Ventana-1.bif三色染色人肝全玻片扫描和扫描仪自带玻片照片，OpenSlide托管，CC0。 90 BPM原配乐、玻璃主题、物镜转盘与伺服声、计数滴答和焦面扫声、Kokoro af_heart旁白。 原始记录见[audio/CREDITS](audio/CREDITS)，许可索引见[LICENSES.md](LICENSES.md)。"
     },
     {
       "scope": "字体",

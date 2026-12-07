@@ -98,7 +98,7 @@
   "files": [
     {
       "path": "demos/cases/lemo-caption-news/LICENSES.md",
-      "bytes": 4993,
+      "bytes": 4960,
       "role": "license"
     },
     {
@@ -5742,6 +5742,16 @@
       "role": "source"
     },
     {
+      "path": "demos/cases/lemo-caption-news/licenses/CC-BY-2.0.html",
+      "bytes": 34724,
+      "role": "source"
+    },
+    {
+      "path": "demos/cases/lemo-caption-news/licenses/CC-BY-3.0.html",
+      "bytes": 51105,
+      "role": "source"
+    },
+    {
       "path": "demos/cases/lemo-caption-news/motion-kit.js",
       "bytes": 171957,
       "role": "source"
@@ -5893,7 +5903,7 @@
     },
     {
       "path": "entries/cases/lemo-caption-news.json",
-      "bytes": 11673,
+      "bytes": 11671,
       "role": "entry"
     },
     {

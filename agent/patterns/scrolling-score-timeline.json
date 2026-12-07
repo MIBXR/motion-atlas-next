@@ -113,7 +113,7 @@
     },
     {
       "path": "demos/cases/butterfly-garden-score/LICENSES.md",
-      "bytes": 1327,
+      "bytes": 1320,
       "role": "license"
     },
     {
@@ -344,6 +344,11 @@
     {
       "path": "demos/cases/butterfly-garden-score/fonts/OFL-cormorantgaramond.txt",
       "bytes": 4387,
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/butterfly-garden-score/fonts/OFL-notosansjp.txt",
+      "bytes": 4388,
       "role": "license"
     },
     {

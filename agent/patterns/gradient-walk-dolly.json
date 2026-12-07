@@ -99,7 +99,7 @@
   "files": [
     {
       "path": "demos/cases/lemo-watercolor/LICENSES.md",
-      "bytes": 1683,
+      "bytes": 1609,
       "role": "license"
     },
     {
@@ -296,6 +296,16 @@
       "path": "demos/cases/lemo-watercolor/index.html",
       "bytes": 2285,
       "role": "source"
+    },
+    {
+      "path": "demos/cases/lemo-watercolor/licenses/LICENSE-topojson-client",
+      "bytes": 734,
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/lemo-watercolor/licenses/LICENSE-world-atlas",
+      "bytes": 734,
+      "role": "license"
     },
     {
       "path": "demos/cases/lemo-watercolor/motion-kit.js",

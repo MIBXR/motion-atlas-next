@@ -95,7 +95,7 @@
   "files": [
     {
       "path": "demos/cases/lemo-microscope/LICENSES.md",
-      "bytes": 2482,
+      "bytes": 2483,
       "role": "license"
     },
     {
@@ -279,6 +279,11 @@
       "role": "source"
     },
     {
+      "path": "demos/cases/lemo-microscope/licenses/OpenSlide-index.yaml",
+      "bytes": 632,
+      "role": "asset"
+    },
+    {
       "path": "demos/cases/lemo-microscope/motion-kit.js",
       "bytes": 171957,
       "role": "source"
@@ -390,7 +395,7 @@
     },
     {
       "path": "entries/cases/lemo-microscope.json",
-      "bytes": 10115,
+      "bytes": 10113,
       "role": "entry"
     },
     {

@@ -92,7 +92,7 @@
   "files": [
     {
       "path": "demos/cases/lemo-archive-lighttable/LICENSES.md",
-      "bytes": 3234,
+      "bytes": 3214,
       "role": "license"
     },
     {
@@ -281,6 +281,11 @@
       "role": "source"
     },
     {
+      "path": "demos/cases/lemo-archive-lighttable/licenses/CC-BY-3.0.html",
+      "bytes": 51105,
+      "role": "source"
+    },
+    {
       "path": "demos/cases/lemo-archive-lighttable/motion-kit.js",
       "bytes": 171957,
       "role": "source"
@@ -397,7 +402,7 @@
     },
     {
       "path": "entries/cases/lemo-archive-lighttable.json",
-      "bytes": 11384,
+      "bytes": 11382,
       "role": "entry"
     },
     {

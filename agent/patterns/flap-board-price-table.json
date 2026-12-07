@@ -85,7 +85,7 @@
   "files": [
     {
       "path": "demos/cases/lemo-news-package/LICENSES.md",
-      "bytes": 1897,
+      "bytes": 1892,
       "role": "license"
     },
     {
@@ -222,6 +222,11 @@
       "path": "demos/cases/lemo-news-package/index.html",
       "bytes": 2336,
       "role": "source"
+    },
+    {
+      "path": "demos/cases/lemo-news-package/licenses/LICENSE-world-atlas",
+      "bytes": 734,
+      "role": "license"
     },
     {
       "path": "demos/cases/lemo-news-package/motion-kit.js",

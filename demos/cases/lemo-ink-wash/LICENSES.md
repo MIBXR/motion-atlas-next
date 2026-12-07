@@ -4,7 +4,7 @@
 
 - 作品代码：[film/LICENSE](film/LICENSE)，MIT；LemoLab × Claude Opus 5.5，作者Lemomo（[@lemomo-ai](https://github.com/lemomo-ai)）。
 - [audio/film.m4a](audio/film.m4a) 流复制自 [Release成片](https://github.com/lemomo-ai/lemo-opuscar/releases/download/films/ink-wash.mp4)，[CC BY 4.0原文](audio/CC-BY-4.0.txt)，署名LemoLab并链接来源，混音保持原样。
-- 上游完整署名：[audio/CREDITS](audio/CREDITS)；制作文件的原始声明：[source/CREDITS](source/CREDITS)。
+- 上游完整署名：[audio/CREDITS](audio/CREDITS)。
 - Kokoro-82M语音模型（hexgrad）：[Apache-2.0](audio/Apache-2.0.txt)。
 - 字体均为SIL OFL 1.1：[OFL-Cormorant.txt](fonts/OFL-Cormorant.txt)、[OFL-MaShanZheng.txt](fonts/OFL-MaShanZheng.txt)、[OFL-ZhiMangXing.txt](fonts/OFL-ZhiMangXing.txt)。
 - 配乐与拟音为上游原创；采样来自Versilian的VSCO2 CE、VCSL等[CC0](audio/CC0-1.0.txt)音色库，原始声明与具体乐器见CREDITS及source/music/score.py。
