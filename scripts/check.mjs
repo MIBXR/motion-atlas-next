@@ -160,7 +160,7 @@ trackGate('no-runtime-source-ref', () => {
       for (const g of item.gallery || []) checkEntryRuntimePath(item._file, 'gallery[].path', g.path);
     }
   }
-  const refRegex = /(["'`(])([^"'`)\r\n]*?(?:(?:^|\/)source\/|demos\/materials\/[^"'`)\r\n/]+\/)[^"'`)\r\n]*)\1/g;
+  const refRegex = /(["'`])\s*((?:source\/|[^"'`\r\n]*?(?:\/source\/|demos\/materials\/[^"'`\r\n/]+\/))[^"'`\r\n]*)\1|\burl\(\s*((?:source\/|[^"')\r\n]*?(?:\/source\/|demos\/materials\/[^"')\r\n/]+\/))[^"')\r\n]*)\s*\)/gi;
   for (const abs of walkFiles(path.join(root, 'demos'))) {
     const rel = repoRel(abs);
     if (isSourceArchivePath(rel, pureSnapshots)) continue;
@@ -175,7 +175,7 @@ trackGate('no-runtime-source-ref', () => {
     }
     const dir = path.dirname(abs);
     for (const match of text.matchAll(refRegex)) {
-      const raw = match[2].trim();
+      const raw = (match[2] ?? match[3] ?? '').trim();
       if (!raw || /^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(raw) || raw.includes('${') || raw.includes('{{')) continue;
       const clean = raw.split(/[?#]/)[0];
       let decoded;
@@ -351,7 +351,8 @@ trackGate('html-css-and-markdown-links', () => {
   const resolveAsset = (dir, ref) => ref.startsWith('/') ? path.join(root, ref.slice(1)) : path.resolve(dir, ref);
 
   function checkCSS(label, css, dir) {
-    for (const match of css.matchAll(/url\(\s*["']?([^"')\s]+)["']?\s*\)/g)) {
+    const cleaned = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const match of cleaned.matchAll(/url\(\s*["']?([^"')\s]+)["']?\s*\)/g)) {
       let ref;
       try { ref = decodeURIComponent(match[1]); } catch { ref = match[1]; }
       if (!local(ref)) continue;
