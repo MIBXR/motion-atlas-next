@@ -1,10 +1,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { loadEntries } from './catalog.mjs';
 
 export const ASSET_THRESHOLD = 128 * 1024;
 const extensions = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif', '.gif', '.svg', '.mp4', '.webm', '.mp3', '.wav', '.ogg', '.m4a', '.aac', '.flac', '.woff', '.woff2', '.otf', '.ttf', '.glb', '.gltf', '.bin', '.blend', '.hdr', '.ply', '.kicad_pcb', '.step']);
 export const demoSourcePath = /^demos\/(?:cases|patterns|materials)\/[^/]+\/source(?:\/|$)/;
+
+export function pureSnapshotPrefixes() {
+  return loadEntries().materials.filter(material => material.snapshotPath && !material.demo).map(material => material.snapshotPath);
+}
+
+export function isSourceArchivePath(filename, snapshots) {
+  return demoSourcePath.test(filename) || snapshots.some(prefix => filename === prefix.slice(0, -1) || filename.startsWith(prefix));
+}
 
 function git(root, args) {
   const result = spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
@@ -15,9 +24,10 @@ function git(root, args) {
 export function assetSources(root, folders, commit) {
   if (!/^[0-9a-f]{40}$/i.test(commit ?? '')) throw new Error('--commit must be a 40-character hexadecimal commit');
   const baseUrl = `https://raw.githubusercontent.com/MIBXR/motion-atlas-next/${commit}/`;
+  const snapshots = pureSnapshotPrefixes();
   const assets = {};
   for (const filename of git(root, ['ls-files', '-co', '--exclude-standard', '-z']).split('\0').filter(Boolean)) {
-    if (demoSourcePath.test(filename)) continue;
+    if (isSourceArchivePath(filename, snapshots)) continue;
     if (!folders.some(folder => filename.startsWith(folder + '/')) || !extensions.has(path.posix.extname(filename).toLowerCase())) continue;
     const bytes = fs.statSync(path.join(root, filename)).size;
     if (!filename.startsWith('demos/') && bytes < ASSET_THRESHOLD) continue;

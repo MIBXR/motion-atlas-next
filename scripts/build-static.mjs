@@ -3,7 +3,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { build } from 'vite';
 import { ROOT } from './lib/catalog.mjs';
-import { assetSources, demoSourcePath, rewriteCSS, rewriteHTML } from './lib/site-assets.mjs';
+import { assetSources, isSourceArchivePath, pureSnapshotPrefixes, rewriteCSS, rewriteHTML } from './lib/site-assets.mjs';
 import './build.mjs';
 
 const args = process.argv.slice(2);
@@ -15,6 +15,7 @@ for (let i = 0; i < args.length; i++) {
 }
 const directories = ['agent', 'data', 'demos', 'docs', 'entries', 'kit', 'previews', 'prompts', 'scripts/templates', 'site/runtime', 'site/icons'];
 const sources = site ? assetSources(ROOT, directories, commit) : { assets: {} };
+const pureSnapshots = site ? pureSnapshotPrefixes() : [];
 const output = path.join(ROOT, 'dist');
 const repoPath = (root, file) => path.relative(root, file).split(path.sep).join('/');
 const kitPath = 'kit/motion-kit.js';
@@ -27,7 +28,7 @@ for (const directory of directories) {
     recursive: true,
     filter(file) {
       const filename = repoPath(ROOT, file);
-      if (sources.assets[filename] || (site && demoSourcePath.test(filename))) return false;
+      if (sources.assets[filename] || (site && isSourceArchivePath(filename, pureSnapshots))) return false;
       if (kitBytes && /^demos\/.*\/motion-kit\.js$/.test(filename) && fs.readFileSync(file).equals(kitBytes)) {
         moved.set(filename, kitPath);
         return false;
