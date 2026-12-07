@@ -21,7 +21,7 @@ const catalogSource = sha => ({
   commit: sha,
   baseUrl: `https://raw.githubusercontent.com/MIBXR/motion-atlas-next/${sha}/`,
 });
-const directories = ['agent', 'data', 'demos', 'docs', 'entries', 'kit', 'previews', 'prompts', 'scripts/templates', 'site/runtime', 'site/icons'];
+const directories = ['agent', 'demos', 'docs', 'kit', 'previews', 'prompts', 'site/runtime', 'site/icons'];
 const sources = site ? assetSources(ROOT, directories, commit) : { assets: {} };
 const pureSnapshots = site ? pureSnapshotPrefixes() : [];
 const output = path.join(ROOT, 'dist');
@@ -201,10 +201,14 @@ for (const file of files) {
 console.log(`%40 paths · ${rewrittenFiles} files · ${replacements} replacements`);
 
 let filenames = new Set(files.map(file => repoPath(output, file)));
+fs.mkdirSync(path.join(output, 'data'), { recursive: true });
 if (site) {
   const shared = shareVendor(filenames);
-  filenames = new Set([...filenames].filter(filename => !moved.has(filename)).concat([...shared]));
+  filenames = new Set([...filenames].filter(filename => !moved.has(filename)).concat([...shared], ['data/asset-sources.js']));
   fs.writeFileSync(path.join(output, 'data/asset-sources.js'), `globalThis.MotionAtlasAssetSources = ${JSON.stringify(sources)};\n`);
+} else {
+  fs.copyFileSync(path.join(ROOT, 'data/asset-sources.js'), path.join(output, 'data/asset-sources.js'));
+  filenames.add('data/asset-sources.js');
 }
 
 const coreRoles = new Set(['source', 'doc', 'entry', 'license']);

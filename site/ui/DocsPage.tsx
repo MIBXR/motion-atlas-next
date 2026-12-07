@@ -78,7 +78,10 @@ function Article({ path, anchor, query, onShown }: { path: string; anchor: strin
   const route = useRoute();
   const info = data.docs.find(d => d.path === path);
   const repositoryUrl = repositoryDocumentUrl(path, anchor);
-  const documentUrl = (/\.md$/i.test(path) && publishedSourceUrls(path)?.raw) || path;
+  const source = /\.md$/i.test(path) ? publishedSourceUrls(path) : undefined;
+  const documentUrl = source?.raw ?? path;
+  const rawHref = source?.repository ?? documentUrl;
+  const isRemoteRaw = Boolean(source) || /^https?:\/\//i.test(rawHref);
   const [state, setState] = useState<({ path: string } & ReturnType<typeof renderMarkdown>) | { path: string; error: string } | null>(null);
   const [active, setActive] = useState<string>();
   const readerRef = useRef<HTMLDivElement>(null);
@@ -162,7 +165,7 @@ function Article({ path, anchor, query, onShown }: { path: string; anchor: strin
           <Button variant="secondary" size="sm" className="doc-bar-dir" aria-label="文档目录" title="文档目录" onClick={() => setDocsOpen(true)}><FolderTree /></Button>
           <span className="doc-bar-title" title={path}>{info?.title || state.title || path.split("/").at(-1)?.replace(/\.md$/i, "")}</span>
           {state.toc.length > 1 ? <Button variant="secondary" size="sm" className="doc-bar-toc" aria-label={`本节目录：${currentText}`} onClick={() => setTocOpen(true)}><ListTree /><span>{currentText}</span><ChevronDown /></Button> : null}
-          <LinkButton variant="ghost" size="sm" href={documentUrl} target="_blank" rel="noopener" aria-label="原文" title="原文" onClick={openText}><ExternalLink /></LinkButton>
+          <LinkButton variant="ghost" size="sm" href={rawHref} target="_blank" rel="noopener" aria-label="原文" title="原文" onClick={isRemoteRaw ? undefined : openText}><ExternalLink /></LinkButton>
         </div>
         <Drawer open={docsOpen} onOpenChange={setDocsOpen}><DrawerContent title="文档目录" side="bottom" className="filter-drawer">
           <div className="search-wrap"><SearchField label="搜索文档标题与路径" placeholder="搜索文档" value={query} onValueChange={v => navigate(withParams(route, { dq: v }), { replace: true })} /></div>
@@ -179,7 +182,7 @@ function Article({ path, anchor, query, onShown }: { path: string; anchor: strin
         </DrawerContent></Drawer>
         <div className="doc-article-head">
           <span className="doc-path"><FileText aria-hidden="true" /> {path}{info ? ` · ${info.group}` : ""}</span>
-          <LinkButton variant="ghost" size="sm" href={documentUrl} target="_blank" rel="noopener" onClick={openText}>原文 <ExternalLink aria-hidden="true" /></LinkButton>
+          <LinkButton variant="ghost" size="sm" href={rawHref} target="_blank" rel="noopener" onClick={isRemoteRaw ? undefined : openText}>原文 <ExternalLink aria-hidden="true" /></LinkButton>
         </div>
         <div className="markdown" onClick={event => {
           const anchor = (event.target as Element).closest<HTMLAnchorElement>("a");
