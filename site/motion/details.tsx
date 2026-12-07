@@ -42,7 +42,8 @@ function FileList({ files }: { files?: string[] }) {
       {files!.map(f => {
         const p = f.replace(/\\/g, "/");
         const sourceUrl = publishedSourceUrls(p)?.repository;
-        return <li key={f}>{p.endsWith(".md") ? <a className="mono" href={href("/docs", { path: p })}>{p}</a> : <a className="mono" href={sourceUrl ?? p} target="_blank" rel="noopener" onClick={!sourceUrl && TEXT_FILE.test(p) ? openText : undefined}>{p}</a>}</li>;
+        const resolved = sourceUrl ?? window.MotionAtlasAssets?.resolve(p) ?? p;
+        return <li key={f}>{p.endsWith(".md") ? <a className="mono" href={href("/docs", { path: p })}>{p}</a> : <a className="mono" href={resolved} target="_blank" rel="noopener" onClick={resolved === p && TEXT_FILE.test(p) ? openText : undefined}>{p}</a>}</li>;
       })}
     </ul>
   );

@@ -13,6 +13,14 @@ for (let i = 0; i < args.length; i++) {
   else if (args[i] === '--commit') commit = args[++i];
   else throw new Error('Usage: node scripts/build-static.mjs [--site --commit <40-character commit>]');
 }
+if (commit !== undefined && !/^[0-9a-f]{40}$/i.test(commit)) {
+  throw new Error('--commit must be a 40-character hexadecimal commit');
+}
+const catalogSource = sha => ({
+  repository: 'MIBXR/motion-atlas-next',
+  commit: sha,
+  baseUrl: `https://raw.githubusercontent.com/MIBXR/motion-atlas-next/${sha}/`,
+});
 const directories = ['agent', 'data', 'demos', 'docs', 'entries', 'kit', 'previews', 'prompts', 'scripts/templates', 'site/runtime', 'site/icons'];
 const sources = site ? assetSources(ROOT, directories, commit) : { assets: {} };
 const pureSnapshots = site ? pureSnapshotPrefixes() : [];
@@ -222,11 +230,18 @@ for (const filename of filenames) {
         const caseDirs = data.sourceCases.map(({ caseId }) => `demos/cases/${caseId}/`);
         data.files = data.files.filter(({ path, role }) => coreRoles.has(role) || !caseDirs.some(dir => path.startsWith(dir)));
       }
+      if (filename === 'agent/catalog.json') data.source = catalogSource(sources.commit);
       fs.writeFileSync(file, JSON.stringify(data));
     }
   }
   count++;
   bytes += fs.statSync(file).size;
+}
+if (!site && commit) {
+  const catalogPath = path.join(output, 'agent/catalog.json');
+  const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
+  catalog.source = catalogSource(commit);
+  fs.writeFileSync(catalogPath, JSON.stringify(catalog, null, 2) + '\n');
 }
 const omittedBytes = Object.values(sources.assets).reduce((sum, asset) => sum + asset.bytes, 0);
 console.log(`static site ready · dist/ · ${site ? 'site' : 'local'} · ${count} files · ${bytes} bytes (${(bytes / 1024 / 1024).toFixed(2)} MiB)`);
