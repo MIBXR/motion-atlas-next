@@ -6,7 +6,8 @@
 - 按 `registry-item.json` 的 `url` 把图片下载到模块的 `path`，保留元数据与 HTML 中的图片引用。
 - `code-snippet-dark-modern` 保留根目录的 `background.jpeg`，另存一份到 HTML 使用的 `assets/background.jpeg`。
 - `play-mode`、`swiss-grid`、`vignelli`、`warm-grain` 的 `demo/examples/` 保留上游原文，播放器加载 `demo/examples-preview/`；预览副本对全部 HTML 应用上游 `patchMediaPlaceholders(html, { durationSeconds: 10 })`，并本地化运行库地址。
-- `kinetic-type` 主视频原字节保存为 `vendor/kinetic-type-a-roll/a-roll.mp4`，对应 `<video>` 只改 `src`。
+- `kinetic-type` 主视频原字节保存为 `demo/assets/kinetic-type-a-roll/a-roll.mp4`，对应 `<video>` 只改 `src`。
+- `liquid-metal` 的第三方运行库 `shaders.iife.js`（4.0.0）与 `shaders.THIRD-PARTY-LICENSES.txt` 归位至 `vendor/shaders@4.0.0/`，对应 `<script>` 改指该路径。
 - 样例页用播放器的 `srcdoc` 入口和指向本地入口文件的 `base` 加载合成；`runtime-src` 指向本地 0.8.231 运行时，在合成脚本前加载。
 - 15 个 component 使用官网 catalog JSON 的包装页，将内嵌 base64 合成改为本地同名 HTML、将 GSAP 地址改为 vendor 路径。`code-snippet-dark-modern` 按上游 `renderWrapperHtml` 生成包装页，使用官网的白色背景、11 秒时长与 1920×1080 尺寸，挂载本地合成。16 份包装原文保存在 `source/catalog-previews.json`，播放入口为各模块的 `catalog-preview.html`；上游 `demo.html` 保留。
 - `camera-shake` 的播放入口为 `camera-shake.html`。

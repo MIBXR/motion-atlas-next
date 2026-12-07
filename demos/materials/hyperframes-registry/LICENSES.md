@@ -205,6 +205,7 @@
 | d3 | 7.9.0 | [npm](https://www.npmjs.com/package/d3/v/7.9.0) | ISC | [LICENSE](vendor/d3@7.9.0/LICENSE) |
 | topojson-client | 3.1.0 | [npm](https://www.npmjs.com/package/topojson-client/v/3.1.0) | ISC | [LICENSE](vendor/topojson-client@3.1.0/LICENSE) |
 | world-atlas | 2.0.2 | [npm](https://www.npmjs.com/package/world-atlas/v/2.0.2) | ISC | [LICENSE](vendor/world-atlas@2.0.2/LICENSE) |
+| shaders | 4.0.0 | [shaders.com](https://shaders.com/)（随上游 liquid-metal 分发） | MIT | [shaders.THIRD-PARTY-LICENSES.txt](vendor/shaders@4.0.0/shaders.THIRD-PARTY-LICENSES.txt) |
 | @fontsource/inter | 5.3.0 | [npm](https://www.npmjs.com/package/@fontsource/inter/v/5.3.0) | OFL-1.1 | [LICENSE](vendor/fontsource-inter@5.3.0/LICENSE) |
 | Anton | 2026-11-02 | [google/fonts](https://github.com/google/fonts/tree/main/ofl/anton) | OFL-1.1 | [Anton-OFL.txt](vendor/google-fonts@2026-11-02/licenses/Anton-OFL.txt) |
 | Bebas Neue | 2026-11-02 | [google/fonts](https://github.com/google/fonts/tree/main/ofl/bebasneue) | OFL-1.1 | [Bebas-Neue-OFL.txt](vendor/google-fonts@2026-11-02/licenses/Bebas-Neue-OFL.txt) |
