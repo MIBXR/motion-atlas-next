@@ -446,6 +446,11 @@
       "role": "process"
     },
     {
+      "path": "demos/cases/mg-line-art/source/out/timing.json",
+      "bytes": 8840,
+      "role": "process"
+    },
+    {
       "path": "demos/cases/mg-line-art/source/tools/dump_timing.mjs",
       "bytes": 2188,
       "role": "process"

@@ -425,6 +425,11 @@
       "role": "process"
     },
     {
+      "path": "demos/cases/mg-liquid/source/out/cues_derived.json",
+      "bytes": 5548,
+      "role": "process"
+    },
+    {
       "path": "entries/cases/mg-liquid.json",
       "bytes": 16286,
       "role": "entry"
