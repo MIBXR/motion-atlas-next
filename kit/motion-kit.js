@@ -77,7 +77,7 @@
     const script = document.createElement('script');
     script.src = new URL('site/runtime/asset-cache.js', atlasRoot);
     script.dataset.motionOptional = '1';
-    script.onload = () => resolve(global.AtlasAssetCache.ready);
+    script.onload = () => resolve(global.AtlasAssetCache?.ready ?? false);
     script.onerror = () => resolve(false);
     document.head.append(script);
   }) : Promise.resolve(false)), new Promise(resolve => setTimeout(() => resolve(false), 1000))]);

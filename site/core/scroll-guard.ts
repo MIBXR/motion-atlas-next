@@ -15,7 +15,17 @@ export function restoreOrTop() {
 export function installScrollGuard() {
   history.scrollRestoration = "manual";
   let save = 0;
-  const flush = () => { clearTimeout(save); history.replaceState({ ...(history.state ?? {}), atlasScroll: window.scrollY }, ""); };
+  const savedY = () => Math.round(history.state?.atlasScroll ?? 0);
+  let lastSavedY = savedY();
+  const flush = () => {
+    clearTimeout(save);
+    const current = Math.round(window.scrollY);
+    if (current === lastSavedY) return;
+    try {
+      history.replaceState({ ...(history.state ?? {}), atlasScroll: current }, "");
+      lastSavedY = current;
+    } catch { /* 浏览器限制历史写入时，保留上次成功的位置。 */ }
+  };
   window.addEventListener("scroll", () => { clearTimeout(save); save = window.setTimeout(flush, 150); }, { passive: true });
   // 点链接或按键离开前立刻记下当前位置，避免停止滚动后 150ms 内跳转时丢失。
   window.addEventListener("pointerdown", flush, { capture: true, passive: true });
@@ -34,9 +44,14 @@ export function installScrollGuard() {
   document.addEventListener("load", ({ target }) => {
     if (target instanceof HTMLIFrameElement && target.contentDocument) watchInput(target.contentDocument);
   }, true);
-  for (const type of ["popstate", "hashchange", "resize"]) {
-    window.addEventListener(type, intent, capture);
-  }
+  const onNavigation = () => {
+    clearTimeout(save);
+    lastSavedY = savedY();
+    intent();
+  };
+  window.addEventListener("popstate", onNavigation, capture);
+  window.addEventListener("hashchange", onNavigation, capture);
+  window.addEventListener("resize", intent, capture);
   window.visualViewport?.addEventListener("resize", intent, { passive: true });
   // 拖动滚动条或选择文字时指针一直按着，按住期间都算用户滚动。
   window.addEventListener("pointerdown", () => { pressed = true; }, { capture: true, passive: true });

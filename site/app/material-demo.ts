@@ -351,8 +351,8 @@ export function useMaterialDemoController(
   }, [clearPending, commitDisplayed]);
 
   const requestDemo = useCallback((targetDemo: MaterialDemoEntry, source: "picker" | "history") => {
+    if (!pendingRef.current && !displayedRef.current.unregistered && displayedRef.current.demoId === targetDemo.id) return;
     clearPending();
-    if (!displayedRef.current.unregistered && displayedRef.current.demoId === targetDemo.id) return;
 
     const watcher = watcherRef.current;
     const proto = protocolRef.current;
@@ -507,11 +507,12 @@ export function useMaterialDemoController(
         if (packet.payload.status === "done") {
           const { targetDemo } = pending;
           clearPending();
-          const rawHref = packet.payload.state?.href;
-          const baseUrl = watcherRef.current?.getLiveUrl() ?? displayedRef.current.href;
-          const resolvedHref = (rawHref && resolveMaterialHref(e.id, rawHref, baseUrl)) || targetDemo.entrypoint;
-          commitDisplayed({ demoId: targetDemo.id, href: resolvedHref, unregistered: null });
-          syncParentRoute(targetDemo.id);
+          if (packet.payload.state) {
+            applyReportedState(packet.payload.state);
+          } else {
+            commitDisplayed({ demoId: targetDemo.id, href: targetDemo.entrypoint, unregistered: null });
+            syncParentRoute(targetDemo.id);
+          }
           return;
         }
         if (packet.payload.status === "rejected") {
@@ -553,7 +554,9 @@ export function useMaterialDemoController(
   }, [e.id, loadRequest.src]);
 
   const replay = useCallback(() => {
-    const targetHref = resolveLiveHref();
+    const targetHref = statusRef.current === "error" || statusRef.current === "stalled"
+      ? displayedRef.current.href
+      : resolveLiveHref();
     const currentDemo = displayedRef.current.demoId
       ? demos.find(demo => demo.id === displayedRef.current.demoId) ?? null
       : null;

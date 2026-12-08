@@ -19,6 +19,18 @@ export const TAXONOMY = {
 };
 
 const rel = (p) => path.relative(ROOT, p).split(path.sep).join('/');
+export function checkedPath(root, relative) {
+  const parts = relative.split('/');
+  if (/[\\\0<>:"|?*]/.test(relative) || parts.some(part => !part || part === '.' || part === '..' || /[. ]$/.test(part) || /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(part))) {
+    throw new Error('Unsafe path: ' + relative);
+  }
+  let target = root;
+  for (const part of parts) {
+    target = path.join(target, part);
+    if (fs.lstatSync(target, { throwIfNoEntry: false })?.isSymbolicLink()) throw new Error('Symlink is forbidden: ' + target);
+  }
+  return target;
+}
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const exists = (p) => fs.existsSync(path.join(ROOT, p));
 
@@ -34,7 +46,7 @@ function listJSON(dir) {
 }
 
 function walk(dir) {
-  const abs = path.join(ROOT, dir);
+  const abs = checkedPath(ROOT, dir);
   if (!fs.existsSync(abs)) return [];
   const out = [];
   for (const e of fs.readdirSync(abs, { withFileTypes: true })) {
@@ -98,7 +110,7 @@ function embedRuntimeFiles(htmlPaths) {
   const runtime = new Set();
   for (const p of htmlPaths) {
     if (!exists(p)) continue;
-    const html = read(p);
+    const html = fs.readFileSync(checkedPath(ROOT, p), 'utf8');
     for (const file of ['kit/motion-kit.js', 'site/runtime/embed-theme.js', 'site/runtime/embed-demo.js', 'site/runtime/demo-scrollbars.css']) {
       if (html.includes(file)) runtime.add(file);
     }
@@ -329,15 +341,14 @@ function docTitle(text, file) {
   return title || path.basename(file);
 }
 
-function buildDocs(generated) {
+export function buildDocs(generated, rules = labels.DOC_GROUPS.path) {
   const files = new Set(Object.keys(generated).filter(p => /^docs\/.+\.md$/i.test(p)));
   walkMd('docs', files);
-  const rules = labels.DOC_GROUPS.path;
   const groups = [...new Set(Object.values(rules))];
   const prefixes = Object.keys(rules).filter(key => key.endsWith('/')).sort((a, b) => b.length - a.length);
   files.delete('docs/review.md');
   const docs = [...files].map(p => {
-    const group = rules[p] ?? rules[prefixes.find(prefix => p.startsWith(prefix))];
+    const group = rules[p] ?? rules[prefixes.find(prefix => p.startsWith(prefix))] ?? '其他';
     return { path: p, title: docTitle(generated[p] ?? read(p), p), group };
   });
   const pinned = {

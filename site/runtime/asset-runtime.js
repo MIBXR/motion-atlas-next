@@ -11,12 +11,17 @@
   const nativeSetAttribute = Element.prototype.setAttribute;
   const nativeInnerHTML = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
 
+  function mediaInfo(key) {
+    if (baseMirror && Object.hasOwn(sources, key)) {
+      return { url: baseMirror + key.split('/').map(encodeURIComponent).join('/'), bytes: sources[key] };
+    }
+  }
   const resolve = (value, base = document.baseURI) => {
     if (typeof value !== 'string' || !value || skipScheme.test(value)) return value;
     try {
       const url = new URL(value, base);
       if (url.origin !== root.origin || !url.pathname.startsWith(root.pathname)) return value;
-      const asset = sources[decodeURIComponent(url.pathname.slice(root.pathname.length))];
+      const asset = mediaInfo(decodeURIComponent(url.pathname.slice(root.pathname.length)));
       return asset ? asset.url + url.search + url.hash : value;
     } catch {
       return value;
@@ -45,7 +50,7 @@
   };
   const css = (value, base = document.baseURI) => {
     if (typeof value !== 'string' || !/url\s*\(/i.test(value)) return value;
-    return value.replace(/url\(\s*(['"]?)(.*?)\1\s*\)/gi, (all, quote, url) => {
+    return value.replace(/url\s*\(\s*(['"]?)(.*?)\1\s*\)/gi, (all, quote, url) => {
       const trimmed = url.trim();
       const next = resolve(trimmed, base);
       return next === trimmed ? all : `url("${next}")`;
@@ -59,7 +64,8 @@
   const info = (value, base = document.baseURI) => {
     try {
       const url = new URL(value, base);
-      return sources[decodeURIComponent(url.pathname.slice(root.pathname.length))] || Object.values(sources).find(asset => asset.url === url.href);
+      if (baseMirror && url.href.startsWith(baseMirror)) return mediaInfo(decodeURIComponent(url.href.slice(baseMirror.length).split(/[?#]/, 1)[0]));
+      if (url.origin === root.origin && url.pathname.startsWith(root.pathname)) return mediaInfo(decodeURIComponent(url.pathname.slice(root.pathname.length)));
     } catch {
       return undefined;
     }
@@ -261,7 +267,7 @@
               }
             }
             const style = el.getAttribute('style');
-            if (style?.includes('url(')) {
+            if (/url\s*\(/i.test(style)) {
               const next = css(style, base);
               if (next !== style) {
                 nativeSetAttribute.call(el, 'style', next);
@@ -291,7 +297,7 @@
         if (value !== target) nativeSetAttribute.call(element, 'href', target);
       }
       const style = element.getAttribute('style');
-      if (style?.includes('url(')) {
+      if (/url\s*\(/i.test(style)) {
         const target = css(style);
         if (target !== style) nativeSetAttribute.call(element, 'style', target);
       }

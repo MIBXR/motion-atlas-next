@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { ROOT } from './lib/catalog.mjs';
-import { assetSources, isSourceArchivePath, pureSnapshotPrefixes, rewriteCSS, rewriteHTML } from './lib/site-assets.mjs';
+import { ASSET_THRESHOLD, assetSources, isSourceArchivePath, pureSnapshotPrefixes, rewriteCSS, rewriteHTML } from './lib/site-assets.mjs';
 
 const catalogSource = sha => ({
   repository: 'MIBXR/motion-atlas-next',
@@ -55,6 +55,14 @@ function referencePath(value, filename) {
   let decoded;
   try { decoded = decodeURIComponent(pathname); } catch { return; }
   return pathname.startsWith('/') ? decoded.slice(1) : path.posix.normalize(path.posix.join(path.posix.dirname(filename), decoded));
+}
+
+function stripMissingSourceMap(text, filename) {
+  return text.replace(/(?:^|\n)[\t ]*\/\/#[\t ]*sourceMappingURL=(\S+)\s*$/, (directive, value) => {
+    if (externalURL.test(value)) return directive;
+    const target = referencePath(value, filename);
+    return target && /\.map$/i.test(target) && !fs.existsSync(path.join(output, target)) ? '\n' : directive;
+  });
 }
 
 function vendorDependencies(filename, text) {
@@ -210,10 +218,12 @@ const coreRoles = new Set(['source', 'doc', 'entry', 'license']);
 let bytes = 0, count = 0;
 for (const filename of filenames) {
   const file = path.join(output, filename);
-  if (site && (demoRuntime.test(filename) || /\.(?:html|css)$/.test(filename))) {
+  const script = /\.m?js$/i.test(filename);
+  if (script || site && /\.(?:html|css)$/i.test(filename)) {
     const text = fs.readFileSync(file, 'utf8');
-    let rewritten = demoRuntime.test(filename) ? rewriteMoved(text, filename) : text;
-    if (filename.endsWith('.html')) rewritten = rewriteHTML(rewritten, filename, sources);
+    let rewritten = site && demoRuntime.test(filename) ? rewriteMoved(text, filename) : text;
+    if (script) rewritten = stripMissingSourceMap(rewritten, filename);
+    else if (filename.endsWith('.html')) rewritten = rewriteHTML(rewritten, filename, sources);
     else if (filename.endsWith('.css')) rewritten = rewriteCSS(rewritten, filename, sources);
     if (rewritten !== text) fs.writeFileSync(file, rewritten);
   } else if (site && /\.json$/i.test(filename)) {
@@ -241,7 +251,7 @@ if (!site && commit) {
 if (site) {
   assertDistPublishContract(output, pureSnapshots, commit, bytes);
 }
-  const omittedBytes = Object.values(sources.assets).reduce((sum, asset) => sum + asset.bytes, 0);
+  const omittedBytes = Object.values(sources.assets).reduce((sum, bytes) => sum + bytes, 0);
   console.log(`static site ready · dist/ · ${assetsMode} · ${count} files · ${bytes} bytes (${(bytes / 1024 / 1024).toFixed(2)} MiB)`);
   if (site) console.log(`GitHub media · ${Object.keys(sources.assets).length} files · ${omittedBytes} bytes · commit ${sources.commit}`);
 }
@@ -268,27 +278,14 @@ export function assertDistPublishContract(distDir, snapshots, expectedCommit, to
       for (const item of fs.readdirSync(directory, { withFileTypes: true })) {
         const target = path.join(directory, item.name);
         const rel = repoPath(distDir, target);
-        if (item.isDirectory()) {
-          if (rel.split('/').includes('source')) {
-            violations.push(`dist/demos contains forbidden source/ directory: ${rel}`);
-            continue;
-          }
+        if (isSourceArchivePath(rel, snapshots)) {
+          violations.push(`dist/demos contains forbidden archive: ${rel}`);
+        } else if (item.isDirectory()) {
           checkDemos(target);
-        } else if (item.isFile()) {
-          if (rel.split('/').includes('source')) {
-            violations.push(`dist/demos contains forbidden source/ file: ${rel}`);
-          }
-          if (snapshots.some(prefix => rel.startsWith(prefix))) {
-            violations.push(`dist/demos contains forbidden pure-snapshot file: ${rel}`);
-          }
         }
       }
     };
     checkDemos(distDemosDir);
-  }
-  for (const prefix of snapshots) {
-    const dir = path.join(distDir, prefix.slice(0, -1));
-    if (fs.existsSync(dir)) violations.push(`dist/ contains forbidden pure-snapshot directory: ${prefix}`);
   }
   if (fs.existsSync(path.join(distDir, 'entries'))) violations.push('dist/entries/ must not exist in published output');
   if (fs.existsSync(path.join(distDir, 'scripts'))) violations.push('dist/scripts/ must not exist in published output');
@@ -319,6 +316,11 @@ export function assertDistPublishContract(distDir, snapshots, expectedCommit, to
     }
     if (catalogBaseUrl !== expectedBaseUrl || assetBaseUrl !== expectedBaseUrl) {
       violations.push(`baseUrl mismatch: expected=${expectedBaseUrl}, catalog=${catalogBaseUrl}, asset-sources=${assetBaseUrl}`);
+    }
+    if (!assetData?.assets || typeof assetData.assets !== 'object' || Array.isArray(assetData.assets)) {
+      violations.push('Missing or invalid assets map');
+    } else if (Object.values(assetData.assets).some(bytes => !Number.isSafeInteger(bytes) || bytes < ASSET_THRESHOLD)) {
+      violations.push('Mapped media sizes must be integers at least 32 KiB');
     }
     if (expectedCommit && /^[0-9a-f]{40}$/i.test(expectedCommit)) {
       let commitExists = false;

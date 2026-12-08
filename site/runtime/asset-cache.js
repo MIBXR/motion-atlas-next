@@ -1,12 +1,17 @@
 (() => {
   'use strict';
-  const base = new URL('../../', document.currentScript.src);
-  const serviceWorker = window.isSecureContext ? navigator.serviceWorker : undefined;
+  let base, serviceWorker;
+  if (window.isSecureContext) {
+    try {
+      base = new URL('../../', document.currentScript.src);
+      serviceWorker = navigator.serviceWorker;
+    } catch { /* 受限文档使用下方的不可用状态。 */ }
+  }
   const unavailable = Object.freeze({ available: false, files: 0, bytes: 0 });
   let registration;
   const activeWorker = () => serviceWorker?.controller || registration?.active;
   const ready = serviceWorker
-    ? serviceWorker.register(new URL('asset-cache-worker.js', base), { scope: base.pathname, updateViaCache: 'none' })
+    ? Promise.resolve().then(() => serviceWorker.register(new URL('asset-cache-worker.js', base), { scope: base.pathname, updateViaCache: 'none' }))
       .then(result => {
         registration = result;
         if (serviceWorker.controller) return true;

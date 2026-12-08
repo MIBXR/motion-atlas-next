@@ -14,7 +14,12 @@
     <meta name="twitter:card" content="summary" />
     <script>
       // 首帧前按偏好设置主题，避免闪烁。
-      (function () { var p = localStorage.getItem("atlas-workbench-theme") || "system"; var d = p === "dark" || (p === "system" && matchMedia("(prefers-color-scheme: dark)").matches); document.documentElement.dataset.theme = d ? "dark" : "light"; })();
+      (function () {
+        var pref = "system";
+        try { pref = localStorage.getItem("atlas-workbench-theme") || "system"; } catch {}
+        var dark = pref === "dark" || (pref === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      })();
     </script>
   </head>
   <body>

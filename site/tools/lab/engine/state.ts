@@ -1,3 +1,4 @@
+import { safeStorageGet, safeStorageSet } from "@/core/store";
 import type { LabState } from "./types";
 import { PRESETS, EXAMPLES } from "./constants";
 import { r3 } from "./math";
@@ -12,16 +13,16 @@ export const DEFAULTS: LabState = {
 export const parseEv = (s: string) => String(s || '').split(/[\s,，、;；]+/).map(Number).filter(v => Number.isFinite(v) && v >= 0).map(r3);
 
 export function readState(): LabState {
-  const saved = JSON.parse(localStorage.getItem('ma-lab') || '{}') as Partial<LabState>;
+  const saved = JSON.parse(safeStorageGet('ma-lab') || '{}') as Partial<LabState>;
   const S = { ...DEFAULTS, ...saved, lv: { ...DEFAULTS.lv, ...saved.lv }, curve: [...(saved.curve ?? DEFAULTS.curve)], ev: [...(saved.ev ?? [])] };
-  const sound = localStorage.getItem('ma-sound');
+  const sound = safeStorageGet('ma-sound');
   if (sound !== null) S.sound = JSON.parse(sound);
   if (!saved.ev) createGrid(S).loadExample(EXAMPLES[S.example] ? S.example : 'sync');
   return S;
 }
 export function createPersistence(S: LabState) {
   let timer = 0;
-  const write = () => localStorage.setItem('ma-lab', JSON.stringify(S));
+  const write = () => safeStorageSet('ma-lab', JSON.stringify(S));
   return {
     save() { clearTimeout(timer); timer = window.setTimeout(write, 200); },
     dispose() { if (timer) { clearTimeout(timer); write(); } },

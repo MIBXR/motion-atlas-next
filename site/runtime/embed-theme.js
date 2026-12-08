@@ -74,6 +74,70 @@
     return { theme: systemMedia.matches ? 'dark' : 'light', source: 'system' };
   }
 
+  let scrollbarRaf = 0;
+  let scrollbarSettle = 0;
+  let colorCtx;
+
+  function toRgba(value) {
+    if (!value || value === 'transparent') return null;
+    if (colorCtx === undefined) {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 1;
+        colorCtx = canvas.getContext('2d', { willReadFrequently: true });
+      } catch {
+        colorCtx = null;
+      }
+    }
+    if (!colorCtx) return null;
+    colorCtx.clearRect(0, 0, 1, 1);
+    colorCtx.fillStyle = 'rgba(0, 0, 0, 0)';
+    colorCtx.fillStyle = value;
+    colorCtx.fillRect(0, 0, 1, 1);
+    return colorCtx.getImageData(0, 0, 1, 1).data;
+  }
+
+  function syncScrollbar() {
+    if (root.getAttribute('data-demo-scrollbars') === 'original') {
+      root.style.removeProperty('--atlas-scrollbar-thumb');
+      root.style.removeProperty('--atlas-scrollbar-track');
+      return;
+    }
+    const rootStyle = getComputedStyle(root);
+    const bodyStyle = document.body ? getComputedStyle(document.body) : null;
+    const bg = [rootStyle.backgroundColor, bodyStyle?.backgroundColor]
+      .map(c => (c ? toRgba(c) : null))
+      .find(rgba => rgba && rgba[3] >= 128);
+    let dark;
+    let track;
+    if (bg) {
+      dark = (0.2126 * bg[0] + 0.7152 * bg[1] + 0.0722 * bg[2]) / 255 < 0.5;
+      track = `rgb(${bg[0]}, ${bg[1]}, ${bg[2]})`;
+    } else {
+      dark = currentTheme === 'dark';
+      track = dark ? 'rgb(17, 17, 17)' : 'rgb(255, 255, 255)';
+    }
+    const thumb = dark ? 'rgba(255, 255, 255, 0.24)' : 'rgba(0, 0, 0, 0.22)';
+    if (root.style.getPropertyValue('--atlas-scrollbar-thumb') !== thumb) {
+      root.style.setProperty('--atlas-scrollbar-thumb', thumb);
+    }
+    if (root.style.getPropertyValue('--atlas-scrollbar-track') !== track) {
+      root.style.setProperty('--atlas-scrollbar-track', track);
+    }
+  }
+
+  function scheduleScrollbarSync() {
+    if (typeof requestAnimationFrame !== 'function') return;
+    if (!scrollbarRaf) {
+      scrollbarRaf = requestAnimationFrame(() => {
+        scrollbarRaf = 0;
+        syncScrollbar();
+      });
+    }
+    clearTimeout(scrollbarSettle);
+    scrollbarSettle = setTimeout(syncScrollbar, 260);
+  }
+
   function apply(forceNotify = false) {
     const next = compute();
     const changed = next.theme !== currentTheme || next.source !== currentSource;
@@ -83,6 +147,7 @@
     if (attrName && attrName !== 'none') root.setAttribute(attrName, currentTheme);
     if (className) root.classList.toggle(className, currentTheme === 'dark');
     if (syncColorScheme) root.style.colorScheme = currentTheme;
+    scheduleScrollbarSync();
 
     if (changed || forceNotify) {
       const detail = { theme: currentTheme, hosted, source: currentSource };
@@ -95,6 +160,8 @@
   }
 
   apply();
+  document.addEventListener('DOMContentLoaded', scheduleScrollbarSync);
+  window.addEventListener('load', scheduleScrollbarSync);
 
   window.addEventListener('message', event => {
     if (window.parent === window || event.source !== window.parent) return;
@@ -102,7 +169,7 @@
     const data = event.data;
     if (!data || data.v !== 1 || data.type !== 'theme') return;
     const expected = frameSession();
-    if (expected && data.session && data.session !== expected) return;
+    if (expected && data.session !== expected) return;
     const next = valid(data.theme);
     if (!next) return;
     hosted = true;
@@ -123,11 +190,26 @@
     }
   });
 
-  if (hosted && !hostTheme && window.parent !== window && location.origin !== 'null') {
+  function requestHostTheme() {
+    if (window.parent === window || location.origin === 'null') return;
     try {
       window.parent.postMessage({ v: 1, session: frameSession(), type: 'theme-request' }, location.origin);
     } catch { /* Ignore when parent cannot receive messages. */ }
   }
+
+  if (hosted && !hostTheme) requestHostTheme();
+
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    if (hosted || readHostFlag()) {
+      hosted = true;
+      manualOverride = null;
+      const theme = readFrameTheme();
+      if (theme) hostTheme = theme;
+      else requestHostTheme();
+    }
+    apply();
+  });
 
   window.AtlasEmbedTheme = {
     get theme() { return currentTheme; },

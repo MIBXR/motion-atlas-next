@@ -137,7 +137,7 @@
 | 研究分析、机制观察 | `docs/<类>/<id>.md` |
 | 复刻删改、已接受差异、对照结果 | 条目本体的 `fidelity.md` |
 | 第三方许可原文与索引 | 条目本体内的许可原文与 `LICENSES.md` |
-| Prompt 文档、Agent 资料包、站点数据、案例索引 | 构建生成 |
+| Prompt 文档、Agent 资料包、站点数据、案例索引与素材索引 | `npm run build` 自动生成 |
 
 文档中心的目录和搜索共用 `docs/` 中的使用指南、设计研究、索引和素材用法。`docs/review.md` 从本指南的[验收与交付](#验收与交付)进入。Prompt、复刻对照、许可和素材原文通过对应条目打开，相对路径随资料包保留。
 
@@ -167,7 +167,7 @@
 
 1. 在 `entries/materials/<id>.json` 填写类型、来源、版本、许可、用途、适用／避用、工作流、安装方式与盘点证据。有真实案例时通过 `relatedEntries` 关联，暂无案例时填空数组。
 2. 把可运行样例或完整原文快照放入 `demos/materials/<id>/`，可运行样例使用 `scripts/templates/material-demo/`。支持深浅色的可运行素材在 `<head>` 引入 `site/runtime/embed-theme.js`（固定美学主题的素材不引入）；提供页内多样例或视图切换的素材在 `<head>` 引入 `site/runtime/embed-demo.js` 并接入 `AtlasEmbedDemo.connect(...)`，使外层下拉框、上下翻页、父地址栏 `?demo=`、重新加载与新标签页保持双向热同步（构建期自动把引用的 `site/runtime/` 脚本打入 Agent 资料包）。按第三方资源规则保存文件。
-3. 叙述性中文用法写入 `docs/materials/<id>.md`，在 `docs/materials/README.md` 增加入口；作者效果图放入 `previews/materials/<id>/`，逐图事实写入 `gallery`。
+3. 叙述性中文用法写入 `docs/materials/<id>.md`。`npm run build` 自动将入口写入 `docs/materials/README.md`。作者效果图放入 `previews/materials/<id>/`，逐图事实写入 `gallery`。
 4. 运行构建（见[“构建与检查”](#构建与检查)）。
 
 ## 构建与检查
@@ -209,7 +209,7 @@ node scripts/capture.mjs --only <id>    # 生成指定条目的预览截图
 git ls-files --others --ignored --exclude-standard
 ```
 
-`npm run build:local` 输出本地可用的完整 `dist/`；`npm run build:site -- --commit <提交号>` 输出遵循最小发布面契约的线上 `dist/`（不包含已内联的 `data/atlas.json`、`entries/`、`scripts/templates/`、所有 `demos/*/*/source/` 与纯快照目录，`dist/data/` 仅保留 `asset-sources.js`），媒体按[渲染管线](docs/pipeline.md#十三发布素材地址)的规则（`demos/` 0 B、非 `demos/` 目录 `>= 32 KiB`，工作区未提交或改动媒体自动保留本地防 404）从 `MIBXR/motion-atlas-next` 该提交的 GitHub 地址加载，并同步把同一完整提交注入 `dist/agent/catalog.json` 且执行 `dist-publish-contract` 硬断言（校验 0 `source/`、0 纯快照、全部卸载资产均真实存在于目标 Git 提交树，且 `commit`/`repository`/`baseUrl` 严格一致）。提交号为已推送的 40 位十六进制 Git 提交号。`dist/` 是纯静态文件，可放在任意静态主机的任意子路径（`base: ./`、hash 路由）。
+`npm run build:local` 输出本地可用的完整 `dist/`；`npm run build:site -- --commit <提交号>` 输出遵循最小发布面契约的线上 `dist/`（不包含已内联的 `data/atlas.json`、`entries/`、`scripts/templates/`、所有 `demos/*/*/source/` 与纯快照目录，`dist/data/` 仅保留 `asset-sources.js`），媒体按[渲染管线](docs/pipeline.md#十三发布素材地址)的规则（各目录统一采用 32 KiB 下限，工作区未提交或改动媒体自动保留本地防 404）从 `MIBXR/motion-atlas-next` 该提交的 GitHub 地址加载，并同步把同一完整提交注入 `dist/agent/catalog.json` 且执行 `dist-publish-contract` 硬断言（校验条目顶层 `source/` 与纯快照均已剔除、全部卸载资产均真实存在于目标 Git 提交树，核对目录中的 `source.repository`，以及目录与素材映射中的 `commit` 和 `baseUrl`）。`asset-sources.js` 保存 `{ commit, baseUrl, assets: { [path]: bytes } }`，路径相对仓库根目录，大小以字节计。v3 媒体缓存只在完整响应体字节数与 `assets[path]` 一致时写入。提交号为已推送的 40 位十六进制 Git 提交号。`dist/` 是纯静态文件，可放在任意静态主机的任意子路径（`base: ./`、hash 路由）。
 
 向发布 checkout 同步 `dist/` 时执行：
 
@@ -295,7 +295,7 @@ node scripts/export-site.mjs --checkout <绝对路径>
 - **内容路径**：内容挂在站点根目录，条目路径即 URL；开发服务由 `site/vite/atlas-plugin.ts` 挂载，构建时由 `scripts/build-static.mjs` 复制。
 - **URL 状态**：hash 路由保存搜索、筛选、排序、收藏筛选、布局与详情参数。列表使用 `#/cases?q=地图&style=documentary&carriers=video&purpose=story&tech=canvas2d&sort=title&dir=desc&fav=1&view=list`、`#/patterns?types=hud&carriers=console&source=archive-os`、`#/materials?type=agent-skill`；详情使用 `#/cases/map-pilgrimage?orient=portrait&t=12`、`#/materials/hyperframes-registry?demo=product-turntable`、`#/materials/starlight-bceg-motif?demo=rhythms`（素材 `?demo=` 仅记录已收录样例 id，内嵌切换默认替换当前历史记录，跳至未收录子页时清空 `demo` 参数）；文档使用 `#/docs?path=docs/guide.md&h=站点入口&dq=使用`；收藏为 `#/favorites`，比较使用 `#/compare?ids=archive-os,map-pilgrimage`。搜索输入使用 replace，前进后退恢复筛选与页面滚动位置。
 - **导航与工具**：左侧顺序为总览，参考库（案例、巧思、素材、文档），我的（收藏、比较），工具（节奏实验室、Agent 工作流）。两个工具入口为 `#/tools/rhythm-lab`、`#/tools/workflow`。节奏实验室：节拍器、A/B 吸附对比、打拍录入、曲线、时长与错峰；Agent 工作流：选条目、生成任务说明、获取结构化资料。
-- **详情布局**：详情页由头部与“舞台 + 拆解”组成。视口宽于 1280px 时，左侧 Demo 舞台吸顶，右侧拆解；1280px 及以下上下排列。只有画廊的素材在左栏展示画廊并随页面滚动。头部左侧放标题、副标题和标签，右侧放上一条／下一条、收藏、案例的加入比较、Agent 资料包下载。正文标题使用名称，编号显示在位置导航中。
+- **详情布局**：详情页由头部与“舞台 + 拆解”组成。工作区容器宽于 980px 时，左侧 Demo 舞台吸顶，右侧拆解。`@container workspace (max-width: 980px)` 生效时上下排列。只有画廊的素材在左栏展示画廊并随页面滚动。头部左侧放标题、副标题和标签，右侧放上一条／下一条、收藏、案例的加入比较、Agent 资料包下载。正文标题使用名称，编号显示在位置导航中。
 - **内容呈现**：可选字段为空时省略整节及小标题，参数表仅在有参数时显示；明确无声、静态等事实可作为机制信息，Agent 取材字段可以独立于页面保留。展示区在加载前预留空间，交互素材按[初始布局](#交互素材的初始布局)接入；画廊按比例预留空间，点击图片在弹窗中浏览，用左右按钮或方向键切换，原图、原帖与许可随图呈现。
 - **列表与筛选**：每个取值按其余筛选条件计数；固定顺序采用标签字典或数据顺序，其余按中文名称排列，不随计数重排。来源案例按案例编号排列。列表提供卡片与紧凑列表两种布局。手机列表顶栏单行显示库名、结果数和「筛选」按钮，搜索、筛选、排序、只看收藏和布局切换都在右侧抽屉内。清除筛选保留排序方式与方向。Registry 样例和比较案例通过 Combobox 按名称搜索。
 - **滚动与章节**：整页由文档滚动，侧栏、工具栏、详情 Demo 舞台与章节条用 sticky 吸附；侧栏、筛选、文档目录与章节目录采用 Arc ScrollArea。`site/core/scroll-guard.ts` 放行用户输入和网站跳转引起的滚动，撤回 iframe 内定位、聚焦引起的父页面滚动。详情章节条随阅读位置高亮，并在条内横向滚到可见位置。
@@ -309,6 +309,4 @@ node scripts/export-site.mjs --checkout <绝对路径>
 
 Web Atlas 与 Motion Atlas 是姊妹站，内容互不交叉。基础导航、页脚、侧栏、筛选、收藏、素材缓存和控件保持共同的视觉层级与操作习惯。内容区域按载体组织：Web 保留网页浏览、来源定位与对照，Motion 保留时间线、画幅和播放控制。调整公共界面时对照另一站的同一位置，保留这些功能差异。
 
-品牌层保留各自的主题色（Motion 橙、Web 绿）、标志、圆角大小（Motion 偏大、Web 偏小）与底色色相；卡片按内容提供能量曲线、来源标签或比较入口。
-
-配色：浅色模式下，底色带主题色，卡片与侧栏为白色；深色模式下，底色接近中性黑，卡片与侧栏带少量主题色。页面上的内容放在有圆角和内边距的卡片里，卡片内的子项使用次级面底色，与卡片底色区分。
+两站共用 `site/registry/foundation.css` 的圆角与浅深色表面样式，各自保留品牌标志与主题色（Motion 橙、Web 绿）。卡片按内容提供能量曲线、来源标签或比较入口。

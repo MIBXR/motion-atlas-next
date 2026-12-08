@@ -6,7 +6,7 @@ import { ScrollArea } from "@/registry/components/scroll-area/scroll-area";
 import { ThemeSwitch } from "@/registry/components/theme-switch/theme-switch";
 import { Tooltip } from "@/registry/components/tooltip/tooltip";
 import { href, useRoute } from "../core/router";
-import { effectiveTheme, setSidebarCollapsed, switchTheme, useCompare, useFavorites, useSidebarCollapsed, useTheme } from "../core/store";
+import { setSidebarCollapsed, switchTheme, useCompare, useEffectiveTheme, useFavorites, useSidebarCollapsed, useTheme } from "../core/store";
 import { useAtlas } from "./context";
 
 interface LinkProps { to: string; icon: ReactNode; label: string; count?: number; active: boolean; collapsed: boolean }
@@ -50,7 +50,7 @@ function Nav({ collapsed }: { collapsed: boolean }) {
 /** 浅色与深色用 Arc theme-switch（split 变体）切换；“跟随系统”单独一个开关。 */
 function ThemeControl({ compact }: { compact: boolean }) {
   const pref = useTheme();
-  const theme = pref === "system" ? effectiveTheme() : pref;
+  const theme = useEffectiveTheme();
   const system = (
     <Button variant={pref === "system" ? "primary" : "secondary"} size="sm" className="theme-system" aria-pressed={pref === "system"} aria-label="跟随系统主题" onClick={() => switchTheme(pref === "system" ? theme : "system")}>
       <Monitor />

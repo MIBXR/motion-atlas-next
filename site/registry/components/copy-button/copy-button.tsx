@@ -35,7 +35,7 @@ function DrawnCheck({ reduced }: { reduced: boolean }) {
 }
 
 export function CopyButton({ value, label = "复制", className, iconOnly = false, variant = "outline", disabled, onCopied, onCopyError }: CopyButtonProps) {
-  const { state, copy } = useCopyFeedback();
+  const { state, copy } = useCopyFeedback(undefined, onCopyError);
   const reduced = useReducedMotion() ?? false;
   const text = state === "copied" ? "已复制" : state === "error" ? "复制失败" : label;
   // Each word's natural width, measured off screen (and again when fonts load or the label changes).
@@ -58,7 +58,6 @@ export function CopyButton({ value, label = "复制", className, iconOnly = fals
 
   async function handleCopy() {
     if (await copy(value)) onCopied?.();
-    else onCopyError?.();
   }
 
   return <><button

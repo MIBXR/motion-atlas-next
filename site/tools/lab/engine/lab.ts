@@ -48,7 +48,7 @@ export function createLab() {
     persistence.save(); notify();
   }
   function start(p0 = 0) {
-    if (S.sound) { localStorage.setItem('ma-sound', 'true'); audio.enable(); }
+    if (S.sound) setSound(S, true);
     clock.start(p0);
   }
   const toggle = () => T.run ? clock.stop() : start();

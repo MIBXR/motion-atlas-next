@@ -2429,17 +2429,17 @@
     },
     {
       "path": "site/runtime/demo-scrollbars.css",
-      "bytes": 666,
+      "bytes": 539,
       "role": "source"
     },
     {
       "path": "site/runtime/embed-demo.js",
-      "bytes": 10829,
+      "bytes": 10947,
       "role": "source"
     },
     {
       "path": "site/runtime/embed-theme.js",
-      "bytes": 5513,
+      "bytes": 8200,
       "role": "source"
     }
   ]

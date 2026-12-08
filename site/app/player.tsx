@@ -5,7 +5,8 @@ import { Button } from "@/registry/components/button/button";
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode, type RefObject } from "react";
 import { ExternalLink, Keyboard, Maximize, Minimize, Pause, Play, RectangleHorizontal, RectangleVertical, RotateCcw, SkipBack, SkipForward, Volume2, VolumeX } from "@/ui/icons";
 import { navigate, useRoute, withParams } from "@/core/router";
-import { effectiveTheme, useEffectiveTheme, useTheme, type ResolvedTheme, type ThemePref } from "@/core/store";
+import { bindDemoScrollbars, syncDemoScrollbars } from "@/core/demo-scrollbars";
+import { effectiveTheme, safeStorageGet, safeStorageSet, useEffectiveTheme, useTheme, type ResolvedTheme, type ThemePref } from "@/core/store";
 import type { DemoIncomingPacket, DemoSelectPayload, DemoSyncBridge, MaterialFrameWatcher } from "./material-demo";
 
 export interface Beat { t: number; label: string; note?: string }
@@ -347,6 +348,8 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
       }
       currentDoc = child;
       documentEvents = new AbortController();
+      const unbindScrollbars = bindDemoScrollbars(child);
+      documentEvents.signal.addEventListener("abort", unbindScrollbars, { once: true });
       if (demoSyncEnabled && child.defaultView) {
         const win = child.defaultView;
         const emitCurrent = () => {
@@ -397,7 +400,8 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
       if (demoSyncEnabled) requestDemo();
       if (!gotSignal && !versioned) {
         if (mode === "material" && !motion && !childWindow()?.MotionKit && !child.documentElement.hasAttribute("data-motion-loading")) {
-          finish("ready");
+          const navigation = child.defaultView?.performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+          finish(navigation && navigation.responseStatus >= 400 ? "error" : "ready");
         } else {
           window.clearTimeout(query);
           query = window.setTimeout(() => {
@@ -548,7 +552,19 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
 
   useEffect(() => {
     pushThemeRef.current?.(theme, themePreference);
-  }, [theme, themePreference]);
+    const sync = () => {
+      try {
+        const doc = frame.current?.contentDocument;
+        if (doc && doc.URL !== "about:blank") syncDemoScrollbars(doc);
+      } catch { /* 忽略跨域或已卸载文档。 */ }
+    };
+    const raf = window.requestAnimationFrame(sync);
+    const timer = window.setTimeout(sync, 260);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
+    };
+  }, [frame, theme, themePreference]);
 
   return { state, send };
 }
@@ -609,10 +625,7 @@ const fmtTimeline = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).
 
 /** 声音开关是用户偏好：跨条目、跨页面、刷新后保持。 */
 const SOUND_KEY = "atlas-workbench-sound";
-function safeStorage<T>(operation: (storage: Storage) => T, fallback: T): T {
-  try { return operation(window.localStorage); } catch { return fallback; }
-}
-const soundPref = () => safeStorage(storage => storage.getItem(SOUND_KEY) === "on", false);
+const soundPref = () => safeStorageGet(SOUND_KEY) === "on";
 
 export function seekPlayer(t: number) { window.dispatchEvent(new CustomEvent("atlas:seek", { detail: t })); }
 
@@ -675,7 +688,7 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
   const updateSoundWanted = useCallback((on: boolean) => {
     soundWantedRef.current = on;
     setSoundWanted(on);
-    safeStorage(storage => storage.setItem(SOUND_KEY, on ? "on" : "off"), undefined);
+    safeStorageSet(SOUND_KEY, on ? "on" : "off");
   }, []);
 
   useLayoutEffect(() => {
@@ -896,7 +909,9 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
   const multi = orients.length > 1;
   const portrait = orient === "portrait";
   const defaultOrient = (orients[0] as Orient) ?? (entryOrients?.[0] as Orient) ?? "landscape";
-  const openHref = multi && orient !== defaultOrient ? `${demo}${demo.includes("?") ? "&" : "?"}orient=${encodeURIComponent(orient)}` : demo;
+  const openUrl = new URL(demo, document.baseURI);
+  if (multi && orient !== defaultOrient) openUrl.searchParams.set("orient", orient);
+  const openHref = openUrl.href;
   const at = (ev: RPointerEvent) => {
     const r = ev.currentTarget.getBoundingClientRect();
     return Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * duration;
@@ -1041,7 +1056,7 @@ export function MaterialFrame({ src, mountNonce = 0, reloadKey = 0, title, tools
       {banner}
       <div className="material-frame" data-loading={!ready && !load.interrupted || undefined}>
         <iframe key={mountKey} ref={frame} title={title} allow="autoplay; fullscreen" inert={!ready} />
-        <StageLoadOverlay state={load} src={cleanSrc} onRetry={() => setAttempt(n => n + 1)} />
+        <StageLoadOverlay state={load} src={cleanSrc} onRetry={retry} />
       </div>
     </div>
   );
