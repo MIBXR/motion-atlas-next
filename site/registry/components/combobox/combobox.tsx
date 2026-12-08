@@ -8,6 +8,7 @@ import {
   useEffect,
   useId,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -77,6 +78,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const inputWrapRef = useRef<HTMLSpanElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
   const optionRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const reduceMotion = useReducedMotion();
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
@@ -109,6 +111,40 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
       [option.label, ...(option.keywords ?? [])].some((term) => term.toLocaleLowerCase().includes(normalizedQuery)),
     );
   }, [options, query]);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const alignPopover = () => {
+      const root = rootRef.current;
+      const popover = popoverRef.current;
+      if (!root || !popover) return;
+      popover.style.left = "0px";
+      popover.style.removeProperty("max-width");
+      const vw = document.documentElement.clientWidth;
+      const pad = 12;
+      const fieldRect = root.getBoundingClientRect();
+      const boundary = root.closest(".stage-toolbar")?.getBoundingClientRect();
+      const minLeft = boundary ? Math.max(pad, boundary.left) : pad;
+      const maxRight = boundary ? Math.min(vw - pad, boundary.right) : vw - pad;
+      const maxWidth = Math.max(fieldRect.width, Math.min(512, maxRight - minLeft));
+      popover.style.maxWidth = `${maxWidth}px`;
+      const width = popover.offsetWidth;
+      const shift = Math.min(0, Math.max(minLeft - fieldRect.left, maxRight - (fieldRect.left + width)));
+      popover.style.left = `${shift}px`;
+    };
+    alignPopover();
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(alignPopover) : null;
+    if (observer && rootRef.current) {
+      observer.observe(rootRef.current);
+      const toolbar = rootRef.current.closest(".stage-toolbar");
+      if (toolbar) observer.observe(toolbar);
+    }
+    window.addEventListener("resize", alignPopover);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", alignPopover);
+    };
+  }, [open, filteredOptions.length, query]);
 
   const enabledIndices = filteredOptions.reduce<number[]>((indices, option, index) => {
     if (!option.disabled) indices.push(index);
@@ -280,6 +316,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
       <AnimatePresence initial={false}>
         {open && (
           <motion.div
+            ref={popoverRef}
             className={styles.popover}
             initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1, transition: reduceMotion ? { duration: motionTokens.duration.instant } : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] } } }}

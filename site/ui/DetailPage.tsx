@@ -1,13 +1,16 @@
 import { LinkButton } from "@/ui/LinkButton";
 import { Button } from "@/registry/components/button/button";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { ButtonGroup, type ButtonGroupItem, type ButtonGroupMenuItem } from "@/registry/components/button-group/button-group";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { EmptyState } from "@/registry/components/empty-state/empty-state";
 import { Breadcrumb } from "@/registry/components/breadcrumb/breadcrumb";
-import { ChevronLeft, ChevronRight, Download } from "./icons";
+import { ChevronLeft, ChevronRight, Download, Ellipsis, GitCompareArrows, Star } from "./icons";
 import { href } from "../core/router";
+import { toggleCompare, toggleFavorite, useCompare, useFavorites } from "../core/store";
 import { KIND_NAME, type Entry, type Kind } from "../core/types";
-import { CompareButton, FavButton, SectionNav } from "./blocks";
+import { SectionNav } from "./blocks";
 import { byId, useAtlas } from "./context";
+import { useScrollFade } from "./use-scroll-fade";
 
 export function DetailPage({ kind, id }: { kind: Kind; id: string }) {
   const { data, detail } = useAtlas();
@@ -23,8 +26,8 @@ function Neighbors({ kind, e }: { kind: Kind; e: Entry }) {
   const prev = list[i - 1], next = list[i + 1];
   return (
     <div className="neighbors">
-      {prev ? <LinkButton variant="secondary" size="sm" href={href(`/${kind}/${prev.id}`)} aria-label={`上一条：${prev.title}`} title={prev.title}><ChevronLeft /></LinkButton> : <Button variant="secondary" size="sm" className="neighbor-placeholder" aria-hidden="true" disabled tabIndex={-1}><ChevronLeft /></Button>}
-      {next ? <LinkButton variant="secondary" size="sm" href={href(`/${kind}/${next.id}`)} aria-label={`下一条：${next.title}`} title={next.title}><ChevronRight /></LinkButton> : <Button variant="secondary" size="sm" className="neighbor-placeholder" aria-hidden="true" disabled tabIndex={-1}><ChevronRight /></Button>}
+      {prev ? <LinkButton variant="secondary" size="sm" href={href(`/${kind}/${prev.id}`)} aria-label={`上一条：${prev.title}`} title={prev.title}><ChevronLeft /></LinkButton> : <Button variant="secondary" size="sm" aria-label="上一条" title="已是第一条" disabled><ChevronLeft /></Button>}
+      {next ? <LinkButton variant="secondary" size="sm" href={href(`/${kind}/${next.id}`)} aria-label={`下一条：${next.title}`} title={next.title}><ChevronRight /></LinkButton> : <Button variant="secondary" size="sm" aria-label="下一条" title="已是最后一条" disabled><ChevronRight /></Button>}
     </div>
   );
 }
@@ -36,6 +39,110 @@ export function GalleryStage({ e, children }: { e: Entry; children: ReactNode })
       <header className="section-head"><h2>画廊 <span className="muted">{e.gallery.length}</span></h2></header>
       {children}
     </section>
+  );
+}
+
+const MIN_ACTION_GAP = 24;
+
+function DetailActions({ kind, e, actions }: { kind: Kind; e: Entry; actions?: ReactNode }) {
+  const fav = useFavorites();
+  const compare = useCompare();
+  const favOn = fav[kind].includes(e.id);
+  const compareOn = kind === "cases" && compare.includes(e.id);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const measureGroupRef = useRef<HTMLDivElement>(null);
+  const extraRef = useRef<HTMLDivElement>(null);
+  const measureRef = useRef<() => void>(undefined);
+  const [compact, setCompact] = useState(false);
+  const compactRef = useRef(compact);
+  compactRef.current = compact;
+
+  const items = useMemo<ButtonGroupItem[]>(() => [
+    {
+      id: "fav",
+      label: favOn ? "已收藏" : "收藏",
+      reserve: ["收藏", "已收藏"],
+      icon: <Star aria-hidden="true" fill={favOn ? "currentColor" : "none"} />,
+      pressed: favOn,
+      onSelect: () => toggleFavorite(kind, e.id),
+    },
+    ...(kind === "cases" ? [{
+      id: "compare",
+      label: compareOn ? "已加入比较" : "加入比较",
+      reserve: ["加入比较", "已加入比较"],
+      icon: <GitCompareArrows aria-hidden="true" />,
+      pressed: compareOn,
+      onSelect: () => toggleCompare(e.id),
+    }] : []),
+    ...(e.$.agent ? [{
+      id: "agent",
+      label: "Agent 资料包",
+      icon: <Download aria-hidden="true" />,
+      href: e.$.agent,
+      download: `${e.id}.json`,
+    }] : []),
+  ], [kind, e.id, e.$.agent, favOn, compareOn]);
+
+  const menuItems = useMemo<ButtonGroupMenuItem[]>(() => items.map(item => ({
+    id: item.id,
+    label: item.label,
+    icon: item.icon,
+    onSelect: item.onSelect,
+    href: item.href,
+    download: item.download,
+    active: item.pressed,
+  })), [items]);
+
+  const hasActions = Boolean(actions);
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    const sizer = measureGroupRef.current;
+    const extra = extraRef.current;
+    if (!box || !sizer) return;
+    const measure = () => {
+      const available = box.clientWidth;
+      if (!available) return;
+      const gap = parseFloat(getComputedStyle(box).columnGap) || 0;
+      const groupWidth = sizer.getBoundingClientRect().width;
+      const extraWidth = extra ? extra.getBoundingClientRect().width + gap : 0;
+      const needed = groupWidth + extraWidth + MIN_ACTION_GAP + (compactRef.current ? 4 : 0);
+      const next = needed > available;
+      if (compactRef.current !== next) {
+        compactRef.current = next;
+        setCompact(next);
+      }
+    };
+    measureRef.current = measure;
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    observer.observe(sizer);
+    if (extra) observer.observe(extra);
+    return () => {
+      measureRef.current = undefined;
+      observer.disconnect();
+    };
+  }, [hasActions]);
+
+  useLayoutEffect(() => { measureRef.current?.(); }, [items]);
+
+  return (
+    <div ref={boxRef} className="detail-actions">
+      <ButtonGroup
+        className="detail-actions-group"
+        label="条目操作"
+        size="sm"
+        collapseLabels={false}
+        items={compact ? [] : items}
+        menu={compact ? { label: "更多操作", icon: <Ellipsis aria-hidden="true" />, items: menuItems } : undefined}
+      />
+      {actions ? <div ref={extraRef} className="detail-actions-extra">{actions}</div> : null}
+      <div inert aria-hidden="true" style={{ position: "absolute", top: 0, left: 0, width: 0, height: 0, overflow: "hidden", visibility: "hidden", pointerEvents: "none" }}>
+        <div ref={measureGroupRef} style={{ width: "max-content" }}>
+          <ButtonGroup className="detail-actions-group" label="条目操作" size="sm" collapseLabels={false} items={items} style={{ width: "max-content", maxWidth: "none" }} />
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -52,6 +159,9 @@ export interface DetailLayoutProps {
 
 export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children }: DetailLayoutProps) {
   const content = useRef<HTMLDivElement>(null);
+  const metaRef = useRef<HTMLDivElement>(null);
+  const hasMeta = Boolean(meta);
+  useScrollFade(metaRef, [e, hasMeta]);
   const [sections, setSections] = useState<{ id: string; title: string }[]>([]);
   useLayoutEffect(() => {
     const nodes = content.current?.querySelectorAll<HTMLElement>(":scope > .section");
@@ -84,14 +194,9 @@ export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children
         <div className="detail-head-main">
           <h1>{e.title}</h1>
           {subtitle ? <p className="detail-sub">{subtitle}</p> : null}
-          {meta ? <div className="detail-meta">{meta}</div> : null}
+          {meta ? <div ref={metaRef} className="detail-meta scroll-fade">{meta}</div> : null}
         </div>
-        <div className="detail-actions">
-          <FavButton kind={kind} id={e.id} className="detail-fav" />
-          {kind === "cases" ? <CompareButton id={e.id} /> : null}
-          {e.$.agent ? <LinkButton variant="secondary" size="sm" href={e.$.agent} download={`${e.id}.json`}><Download /><span>Agent 资料包</span></LinkButton> : null}
-          {actions}
-        </div>
+        <DetailActions kind={kind} e={e} actions={actions} />
       </header>
       <div className="detail-body">
         {stage ? <div className="detail-stage">{stage}</div> : null}

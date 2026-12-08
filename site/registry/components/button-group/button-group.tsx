@@ -28,6 +28,10 @@ export interface ButtonGroupItem {
   onSelect?: () => void;
   /** Renders the segment as a link. */
   href?: string;
+  /** Sets the download filename when href is provided. */
+  download?: string;
+  /** Marks a toggle segment as currently active/pressed. */
+  pressed?: boolean;
   disabled?: boolean;
 }
 
@@ -37,14 +41,18 @@ export interface ButtonGroupMenuItem {
   icon?: ReactNode;
   onSelect?: () => void;
   href?: string;
+  download?: string;
+  active?: boolean;
   disabled?: boolean;
   /** Colors the item as a destructive action. */
   destructive?: boolean;
 }
 
 export interface ButtonGroupMenu {
-  /** Accessible name and tooltip of the chevron segment, such as "More actions". */
+  /** Accessible name and tooltip of the menu segment, such as "More actions". */
   label: string;
+  /** Optional icon replacing the default chevron (e.g. a more-options icon). */
+  icon?: ReactNode;
   items: ButtonGroupMenuItem[];
 }
 
@@ -304,11 +312,13 @@ export function ButtonGroup({ items, menu, label, variant = "outline", size = "m
       "data-key": item.id,
       "data-quiet": quiet(index),
       "data-collapsible": item.icon && !item.iconOnly && item.content === undefined ? "" : undefined,
+      "data-active": item.pressed || undefined,
+      "aria-pressed": item.href ? undefined : item.pressed,
       "aria-label": named ? item.label : undefined,
       title: item.iconOnly || (compact && item.icon) ? item.label : undefined,
     };
     const body = <span className={styles.content}><SegmentContent item={item} reduced={reduced} /></span>;
-    if (item.href && !off && !disabled) return <a key={item.id} {...common} href={item.href} onClick={() => select(item)}>{body}{named ? null : <span className={styles.srOnly}>{item.label}</span>}</a>;
+    if (item.href && !off && !disabled) return <a key={item.id} {...common} href={item.href} download={item.download} onClick={() => select(item)}>{body}{named ? null : <span className={styles.srOnly}>{item.label}</span>}</a>;
     return <button key={item.id} {...common} type="button" disabled={disabled} aria-disabled={off || undefined} onClick={off ? undefined : () => select(item)}>{body}{named ? null : <span className={styles.srOnly}>{item.label}</span>}</button>;
   });
 
@@ -316,8 +326,8 @@ export function ButtonGroup({ items, menu, label, variant = "outline", size = "m
   const group = <div ref={root} className={classes} style={style} role="group" aria-label={label} aria-disabled={disabled || undefined} data-orientation={orientation} data-compact={compact ? "" : undefined} onPointerMove={onPointerMove} onPointerLeave={onPointerLeave} onPointerDown={onPointerDown} onFocus={onFocus} onBlur={onBlur} onKeyDown={onKeyDown}>
     <motion.span className={styles.highlight} style={{ x, y, width, height, opacity }} data-pressed={pressed && pressed === active ? "" : undefined} aria-hidden="true" />
     {segments}
-    {menu ? <DropdownPrimitive.Trigger className={[styles.segment, styles.trigger].join(" ")} data-key={MENU} data-quiet={quiet(items.length)} aria-label={menu.label} title={menu.label} disabled={disabled}>
-      <span className={styles.content}><ChevronDown className={styles.chevron} aria-hidden="true" /></span>
+    {menu ? <DropdownPrimitive.Trigger className={[styles.segment, styles.trigger, items.length === 0 ? styles.iconOnly : ""].filter(Boolean).join(" ")} data-key={MENU} data-quiet={quiet(items.length)} aria-label={menu.label} title={menu.label} disabled={disabled}>
+      <span className={styles.content}>{menu.icon ? <span className={styles.icon}>{menu.icon}</span> : <ChevronDown className={styles.chevron} aria-hidden="true" />}</span>
     </DropdownPrimitive.Trigger> : null}
     <span className={styles.srOnly} aria-live="polite">{announcement}</span>
   </div>;
@@ -332,8 +342,8 @@ export function ButtonGroup({ items, menu, label, variant = "outline", size = "m
           const classes = [styles.item, action.destructive ? styles.destructive : ""].filter(Boolean).join(" ");
           const body = <>{action.icon ? <span className={styles.itemIcon} aria-hidden="true">{action.icon}</span> : null}<span className={styles.itemLabel}>{action.label}</span></>;
           return action.href
-            ? <DropdownPrimitive.Item key={action.id} className={classes} style={{ "--i": index } as CSSProperties} disabled={action.disabled} onSelect={action.onSelect} asChild><a href={action.href}>{body}</a></DropdownPrimitive.Item>
-            : <DropdownPrimitive.Item key={action.id} className={classes} style={{ "--i": index } as CSSProperties} disabled={action.disabled} onSelect={action.onSelect}>{body}</DropdownPrimitive.Item>;
+            ? <DropdownPrimitive.Item key={action.id} className={classes} style={{ "--i": index } as CSSProperties} data-active={action.active || undefined} disabled={action.disabled} onSelect={action.onSelect} asChild><a href={action.href} download={action.download}>{body}</a></DropdownPrimitive.Item>
+            : <DropdownPrimitive.Item key={action.id} className={classes} style={{ "--i": index } as CSSProperties} data-active={action.active || undefined} disabled={action.disabled} onSelect={action.onSelect}>{body}</DropdownPrimitive.Item>;
         })}
       </DropdownPrimitive.Content>
     </DropdownPrimitive.Portal>
