@@ -2,23 +2,26 @@ const prefix = 'motion-atlas-media-';
 const limit = 256 * 1024 * 1024;
 const fileLimit = 16 * 1024 * 1024;
 const video = /\.(mp4|webm|m4v|mov|m3u8)(\?|$)/i;
-importScripts(new URL('data/asset-sources.js', self.location.href));
-const manifest = self.MotionAtlasAssetSources;
-const version = /^[a-f\d]{40}$/i.test(manifest.commit ?? '') ? manifest.commit : 'dev';
-const cacheName = `${prefix}v2-${version}`;
-const published = new Set(version !== 'dev' ? Object.values(manifest.assets)
-  .filter(asset => asset.bytes <= fileLimit && !video.test(asset.url))
-  .map(asset => asset.url) : []);
+try { importScripts('data/asset-sources.js'); } catch { /* Media caching is optional. */ }
+const manifest = globalThis.MotionAtlasAssetSources;
+const assets = manifest?.baseUrl && manifest.assets || {};
+const mirrorURL = key => manifest.baseUrl + key.split('/').map(encodeURIComponent).join('/');
+const version = /^[a-f\d]{40}$/i.test(manifest?.commit ?? '') ? manifest.commit : 'dev';
+const cacheName = `${prefix}v3-${version}`;
+const published = new Map();
+if (version !== 'dev') for (const [key, bytes] of Object.entries(assets)) {
+  if (bytes > 0 && bytes <= fileLimit && !video.test(key)) published.set(mirrorURL(key), bytes);
+}
 
 let writing = Promise.resolve();
 let generation = 0, cleared = 0;
 const evicted = new Map();
 const current = (url, started) => started >= cleared && started >= (evicted.get(url) ?? 0);
-const bytesOf = response => Number(response.headers.get('Content-Length'));
+const bytesOf = url => published.get(url.split(/[?#]/, 1)[0]) ?? 0;
 const cacheURL = url => url.split('#', 1)[0];
 
 function allowed(url) {
-  return published.has(url.split(/[?#]/, 1)[0]);
+  return bytesOf(url) > 0;
 }
 
 function write(operation) {
@@ -37,50 +40,42 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
   await self.clients.claim();
 })()));
 
-async function save(url, response, started, replace) {
-  if (!current(url, started)) {
-    response.body?.cancel().catch(() => {});
-    return;
-  }
+async function complete(response, expected) {
   const reader = response.body?.getReader();
-  const chunks = [];
+  if (!reader) return false;
   let bytes = 0;
-  if (reader) {
-    try {
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        bytes += value.byteLength;
-        if (bytes > fileLimit || !current(url, started)) {
-          reader.cancel().catch(() => {});
-          return;
-        }
-        chunks.push(value);
-      }
-    } finally {
-      reader.releaseLock();
+  try {
+    while (bytes <= expected) {
+      const {done, value} = await reader.read();
+      if (done) return bytes === expected;
+      bytes += value.byteLength;
     }
+    return false;
+  } finally {
+    void reader.cancel().catch(() => {});
   }
-  return write(async () => {
-    if (!current(url, started)) return;
-    const cache = await caches.open(cacheName);
-    const [keys, responses] = await Promise.all([cache.keys(), cache.matchAll()]);
-    if (!current(url, started)) return;
-    const previous = keys.findIndex(key => key.url === url);
-    if (previous !== -1 && !replace) return;
-    let total = responses.reduce((sum, item) => sum + bytesOf(item), bytes);
-    if (previous !== -1) total -= bytesOf(responses[previous]);
-    for (let i = 0; i < keys.length && total > limit; i++) {
-      if (i === previous) continue;
-      await cache.delete(keys[i]);
-      total -= bytesOf(responses[i]);
-    }
-    if (!current(url, started)) return;
-    const headers = new Headers(response.headers);
-    headers.delete('Content-Encoding');
-    headers.set('Content-Length', String(bytes));
-    await cache.put(url, new Response(new Blob(chunks), { status: 200, statusText: response.statusText, headers }));
-  });
+}
+
+async function save(url, response, started, replace) {
+  try {
+    if (!current(url, started) || !await complete(response.clone(), bytesOf(url))) return;
+    await write(async () => {
+      if (!current(url, started)) return;
+      const cache = await caches.open(cacheName);
+      if (!replace && await cache.match(url)) return;
+      if (!current(url, started)) return;
+      await cache.put(url, response);
+      const keys = await cache.keys();
+      let total = keys.reduce((sum, key) => sum + bytesOf(key.url), 0);
+      for (const key of keys) {
+        if (total <= limit) break;
+        await cache.delete(key);
+        total -= bytesOf(key.url);
+      }
+    });
+  } finally {
+    if (!response.bodyUsed) void response.body?.cancel().catch(() => {});
+  }
 }
 
 async function load(request, url, started) {
@@ -101,7 +96,7 @@ async function load(request, url, started) {
     options.headers.delete('x-atlas-bypass');
   }
   const response = await fetch(Object.keys(options).length ? new Request(request, options) : request);
-  const copy = response.status === 200 && response.type !== 'opaque' ? response.clone() : null;
+  const copy = response.status === 200 && response.type !== 'opaque' && !response.headers.has('Content-Range') ? response.clone() : null;
   return { response, copy, bypass };
 }
 
@@ -118,9 +113,9 @@ self.addEventListener('fetch', event => {
 
 async function status() {
   const cache = await caches.open(cacheName);
-  const responses = await cache.matchAll();
-  return { available: true, files: responses.length,
-    bytes: responses.reduce((sum, response) => sum + bytesOf(response), 0), limit };
+  const keys = await cache.keys();
+  return { available: true, files: keys.length,
+    bytes: keys.reduce((sum, key) => sum + bytesOf(key.url), 0), limit };
 }
 
 self.addEventListener('message', event => {

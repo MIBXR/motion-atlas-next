@@ -10,7 +10,6 @@ import { ExternalLink, GitCompareArrows, Star } from "./icons";
 import { href } from "../core/router";
 import { openText, TEXT_FILE } from "../core/open-text";
 import { toggleCompare, toggleFavorite, useCompare, useFavorites } from "../core/store";
-import { notify } from "./notifications";
 import { KIND_NAME, KIND_SINGULAR, type Entry, type Kind } from "../core/types";
 import { byId, useAtlas } from "./context";
 
@@ -121,7 +120,7 @@ export function PromptBlock({ title, text, note }: { title: string; text?: strin
       <div className="prompt-head">
         <h3>{title}</h3>
         {note ? <span className="muted">{note}</span> : null}
-        <CopyButton value={text!} label="复制" onCopyError={() => notify("复制失败", "error")} />
+        <CopyButton value={text!} label="复制" />
       </div>
       <pre className="prompt-body">{text}</pre>
     </div>
@@ -133,7 +132,7 @@ export function CodeLine({ text, label = "复制" }: { text?: string; label?: st
   return (
     <div className="codeline">
       <pre>{text}</pre>
-      <CopyButton value={text!} label={label} onCopyError={() => notify("复制失败", "error")} />
+      <CopyButton value={text!} label={label} />
     </div>
   );
 }

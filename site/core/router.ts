@@ -10,10 +10,14 @@ let legacyMap: ((hash: string) => string | null) | null = null;
 /** 内容里的 Demo 会链接回原站的 index.html#case/<id> 之类旧地址。 */
 export function setLegacyHashMap(fn: (hash: string) => string | null) { legacyMap = fn; }
 
+export function safeDecode(value: string): string {
+  try { return decodeURIComponent(value); } catch { return value; }
+}
+
 function read(): string {
   let h = location.hash.replace(/^#/, "");
   if (h && !h.startsWith("/") && legacyMap) {
-    const mapped = legacyMap(decodeURIComponent(h));
+    const mapped = legacyMap(safeDecode(h));
     if (mapped) { history.replaceState(null, "", "#" + mapped); h = mapped; }
   }
   return h || "/";
@@ -23,16 +27,20 @@ let cachedKey = "";
 let cached: Route = parse("/");
 function parse(raw: string): Route {
   const [p = "/", q = ""] = raw.split("?");
-  const segs = p.split("/").filter(Boolean).map(decodeURIComponent);
+  const segs = p.split("/").filter(Boolean).map(safeDecode);
   return { path: p, segs, params: new URLSearchParams(q) };
 }
 function snapshot(): Route {
   const raw = read();
-  if (raw !== cachedKey) { cachedKey = raw; cached = parse(raw); }
+  if (raw !== cachedKey) {
+    const next = parse(raw);
+    cachedKey = raw;
+    cached = next;
+  }
   return cached;
 }
 
-function subscribe(cb: () => void) {
+export function subscribeRoute(cb: () => void) {
   listeners.add(cb);
   window.addEventListener("hashchange", cb);
   window.addEventListener("popstate", cb);
@@ -43,7 +51,7 @@ function subscribe(cb: () => void) {
   };
 }
 
-export function useRoute(): Route { return useSyncExternalStore(subscribe, snapshot); }
+export function useRoute(): Route { return useSyncExternalStore(subscribeRoute, snapshot); }
 
 export function href(path: string, params?: Params): string {
   const q = new URLSearchParams();

@@ -437,10 +437,9 @@ ffmpeg -y -framerate 30 -i renders/map-pilgrimage/frame-%05d.png -i renders/map-
 
 ## 十三、发布素材地址
 
-完整本地包（`npm run build:local`）包含全部运行文件和素材。线上发布包（`npm run build:site -- --commit <提交号>`）遵循最小发布面契约：不复制已被 Vite 内联的 `data/atlas.json`、`entries/` 与 `scripts/templates/`（`dist/data/` 仅保留 `asset-sources.js`），并彻底剔除所有 `demos/*/*/source/` 目录与纯快照素材归档目录。发布包的 `dist/data/asset-sources.js` 记录源提交与素材地址，进入 `dist/` 的图像、音视频、字体、三维模型与二进制数据等媒体按所在目录分发：
+完整本地包（`npm run build:local`）包含全部运行文件和素材。线上发布包（`npm run build:site -- --commit <提交号>`）遵循最小发布面契约：不复制已被 Vite 内联的 `data/atlas.json`、`entries/` 与 `scripts/templates/`（`dist/data/` 仅保留 `asset-sources.js`），并彻底剔除所有 `demos/*/*/source/` 目录与纯快照素材归档目录。发布包的 `dist/data/asset-sources.js` 记录源提交、GitHub 基础地址及各素材路径对应的字节数，进入 `dist/` 的图像、音视频、字体、三维模型与二进制数据等媒体按大小分发：
 
-- `demos/` 下（不含 `source/` 与纯快照归档目录）的全部运行媒体，不论大小（0 B 阈值），均从固定源提交的 GitHub 地址加载。
-- `agent/`、`docs/`、`kit/`、`previews/`、`prompts/`、`site/runtime/`、`site/icons/` 中的媒体，至少 32 KiB（32,768 字节）时从固定源提交的 GitHub 地址加载，较小文件随站点部署。
+- 各目录中的媒体至少 32 KiB（32,768 字节）时从固定源提交的 GitHub 地址加载，较小文件随站点部署。
 - **未提交媒体保护**：在存在未提交改动的工作区执行 `build:site` 时，新增或修改的本地媒体保留在 `dist/` 本地，不映射为尚未推送的远端 SHA URL。
 
 JS、CSS、HTML、JSON 等非媒体运行文件随站点部署。

@@ -93,7 +93,7 @@
 
   <!-- Arrow Layer 2 -> Layer 3 -->
   <line x1="364" y1="406" x2="364" y2="378" stroke="#64748B" stroke-width="1.6" marker-end="url(#arr-slate)"/>
-  <text x="374" y="396" class="sans arrow-label">运行期加载 data/atlas.json 与双模式 Demo</text>
+  <text x="374" y="396" class="sans arrow-label">构建期静态导入 data/atlas.json，内联进主包</text>
 
   <!-- LAYER 2: BUILD & DELIVERY -->
   <g transform="translate(32, 408)">

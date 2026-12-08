@@ -1,18 +1,10 @@
 @layer atlas-demo-scrollbars {
   html:not([data-demo-scrollbars="original"]) {
     scrollbar-width: thin;
-    scrollbar-color: var(--line, var(--atlas-line, #d9d3c6)) transparent;
+    scrollbar-color: var(--atlas-scrollbar-thumb, var(--line, var(--atlas-line, color-mix(in oklab, currentColor 22%, transparent)))) var(--atlas-scrollbar-track, transparent);
   }
   html:not([data-demo-scrollbars="original"]) :where(body, body *) {
     scrollbar-width: inherit;
-    scrollbar-color: inherit;
-  }
-  @media (prefers-color-scheme: dark) {
-    html:not([data-demo-scrollbars="original"]):not([data-theme="light"]) {
-      scrollbar-color: var(--line, var(--atlas-line, #2a2d33)) transparent;
-    }
-  }
-  html[data-theme="dark"]:not([data-demo-scrollbars="original"]) {
-    scrollbar-color: var(--line, var(--atlas-line, #2a2d33)) transparent;
+    scrollbar-color: var(--atlas-scrollbar-thumb, var(--line, var(--atlas-line, color-mix(in oklab, currentColor 22%, transparent)))) transparent;
   }
 }

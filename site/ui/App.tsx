@@ -1,8 +1,9 @@
-import { useLayoutEffect, useMemo } from "react";
+import { Component, useLayoutEffect, useMemo, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import "@/registry/foundation.css";
 import "./styles.css";
-import { setLegacyHashMap, useRoute } from "../core/router";
+import { navigate, setLegacyHashMap, subscribeRoute, useRoute } from "../core/router";
+import buttonStyles from "@/registry/components/button/button.module.css";
 import { configurePublishedArchives } from "../core/markdown";
 import { initFavorites } from "../core/store";
 import { installScrollGuard, restoreOrTop } from "../core/scroll-guard";
@@ -20,6 +21,27 @@ import { AgentPage } from "@/tools/agent/AgentPage";
 import { ToastStackProvider } from "@/registry/components/toast-stack/toast-stack";
 import { Notifications } from "./notifications";
 
+class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  private unsubscribe?: () => void;
+  static getDerivedStateFromError() { return { failed: true }; }
+  private reset = () => { if (this.state.failed) this.setState({ failed: false }); };
+  componentDidMount() { this.unsubscribe = subscribeRoute(this.reset); }
+  componentWillUnmount() { this.unsubscribe?.(); }
+
+  render() {
+    if (!this.state.failed) return this.props.children;
+    const button = buttonStyles.button + " " + buttonStyles.md;
+    return <main className="page">
+      <h1 role="alert">当前页面暂时无法显示</h1>
+      <div className="detail-actions">
+        <button className={button + " " + buttonStyles.primary} onClick={() => location.reload()}>刷新页面</button>
+        <button className={button + " " + buttonStyles.secondary} onClick={() => { navigate("#/"); this.reset(); }}>返回总览</button>
+      </div>
+    </main>;
+  }
+}
+
 function Router() {
   const route = useRoute();
   const [first, second] = route.segs;
@@ -28,7 +50,7 @@ function Router() {
   useLayoutEffect(() => { restoreOrTop(); }, [pageKey]);
 
   if (first && (KINDS as string[]).includes(first)) {
-    return second ? <DetailPage key={second} kind={first as Kind} id={second} /> : <ListPage key={first} kind={first as Kind} />;
+    return second ? <DetailPage key={`${first}/${second}`} kind={first as Kind} id={second} /> : <ListPage key={first} kind={first as Kind} />;
   }
   if (first === "docs") return <DocsPage />;
   if (first === "compare") return <ComparePage />;
@@ -49,5 +71,5 @@ export function mountAtlas(config: AtlasConfig) {
     const value = useMemo(() => config, []);
     return <AtlasContext.Provider value={value}><ToastStackProvider><Shell><Router /></Shell><Notifications /></ToastStackProvider></AtlasContext.Provider>;
   }
-  createRoot(document.getElementById("root")!).render(<Root />);
+  createRoot(document.getElementById("root")!).render(<ErrorBoundary><Root /></ErrorBoundary>);
 }

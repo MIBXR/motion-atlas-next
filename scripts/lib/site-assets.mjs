@@ -35,18 +35,18 @@ export function assetSources(root, folders, commit) {
     if (dirty.has(filename) || isSourceArchivePath(filename, snapshots)) continue;
     if (!folders.some(folder => filename.startsWith(folder + '/')) || !extensions.has(path.posix.extname(filename).toLowerCase())) continue;
     const bytes = fs.statSync(path.join(root, filename)).size;
-    if (!filename.startsWith('demos/') && bytes < ASSET_THRESHOLD) continue;
-    assets[filename] = { url: baseUrl + filename.split('/').map(encodeURIComponent).join('/'), bytes };
+    if (bytes < ASSET_THRESHOLD) continue;
+    assets[filename] = bytes;
   }
-  return { commit, baseUrl, thresholdBytes: ASSET_THRESHOLD, assets };
+  return { commit, baseUrl, assets };
 }
 
 const origin = 'https://motion-atlas.invalid';
 export function rewriteURL(value, filename, sources) {
   if (!value || /^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(value)) return value;
   const url = new URL(value.replaceAll('&amp;', '&'), `${origin}/${filename}`);
-  const asset = sources.assets[decodeURIComponent(url.pathname.slice(1))];
-  return asset ? asset.url + url.search + url.hash : value;
+  const key = decodeURIComponent(url.pathname.slice(1));
+  return Object.hasOwn(sources.assets, key) ? sources.baseUrl + key.split('/').map(encodeURIComponent).join('/') + url.search + url.hash : value;
 }
 
 export function rewriteCSS(text, filename, sources) {

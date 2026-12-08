@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { notify } from "@/ui/notifications";
 
 export type CopyFeedbackState = "idle" | "copied" | "error";
 
@@ -37,7 +38,7 @@ export async function writeClipboard(text: string): Promise<void> {
 }
 
 /** Shared clipboard state for actions that render their own button or menu. */
-export function useCopyFeedback(duration = 1900) {
+export function useCopyFeedback(duration = 1900, onCopyError?: () => void) {
   const [state, setState] = useState<CopyFeedbackState>("idle");
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -64,9 +65,11 @@ export function useCopyFeedback(duration = 1900) {
     } catch {
       setState("error");
       timeout.current = setTimeout(reset, duration);
+      if (onCopyError) onCopyError();
+      else notify("复制失败", "error");
       return false;
     }
-  }, [duration, reset]);
+  }, [duration, onCopyError, reset]);
 
   return { state, activeKey, copy, reset };
 }

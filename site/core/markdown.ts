@@ -1,6 +1,6 @@
 // Markdown 渲染：相对链接与图片以当前文档路径为基准。
 import { marked } from "marked";
-import { href } from "./router";
+import { href, safeDecode } from "./router";
 import { KIND_NAME, type Entry, type Kind } from "./types";
 
 export interface TocItem { id: string; text: string; level: number }
@@ -70,11 +70,12 @@ export function repositoryDocumentUrl(path: string, anchor?: string | null) {
 export function isSafeDocumentPath(path: string) {
   if (!ROOT_DOCUMENT.test(path) && !/^(?:docs|prompts|demos|entries)\/.+\.[mM][dD]$/.test(path)) return false;
   try {
-    const decoded = decodeURIComponent(path);
-    return !/[\\?#\x00-\x1f\x7f-\x9f]/.test(decoded) && !decoded.split("/").includes("..");
-  } catch {
-    return false;
-  }
+    for (let depth = 0; /%[\da-f]{2}/i.test(path); depth++) {
+      if (depth === 8) return false;
+      path = decodeURIComponent(path);
+    }
+  } catch { return false; }
+  return !/[\\?#\x00-\x1f\x7f-\x9f]/.test(path) && !path.split("/").includes("..");
 }
 
 function allowedUrl(target: string, base: string) {
@@ -83,13 +84,13 @@ function allowedUrl(target: string, base: string) {
 }
 
 /** 把内容根相对路径转换成工作台里的目标：文档、条目或直接打开的文件。 */
-export function resolveLocal(target: string, fromDoc: string, image = false, query?: string): { kind: "doc" | "entry" | "route" | "file" | "external"; url: string } | null {
+export function resolveLocal(target: string, fromDoc: string, image = false): { kind: "doc" | "entry" | "route" | "file" | "external"; url: string } | null {
   const u = allowedUrl(target, BASE + fromDoc);
   if (!u) return null;
-  if (u.origin === SITE_ORIGIN && u.hash.startsWith("#/")) return { kind: "route", url: u.hash };
+  if (!image && u.origin === SITE_ORIGIN && u.hash.startsWith("#/")) return { kind: "route", url: u.hash };
   if (u.origin + "/" !== BASE) return { kind: "external", url: u.href };
-  const p = decodeURIComponent(u.pathname.slice(1));
-  const hash = decodeURIComponent(u.hash.slice(1));
+  const p = safeDecode(u.pathname.slice(1));
+  const hash = safeDecode(u.hash.slice(1));
   const repositoryUrl = repositoryDocumentUrl(p, hash);
   if (repositoryUrl) return { kind: "external", url: repositoryUrl };
   if (p === "docs.html" && u.searchParams.get("file")) return { kind: "doc", url: href("/docs", { path: u.searchParams.get("file")!, h: hash }) };
@@ -98,14 +99,14 @@ export function resolveLocal(target: string, fromDoc: string, image = false, que
   if (source && (image || !markdown)) {
     return { kind: "external", url: image ? source.raw + u.search + u.hash : source.repository + u.hash };
   }
-  if (markdown) return { kind: "doc", url: href("/docs", { path: p, h: hash, dq: p === fromDoc ? query || undefined : undefined }) };
+  if (markdown) return { kind: "doc", url: href("/docs", { path: p, h: hash }) };
   const entry = /^entries\/(cases|patterns|materials)\/([^/]+)\.json$/.exec(p);
   if (entry) return { kind: "entry", url: href(`/${entry[1]}/${entry[2]}`) };
   const index = /^demos\/(cases|materials|patterns)\/[^/]+\/$/.test(p) ? "index.html" : "";
   return { kind: "file", url: "./" + u.pathname.slice(1) + index + u.search + u.hash };
 }
 
-export function renderMarkdown(md: string, docPath: string, query?: string): { html: string; toc: TocItem[]; title?: string } {
+export function renderMarkdown(md: string, docPath: string): { html: string; toc: TocItem[]; title?: string } {
   const text = md.replace(/^[﻿​-‍⁠]+/, "");
   const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(text);
   const body = frontmatter ? text.slice(frontmatter[0].length) : text;
@@ -134,7 +135,7 @@ export function renderMarkdown(md: string, docPath: string, query?: string): { h
     if (level >= 2 && level <= 3) toc.push({ id, text: h.textContent || "", level });
   });
   root.querySelectorAll("a[href]").forEach(a => {
-    const t = resolveLocal(a.getAttribute("href")!, docPath, false, query);
+    const t = resolveLocal(a.getAttribute("href")!, docPath);
     if (!t) { a.removeAttribute("href"); return; }
     a.setAttribute("href", t.url);
     if (t.kind === "external" || t.kind === "file") { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener"); }

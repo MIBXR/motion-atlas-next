@@ -1,4 +1,4 @@
-import { memo, useEffect, useId, useMemo, useRef, useState, type RefObject } from "react";
+import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
 import { Button } from "@/registry/components/button/button";
@@ -95,9 +95,9 @@ function Article({ path, anchor, query, onShown }: { path: string; anchor: strin
   const state = useMemo(() => {
     if (load?.path !== path) return null;
     if ("error" in load) return load;
-    try { return renderMarkdown(load.text, path, query); }
+    try { return renderMarkdown(load.text, path); }
     catch (error) { return { error: error instanceof Error ? error.message : String(error) }; }
-  }, [load, path, query]);
+  }, [load, path]);
   const article = state && !("error" in state) ? state : null;
   const [active, setActive] = useState<string>();
   const readerRef = useRef<HTMLDivElement>(null);
@@ -109,6 +109,14 @@ function Article({ path, anchor, query, onShown }: { path: string; anchor: strin
   const panelDirectory = useRef<HTMLDivElement>(null);
   const panelToc = useRef<HTMLDivElement>(null);
   const pending = useRef<string | null>(null);
+  const markup = useMemo(() => article ? { __html: article.html } : undefined, [article]);
+  useLayoutEffect(() => {
+    const prefix = "#/docs?";
+    readerRef.current?.querySelectorAll(`.markdown a[href^="${prefix}"]`).forEach(link => {
+      const params = new URLSearchParams(link.getAttribute("href")!.slice(prefix.length));
+      if (params.get("path") === path && params.has("h")) link.setAttribute("href", href("/docs", { path, h: params.get("h"), dq: query || undefined }));
+    });
+  }, [markup, path, query]);
   useEffect(() => setDocsOpen(false), [path]);
   function scrollToAnchor(id: string | null, smooth: boolean) {
     allowScroll(2000);
@@ -212,7 +220,7 @@ function Article({ path, anchor, query, onShown }: { path: string; anchor: strin
             if (!(anchor instanceof HTMLAnchorElement) || anchor.hasAttribute("download") || anchor.getAttribute("href")?.startsWith("#/")) return;
             const url = new URL(anchor.href);
             if (url.origin === location.origin && TEXT_FILE.test(url.pathname)) openText(event, anchor);
-          }} dangerouslySetInnerHTML={{ __html: state.html }} />
+          }} dangerouslySetInnerHTML={markup} />
         </>}
       </article>
       {article ? <aside className="doc-toc-column"><ScrollArea orientation="vertical" maxHeight="calc(100dvh - var(--sticky-top) - 48px)" label="章节目录" fade={24} viewportRef={tocViewport}><Toc toc={article.toc} path={path} query={query} active={active} onPick={onPick} viewportRef={tocViewport} /></ScrollArea></aside> : null}
@@ -231,15 +239,15 @@ export function DocsPage() {
   const lastPath = useRef(path);
   useEffect(() => { if (path) lastPath.current = path; }, [path]);
   return (
-    <div className="page docs-page docs-layout" data-reading={path !== null ? "" : undefined}>
+    <div className="page docs-page docs-layout" data-reading={path ? "" : undefined}>
       <header className="page-head"><div><h1>文档</h1></div></header>
       <div className="doc-columns">
       <aside ref={directoryColumn} className="doc-sidebar">
         <div className="search-wrap"><SearchField label="搜索文档标题与路径" placeholder="搜索文档" value={query} onValueChange={v => navigate(withParams(route, { dq: v }), { replace: true })} /></div>
-        <ScrollArea orientation="vertical" className="doc-dir-scroll" label="文档目录" fade={0} viewportRef={directoryViewport}><Directory key={path !== null ? "reading" : "directory"} current={shownPath ?? lastPath.current ?? undefined} query={query} viewportRef={directoryViewport} /></ScrollArea>
+        <ScrollArea orientation="vertical" className="doc-dir-scroll" label="文档目录" fade={0} viewportRef={directoryViewport}><Directory key={path ? "reading" : "directory"} current={shownPath ?? lastPath.current ?? undefined} query={query} viewportRef={directoryViewport} /></ScrollArea>
       </aside>
       <div className="doc-main">
-        {path !== null ? <Article path={path} anchor={route.params.get("h")} query={query} onShown={setShownPath} /> : (
+        {path ? <Article path={path} anchor={route.params.get("h")} query={query} onShown={setShownPath} /> : (
           <div className="doc-welcome">
             <EmptyState title="选择一份文档" description="从目录选择使用指南、设计研究或素材用法。" />
           </div>

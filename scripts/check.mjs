@@ -78,12 +78,26 @@ for (const file of git('ls-files', '-ci', '--exclude-standard', '-z')) {
 }
 
 const entries = {};
+const beforeEntries = failures.length;
 for (const [kind, directory] of [['case', 'cases'], ['pattern', 'patterns'], ['material', 'materials']]) {
-  entries[kind] = new Map(fs.readdirSync(path.join(root, 'entries', directory)).filter(name => name.endsWith('.json')).sort().map(name => {
+  const map = new Map();
+  entries[kind] = map;
+  for (const name of fs.readdirSync(path.join(root, 'entries', directory)).filter(name => name.endsWith('.json')).sort()) {
     const file = `entries/${directory}/${name}`;
     const entry = { ...JSON.parse(fs.readFileSync(path.join(root, file), 'utf8')), _file: file };
-    return [entry.id, entry];
-  }));
+    for (const field of ['demo', 'preview', 'research', 'fidelity', 'assetManifest', 'referencePreview']) {
+      const value = entry[field];
+      if (value !== undefined && (typeof value !== 'string' || !fs.statSync(path.join(root, value), { throwIfNoEntry: false })?.isFile())) {
+        fail('entry-and-orphan-parity', file, `missing ${field} -> ${value}`);
+      }
+    }
+    if (map.has(entry.id)) fail('entry-and-orphan-parity', file, `duplicate id ${entry.id} (already used by ${map.get(entry.id)._file})`);
+    else map.set(entry.id, entry);
+  }
+}
+if (failures.length > beforeEntries) {
+  console.error(failures.join('\n'));
+  process.exit(1);
 }
 const pureSnapshots = pureSnapshotPrefixes();
 const isLicenseHtml = rel => /(?:^|\/)(?:CC-BY[^/]*|LICENSE[^/]*)\.html$/i.test(rel);
@@ -308,7 +322,6 @@ trackGate('entry-and-orphan-parity', () => {
     }
   }
   for (const entry of entries.case.values()) {
-    if (entry.demo && !fs.existsSync(path.join(root, entry.demo))) fail('entry-and-orphan-parity', entry._file, `missing demo ${entry.demo}`);
     for (const id of entry.patternIds || []) {
       const pattern = entries.pattern.get(id);
       if (!pattern) fail('entry-and-orphan-parity', entry._file, `patternIds references missing pattern ${id}`);
@@ -318,7 +331,6 @@ trackGate('entry-and-orphan-parity', () => {
     }
   }
   for (const entry of entries.pattern.values()) {
-    if (entry.demo && !fs.existsSync(path.join(root, entry.demo))) fail('entry-and-orphan-parity', entry._file, `missing demo ${entry.demo}`);
     for (const { caseId } of entry.sources || []) {
       const source = entries.case.get(caseId);
       if (!source) fail('entry-and-orphan-parity', entry._file, `sources[].caseId references missing case ${caseId}`);
@@ -333,7 +345,6 @@ trackGate('entry-and-orphan-parity', () => {
     }
   }
   for (const entry of entries.material.values()) {
-    if (entry.demo && !fs.existsSync(path.join(root, entry.demo))) fail('entry-and-orphan-parity', entry._file, `missing demo ${entry.demo}`);
     if (entry.snapshotPath && !fs.existsSync(path.join(root, entry.snapshotPath))) fail('entry-and-orphan-parity', entry._file, `missing snapshotPath ${entry.snapshotPath}`);
     for (const { kind, id } of entry.relatedEntries || []) {
       if (!entries[kind]?.has(id)) fail('entry-and-orphan-parity', entry._file, `relatedEntries references missing ${kind} ${id}`);
@@ -348,7 +359,17 @@ trackGate('html-css-and-markdown-links', () => {
   let mdFilesChecked = 0;
   let mdLinksChecked = 0;
   const local = ref => ref && !/^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(ref) && !ref.includes('${') && !ref.includes('{{') && !/^__[A-Z0-9_]+__$/.test(ref);
-  const resolveAsset = (dir, ref) => ref.startsWith('/') ? path.join(root, ref.slice(1)) : path.resolve(dir, ref);
+  const publicRoot = path.join(root, 'site/public');
+  function resolveAsset(dir, ref) {
+    if (dir === publicRoot || dir.startsWith(publicRoot + path.sep)) {
+      const file = ref.startsWith('/') ? path.join(publicRoot, ref) : path.resolve(dir, ref);
+      const relative = toPosix(path.relative(publicRoot, file));
+      if (relative === 'app/main.tsx') return path.join(root, 'site', relative);
+      if (relative.startsWith('kit/')) return path.join(root, relative);
+      return file;
+    }
+    return ref.startsWith('/') ? path.join(root, ref.slice(1)) : path.resolve(dir, ref);
+  }
 
   function checkCSS(label, css, dir) {
     const cleaned = css.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -388,26 +409,25 @@ trackGate('html-css-and-markdown-links', () => {
   }
   function visitHtml(directory, styles = false) {
     if (!fs.existsSync(directory)) return;
-    const relDir = repoRel(directory) + '/';
-    if (pureSnapshots.includes(relDir)) return;
     for (const item of fs.readdirSync(directory, { withFileTypes: true })) {
       const file = path.join(directory, item.name);
+      const rel = repoRel(file);
+      if (isSourceArchivePath(rel, pureSnapshots)) continue;
       if (item.isDirectory()) {
-        if (item.name !== 'source') visitHtml(file, styles);
+        visitHtml(file, styles);
       } else {
-        const rel = repoRel(file);
         if (item.name.endsWith('.html') && !isLicenseHtml(rel)) checkHTML(rel, fs.readFileSync(file, 'utf8'), directory);
         else if (styles && item.name.endsWith('.css')) checkCSS(rel, fs.readFileSync(file, 'utf8'), directory);
       }
     }
   }
-  if (fs.existsSync(path.join(root, 'index.html'))) {
-    checkHTML('index.html', fs.readFileSync(path.join(root, 'index.html'), 'utf8'), root);
-  }
+  checkHTML('site/index.html', fs.readFileSync(path.join(root, 'site/index.html'), 'utf8'), publicRoot);
   for (const [dir, styles] of [
     ['demos/cases', false],
     ['demos/patterns', false],
     ['demos/materials', false],
+    ['site/public', true],
+    ['scripts/templates', true],
     ['site/runtime', true],
     ['site/icons', true],
     ['kit', true],
@@ -425,6 +445,7 @@ trackGate('html-css-and-markdown-links', () => {
     return false;
   };
   const mdFiles = [
+    ...['README.md', 'CONTRIBUTING.md', 'AGENTS.md'].map(name => path.join(root, name)),
     ...walkFiles(path.join(root, 'docs')).filter(f => f.endsWith('.md')),
     ...walkFiles(path.join(root, 'prompts')).filter(f => f.endsWith('.md')),
     ...walkFiles(path.join(root, 'demos')).filter(f => /^demos\/(?:cases|patterns|materials)\/[^/]+\/(?:fidelity|LICENSES)\.md$/.test(repoRel(f))),
@@ -444,11 +465,11 @@ trackGate('html-css-and-markdown-links', () => {
       try { decoded = decodeURIComponent(clean); } catch { decoded = clean; }
       const targetAbs = decoded.startsWith('/') ? path.join(root, decoded.slice(1)) : path.resolve(dir, decoded);
       const targetRel = repoRel(targetAbs);
-      if (targetRel.startsWith('..')) {
+      if (targetRel === '..' || targetRel.startsWith('../') || path.isAbsolute(targetRel)) {
         fail('html-css-and-markdown-links', rel, `relative link escapes repo: ${raw}`);
       } else if (!fs.existsSync(targetAbs)) {
         fail('html-css-and-markdown-links', rel, `broken Markdown link ${raw} -> ${targetRel}`);
-      } else if (!isOnlineReachable(targetRel)) {
+      } else if (dir !== root && !isOnlineReachable(targetRel)) {
         fail('html-css-and-markdown-links', rel, `Markdown link ${raw} -> ${targetRel} is unreachable in published dist/`);
       }
     }

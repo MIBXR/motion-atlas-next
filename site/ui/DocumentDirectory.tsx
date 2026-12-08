@@ -39,15 +39,6 @@ function flatten(nodes: TreeNode[], expanded: ReadonlySet<string>, depth = 1, pa
   ]);
 }
 
-function fileTone(label: string, classNames: Record<string, string>) {
-  const name = label.toLowerCase();
-  if (name.endsWith(".tsx") || name.endsWith(".ts")) return classNames.typescript;
-  if (name.endsWith(".css")) return classNames.stylesheet;
-  if (name.endsWith(".md")) return classNames.markdown;
-  if (name.endsWith(".json")) return classNames.json;
-  return classNames.file;
-}
-
 function FolderIcon({ open, reduced }: { open: boolean; reduced: boolean }) {
   return <AnimatePresence initial={false} mode="popLayout">
     <motion.span
@@ -216,7 +207,7 @@ export function DocumentDirectory({ nodes, defaultExpandedIds = [], selectedId, 
               animate={{ rotate: isExpanded ? 90 : 0 }}
               transition={reduced ? still : motionTokens.spring.snappy}
             >{hasChildren ? <ChevronRight size={14} strokeWidth={1.9} /> : null}</motion.span>
-            <span className={[styles.icon, hasChildren ? styles.folder : fileTone(item.node.label, styles)].join(" ")} aria-hidden="true">
+            <span className={[styles.icon, hasChildren ? styles.folder : styles.file].join(" ")} aria-hidden="true">
               {item.node.icon ?? (hasChildren ? <FolderIcon open={isExpanded} reduced={reduced} /> : <File size={16} strokeWidth={1.7} />)}
             </span>
             <span className={styles.label}>{item.node.label}</span>

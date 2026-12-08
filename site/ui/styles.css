@@ -301,6 +301,10 @@ a.source-title:hover { color: var(--accent-strong); text-decoration: underline; 
 .stage-viewport { flex: none; justify-self: start; min-width: 0; }
 .stage-content { display: flex; flex: 1; align-items: center; gap: var(--space-2); min-width: 170px; }
 .stage-content > .picker { flex: 1; width: auto; }
+.demo-picker { display: flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; flex: 1 1 360px; }
+.locate-note { display: flex; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: 14px; background: var(--accent-subtle); font-size: 13px; }
+.locate-note > div { display: grid; gap: 2px; }
+.locate-note .mono { font-size: var(--ui-xs); color: var(--text-secondary); }
 .stage-content > .demo-picker { width: 100%; }
 .stage-actions { flex: none; justify-self: end; margin-left: auto; }
 .stage-toolbar .picker button[role="combobox"], .stage-toolbar .picker [class*="control"] { min-height: var(--control-height-md); }

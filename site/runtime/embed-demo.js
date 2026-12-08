@@ -21,15 +21,9 @@
     return Number.isFinite(num) && num > 0 ? num : null;
   }
 
-  function isHosted() {
-    const frame = frameElement();
-    return Boolean(
-      window.parent !== window &&
-      frame &&
-      frame.hasAttribute('data-atlas-demo-host') &&
-      frameSession() !== null &&
-      location.origin !== 'null'
-    );
+  function hostSession() {
+    if (window.parent === window || location.origin === 'null' || !frameElement()?.hasAttribute('data-atlas-demo-host')) return null;
+    return frameSession();
   }
 
   function currentFileName(url) {
@@ -84,15 +78,14 @@
     return `${state.id ?? ''}\u0000${state.href}\u0000${state.title ?? ''}`;
   }
 
-  const hosted = isHosted();
-  const session = hosted ? frameSession() : null;
   let seq = 0;
   let activeConnection = null;
   let inFlight = null;
   let lastSentKey = '';
 
   function post(type, payload) {
-    if (!hosted || !session || location.origin === 'null') return false;
+    const session = hostSession();
+    if (session === null) return false;
     try {
       window.parent.postMessage({ v: 1, session, type, payload }, location.origin);
       return true;
@@ -103,6 +96,7 @@
 
   function syncLocation(conn, state) {
     if (!state?.href || location.origin === 'null') return;
+    const hosted = hostSession() !== null;
     const shouldSync = hosted ? conn.syncEmbeddedUrl : conn.syncStandaloneUrl;
     if (!shouldSync) return;
     try {
@@ -132,7 +126,7 @@
   }
 
   function emitReady(conn) {
-    if (!hosted || !conn) return;
+    if (!conn || hostSession() === null) return;
     const state = readState(conn);
     if (state) {
       lastSentKey = stateKey(state);
@@ -155,9 +149,9 @@
     conn.latestState = normalized;
     syncLocation(conn, normalized);
 
-    if (!hosted) return;
+    if (hostSession() === null) return;
     // Absorb reports fired synchronously/during an active host-initiated select to prevent echo races.
-    if (inFlight && inFlight.conn === conn) {
+    if (inFlight && inFlight.conn === conn && inFlight.session === hostSession()) {
       inFlight.reported = normalized;
       return;
     }
@@ -171,13 +165,13 @@
     });
   }
 
-  function handleSelect(conn, payload) {
+  function handleSelect(conn, payload, session) {
     const { reqId, target, source } = payload;
     if (inFlight) {
       const previous = inFlight;
       inFlight = null;
       previous.controller.abort(new DOMException('Superseded', 'AbortError'));
-      post('demo-ack', {
+      if (previous.session === session) post('demo-ack', {
         documentId,
         reqId: previous.reqId,
         status: 'rejected',
@@ -185,12 +179,13 @@
       });
     }
     const controller = new AbortController();
-    const flight = { conn, reqId, controller, reported: null };
+    const flight = { conn, session, reqId, controller, reported: null };
     inFlight = flight;
 
     const finish = (ok, reason) => {
       if (inFlight !== flight) return;
       inFlight = null;
+      if (hostSession() !== session) return;
       if (!ok) {
         post('demo-ack', {
           documentId,
@@ -240,8 +235,9 @@
   }
 
   window.addEventListener('message', event => {
-    if (!hosted || event.source !== window.parent) return;
-    if (location.origin === 'null' || event.origin !== location.origin) return;
+    if (event.source !== window.parent || event.origin !== location.origin) return;
+    const session = hostSession();
+    if (session === null) return;
     const data = event.data;
     if (!data || data.v !== 1 || data.session !== session) return;
 
@@ -258,12 +254,12 @@
         post('demo-ack', { documentId, reqId: payload.reqId, status: 'rejected', reason: 'no-handler' });
         return;
       }
-      handleSelect(conn, payload);
+      handleSelect(conn, payload, session);
     }
   });
 
   window.addEventListener('pageshow', event => {
-    if (event.persisted && hosted && activeConnection) emitReady(activeConnection);
+    if (event.persisted && activeConnection) emitReady(activeConnection);
   });
 
   function connect(options = {}) {
@@ -296,7 +292,7 @@
     };
 
     activeConnection = conn;
-    if (hosted) {
+    if (hostSession() !== null) {
       emitReady(conn);
     } else if (conn.latestState) {
       syncLocation(conn, conn.latestState);
@@ -319,8 +315,8 @@
   }
 
   window.AtlasEmbedDemo = {
-    get hosted() { return hosted; },
-    get session() { return session; },
+    get hosted() { return hostSession() !== null; },
+    get session() { return hostSession(); },
     get documentId() { return documentId; },
     get state() { return activeConnection ? readState(activeConnection) : null; },
     connect,

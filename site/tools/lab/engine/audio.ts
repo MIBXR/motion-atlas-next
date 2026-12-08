@@ -1,3 +1,4 @@
+import { safeStorageSet } from "@/core/store";
 import type { LabState } from "./types";
 import { KITS, layer } from "./constants";
 import { clamp, hash } from "./math";
@@ -12,7 +13,7 @@ audio.define('lab:at', (ctx, out, w, p) => {
 
 export function setSound(S: LabState, on: boolean) {
   S.sound = on;
-  localStorage.setItem('ma-sound', JSON.stringify(on));
+  safeStorageSet('ma-sound', JSON.stringify(on));
   if (on) audio.enable(); else audio.disable();
 }
 export function shot(v: string, p: Record<string, unknown>, at: number, gain: number, pan = 0, seed = 1) {
