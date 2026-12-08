@@ -6,7 +6,7 @@
 //   node scripts/atlas.mjs export <id> --out <目录> [--code-only] [--force]
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, TAXONOMY, loadEntries, entryFiles } from './lib/catalog.mjs';
+import { ROOT, TAXONOMY, loadEntries, entryFiles, fileManifest } from './lib/catalog.mjs';
 
 const argv = process.argv.slice(2);
 const [cmd, ...rest] = argv;
@@ -121,14 +121,26 @@ function exportDemo(id) {
   const out = path.resolve(outArg);
   if (fs.existsSync(out) && fs.readdirSync(out).length && !flags.has('--force')) die(`${out} 不是空目录；确认覆盖请加 --force。`);
   fs.mkdirSync(out, { recursive: true });
-  const copied = [];
-  for (const f of entryFiles(e)) {
+  const paths = entryFiles(e);
+  const codeOnly = flags.has('--code-only');
+  const textFile = /\.(?:html?|[cm]?[jt]sx?|css|md|txt|jsonl?|geojson|ya?ml|toml|webmanifest|xml|[ct]sv|svg|glsl|frag|vert|wgsl|py|sh)$/i;
+  const omittedAssets = codeOnly ? fileManifest(paths).filter(({ path: file, role }) => {
+    if (['asset', 'font', 'preview'].includes(role)) return true;
+    if (!path.extname(file)) return role !== 'license' && path.basename(file) !== 'CREDITS';
+    return !textFile.test(file);
+  }) : [];
+  const omittedPaths = new Set(omittedAssets.map(file => file.path));
+  const copied = paths.filter(file => !omittedPaths.has(file));
+  for (const f of copied) {
     const to = path.join(out, f);
     fs.mkdirSync(path.dirname(to), { recursive: true });
     fs.copyFileSync(path.join(ROOT, f), to);
-    copied.push(f);
   }
-  if (!flags.has('--code-only')) {
+  if (codeOnly) {
+    const manifest = JSON.stringify({ id, codeOnly, files: copied, omittedAssets }, null, 2);
+    fs.writeFileSync(path.join(out, 'atlas-export.json'), manifest + '\n');
+    console.log(manifest);
+  } else {
     const promptDoc = path.join(ROOT, 'prompts', kind, `${e.id}.md`);
     if (fs.existsSync(promptDoc)) fs.writeFileSync(path.join(out, 'PROMPT.md'), fs.readFileSync(promptDoc, 'utf8').replace(/\[([^\]]+)\]\(\.\.\/\.\.\/([^)]+)\)/g, '$1（Motion Atlas 仓库内 `$2`）'));
     const readme = [
@@ -141,8 +153,8 @@ function exportDemo(id) {
     ].join('\n');
     fs.writeFileSync(path.join(out, 'README.md'), readme);
     fs.writeFileSync(path.join(out, 'entry.json'), JSON.stringify(strip(e), null, 2) + '\n');
+    console.log(`已导出 ${e.id} → ${out}\n${copied.length} 个文件${kind === 'materials' ? ' + README.md、entry.json' : ' + PROMPT.md、README.md、entry.json'}`);
   }
-  console.log(`已导出 ${e.id} → ${out}\n${copied.length} 个文件${flags.has('--code-only') ? '' : kind === 'materials' ? ' + README.md、entry.json' : ' + PROMPT.md、README.md、entry.json'}`);
 }
 
 switch (cmd) {

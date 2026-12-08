@@ -1,4 +1,4 @@
-# video-shotcraft 使用说明
+# video-shotcraft · 使用说明
 
 先在[素材详情](https://motion-atlas-library.mibxranime.chatgpt.site/#/materials/video-shotcraft)查看工作流、安装方式与工具收录范围，再打开[主文档](../../demos/materials/video-shotcraft/SKILL.md)。制作完整宣传片有三种模式：直接套用 Ink Press 模板、Agent 自主创作、与用户逐阶段共同创作，对应流程分别见 `template/TEMPLATE.md`、`references/pipeline.md`、`references/guided-free-creation.md`。为已有视频处理音效时，直接进入声音选材与对齐流程。
 

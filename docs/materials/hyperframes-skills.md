@@ -1,4 +1,4 @@
-# HyperFrames Agent Skills 使用说明
+# HyperFrames Agent Skills · 使用说明
 
 HyperFrames 把 HTML、CSS、媒体与可定位动画逐帧渲染为 MP4。技能包为编码 Agent 提供合成约定、制作流程和按任务查阅的参考。本库保存的 8 个技能目录及固定版本见[素材条目](https://motion-atlas-library.mibxranime.chatgpt.site/#/materials/hyperframes-skills)，原文入口为 [hyperframes/SKILL.md](../../demos/materials/hyperframes-skills/skills/hyperframes/SKILL.md)。
 

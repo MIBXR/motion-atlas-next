@@ -1,4 +1,4 @@
-# HyperFrames Registry 使用说明
+# HyperFrames Registry · 使用说明
 
 HyperFrames Registry 把可复用的视频画面作为可编辑源码安装进项目。本库保存 55 个精选模块与 8 个完整模板；[样例页](../../demos/materials/hyperframes-registry/index.html)可播放本地项，按 22 个官方分类浏览全部 448 个模块与 8 个模板。
 

@@ -461,7 +461,6 @@ trackGate('no-stale-generated-artifacts', () => {
   const { files } = buildAll();
   let filesChecked = 0;
 
-  // Check buildAll() outputs: agent/**, prompts/**, data/**, docs/cases/README.md, README.md
   for (const [rel, expected] of Object.entries(files)) {
     filesChecked++;
     const abs = path.join(root, rel);

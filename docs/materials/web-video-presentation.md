@@ -1,4 +1,4 @@
-# web-video-presentation 使用说明
+# web-video-presentation · 使用说明
 
 先在[素材详情](https://motion-atlas-library.mibxranime.chatgpt.site/#/materials/web-video-presentation)查看工作流与主题画廊，再打开[主文档](../../demos/materials/web-video-presentation/SKILL.md)。阅读时把原文稿、大纲和演示页面对应起来：应能指出一个口播节拍对应页面里哪一步的变化。
 

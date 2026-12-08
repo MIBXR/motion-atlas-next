@@ -129,7 +129,7 @@
 
 ### docs 分工与唯一位置
 
-`docs/` 根目录放使用指南、方法、渲染管线、Prompt 写法、Agent 取材说明与跨案例研究。单个案例的研究放 `docs/cases/<id>.md`，案例索引 `docs/cases/README.md` 由构建生成。素材中文使用说明放 `docs/materials/<id>.md`，总览放 `docs/materials/README.md`；说明采用叙述性用法，结构化事实留在条目中。只有存在单条巧思文档时才建立 `docs/patterns/`。
+`docs/` 根目录放使用指南、方法、渲染管线、Prompt 写法、Agent 取材说明与跨案例研究。单个案例的研究放 `docs/cases/<id>.md`，案例索引 `docs/cases/README.md` 由构建生成。素材中文使用说明放 `docs/materials/<id>.md`，总览 `docs/materials/README.md` 由构建生成；说明采用叙述性用法，结构化事实留在条目中。只有存在单条巧思文档时才建立 `docs/patterns/`。
 
 | 信息 | 唯一位置 |
 | --- | --- |
@@ -141,7 +141,7 @@
 
 文档中心的目录和搜索共用 `docs/` 中的使用指南、设计研究、索引和素材用法。`docs/review.md` 从本指南的[验收与交付](#验收与交付)进入。Prompt、复刻对照、许可和素材原文通过对应条目打开，相对路径随资料包保留。
 
-文档目录使用 Arc tree-view，按 `entries/labels.json` 的 `DOC_GROUPS.path` 分组。标题取正文一级标题、frontmatter 的 `title/name` 或文件名。阅读目录中的文档时自动展开所在分组并定位。分组标题吸顶，手机端通过“返回目录”进入目录。站内 Markdown 链接使用阅读器，三份根目录文档的链接指向 GitHub。
+文档目录使用 Arc tree-view，目录按 `entries/labels.json` 的 `DOC_GROUPS.path` 分组，采用精确路径优先、其次最长目录前缀的规则。标题取正文一级标题、frontmatter 的 `title/name` 或文件名。阅读目录中的文档时自动展开所在分组并定位。分组标题吸顶，手机端通过“文档目录”进入目录。站内 Markdown 链接使用阅读器，三份根目录文档的链接指向 GitHub。
 
 `README.md` 介绍项目并提供入口；本文件集中说明收录规则、目录规范、新增流程与字段；`AGENTS.md` 规定仓库修改操作。
 
@@ -197,7 +197,7 @@ node scripts/capture.mjs --only <id>    # 生成指定条目的预览截图
 3. `demo-tree-hygiene`：非快照运行目录禁止 `.map`、子目录 `.gitignore`／`.gitattributes`、`node_modules/`、`out/` 与 `motion-kit.js` 副本，且 `vendor/*` 严格遵循 `<pkg>@<ver>`（或 `@scope/<pkg>@<ver>`）命名；
 4. `entry-and-orphan-parity`：三库 `order` 整数唯一性、案例／巧思双向引用、素材 `relatedEntries` 可达性以及 `entries/` 与 `demos/`、`previews/`、`docs/` 零孤立文件／目录对齐；
 5. `html-css-and-markdown-links`：所有非快照 HTML／CSS 局部静态引用与 `docs/`、`prompts/`、`fidelity.md`、`LICENSES.md` 相对链接存在且符合线上发布路由契约；
-6. `no-stale-generated-artifacts`：内存中比对 `data/atlas.json`、`prompts/`、`agent/`、`docs/cases/README.md` 与 `README.md` 计数块，确保与真源同步；
+6. `no-stale-generated-artifacts`：内存中比对 `data/atlas.json`、`prompts/`、`agent/`、`docs/cases/README.md`、`docs/materials/README.md` 与 `README.md` 计数块，确保与真源同步；
 7. `no-monkey-patch-or-whitelist`：防止构建或运行脚本回潮硬编码白名单与源码热补丁；
 8. `repro-script-inputs`：校验 `fidelity.md` 与 `source/audio.py` 等复现脚本声明的本地相对输入真实存在。
 

@@ -1,4 +1,4 @@
-# mg-styles-15 使用说明
+# mg-styles-15 · 使用说明
 
 从[素材详情](https://motion-atlas-library.mibxranime.chatgpt.site/#/materials/mg-styles-15)选择风格，打开对应提示词，把「提示词」整段交给能够写代码、运行命令的 AI。套件把导演输入、制作约束和独立评审分开：`prompts/` 提供完整范例，`template.md` 用于写新风格，`rubric.md` 用于审片，`lib/audio/` 负责配乐与音效。
 

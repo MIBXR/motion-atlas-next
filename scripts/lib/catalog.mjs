@@ -142,7 +142,7 @@ export function buildAll() {
   const entries = loadEntries();
   const files = {};
   const documentsFor = (kind, e) => Object.fromEntries([
-    ['research', `docs/${kind}/${e.id}.md`],
+    ['research', e.research ?? `docs/${kind}/${e.id}.md`],
     ['fidelity', `demos/${kind}/${e.id}/fidelity.md`],
     ['licenses', `demos/${kind}/${e.id}/LICENSES.md`],
   ].filter(([, p]) => exists(p)));
@@ -154,7 +154,22 @@ export function buildAll() {
     for (const e of list) if (e.prompt) files[`prompts/${kind}/${e.id}.md`] = promptDoc(kind, e);
   }
 
-  files['docs/cases/README.md'] = ['# 案例研究', '', '| 案例 | 资料 |', '| --- | --- |', ...cases.map(c => `| [${c.title}](https://motion-atlas-library.mibxranime.chatgpt.site/#/cases/${c.id}) | ${c.research ? `[研究](${c.id}.md)` : `[条目](../../entries/cases/${c.id}.json)`} |`), ''].join('\n');
+  files['docs/cases/README.md'] = ['# 案例索引', '', '| 案例 | 资料 |', '| --- | --- |', ...cases.map(c => `| [${c.title}](https://motion-atlas-library.mibxranime.chatgpt.site/#/cases/${c.id}) | ${c.research ? `[研究](${c.id}.md)` : `[条目](../../entries/cases/${c.id}.json)`} |`), ''].join('\n');
+  files['docs/materials/README.md'] = [
+    '# 素材使用索引', '',
+    '[浏览素材库](https://motion-atlas-library.mibxranime.chatgpt.site/#/materials) · [Agent 取材](../agent.md) · [维护规范](../../CONTRIBUTING.md#三类组织规范)', '',
+    '| 素材 | 类型 | 中文使用说明 |', '| --- | --- | --- |',
+    ...materials.map(e => {
+      let link = `[条目详情](https://motion-atlas-library.mibxranime.chatgpt.site/#/materials/${e.id})`;
+      if (e.research) {
+        const title = docTitle(read(e.research), e.research);
+        const prefix = e.title.split(' · ')[0] + ' · ';
+        const topic = title.startsWith(prefix) ? title.slice(prefix.length) : title;
+        link = `[${topic}](${path.posix.relative('docs/materials', e.research)})`;
+      }
+      return `| ${e.title} | ${TAXONOMY.materialTypes[e.type]} | ${link} |`;
+    }), '',
+  ].join('\n');
   files['data/asset-sources.js'] = '/* 由 scripts/build.mjs 生成，请勿手改 */\nglobalThis.MotionAtlasAssetSources = {"assets":{}};\n';
   // README 计数块
   if (exists('README.md')) {
@@ -270,7 +285,8 @@ function buildAtlas(entries, files) {
       $.research = e.research ?? (exists(`docs/${kind}/${e.id}.md`) ? `docs/${kind}/${e.id}.md` : undefined);
       $.fidelity = e.fidelity ?? (exists(demoDir + 'fidelity.md') ? demoDir + 'fidelity.md' : undefined);
       $.licenses = exists(demoDir + 'LICENSES.md') ? demoDir + 'LICENSES.md' : undefined;
-      $.prompt = exists(`prompts/${kind}/${e.id}.md`) ? `prompts/${kind}/${e.id}.md` : undefined;
+      const promptPath = `prompts/${kind}/${e.id}.md`;
+      if (Object.hasOwn(files, promptPath)) $.prompt = promptPath;
       $.agent = `agent/${kind}/${e.id}.json`;
       if (e.snapshotPath && e.snapshotEntry) {
         $.snapshot = e.snapshotPath + e.snapshotEntry;
@@ -291,7 +307,7 @@ function walkMd(rel, out) {
     if (d.name === 'node_modules' || d.name === '.git') continue;
     const child = rel + '/' + d.name;
     if (d.isDirectory() || (d.isSymbolicLink() && fs.statSync(path.join(ROOT, child)).isDirectory())) walkMd(child, out);
-    else if (d.name.toLowerCase().endsWith('.md')) out.push(child);
+    else if (d.name.toLowerCase().endsWith('.md')) out.add(child);
   }
 }
 
@@ -310,24 +326,32 @@ function docTitle(text, file) {
   const h1 = /^#\s+(.+?)\s*#*\s*$/m.exec(body)?.[1];
   let title = h1 ?? front.title ?? front.name ?? path.basename(file).replace(/\.md$/i, '');
   title = title.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/<[^>]+>/g, '').replace(/[*`]/g, '').trim();
-  title = title.replace(/\//g, '／');
   return title || path.basename(file);
 }
 
 function buildDocs(generated) {
-  const files = [];
+  const files = new Set(Object.keys(generated).filter(p => /^docs\/.+\.md$/i.test(p)));
   walkMd('docs', files);
-  for (const p of Object.keys(generated)) if (/^docs\/.+\.md$/i.test(p) && !files.includes(p)) files.push(p);
   const rules = labels.DOC_GROUPS.path;
-  const docs = files.filter(p => p !== 'docs/review.md').map(p => {
-    let group = '其他';
-    for (const [key, name] of Object.entries(rules)) if (key.endsWith('/') ? p.startsWith(key) : p === key) group = name;
+  const groups = [...new Set(Object.values(rules))];
+  const prefixes = Object.keys(rules).filter(key => key.endsWith('/')).sort((a, b) => b.length - a.length);
+  files.delete('docs/review.md');
+  const docs = [...files].map(p => {
+    const group = rules[p] ?? rules[prefixes.find(prefix => p.startsWith(prefix))];
     return { path: p, title: docTitle(generated[p] ?? read(p), p), group };
   });
-  const coll = new Intl.Collator('zh-CN');
-  const pinned = ['docs/guide.md', 'docs/architecture.md', 'docs/rhythm.md', 'docs/prompting.md', 'docs/methodology.md', 'docs/pipeline.md'];
-  const rank = p => { const i = pinned.indexOf(p); return i < 0 ? pinned.length : i; };
-  return docs.sort((a, b) => rank(a.path) - rank(b.path) || coll.compare(a.title, b.title) || a.path.localeCompare(b.path));
+  const pinned = {
+    '项目指南': ['docs/guide.md', 'docs/agent.md', 'docs/architecture.md'],
+    '方法与研究': ['docs/methodology.md', 'docs/rhythm.md', 'docs/pipeline.md', 'docs/prompting.md'],
+  };
+  const rank = ({ path, group }) => {
+    const list = pinned[group];
+    if (!list) return path.endsWith('/README.md') ? 0 : 1;
+    const index = list.indexOf(path);
+    return index < 0 ? list.length : index;
+  };
+  return docs.sort((a, b) => groups.indexOf(a.group) - groups.indexOf(b.group) || rank(a) - rank(b)
+    || a.title.localeCompare(b.title, 'zh-Hans-CN') || a.path.localeCompare(b.path));
 }
 
 export { rel, walk, exists, read };

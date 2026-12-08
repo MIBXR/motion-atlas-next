@@ -1,4 +1,4 @@
-# 基林曲线的制作与节奏观察
+# 基林曲线 · 制作与节奏观察
 
 制作来源与作品参数见[条目 JSON](../../entries/cases/keeling-curve.json)。
 

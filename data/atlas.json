@@ -44362,47 +44362,52 @@
   "docs": [
     {
       "path": "docs/guide.md",
-      "title": "使用指南",
-      "group": "指南"
+      "title": "Motion Atlas 使用指南",
+      "group": "项目指南"
+    },
+    {
+      "path": "docs/agent.md",
+      "title": "Motion Atlas Agent 取材说明",
+      "group": "项目指南"
     },
     {
       "path": "docs/architecture.md",
       "title": "Motion Atlas 系统架构书",
-      "group": "指南"
-    },
-    {
-      "path": "docs/rhythm.md",
-      "title": "节奏方法：曲线、时长、错峰、拍子",
-      "group": "指南"
-    },
-    {
-      "path": "docs/prompting.md",
-      "title": "Prompt 写法",
-      "group": "指南"
+      "group": "项目指南"
     },
     {
       "path": "docs/methodology.md",
       "title": "条目阅读方法",
-      "group": "指南"
+      "group": "方法与研究"
+    },
+    {
+      "path": "docs/rhythm.md",
+      "title": "节奏方法：曲线、时长、错峰、拍子",
+      "group": "方法与研究"
     },
     {
       "path": "docs/pipeline.md",
       "title": "渲染管线：舞台、时间轴、声音与预加载",
-      "group": "指南"
+      "group": "方法与研究"
+    },
+    {
+      "path": "docs/prompting.md",
+      "title": "Prompt 写法",
+      "group": "方法与研究"
     },
     {
       "path": "docs/cases/README.md",
-      "title": "案例研究",
+      "title": "案例索引",
       "group": "案例研究"
     },
     {
       "path": "docs/cases/mg-3d-render.md",
-      "title": "充气字母的三维制作",
+      "title": "充气字母 · 三维制作",
       "group": "案例研究"
     },
     {
       "path": "docs/cases/map-pilgrimage.md",
-      "title": "地图巡礼 · 游戏过场式旅行影像：逐帧研究",
+      "title": "地图巡礼 · 游戏过场式旅行影像逐帧研究",
       "group": "案例研究"
     },
     {
@@ -44412,43 +44417,13 @@
     },
     {
       "path": "docs/cases/keeling-curve.md",
-      "title": "基林曲线的制作与节奏观察",
+      "title": "基林曲线 · 制作与节奏观察",
       "group": "案例研究"
     },
     {
       "path": "docs/cases/archive-os.md",
-      "title": "莱茵生命档案终端：接入说明",
+      "title": "莱茵生命档案终端 · 接入说明",
       "group": "案例研究"
-    },
-    {
-      "path": "docs/materials/starlight-bceg-motif.md",
-      "title": "少女歌剧 BCEG（7135）动机",
-      "group": "素材说明"
-    },
-    {
-      "path": "docs/materials/README.md",
-      "title": "素材使用说明",
-      "group": "素材说明"
-    },
-    {
-      "path": "docs/agent.md",
-      "title": "Agent 取材说明",
-      "group": "指南"
-    },
-    {
-      "path": "docs/materials/claude-animation-base.md",
-      "title": "Claude Animation Base · 手绘卡通动画套件",
-      "group": "素材说明"
-    },
-    {
-      "path": "docs/materials/hyperframes-skills.md",
-      "title": "HyperFrames Agent Skills 使用说明",
-      "group": "素材说明"
-    },
-    {
-      "path": "docs/materials/hyperframes-registry.md",
-      "title": "HyperFrames Registry 使用说明",
-      "group": "素材说明"
     },
     {
       "path": "docs/cases/pdoom-video.md",
@@ -44456,34 +44431,59 @@
       "group": "案例研究"
     },
     {
+      "path": "docs/materials/README.md",
+      "title": "素材使用索引",
+      "group": "素材使用"
+    },
+    {
+      "path": "docs/materials/starlight-bceg-motif.md",
+      "title": "少女歌剧 BCEG（7135）动机 · 音乐动机与配乐素材",
+      "group": "素材使用"
+    },
+    {
+      "path": "docs/materials/claude-animation-base.md",
+      "title": "Claude Animation Base · 手绘卡通动画套件",
+      "group": "素材使用"
+    },
+    {
+      "path": "docs/materials/hyperframes-skills.md",
+      "title": "HyperFrames Agent Skills · 使用说明",
+      "group": "素材使用"
+    },
+    {
+      "path": "docs/materials/hyperframes-registry.md",
+      "title": "HyperFrames Registry · 使用说明",
+      "group": "素材使用"
+    },
+    {
       "path": "docs/materials/lemo-opuscar.md",
-      "title": "lemo-opuscar",
-      "group": "素材说明"
+      "title": "lemo-opuscar · 使用说明",
+      "group": "素材使用"
     },
     {
       "path": "docs/materials/mg-styles-15.md",
-      "title": "mg-styles-15 使用说明",
-      "group": "素材说明"
+      "title": "mg-styles-15 · 使用说明",
+      "group": "素材使用"
     },
     {
       "path": "docs/materials/motion-showreel.md",
-      "title": "motion-showreel 使用说明",
-      "group": "素材说明"
+      "title": "motion-showreel · 使用说明",
+      "group": "素材使用"
     },
     {
       "path": "docs/materials/remotion-skills.md",
-      "title": "Remotion Agent Skills 使用说明",
-      "group": "素材说明"
+      "title": "Remotion Agent Skills · 使用说明",
+      "group": "素材使用"
     },
     {
       "path": "docs/materials/video-shotcraft.md",
-      "title": "video-shotcraft 使用说明",
-      "group": "素材说明"
+      "title": "video-shotcraft · 使用说明",
+      "group": "素材使用"
     },
     {
       "path": "docs/materials/web-video-presentation.md",
-      "title": "web-video-presentation 使用说明",
-      "group": "素材说明"
+      "title": "web-video-presentation · 使用说明",
+      "group": "素材使用"
     }
   ],
   "labels": {
@@ -44571,10 +44571,13 @@
     },
     "DOC_GROUPS": {
       "path": {
-        "docs/": "指南",
+        "docs/guide.md": "项目指南",
+        "docs/agent.md": "项目指南",
+        "docs/architecture.md": "项目指南",
+        "docs/": "方法与研究",
         "docs/cases/": "案例研究",
         "docs/patterns/": "巧思研究",
-        "docs/materials/": "素材说明"
+        "docs/materials/": "素材使用"
       }
     },
     "ROLE_NAME": {
