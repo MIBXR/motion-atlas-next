@@ -86,7 +86,7 @@
   "files": [
     {
       "path": "demos/cases/lemo-urban-sketch/LICENSES.md",
-      "bytes": 898,
+      "bytes": 830,
       "role": "license"
     },
     {
@@ -181,12 +181,7 @@
     },
     {
       "path": "demos/cases/lemo-urban-sketch/index.html",
-      "bytes": 2286,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-urban-sketch/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2299,
       "role": "source"
     },
     {
@@ -256,12 +251,7 @@
     },
     {
       "path": "demos/patterns/color-follows-wind/index.html",
-      "bytes": 798,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/color-follows-wind/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 811,
       "role": "source"
     },
     {
@@ -273,6 +263,11 @@
       "path": "entries/patterns/color-follows-wind.json",
       "bytes": 2774,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/color-follows-wind.jpg",

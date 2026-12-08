@@ -7,7 +7,7 @@
 - **预加载** `MotionKit.preload()`：资源就绪后才宣告 ready，站点可显示进度。
 - **宿主通信**：同源宿主发送带会话号的播放、定位、画幅和声音命令，Demo 回报加载进度和运行状态。
 
-参考模板位于 `scripts/templates/`：`case-film/`（时间纯函数作品）、`case-native/`（作品自接 MotionKit）、`pattern-replay/`（片段重放）、`pattern-split/`（入口与 `mechanism/`）和 `material-demo/`（可运行素材）。复制模板后运行构建，由构建生成条目内的 `motion-kit.js` 副本。
+参考模板位于 `scripts/templates/`：`case-film/`（时间纯函数作品）、`case-native/`（作品自接 MotionKit）、`pattern-replay/`（片段重放）、`pattern-split/`（入口与 `mechanism/`）和 `material-demo/`（可运行素材）。模板已通过相对路径直接引用 `../../../kit/motion-kit.js`，复制后运行构建即可同步数据与资料包。
 
 ## mountFilm 与 replay
 
@@ -327,7 +327,7 @@ Demo → 父页面
 
 ### 素材双向同步与深浅主题协议
 
-可运行素材由 `MaterialFrame` + `site/motion/material-demo.ts` 托管，在直接子 `<iframe>` 上额外挂载 `data-atlas-demo-host` 与 `data-atlas-theme` 属性，并与姊妹站 Web Atlas 共用同一套 `v: 1` 轻量运行时：
+可运行素材由 `MaterialFrame` + `site/app/material-demo.ts` 托管，在直接子 `<iframe>` 上额外挂载 `data-atlas-demo-host` 与 `data-atlas-theme` 属性，并与姊妹站 Web Atlas 共用同一套 `v: 1` 轻量运行时：
 
 - **样例双向热切（`site/runtime/embed-demo.js`）**：Demo 通过 `window.AtlasEmbedDemo.connect({ read, select })` 接入，使用文档级 `documentId`（UUID）与 `session` 防串台，天然隔离嵌套子 iframe。握手发送 `demo-ready`，页内切换发送 `demo-state`（按 `seq` 去重，并在宿主发起的 `select` 期间吸收回声），外层切换发送 `demo-select`（400ms 存活超时；异步切换先回 `demo-ack (accepted)` 将超时延至 8000ms，完成后回 `done`，连续快点以 `AbortController` 执行 Latest-Wins；超时或 `rejected` 自动降级冷加载 `iframe.src`）。内嵌态全程使用 `history.replaceState` 保护浏览器后退栈；未收录子页上报 `id: null` 时清空父 `?demo=` 并显示“页内视图”提示，重播与新标签页仍保留完整 `href`；未接入脚本的页面由宿主同源被动探测 URL 兜底。
 - **深浅主题同步（`site/runtime/embed-theme.js`）**：支持深浅色的素材在 `<head>` 引入此脚本，首帧同步读取 `data-atlas-theme` 避免闪白，运行期响应 `{ v: 1, session, type: 'theme' }`（缺失属性时发 `theme-request`）；独立打开时按手动覆盖 → `?theme=` → 同源工作台偏好 → 系统偏好依次兜底。固定主题素材不引入。
@@ -350,7 +350,7 @@ Demo → 父页面
 
 `rates` 添加速率菜单；`step: 'frames'` 添加前后逐帧按钮，方向键暂停并按 fps 步进。
 
-按钮节点只创建一次，状态变化时切换属性（`data-playing`、`data-sound`、`data-orient`），使一次按下与抬起始终落在同一节点上。网站详情页的播放器位于 `site/motion/player.tsx`，播放按钮保持同一节点；舞台、工具栏与时间轴按视口布局，就绪后允许定位，横竖切换保持当前时刻，全屏时提供控制条。
+按钮节点只创建一次，状态变化时切换属性（`data-playing`、`data-sound`、`data-orient`），使一次按下与抬起始终落在同一节点上。网站详情页的播放器位于 `site/app/player.tsx`，播放按钮保持同一节点；舞台、工具栏与时间轴按视口布局，就绪后允许定位，横竖切换保持当前时刻，全屏时提供控制条。
 
 ## 九、逐帧渲染成视频
 
@@ -437,17 +437,18 @@ ffmpeg -y -framerate 30 -i renders/map-pilgrimage/frame-%05d.png -i renders/map-
 
 ## 十三、发布素材地址
 
-完整本地包包含全部运行文件和素材。发布包的 `data/asset-sources.js` 记录源提交与素材地址，图像、音视频、字体与模型等媒体按所在目录分发：
+完整本地包（`npm run build:local`）包含全部运行文件和素材。线上发布包（`npm run build:site -- --commit <提交号>`）遵循最小发布面契约：不复制已被 Vite 内联的 `data/atlas.json`、`entries/` 与 `scripts/templates/`（`dist/data/` 仅保留 `asset-sources.js`），并彻底剔除所有 `demos/*/*/source/` 目录与纯快照素材归档目录。发布包的 `dist/data/asset-sources.js` 记录源提交与素材地址，进入 `dist/` 的图像、音视频、字体、三维模型与二进制数据等媒体按所在目录分发：
 
-- `demos/` 下的全部媒体（含案例、巧思、素材本体与素材快照），不论大小，均从固定源提交的 GitHub 地址加载。
-- `agent/`、`data/`、`docs/`、`entries/`、`kit/`、`previews/`、`prompts/`、`scripts/templates/`、`site/runtime/`、`site/icons/` 中的媒体，至少 128 KiB 时从固定源提交的 GitHub 地址加载，较小文件随站点部署。
+- `demos/` 下（不含 `source/` 与纯快照归档目录）的全部运行媒体，不论大小（0 B 阈值），均从固定源提交的 GitHub 地址加载。
+- `agent/`、`docs/`、`kit/`、`previews/`、`prompts/`、`site/runtime/`、`site/icons/` 中的媒体，至少 32 KiB（32,768 字节）时从固定源提交的 GitHub 地址加载，较小文件随站点部署。
+- **未提交媒体保护**：在存在未提交改动的工作区执行 `build:site` 时，新增或修改的本地媒体保留在 `dist/` 本地，不映射为尚未推送的远端 SHA URL。
 
-JS、CSS、HTML、JSON 等非媒体文件随站点部署。
+JS、CSS、HTML、JSON 等非媒体运行文件随站点部署。
 
-`MotionAtlasAssets.resolve(url)` 解析图片、字体与 `fetch` 使用的素材地址；MotionKit 提供预加载、缓存、进度与就绪通知。地图瓦片及清单外请求使用其配置地址，发布模式需要访问对应网络来源。
+`site/runtime/asset-runtime.js` 提供 `MotionAtlasAssets.resolve(url)` 并同步拦截 `fetch`、`Image`、`HTMLMediaElement`、`FontFace` 与 `a[href]`，同时为映射到 GitHub Raw 的图片自动补齐 `crossOrigin="anonymous"`，保障 Canvas/WebGL 像素读取与 `LICENSES.md` / 详情文件清单中的音频与二进制链接在线可达；MotionKit 提供预加载、缓存、进度与就绪通知。地图瓦片及清单外请求使用其配置地址，发布模式需要访问对应网络来源。
 
 服务工作线程只把固定提交清单中的合格静态素材写入版本化 Cache API 存储桶，命中时直接读取。视频和 Range 请求交给网络，未版本化素材使用原生 HTTP 缓存。资源解析或解码失败时可按 URL 驱逐，并绕过坏条目重取。
 
-文字快照由条目的 `snapshotPath` 确定，完整保存在源码与本地包内，原始素材与目录结构保持原样。发布副本的 HTML/CSS 改写素材地址并接入素材解析器，网站动态设置的封面等素材地址由运行时解析。快照内的 Markdown、许可等原文不改写。
+纯快照素材由条目的 `snapshotPath` 确定，完整保存在 Git 源码、本地包与 Agent 导出包内，原始素材与目录结构保持原样，不进入线上 `dist/`（作者效果图画廊保存在 `previews/materials/<id>/`）。在线阅读器（`site/core/markdown.ts`）自动将 `demos/*/*/source/`、纯快照归档及 `site/`/`scripts/` 仓库源码链接路由至固定提交的 GitHub Raw / Blob / Tree 地址，文档页“原文”按钮同样直链对应远端文件。构建收尾会向 `dist/agent/catalog.json` 注入与 `dist/data/asset-sources.js` 一致的 `source.commit` / `source.baseUrl`，并执行 `dist-publish-contract` 硬断言。
 
 使用 `npm run build:site -- --commit <提交号>` 生成发布包；提交号为 `MIBXR/motion-atlas-next` 中已推送的 40 位十六进制 Git 提交号。

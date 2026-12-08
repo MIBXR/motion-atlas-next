@@ -100,7 +100,7 @@
   "files": [
     {
       "path": "demos/cases/lemo-risograph/LICENSES.md",
-      "bytes": 835,
+      "bytes": 767,
       "role": "license"
     },
     {
@@ -220,12 +220,7 @@
     },
     {
       "path": "demos/cases/lemo-risograph/index.html",
-      "bytes": 2374,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-risograph/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2387,
       "role": "source"
     },
     {
@@ -290,7 +285,7 @@
     },
     {
       "path": "demos/cases/lemo-ukiyoe/LICENSES.md",
-      "bytes": 934,
+      "bytes": 932,
       "role": "license"
     },
     {
@@ -420,12 +415,7 @@
     },
     {
       "path": "demos/cases/lemo-ukiyoe/index.html",
-      "bytes": 2412,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-ukiyoe/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2425,
       "role": "source"
     },
     {
@@ -480,12 +470,7 @@
     },
     {
       "path": "demos/patterns/block-by-block-print-reveal/index.html",
-      "bytes": 1083,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/block-by-block-print-reveal/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1096,
       "role": "source"
     },
     {
@@ -502,6 +487,11 @@
       "path": "entries/patterns/block-by-block-print-reveal.json",
       "bytes": 3173,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/block-by-block-print-reveal.jpg",

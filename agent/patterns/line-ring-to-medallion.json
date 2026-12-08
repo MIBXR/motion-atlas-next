@@ -225,12 +225,7 @@
     },
     {
       "path": "demos/cases/mg-line-art/index.html",
-      "bytes": 2256,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-line-art/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2269,
       "role": "source"
     },
     {
@@ -264,6 +259,11 @@
       "role": "process"
     },
     {
+      "path": "demos/cases/mg-line-art/source/out/timing.json",
+      "bytes": 8840,
+      "role": "process"
+    },
+    {
       "path": "demos/cases/mg-line-art/source/tools/dump_timing.mjs",
       "bytes": 2188,
       "role": "process"
@@ -275,12 +275,7 @@
     },
     {
       "path": "demos/patterns/line-ring-to-medallion/index.html",
-      "bytes": 1898,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/line-ring-to-medallion/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1911,
       "role": "source"
     },
     {
@@ -292,6 +287,11 @@
       "path": "entries/patterns/line-ring-to-medallion.json",
       "bytes": 4843,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/line-ring-to-medallion.jpg",

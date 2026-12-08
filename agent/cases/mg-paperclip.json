@@ -399,12 +399,7 @@
     },
     {
       "path": "demos/cases/mg-paperclip/index.html",
-      "bytes": 2456,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-paperclip/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2469,
       "role": "source"
     },
     {
@@ -446,6 +441,11 @@
       "path": "entries/cases/mg-paperclip.json",
       "bytes": 17924,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/cases/mg-paperclip.jpg",

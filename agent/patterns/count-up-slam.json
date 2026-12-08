@@ -177,12 +177,7 @@
     },
     {
       "path": "demos/cases/lemo-pictogram-motion/index.html",
-      "bytes": 2580,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-pictogram-motion/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2593,
       "role": "source"
     },
     {
@@ -247,12 +242,7 @@
     },
     {
       "path": "demos/patterns/count-up-slam/index.html",
-      "bytes": 800,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/count-up-slam/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 813,
       "role": "source"
     },
     {
@@ -264,6 +254,11 @@
       "path": "entries/patterns/count-up-slam.json",
       "bytes": 2322,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/count-up-slam.jpg",

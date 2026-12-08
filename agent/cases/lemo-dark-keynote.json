@@ -416,12 +416,7 @@
     },
     {
       "path": "demos/cases/lemo-dark-keynote/index.html",
-      "bytes": 2228,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-dark-keynote/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2241,
       "role": "source"
     },
     {
@@ -508,6 +503,11 @@
       "path": "entries/cases/lemo-dark-keynote.json",
       "bytes": 10158,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-dark-keynote.jpg",

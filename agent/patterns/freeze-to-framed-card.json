@@ -276,12 +276,7 @@
     },
     {
       "path": "demos/cases/mg-hanazi/index.html",
-      "bytes": 2291,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-hanazi/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2304,
       "role": "source"
     },
     {
@@ -311,12 +306,7 @@
     },
     {
       "path": "demos/patterns/freeze-to-framed-card/index.html",
-      "bytes": 1443,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/freeze-to-framed-card/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1456,
       "role": "source"
     },
     {
@@ -328,6 +318,11 @@
       "path": "entries/patterns/freeze-to-framed-card.json",
       "bytes": 2897,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/freeze-to-framed-card-portrait.jpg",

@@ -144,7 +144,7 @@
     },
     {
       "path": "demos/cases/pdoom-video/film/index.html",
-      "bytes": 1622,
+      "bytes": 1635,
       "role": "source"
     },
     {
@@ -254,12 +254,7 @@
     },
     {
       "path": "demos/cases/pdoom-video/index.html",
-      "bytes": 2751,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/pdoom-video/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2764,
       "role": "source"
     },
     {
@@ -324,12 +319,7 @@
     },
     {
       "path": "demos/patterns/karaoke-word-fill/index.html",
-      "bytes": 913,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/karaoke-word-fill/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 926,
       "role": "source"
     },
     {
@@ -346,6 +336,11 @@
       "path": "entries/patterns/karaoke-word-fill.json",
       "bytes": 4427,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/karaoke-word-fill.jpg",

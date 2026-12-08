@@ -126,7 +126,7 @@
     },
     {
       "path": "demos/cases/mg-aurora-glass/fidelity.md",
-      "bytes": 4331,
+      "bytes": 4333,
       "role": "doc"
     },
     {
@@ -140,14 +140,14 @@
       "role": "asset"
     },
     {
-      "path": "demos/cases/mg-aurora-glass/film/main.js",
-      "bytes": 46612,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-aurora-glass/film/out/env.json",
+      "path": "demos/cases/mg-aurora-glass/film/data/env.json",
       "bytes": 7901,
       "role": "asset"
+    },
+    {
+      "path": "demos/cases/mg-aurora-glass/film/main.js",
+      "bytes": 46613,
+      "role": "source"
     },
     {
       "path": "demos/cases/mg-aurora-glass/film/setup.js",
@@ -201,12 +201,7 @@
     },
     {
       "path": "demos/cases/mg-aurora-glass/index.html",
-      "bytes": 2091,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-aurora-glass/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2105,
       "role": "source"
     },
     {
@@ -311,12 +306,7 @@
     },
     {
       "path": "demos/cases/mg-morph/index.html",
-      "bytes": 2250,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-morph/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2263,
       "role": "source"
     },
     {
@@ -336,17 +326,12 @@
     },
     {
       "path": "demos/patterns/shape-docks-wordmark/index.html",
-      "bytes": 1602,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/shape-docks-wordmark/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1615,
       "role": "source"
     },
     {
       "path": "entries/cases/mg-aurora-glass.json",
-      "bytes": 16722,
+      "bytes": 16725,
       "role": "entry"
     },
     {
@@ -358,6 +343,11 @@
       "path": "entries/patterns/shape-docks-wordmark.json",
       "bytes": 3229,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/shape-docks-wordmark.jpg",

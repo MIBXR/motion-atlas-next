@@ -208,12 +208,7 @@
     },
     {
       "path": "demos/cases/lemo-living-screencast/index.html",
-      "bytes": 2365,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-living-screencast/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2378,
       "role": "source"
     },
     {
@@ -263,12 +258,7 @@
     },
     {
       "path": "demos/patterns/screencast-camera/index.html",
-      "bytes": 1068,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/screencast-camera/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1081,
       "role": "source"
     },
     {
@@ -280,6 +270,11 @@
       "path": "entries/patterns/screencast-camera.json",
       "bytes": 2864,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/screencast-camera.jpg",

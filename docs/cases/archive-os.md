@@ -37,4 +37,4 @@
 | 62.6s | 四向循环浏览 |
 | 77.6s | 结束 |
 
-在仓库根目录运行 `npm run build:archive` 更新 `film/app/` 构建产物，运行 `npm run build:site` 打包站点。完整音轨通过同一个 WebAudio 采样声部供播放、暂停、定位和视频导出使用。
+在仓库根目录运行 `node demos/cases/archive-os/source/rhinelabui/build.mjs` 更新 `film/app/` 构建产物，运行 `npm run build:site -- --commit <提交号>` 打包站点。完整音轨通过同一个 WebAudio 采样声部供播放、暂停、定位和视频导出使用。

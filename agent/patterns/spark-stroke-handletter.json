@@ -245,12 +245,7 @@
     },
     {
       "path": "demos/cases/mg-cel-boil/index.html",
-      "bytes": 2718,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-cel-boil/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2731,
       "role": "source"
     },
     {
@@ -320,12 +315,7 @@
     },
     {
       "path": "demos/patterns/spark-stroke-handletter/index.html",
-      "bytes": 1587,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/spark-stroke-handletter/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1600,
       "role": "source"
     },
     {
@@ -337,6 +327,11 @@
       "path": "entries/patterns/spark-stroke-handletter.json",
       "bytes": 4006,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/spark-stroke-handletter.jpg",

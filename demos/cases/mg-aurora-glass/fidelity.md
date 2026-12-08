@@ -10,7 +10,7 @@
 | `film/main.js`、`film/shaders.js` | 删除 `V5`、`V52`、`NOLINK`、中文界面和标题、时间变换、玻璃字形专用目标与 `FS_GLYPH`；保留默认英文界面、Aurora 字标和默认材质数值。 | 另一版剪辑分支 |
 | `film/main.js`、`film/shaders.js` | 删除 `linkAt`、`__tw`、`__v5dbg`、隐藏元素开关、`noui`、`nomotes` 和 URL 调参；将画面参数固定为原作默认值，移除独占的 `uHide` 着色器分支。 | 开发工具 |
 | `film/main.js`、`fonts/fonts.css` | 纹理、字体与 cues 改为案例内相对路径；只声明默认片使用的字体。 | 路径改写 |
-| `out/env.json` → `film/out/env.json` | 保留运行时读取的原始 100Hz 音量包络；直接加载该文件。 | 路径改写 |
+| `out/env.json` → `film/data/env.json` | 保留运行时读取的原始 100Hz 音量包络；直接加载该文件。 | 路径改写 |
 | `audio.py` → `source/audio.py` | 原样保存配乐与音量包络生成脚本。 | 移至 source |
 
 声音以 `ffmpeg -i videos/12-aurora-glass.mp4 -vn -c:a copy audio/film.m4a` 从公开成片抽取，未转码；来源与许可见 [LICENSES.md](LICENSES.md)。
@@ -47,4 +47,4 @@
 
 在仓库外按[素材使用说明](../../../docs/materials/mg-styles-15.md)组装原目录后执行 `cd <复现根>/demos/12-aurora-glass && PYTHONUTF8=1 <venv-python> audio.py`，输出 `out/audio.wav`。
 
-配乐还生成 `out/env.json` 的包络数据，页面对应数据位于 `film/out/env.json`。
+配乐还生成 `out/env.json` 的包络数据，页面对应数据位于 `film/data/env.json`。

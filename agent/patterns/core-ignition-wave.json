@@ -248,12 +248,7 @@
     },
     {
       "path": "demos/cases/mg-isometric/index.html",
-      "bytes": 2932,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-isometric/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2945,
       "role": "source"
     },
     {
@@ -328,12 +323,7 @@
     },
     {
       "path": "demos/patterns/core-ignition-wave/index.html",
-      "bytes": 1559,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/core-ignition-wave/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1572,
       "role": "source"
     },
     {
@@ -345,6 +335,11 @@
       "path": "entries/patterns/core-ignition-wave.json",
       "bytes": 3846,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/core-ignition-wave.jpg",

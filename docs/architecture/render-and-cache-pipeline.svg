@@ -88,7 +88,7 @@
   <text x="46" y="354" class="sans bt">工作台与嵌套 Demo</text>
   <text x="46" y="376" class="sans bd">• 案例预览与巧思重放</text>
   <text x="46" y="394" class="sans bd">  频繁复用同一组资源</text>
-  <text x="46" y="416" class="sans bd">• --site 打包时将 demos/</text>
+  <text x="46" y="416" class="sans bd">• github 打包时将 demos/</text>
   <text x="46" y="434" class="sans bd">  媒体剥离到固定 Commit</text>
   <text x="46" y="454" class="mono bd" fill="#1E40AF">data/asset-sources.js</text>
   <text x="46" y="476" class="sans bd">• 由 asset-runtime.js 统一</text>

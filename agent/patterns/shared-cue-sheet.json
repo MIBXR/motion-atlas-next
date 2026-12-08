@@ -159,7 +159,7 @@
   "files": [
     {
       "path": "demos/cases/lemo-swiss-motion/LICENSES.md",
-      "bytes": 1382,
+      "bytes": 1328,
       "role": "license"
     },
     {
@@ -274,12 +274,7 @@
     },
     {
       "path": "demos/cases/lemo-swiss-motion/index.html",
-      "bytes": 2658,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-swiss-motion/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2671,
       "role": "source"
     },
     {
@@ -414,12 +409,7 @@
     },
     {
       "path": "demos/cases/mg-bauhaus/index.html",
-      "bytes": 2020,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-bauhaus/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2033,
       "role": "source"
     },
     {
@@ -544,12 +534,7 @@
     },
     {
       "path": "demos/cases/mg-cel-boil/index.html",
-      "bytes": 2718,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-cel-boil/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2731,
       "role": "source"
     },
     {
@@ -684,12 +669,7 @@
     },
     {
       "path": "demos/cases/mg-flat-vector/index.html",
-      "bytes": 2596,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-flat-vector/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2609,
       "role": "source"
     },
     {
@@ -774,12 +754,7 @@
     },
     {
       "path": "demos/cases/mg-line-art/index.html",
-      "bytes": 2256,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-line-art/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2269,
       "role": "source"
     },
     {
@@ -810,6 +785,11 @@
     {
       "path": "demos/cases/mg-line-art/source/index.html",
       "bytes": 566,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-line-art/source/out/timing.json",
+      "bytes": 8840,
       "role": "process"
     },
     {
@@ -904,12 +884,7 @@
     },
     {
       "path": "demos/cases/mg-pixel/index.html",
-      "bytes": 2128,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-pixel/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2141,
       "role": "source"
     },
     {
@@ -924,12 +899,7 @@
     },
     {
       "path": "demos/patterns/shared-cue-sheet/index.html",
-      "bytes": 6297,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/shared-cue-sheet/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 6310,
       "role": "source"
     },
     {
@@ -966,6 +936,11 @@
       "path": "entries/patterns/shared-cue-sheet.json",
       "bytes": 4336,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/shared-cue-sheet.jpg",

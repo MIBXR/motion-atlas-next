@@ -111,11 +111,6 @@
       "role": "license"
     },
     {
-      "path": "demos/cases/mg-3d-render/assets/.gitignore",
-      "bytes": 24,
-      "role": "asset"
-    },
-    {
       "path": "demos/cases/mg-3d-render/assets/frames/0000.webp",
       "bytes": 125356,
       "role": "asset"
@@ -1397,12 +1392,7 @@
     },
     {
       "path": "demos/cases/mg-3d-render/index.html",
-      "bytes": 2163,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-3d-render/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2176,
       "role": "source"
     },
     {
@@ -1476,18 +1466,18 @@
       "role": "process"
     },
     {
+      "path": "demos/cases/mg-3d-render/source/out/events.json",
+      "bytes": 419481,
+      "role": "process"
+    },
+    {
       "path": "demos/cases/mg-3d-render/video/preview.mp4",
       "bytes": 10721180,
       "role": "asset"
     },
     {
       "path": "demos/patterns/soft-bed-letter-bounce/index.html",
-      "bytes": 1634,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/soft-bed-letter-bounce/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1647,
       "role": "source"
     },
     {
@@ -1504,6 +1494,11 @@
       "path": "entries/patterns/soft-bed-letter-bounce.json",
       "bytes": 2627,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/soft-bed-letter-bounce.jpg",

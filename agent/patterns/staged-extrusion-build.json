@@ -276,12 +276,7 @@
     },
     {
       "path": "demos/cases/mg-isometric/index.html",
-      "bytes": 2932,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-isometric/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2945,
       "role": "source"
     },
     {
@@ -356,12 +351,7 @@
     },
     {
       "path": "demos/patterns/staged-extrusion-build/index.html",
-      "bytes": 2401,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/staged-extrusion-build/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2414,
       "role": "source"
     },
     {
@@ -373,6 +363,11 @@
       "path": "entries/patterns/staged-extrusion-build.json",
       "bytes": 4310,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/staged-extrusion-build.jpg",

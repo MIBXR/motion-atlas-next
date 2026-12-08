@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import "@/registry/foundation.css";
 import "./styles.css";
 import { setLegacyHashMap, useRoute } from "../core/router";
+import { configurePublishedArchives } from "../core/markdown";
 import { initFavorites } from "../core/store";
 import { installScrollGuard, restoreOrTop } from "../core/scroll-guard";
 import { KINDS, type AtlasConfig, type Kind } from "../core/types";
@@ -14,8 +15,8 @@ import { DetailPage } from "./DetailPage";
 import { DocsPage } from "./DocsPage";
 import { ComparePage } from "./ComparePage";
 import { FavoritesPage } from "./FavoritesPage";
-import { LabPage } from "../lab/LabPage";
-import { AgentPage } from "../agent/AgentPage";
+import { LabPage } from "@/tools/lab/LabPage";
+import { AgentPage } from "@/tools/agent/AgentPage";
 import { ToastStackProvider } from "@/registry/components/toast-stack/toast-stack";
 import { Notifications } from "./notifications";
 
@@ -40,6 +41,7 @@ function Router() {
 export function mountAtlas(config: AtlasConfig) {
   document.documentElement.dataset.lib = "motion";
   document.documentElement.lang = "zh-CN";
+  configurePublishedArchives(config.data.materials);
   initFavorites(config.favorites, Object.fromEntries(KINDS.map(k => [k, config.data[k].map(e => e.id)])) as Record<Kind, string[]>);
   if (config.legacyHash) setLegacyHashMap(config.legacyHash);
   installScrollGuard();

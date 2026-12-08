@@ -51,63 +51,67 @@
 
 | 一级目录 | 角色 | 组织 |
 | --- | --- | --- |
-| `entries/` | 内容源：条目 | `{cases,patterns,materials}/<id>.json` |
+| `entries/` | 内容源：条目与字典 | `{cases,patterns,materials}/<id>.json`；`labels.json` 是标签字典的唯一手工维护处 |
 | `demos/` | 内容源：条目本体 | `{cases,patterns,materials}/<id>/` |
 | `docs/` | 内容源：给人读的文档 | 根目录放通用文档；`{cases,patterns,materials}/<id>.md` 放单条文档；`readme/` 放 README 配图 |
 | `prompts/` | 生成 | `{cases,patterns,materials}/<id>.md`，条目有 prompt 才生成 |
 | `agent/` | 生成 | 根目录仅 `catalog.json`；各类目录含 `index.json` 与 `<id>.json` 资料包 |
 | `previews/` | 生成或截图 | `{cases,patterns,materials}/<id>.<ext>`；变体后缀 `-portrait`、`-mobile`、`-reference`；作者效果图放 `materials/<id>/` |
 | `data/` | 生成：站点运行时数据 | `atlas.json` 保存条目、文档目录与标签；`asset-sources.js` 保存素材地址映射 |
-| `site/` | 站点代码 | 网站源码为 `index.html`、`public/`、`registry/`、`lib/`、`core/`、`ui/`、`motion/`、`vite/`；内容运行时为 `runtime/`（素材解析、缓存、内嵌主题同步、内嵌样例双向同步与滚动条）、`icons/`；`public/` 下的 `cases.html`、`patterns.html`、`materials.html`、`docs.html`、`lab.html`、`agent.html` 处理对应地址跳转 |
+| `site/` | 站点代码 | 网站源码为 `index.html`、`public/`、`app/`、`core/`、`ui/`、`tools/`（`lab/`、`agent/`）、`lib/`、`registry/`、`vite/`；内容运行时为 `runtime/`（素材解析、缓存、内嵌主题同步、内嵌样例双向同步与滚动条）、`icons/`；`public/` 下的 `cases.html`、`patterns.html`、`materials.html`、`docs.html`、`lab.html`、`agent.html` 处理对应地址跳转 |
 | `kit/` | Demo 运行时 | `motion-kit.js` |
-| `scripts/` | 工具与制作模板 | 构建、播放、截图、渲染、取帧与 CLI；`templates/` 放条目模板；`lib/labels.json` 是标签字典的唯一手工维护处；`build-static.mjs` 生成完整构建与发布包 |
+| `scripts/` | 工具与制作模板 | 构建、播放、截图、渲染、取帧、发布导出（`export-site.mjs`）与 CLI；`templates/` 放条目模板；`build-static.mjs` 生成完整构建与发布包 |
 | 根目录 | 说明与项目配置 | `README.md`、`CONTRIBUTING.md`、`AGENTS.md`、`package.json`、`package-lock.json`、`vite.config.ts`、`tsconfig.json`、`asset-cache-worker.js` |
 
 ### 条目本体
+
+案例、巧思与可运行素材采用**四层目录隔离契约**：运行入口与资产层（`index.html`、`film/`、`mechanism/`、`demo/`、`assets/`、`audio/`）、固定版本运行库层（`vendor/<库>@<版本>/`）、随运行体留存的字体与许可层（`fonts/`、`licenses/`、`LICENSES.md`），以及**零运行依赖的制作溯源层（`source/`）**。任何运行态 HTML、CSS、JS、数据 JSON 及条目入口均不得引用 `source/` 或纯快照归档目录；第三方许可原文必须存放在运行体内的 `fonts/`、`audio/`、`vendor/<库>@<版本>/`、`film/` 或 `licenses/`，禁止仅存放在 `source/` 内；非快照运行目录内不放 `.map`、子目录 `.gitignore`／`.gitattributes`、`node_modules/` 或 `out/`。
 
 案例在 `demos/cases/<id>/` 中组织：
 
 | 路径 | 内容 |
 | --- | --- |
 | `index.html` | 可运行入口 |
-| `film/` | 作品代码、样式及作品许可原文 |
+| `film/` | 作品代码、运行数据（如 `film/data/`）、样式及作品许可原文 |
 | `assets/`、`fonts/`、`audio/` | 运行素材、完整字体及音轨与各自许可 |
-| `vendor/<库>@<版本>/` | 固定版本第三方库及许可 |
-| `motion-kit.js` | 运行时副本 |
-| `source/` | 制作脚本、输入数据、上游源码与使用说明 |
+| `vendor/<库>@<版本>/` | 固定版本第三方库及许可原文 |
+| `licenses/` | 其余第三方许可与署名原文（如有） |
+| `source/` | 制作脚本、输入数据、上游源码与使用说明（零运行依赖，不随线上 `dist/` 分发） |
 | `fidelity.md` | 复刻对照，内容见文档分工 |
-| `LICENSES.md` | 许可索引 |
+| `LICENSES.md` | 许可索引（指向运行体内的许可原文） |
 
 巧思在 `demos/patterns/<id>/` 中组织：
 
 | 路径 | 内容 |
 | --- | --- |
-| `index.html` | 入口；重放型仅内联 `MotionKit.replay` 配置，拆分型加载 `mechanism/` |
-| `motion-kit.js` | 由构建同步的运行时副本 |
+| `index.html` | 入口（直接相对引用 `../../../kit/motion-kit.js`）；重放型仅内联 `MotionKit.replay` 配置，拆分型加载 `mechanism/` |
 | `mechanism/` | 拆分型的机制代码、配置、样式与子页面 |
 | `assets/` | 本巧思独有的素材；来源案例素材直接引用 |
-| `source/` | 机制的可编辑源码与制作资料 |
+| `source/` | 机制的可编辑源码与制作资料（零运行依赖，不随线上 `dist/` 分发） |
 | `LICENSES.md` | 许可索引 |
 
 重放型仅包含入口与运行时副本；带有本地实现的为拆分型。技术接入与时间协议见[渲染管线](docs/pipeline.md#mountfilm-与-replay)。
+
+素材按形态分为两类：**可运行素材**（有 `demo`、无 `snapshotPath`）与**纯快照素材**（仅有 `snapshotPath`、无 `demo`，用于 Agent Skill 与提示词／参考资料；作者画廊图片统一保存在 `previews/materials/<id>/`，整个快照目录不进入线上 `dist/`，在线阅读自动路由至固定提交的 GitHub）。
 
 可运行素材在 `demos/materials/<id>/` 中组织：
 
 | 路径 | 内容 |
 | --- | --- |
 | `index.html` | 样例入口，可用 `?demo=` 切换样例 |
-| `demo/` | 样例代码、样式与各样例子目录 |
+| `demo/` | 样例代码、样式、运行资产与各样例子目录 |
 | `vendor/<库>@<版本>/` | 固定版本运行库与各自许可原文 |
 | `fonts/` | 字体与许可原文 |
-| `source/` | 重建入口、依赖锁、source map、上游源码与 provenance 等制作资料 |
+| `licenses/` | 其余许可原文（如有） |
+| `source/` | 重建入口、依赖锁、source map、上游源码与 provenance 等制作资料（零运行依赖，不随线上 `dist/` 分发） |
 | `fidelity.md` | 复刻型素材的对照结果（如有） |
-| `LICENSES.md` | 许可索引 |
+| `LICENSES.md` | 许可索引（指向运行体内的许可原文） |
 
-可运行素材的用法写入 `docs/materials/<id>.md`，本体内不放 README。文字素材保存固定提交的原文快照；入口字段见“素材”。
+可运行素材的用法写入 `docs/materials/<id>.md`，本体内不放 README。文字与技能类纯快照素材按固定提交保存上游原文与许可，入口字段见“素材”。
 
 #### 交互素材的初始布局
 
-交互素材在详情页和独立入口同步建立布局与初始画幅，再加载模块、数据和媒体；布局样式在入口 HTML 中直接加载，空间由现有容器宽度与可用高度确定，手机按内容排布。HyperFrames Registry 的初始布局由构建从本地可播条目的 Registry 数据生成，独立入口按 `?demo=` 选择初始条目；切换条目时先更新画幅和说明，再请求画面。
+交互素材在详情页和独立入口同步建立布局与初始画幅，再加载模块、数据和媒体；布局样式在入口 HTML 中直接加载，空间由现有容器宽度与可用高度确定，手机按内容排布。HyperFrames Registry 的初始布局由 `demos/materials/hyperframes-registry/source/build.mjs` 从本地可播条目的 Registry 数据生成，独立入口按 `?demo=` 选择初始条目；切换条目时先更新画幅和说明，再请求画面。
 
 素材类型及站点名称统一为：
 
@@ -137,13 +141,13 @@
 
 文档中心的目录和搜索共用 `docs/` 中的使用指南、设计研究、索引和素材用法。`docs/review.md` 从本指南的[验收与交付](#验收与交付)进入。Prompt、复刻对照、许可和素材原文通过对应条目打开，相对路径随资料包保留。
 
-文档目录使用 Arc tree-view，按 `scripts/lib/labels.json` 的 `DOC_GROUPS.path` 分组。标题取正文一级标题、frontmatter 的 `title/name` 或文件名。阅读目录中的文档时自动展开所在分组并定位。分组标题吸顶，手机端通过“返回目录”进入目录。站内 Markdown 链接使用阅读器，三份根目录文档的链接指向 GitHub。
+文档目录使用 Arc tree-view，按 `entries/labels.json` 的 `DOC_GROUPS.path` 分组。标题取正文一级标题、frontmatter 的 `title/name` 或文件名。阅读目录中的文档时自动展开所在分组并定位。分组标题吸顶，手机端通过“返回目录”进入目录。站内 Markdown 链接使用阅读器，三份根目录文档的链接指向 GitHub。
 
 `README.md` 介绍项目并提供入口；本文件集中说明收录规则、目录规范、新增流程与字段；`AGENTS.md` 规定仓库修改操作。
 
 ## 新增流程
 
-首次运行 `npm install`；复制模板后运行 `npm run build`，由构建生成条目内的 `motion-kit.js` 副本，`npm run dev` 后在 `http://localhost:5311` 查看。新取值（新载体、新巧思类型等）需在 `scripts/lib/labels.json` 中补中文名。
+首次运行 `npm install`；复制模板后运行 `npm run build`，各 Demo HTML 按相对路径直接引用唯一的 `kit/motion-kit.js`（导出时自动携带），`npm run dev` 后在 `http://localhost:5311` 查看。新取值（新载体、新巧思类型等）需在 `entries/labels.json` 中补中文名。
 
 ### 案例
 
@@ -172,7 +176,7 @@
 
 ```bash
 npm run build      # 同步 Demo 运行时，生成 Prompt、Agent 资料包、网站数据与计数
-npm run check      # 检查换行、忽略类型、条目引用和文件大小
+npm run check      # 执行基础校验与 8 项零例外静态防回归门禁
 npm run typecheck  # 检查 TypeScript 类型
 npm run dev        # 生成数据并启动 http://localhost:5311 开发服务
 ```
@@ -186,7 +190,18 @@ node scripts/capture.mjs --only <id>    # 生成指定条目的预览截图
 
 预览截图使用独立临时浏览器配置目录，禁用扩展并隐藏滚动条；导航前传递 `prefers-color-scheme: light`，保留 Demo 自身的固定主题与主题行为。时间线等待 `__motion.ready`，定位后等待字体、可见图片解码与画面绘制完成；其他 Demo 等待其资源和入场过程完成。截图前查看实际画面，不以固定延时作为加载完成的依据。作者效果图保留原件。
 
-`node scripts/check.mjs` 检查文本换行、已跟踪的忽略类型、条目引用及双向一致性、单文件大小。单个文件超过 50 MiB 时报错；原文件确实超过且不能改动的，经仓库所有者同意后把路径和原因写进 `scripts/check.mjs` 的 `oversizeAllowed`，此后只列提示。
+`node scripts/check.mjs` 执行基础校验（LF 换行、已跟踪的忽略类型、预渲染 MP4 元数据与单文件 50 MiB 上限）及 8 项零例外静态防回归门禁：
+
+1. `no-runtime-source-ref`：非 `source/` 与非纯快照运行文件及条目入口字段不得引用 `demos/*/*/source/` 或纯快照归档目录；
+2. `no-license-only-in-source`：所有 `LICENSES.md` 链接的许可原文不得仅落在 `source/` 目录内；
+3. `demo-tree-hygiene`：非快照运行目录禁止 `.map`、子目录 `.gitignore`／`.gitattributes`、`node_modules/`、`out/` 与 `motion-kit.js` 副本，且 `vendor/*` 严格遵循 `<pkg>@<ver>`（或 `@scope/<pkg>@<ver>`）命名；
+4. `entry-and-orphan-parity`：三库 `order` 整数唯一性、案例／巧思双向引用、素材 `relatedEntries` 可达性以及 `entries/` 与 `demos/`、`previews/`、`docs/` 零孤立文件／目录对齐；
+5. `html-css-and-markdown-links`：所有非快照 HTML／CSS 局部静态引用与 `docs/`、`prompts/`、`fidelity.md`、`LICENSES.md` 相对链接存在且符合线上发布路由契约；
+6. `no-stale-generated-artifacts`：内存中比对 `data/atlas.json`、`prompts/`、`agent/`、`docs/cases/README.md` 与 `README.md` 计数块，确保与真源同步；
+7. `no-monkey-patch-or-whitelist`：防止构建或运行脚本回潮硬编码白名单与源码热补丁；
+8. `repro-script-inputs`：校验 `fidelity.md` 与 `source/audio.py` 等复现脚本声明的本地相对输入真实存在。
+
+另有一项发布态门禁 `dist-publish-contract` 内置于 `npm run build:site` 收尾阶段自动执行。单个文件超过 50 MiB 时报错；原文件确实超过且不能改动的，经仓库所有者同意后把路径和原因写进 `scripts/check.mjs` 的 `oversizeAllowed`，此后只列提示。
 
 可运行 Demo 按上述顺序更新预览；文字快照直接打开主文档并核对资料包与导出。运行文件随条目入库，检查被忽略的文件：
 
@@ -194,7 +209,7 @@ node scripts/capture.mjs --only <id>    # 生成指定条目的预览截图
 git ls-files --others --ignored --exclude-standard
 ```
 
-`npm run build:local` 输出本地可用的完整 `dist/`；`npm run build:site -- --commit <提交号>` 输出发布包，媒体按[渲染管线](docs/pipeline.md#十三发布素材地址)的规则从 `MIBXR/motion-atlas-next` 该提交的 GitHub 地址加载，提交号为已推送的 40 位十六进制 Git 提交号。`dist/` 是纯静态文件，可放在任意静态主机的任意子路径（`base: ./`、hash 路由）。
+`npm run build:local` 输出本地可用的完整 `dist/`；`npm run build:site -- --commit <提交号>` 输出遵循最小发布面契约的线上 `dist/`（不包含已内联的 `data/atlas.json`、`entries/`、`scripts/templates/`、所有 `demos/*/*/source/` 与纯快照目录，`dist/data/` 仅保留 `asset-sources.js`），媒体按[渲染管线](docs/pipeline.md#十三发布素材地址)的规则（`demos/` 0 B、非 `demos/` 目录 `>= 32 KiB`，工作区未提交或改动媒体自动保留本地防 404）从 `MIBXR/motion-atlas-next` 该提交的 GitHub 地址加载，并同步把同一完整提交注入 `dist/agent/catalog.json` 且执行 `dist-publish-contract` 硬断言。提交号为已推送的 40 位十六进制 Git 提交号。`dist/` 是纯静态文件，可放在任意静态主机的任意子路径（`base: ./`、hash 路由）。
 
 参考视频取帧使用 `node scripts/frames.mjs <video>`，生成带时间码的接触表。
 
@@ -220,7 +235,7 @@ git ls-files --others --ignored --exclude-standard
 
 案例必填 `id`、`title`、`carriers`、`style`、`purpose`、`tech`、`summary`、`prompt`、`demo`、`composition`。
 
-`carriers`、`style`、`purpose`、`tech` 的取值与中文名在 `scripts/lib/labels.json` 中定义，由 `scripts/lib/catalog.mjs` 的 `TAXONOMY` 读取。
+`carriers`、`style`、`purpose`、`tech` 的取值与中文名在 `entries/labels.json` 中定义，由 `scripts/lib/catalog.mjs` 的 `TAXONOMY` 读取。
 
 | 字段 | 说明 |
 | --- | --- |

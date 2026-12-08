@@ -328,12 +328,7 @@
     },
     {
       "path": "demos/cases/mg-collage/index.html",
-      "bytes": 2700,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-collage/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2713,
       "role": "source"
     },
     {
@@ -393,12 +388,7 @@
     },
     {
       "path": "demos/patterns/cutout-arc-flight-flutter/index.html",
-      "bytes": 1464,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/cutout-arc-flight-flutter/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1477,
       "role": "source"
     },
     {
@@ -410,6 +400,11 @@
       "path": "entries/patterns/cutout-arc-flight-flutter.json",
       "bytes": 3051,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/cutout-arc-flight-flutter.jpg",

@@ -184,12 +184,7 @@
     },
     {
       "path": "demos/cases/mg-morph/index.html",
-      "bytes": 2250,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-morph/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2263,
       "role": "source"
     },
     {
@@ -209,12 +204,7 @@
     },
     {
       "path": "demos/patterns/morph-primitive-bridge/index.html",
-      "bytes": 1396,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/morph-primitive-bridge/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1409,
       "role": "source"
     },
     {
@@ -226,6 +216,11 @@
       "path": "entries/patterns/morph-primitive-bridge.json",
       "bytes": 2322,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/morph-primitive-bridge.jpg",

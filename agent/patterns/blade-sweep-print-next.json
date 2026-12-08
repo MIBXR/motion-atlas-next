@@ -192,12 +192,7 @@
     },
     {
       "path": "demos/cases/lemo-silkscreen-poster/index.html",
-      "bytes": 2359,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-silkscreen-poster/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2372,
       "role": "source"
     },
     {
@@ -272,12 +267,7 @@
     },
     {
       "path": "demos/patterns/blade-sweep-print-next/index.html",
-      "bytes": 863,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/blade-sweep-print-next/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 876,
       "role": "source"
     },
     {
@@ -289,6 +279,11 @@
       "path": "entries/patterns/blade-sweep-print-next.json",
       "bytes": 2695,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/blade-sweep-print-next.jpg",

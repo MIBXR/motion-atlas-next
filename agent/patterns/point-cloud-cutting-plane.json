@@ -96,7 +96,7 @@
   "files": [
     {
       "path": "demos/cases/lemo-lidar-survey/LICENSES.md",
-      "bytes": 1672,
+      "bytes": 1618,
       "role": "license"
     },
     {
@@ -231,12 +231,7 @@
     },
     {
       "path": "demos/cases/lemo-lidar-survey/index.html",
-      "bytes": 3604,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-lidar-survey/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 3617,
       "role": "source"
     },
     {
@@ -436,12 +431,7 @@
     },
     {
       "path": "demos/patterns/point-cloud-cutting-plane/index.html",
-      "bytes": 900,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/point-cloud-cutting-plane/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 913,
       "role": "source"
     },
     {
@@ -453,6 +443,11 @@
       "path": "entries/patterns/point-cloud-cutting-plane.json",
       "bytes": 3626,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/point-cloud-cutting-plane.jpg",

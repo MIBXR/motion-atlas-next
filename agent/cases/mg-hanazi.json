@@ -465,12 +465,7 @@
     },
     {
       "path": "demos/cases/mg-hanazi/index.html",
-      "bytes": 2291,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-hanazi/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2304,
       "role": "source"
     },
     {
@@ -502,6 +497,11 @@
       "path": "entries/cases/mg-hanazi.json",
       "bytes": 19096,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/cases/mg-hanazi-portrait.jpg",

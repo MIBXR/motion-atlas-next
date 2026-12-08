@@ -194,12 +194,7 @@
     },
     {
       "path": "demos/cases/lemo-ascii-crt/index.html",
-      "bytes": 2125,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-ascii-crt/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2138,
       "role": "source"
     },
     {
@@ -339,12 +334,7 @@
     },
     {
       "path": "demos/cases/mg-synthwave/index.html",
-      "bytes": 1976,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-synthwave/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1989,
       "role": "source"
     },
     {
@@ -434,12 +424,7 @@
     },
     {
       "path": "demos/patterns/crt-line-dot-shutdown/index.html",
-      "bytes": 1237,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/crt-line-dot-shutdown/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1250,
       "role": "source"
     },
     {
@@ -456,6 +441,11 @@
       "path": "entries/patterns/crt-line-dot-shutdown.json",
       "bytes": 2551,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/crt-line-dot-shutdown.jpg",

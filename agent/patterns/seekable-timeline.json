@@ -178,7 +178,7 @@
   "files": [
     {
       "path": "demos/cases/archive-os/LICENSES.md",
-      "bytes": 637,
+      "bytes": 680,
       "role": "license"
     },
     {
@@ -4348,13 +4348,13 @@
     },
     {
       "path": "demos/cases/archive-os/index.html",
-      "bytes": 701,
+      "bytes": 714,
       "role": "source"
     },
     {
-      "path": "demos/cases/archive-os/motion-kit.js",
-      "bytes": 171957,
-      "role": "source"
+      "path": "demos/cases/archive-os/licenses/PR15-ATTRIBUTION.md",
+      "bytes": 1948,
+      "role": "doc"
     },
     {
       "path": "demos/cases/archive-os/source/rhinelabui/LICENSE",
@@ -4368,12 +4368,12 @@
     },
     {
       "path": "demos/cases/archive-os/source/rhinelabui/README.md",
-      "bytes": 23196,
+      "bytes": 23230,
       "role": "process"
     },
     {
       "path": "demos/cases/archive-os/source/rhinelabui/UPSTREAM.md",
-      "bytes": 6432,
+      "bytes": 6484,
       "role": "process"
     },
     {
@@ -4428,7 +4428,7 @@
     },
     {
       "path": "demos/cases/archive-os/source/rhinelabui/content/README.md",
-      "bytes": 2554,
+      "bytes": 2588,
       "role": "process"
     },
     {
@@ -4938,12 +4938,7 @@
     },
     {
       "path": "demos/cases/map-pilgrimage/index.html",
-      "bytes": 7729,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/map-pilgrimage/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 7742,
       "role": "source"
     },
     {
@@ -4958,7 +4953,7 @@
     },
     {
       "path": "demos/patterns/seekable-timeline/index.html",
-      "bytes": 7879,
+      "bytes": 7892,
       "role": "source"
     },
     {
@@ -4982,13 +4977,8 @@
       "role": "source"
     },
     {
-      "path": "demos/patterns/seekable-timeline/motion-kit.js",
-      "bytes": 171957,
-      "role": "source"
-    },
-    {
       "path": "docs/cases/archive-os.md",
-      "bytes": 2503,
+      "bytes": 2561,
       "role": "doc"
     },
     {
@@ -5010,6 +5000,11 @@
       "path": "entries/patterns/seekable-timeline.json",
       "bytes": 5973,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/seekable-timeline-portrait.jpg",

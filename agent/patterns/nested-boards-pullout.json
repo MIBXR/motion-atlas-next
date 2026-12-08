@@ -228,12 +228,7 @@
     },
     {
       "path": "demos/cases/lemo-circuit-board/index.html",
-      "bytes": 2671,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-circuit-board/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2684,
       "role": "source"
     },
     {
@@ -298,12 +293,7 @@
     },
     {
       "path": "demos/patterns/nested-boards-pullout/index.html",
-      "bytes": 826,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/nested-boards-pullout/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 839,
       "role": "source"
     },
     {
@@ -315,6 +305,11 @@
       "path": "entries/patterns/nested-boards-pullout.json",
       "bytes": 2968,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/nested-boards-pullout.jpg",

@@ -1,10 +1,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { loadEntries } from './catalog.mjs';
 
-export const ASSET_THRESHOLD = 128 * 1024;
+export const ASSET_THRESHOLD = 32768;
 const extensions = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif', '.gif', '.svg', '.mp4', '.webm', '.mp3', '.wav', '.ogg', '.m4a', '.aac', '.flac', '.woff', '.woff2', '.otf', '.ttf', '.glb', '.gltf', '.bin', '.blend', '.hdr', '.ply', '.kicad_pcb', '.step']);
 export const demoSourcePath = /^demos\/(?:cases|patterns|materials)\/[^/]+\/source(?:\/|$)/;
+
+export function pureSnapshotPrefixes() {
+  return loadEntries().materials.filter(material => material.snapshotPath && !material.demo).map(material => material.snapshotPath);
+}
+
+export function isSourceArchivePath(filename, snapshots) {
+  return demoSourcePath.test(filename) || snapshots.some(prefix => filename === prefix.slice(0, -1) || filename.startsWith(prefix));
+}
 
 function git(root, args) {
   const result = spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
@@ -15,9 +24,15 @@ function git(root, args) {
 export function assetSources(root, folders, commit) {
   if (!/^[0-9a-f]{40}$/i.test(commit ?? '')) throw new Error('--commit must be a 40-character hexadecimal commit');
   const baseUrl = `https://raw.githubusercontent.com/MIBXR/motion-atlas-next/${commit}/`;
+  const snapshots = pureSnapshotPrefixes();
+  // Uncommitted or modified media must stay local in preview dist because pinned GitHub URLs cannot serve those bytes.
+  const dirty = new Set();
+  for (const record of git(root, ['status', '--porcelain=v1', '-z', '--untracked-files=all', '--no-renames', '--', ...folders]).split('\0')) {
+    if (record) dirty.add(record.slice(3));
+  }
   const assets = {};
-  for (const filename of git(root, ['ls-files', '-co', '--exclude-standard', '-z']).split('\0').filter(Boolean)) {
-    if (demoSourcePath.test(filename)) continue;
+  for (const filename of git(root, ['ls-files', '-z']).split('\0').filter(Boolean)) {
+    if (dirty.has(filename) || isSourceArchivePath(filename, snapshots)) continue;
     if (!folders.some(folder => filename.startsWith(folder + '/')) || !extensions.has(path.posix.extname(filename).toLowerCase())) continue;
     const bytes = fs.statSync(path.join(root, filename)).size;
     if (!filename.startsWith('demos/') && bytes < ASSET_THRESHOLD) continue;
@@ -41,14 +56,34 @@ export function rewriteCSS(text, filename, sources) {
   });
 }
 
+export function rewriteSrcset(text, filename, sources) {
+  if (!text || text.includes('data:')) return text;
+  return text.split(',').map(part => {
+    const trimmed = part.trim();
+    if (!trimmed) return part;
+    const [url, ...rest] = trimmed.split(/\s+/);
+    const rewritten = rewriteURL(url, filename, sources);
+    return rewritten === url ? part : part.replace(url, rewritten);
+  }).join(',');
+}
+
 export function rewriteHTML(text, filename, sources) {
   const rewritten = text.replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script\s*>|<style\b[^>]*>[\s\S]*?<\/style\s*>|<(?:[^>"']|"[^"]*"|'[^']*')+>/gi, token => {
     if (token.startsWith('<!--') || /^<script\b/i.test(token)) return token;
     if (/^<style\b/i.test(token)) return rewriteCSS(token, filename, sources);
-    return token.replace(/(\b(?:src|poster|href|style)\s*=\s*)(["'])(.*?)\2/gi, (all, prefix, quote, value) => {
-      const url = /^style/i.test(prefix) ? rewriteCSS(value, filename, sources) : rewriteURL(value, filename, sources);
-      return url === value ? all : prefix + quote + url.replaceAll('&', '&amp;') + quote;
+    const isImg = /^<img\b/i.test(token);
+    let mirroredImg = false;
+    let out = token.replace(/(\b(?:srcset|src|poster|href|style)\s*=\s*)(["'])(.*?)\2/gi, (all, prefix, quote, value) => {
+      const attr = prefix.trim().split(/\s*=/)[0].toLowerCase();
+      const url = attr === 'style' ? rewriteCSS(value, filename, sources) : attr === 'srcset' ? rewriteSrcset(value, filename, sources) : rewriteURL(value, filename, sources);
+      if (url === value) return all;
+      if (isImg && (attr === 'src' || attr === 'srcset') && sources.baseUrl && url.includes(sources.baseUrl)) mirroredImg = true;
+      return prefix + quote + url.replaceAll('&', '&amp;') + quote;
     });
+    if (mirroredImg && !/\bcrossorigin\b/i.test(out)) {
+      out = out.replace(/\s*\/?>$/, end => ' crossorigin="anonymous"' + end);
+    }
+    return out;
   });
   const relative = target => path.posix.relative(path.posix.dirname(filename), target);
   const scripts = `<script src="${relative('data/asset-sources.js')}"></script><script src="${relative('site/runtime/asset-runtime.js')}"></script>`;

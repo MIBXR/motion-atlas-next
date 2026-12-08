@@ -20219,7 +20219,7 @@
     },
     {
       "path": "demos/cases/lemo-countdown/film/index.html",
-      "bytes": 47798,
+      "bytes": 47811,
       "role": "source"
     },
     {
@@ -20294,12 +20294,7 @@
     },
     {
       "path": "demos/cases/lemo-countdown/index.html",
-      "bytes": 2942,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-countdown/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2955,
       "role": "source"
     },
     {
@@ -20399,12 +20394,7 @@
     },
     {
       "path": "demos/patterns/many-into-one-countdown/index.html",
-      "bytes": 889,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/many-into-one-countdown/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 902,
       "role": "source"
     },
     {
@@ -20416,6 +20406,11 @@
       "path": "entries/patterns/many-into-one-countdown.json",
       "bytes": 3063,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/many-into-one-countdown.jpg",

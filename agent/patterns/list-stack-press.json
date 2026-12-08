@@ -460,12 +460,7 @@
     },
     {
       "path": "demos/cases/ink-press/index.html",
-      "bytes": 2430,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/ink-press/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2443,
       "role": "source"
     },
     {
@@ -525,12 +520,7 @@
     },
     {
       "path": "demos/patterns/list-stack-press/index.html",
-      "bytes": 1445,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/list-stack-press/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1458,
       "role": "source"
     },
     {
@@ -542,6 +532,11 @@
       "path": "entries/patterns/list-stack-press.json",
       "bytes": 3153,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/list-stack-press.jpg",

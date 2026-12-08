@@ -197,12 +197,7 @@
     },
     {
       "path": "demos/cases/map-pilgrimage/index.html",
-      "bytes": 7729,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/map-pilgrimage/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 7742,
       "role": "source"
     },
     {
@@ -217,7 +212,7 @@
     },
     {
       "path": "demos/patterns/card-expand-fullscreen/index.html",
-      "bytes": 7836,
+      "bytes": 7849,
       "role": "source"
     },
     {
@@ -236,11 +231,6 @@
       "role": "source"
     },
     {
-      "path": "demos/patterns/card-expand-fullscreen/motion-kit.js",
-      "bytes": 171957,
-      "role": "source"
-    },
-    {
       "path": "docs/cases/map-pilgrimage.md",
       "bytes": 6404,
       "role": "doc"
@@ -254,6 +244,11 @@
       "path": "entries/patterns/card-expand-fullscreen.json",
       "bytes": 5396,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/card-expand-fullscreen-portrait.jpg",

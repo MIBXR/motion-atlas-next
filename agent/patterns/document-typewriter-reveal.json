@@ -466,12 +466,7 @@
     },
     {
       "path": "demos/cases/ink-press/index.html",
-      "bytes": 2430,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/ink-press/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2443,
       "role": "source"
     },
     {
@@ -531,12 +526,7 @@
     },
     {
       "path": "demos/patterns/document-typewriter-reveal/index.html",
-      "bytes": 1652,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/document-typewriter-reveal/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1665,
       "role": "source"
     },
     {
@@ -548,6 +538,11 @@
       "path": "entries/patterns/document-typewriter-reveal.json",
       "bytes": 3527,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/document-typewriter-reveal.jpg",

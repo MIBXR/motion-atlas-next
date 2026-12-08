@@ -448,12 +448,7 @@
     },
     {
       "path": "demos/cases/lemo-backrooms/index.html",
-      "bytes": 3314,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-backrooms/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 3327,
       "role": "source"
     },
     {
@@ -585,6 +580,11 @@
       "path": "entries/cases/lemo-backrooms.json",
       "bytes": 10335,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-backrooms.jpg",

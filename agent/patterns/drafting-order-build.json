@@ -224,12 +224,7 @@
     },
     {
       "path": "demos/cases/lemo-blueprint/index.html",
-      "bytes": 2402,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-blueprint/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2415,
       "role": "source"
     },
     {
@@ -304,12 +299,7 @@
     },
     {
       "path": "demos/patterns/drafting-order-build/index.html",
-      "bytes": 813,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/drafting-order-build/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 826,
       "role": "source"
     },
     {
@@ -321,6 +311,11 @@
       "path": "entries/patterns/drafting-order-build.json",
       "bytes": 2613,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/drafting-order-build.jpg",

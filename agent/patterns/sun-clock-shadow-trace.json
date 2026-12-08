@@ -92,7 +92,7 @@
   "files": [
     {
       "path": "demos/cases/lemo-white-model/LICENSES.md",
-      "bytes": 2389,
+      "bytes": 2384,
       "role": "license"
     },
     {
@@ -237,12 +237,7 @@
     },
     {
       "path": "demos/cases/lemo-white-model/index.html",
-      "bytes": 3472,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-white-model/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 3485,
       "role": "source"
     },
     {
@@ -427,23 +422,23 @@
     },
     {
       "path": "demos/patterns/sun-clock-shadow-trace/index.html",
-      "bytes": 832,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/sun-clock-shadow-trace/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 845,
       "role": "source"
     },
     {
       "path": "entries/cases/lemo-white-model.json",
-      "bytes": 9986,
+      "bytes": 9984,
       "role": "entry"
     },
     {
       "path": "entries/patterns/sun-clock-shadow-trace.json",
       "bytes": 3175,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/sun-clock-shadow-trace.jpg",

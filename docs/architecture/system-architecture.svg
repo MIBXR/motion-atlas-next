@@ -64,7 +64,7 @@
     <g transform="translate(16, 34)" filter="url(#card-shadow)">
       <rect width="204" height="100" rx="8" fill="#FFFFFF" stroke="#BFDBFE"/>
       <text x="12" y="21" class="sans box-title">工作台壳层与工具页</text>
-      <text x="12" y="38" class="mono box-body">site/{core,ui,lab,agent}/</text>
+      <text x="12" y="38" class="mono box-body">site/{app,core,ui,tools}/</text>
       <text x="12" y="56" class="sans box-body">• Hash 路由、搜索与比较页</text>
       <text x="12" y="73" class="sans box-body">• 节奏实验室（节拍/曲线/WAV）</text>
       <text x="12" y="90" class="sans box-body">• 文档中心与 Agent 生成器</text>
@@ -103,8 +103,8 @@
 
     <g transform="translate(16, 34)" filter="url(#card-shadow)">
       <rect width="206" height="58" rx="8" fill="#FFFFFF" stroke="#A7F3D0"/>
-      <text x="12" y="22" class="sans box-title">MotionKit 副本同步</text>
-      <text x="12" y="42" class="mono box-body" font-size="10.5">kit/ → demos/*/motion-kit.js</text>
+      <text x="12" y="22" class="sans box-title">共享运行时自动采集</text>
+      <text x="12" y="42" class="mono box-body" font-size="10.5">kit/ &amp; site/runtime → 导出</text>
     </g>
     <g transform="translate(236, 34)" filter="url(#card-shadow)">
       <rect width="206" height="58" rx="8" fill="#FFFFFF" stroke="#A7F3D0"/>
@@ -119,7 +119,7 @@
     <g transform="translate(676, 34)" filter="url(#card-shadow)">
       <rect width="204" height="58" rx="8" fill="#FFFFFF" stroke="#A7F3D0"/>
       <text x="12" y="22" class="sans box-title">双模式静态打包</text>
-      <text x="12" y="42" class="mono box-body">dist/（local | --site SHA）</text>
+      <text x="12" y="42" class="mono box-body">dist/（local | github SHA）</text>
     </g>
   </g>
 

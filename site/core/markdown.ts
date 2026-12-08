@@ -1,25 +1,52 @@
-// Markdown 渲染：相对链接与图片以当前文档路径为基准（CONTENT.md 5 节）。
+// Markdown 渲染：相对链接与图片以当前文档路径为基准。
 import { marked } from "marked";
 import { href } from "./router";
-import { KIND_NAME, type Kind } from "./types";
+import { KIND_NAME, type Entry, type Kind } from "./types";
 
 export interface TocItem { id: string; text: string; level: number }
 
 const BASE = "https://content.local/";
 const REPOSITORY = "MIBXR/motion-atlas-next";
+const SOURCE_PATH = /^demos\/(?:cases|patterns|materials)\/[^/]+\/source(?:\/|$)/;
+const REPO_SOURCE_PATH = /^(?:site\/(?:app|core|ui|lib|tools|registry|vite)|scripts)(?:\/|$)|^entries\/labels\.json$/;
+let pureSnapshotPrefixes: string[] = [];
+
+export function configurePublishedArchives(materials: readonly Entry[]) {
+  pureSnapshotPrefixes = materials
+    .filter(material => typeof material.snapshotPath === "string" && material.snapshotPath && !material.demo)
+    .map(material => material.snapshotPath as string);
+}
+
+function isPublishedArchivePath(path: string) {
+  if (SOURCE_PATH.test(path)) return true;
+  return pureSnapshotPrefixes.some(prefix => path === prefix.slice(0, -1) || path.startsWith(prefix));
+}
+
+function isDirectoryPath(path: string) {
+  if (path.endsWith("/") || path.endsWith("/source")) return true;
+  if (pureSnapshotPrefixes.some(prefix => path === prefix.slice(0, -1))) return true;
+  if (REPO_SOURCE_PATH.test(path)) {
+    const base = path.split("/").pop() ?? "";
+    return !base.includes(".");
+  }
+  return false;
+}
 
 export function publishedSourceUrls(path: string) {
-  if (!/^demos\/(?:cases|patterns|materials)\/[^/]+\/source\//.test(path)) return;
+  const isArchive = isPublishedArchivePath(path);
+  const isRepoSource = REPO_SOURCE_PATH.test(path);
+  if (!isArchive && !isRepoSource) return;
   const sources = (globalThis as typeof globalThis & {
     MotionAtlasAssetSources?: { commit?: string; baseUrl?: string };
   }).MotionAtlasAssetSources;
-  if (!sources?.commit || !/^[0-9a-f]{40}$/i.test(sources.commit)) return;
-  const { commit, baseUrl } = sources;
-  const isDir = path.endsWith("/");
-  const encodedPath = (isDir ? path.slice(0, -1) : path).split("/").map(encodeURIComponent).join("/");
+  const commit = typeof sources?.commit === "string" && /^[0-9a-f]{40}$/i.test(sources.commit) ? sources.commit : undefined;
+  const ref = commit ?? (isRepoSource ? "main" : undefined);
+  if (!ref) return;
+  const isDir = isDirectoryPath(path);
+  const encodedPath = (path.endsWith("/") ? path.slice(0, -1) : path).split("/").map(encodeURIComponent).join("/");
   return {
-    raw: (baseUrl || `https://raw.githubusercontent.com/${REPOSITORY}/${commit}/`) + encodedPath,
-    repository: `https://github.com/${REPOSITORY}/${isDir ? "tree" : "blob"}/${commit}/${encodedPath}`,
+    raw: (commit && sources?.baseUrl ? sources.baseUrl : `https://raw.githubusercontent.com/${REPOSITORY}/${ref}/`) + encodedPath,
+    repository: `https://github.com/${REPOSITORY}/${isDir ? "tree" : "blob"}/${ref}/${encodedPath}`,
   };
 }
 

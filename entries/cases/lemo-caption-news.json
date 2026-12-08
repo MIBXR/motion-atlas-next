@@ -371,7 +371,7 @@
     },
     {
       "scope": "第三方素材与声音",
-      "notes": "USDA NASS报告、USDA与USGS照片和视频、Wikimedia Commons的CC BY蜜蜂视频与照片、Natural Earth州界。 120 BPM原配乐、MuldjordKit鼓组、蜜蜂自然声、两次音乐硬停、Kokoro af_bella旁白。 原始记录见[source/CREDITS](source/CREDITS)，许可索引见[LICENSES.md](LICENSES.md)。"
+      "notes": "USDA NASS报告、USDA与USGS照片和视频、Wikimedia Commons的CC BY蜜蜂视频与照片、Natural Earth州界。 120 BPM原配乐、MuldjordKit鼓组、蜜蜂自然声、两次音乐硬停、Kokoro af_bella旁白。 原始记录见[audio/CREDITS](audio/CREDITS)，许可索引见[LICENSES.md](LICENSES.md)。"
     },
     {
       "scope": "字体",

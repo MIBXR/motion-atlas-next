@@ -484,12 +484,7 @@
     },
     {
       "path": "demos/cases/lemo-stained-glass/index.html",
-      "bytes": 2535,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-stained-glass/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2548,
       "role": "source"
     },
     {
@@ -586,6 +581,11 @@
       "path": "entries/cases/lemo-stained-glass.json",
       "bytes": 11100,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-stained-glass.jpg",

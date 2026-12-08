@@ -391,7 +391,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/04-01.png",
           "cellId": "R02",
           "degrees": [
             7,
@@ -590,7 +589,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/04-02.png",
           "cellId": "R02",
           "degrees": [
             7,
@@ -771,7 +769,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/04-03.png",
           "cellId": "R02",
           "degrees": [
             7,
@@ -928,7 +925,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/05-01.png",
           "cellId": "R03",
           "degrees": [
             7,
@@ -1208,7 +1204,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/07-01.png",
           "cellId": "R04",
           "degrees": [
             7,
@@ -1352,7 +1347,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/07-02.png",
           "cellId": "R03",
           "degrees": [
             7,
@@ -1451,7 +1445,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/07-03.png",
           "cellId": "R03",
           "degrees": [
             7,
@@ -1550,7 +1543,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/07-04.png",
           "cellId": "R03",
           "degrees": [
             7,
@@ -1655,7 +1647,6 @@
               "type": "half-rest"
             }
           ],
-          "crop": "source/score-crops/07-05.png",
           "cellId": "R05",
           "degrees": [
             7,
@@ -1760,7 +1751,6 @@
               "type": "half-rest"
             }
           ],
-          "crop": "source/score-crops/07-06.png",
           "cellId": "R05",
           "degrees": [
             7,
@@ -2086,7 +2076,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/10-01.png",
           "cellId": "R04",
           "degrees": [
             7,
@@ -2767,7 +2756,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/19-01.png",
           "cellId": "R06",
           "degrees": [
             7,
@@ -3239,7 +3227,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/21-01.png",
           "cellId": "R07",
           "degrees": [
             7,
@@ -3531,7 +3518,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/26-01.png",
           "cellId": "R08",
           "degrees": [
             7,
@@ -3625,7 +3611,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/26-02.png",
           "cellId": "R08",
           "degrees": [
             5,
@@ -3662,7 +3647,7 @@
           "id": "26-03",
           "track": "26",
           "firstVisibleVideoT": 540.084,
-          "lastVisibleVideoT": 541.0,
+          "lastVisibleVideoT": 541,
           "firstFrame": 12959,
           "lastFrame": 12981,
           "notationType": "26-up",
@@ -3719,7 +3704,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/26-03.png",
           "cellId": "R08",
           "degrees": [
             7,
@@ -3813,7 +3797,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/26-04.png",
           "cellId": "R08",
           "degrees": [
             5,
@@ -3907,7 +3890,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/26-05.png",
           "cellId": "R08",
           "degrees": [
             7,
@@ -4001,7 +3983,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/26-06.png",
           "cellId": "R08",
           "degrees": [
             5,
@@ -4095,7 +4076,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/26-07.png",
           "cellId": "R08",
           "degrees": [
             7,
@@ -4189,7 +4169,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/26-08.png",
           "cellId": "R08",
           "degrees": [
             5,
@@ -4283,7 +4262,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/26-09.png",
           "cellId": "R08",
           "degrees": [
             7,
@@ -4377,7 +4355,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/26-10.png",
           "cellId": "R08",
           "degrees": [
             5,
@@ -4471,7 +4448,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/26-11.png",
           "cellId": "R08",
           "degrees": [
             7,
@@ -4565,7 +4541,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/26-12.png",
           "cellId": "R08",
           "degrees": [
             5,
@@ -4659,7 +4634,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/26-13.png",
           "cellId": "R08",
           "degrees": [
             7,
@@ -4753,7 +4727,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/26-14.png",
           "cellId": "R08",
           "degrees": [
             5,
@@ -4879,7 +4852,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/30-01.png",
           "cellId": "R08",
           "degrees": [
             7,
@@ -4973,7 +4945,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/30-02.png",
           "cellId": "R08",
           "degrees": [
             7,
@@ -5067,7 +5038,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/30-03.png",
           "cellId": "R08",
           "degrees": [
             7,
@@ -5161,7 +5131,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/30-04.png",
           "cellId": "R08",
           "degrees": [
             7,
@@ -5255,7 +5224,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/30-05.png",
           "cellId": "R08",
           "degrees": [
             7,
@@ -5349,7 +5317,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/30-06.png",
           "cellId": "R08",
           "degrees": [
             7,
@@ -5443,7 +5410,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/30-07.png",
           "cellId": "R08",
           "degrees": [
             7,
@@ -5537,7 +5503,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/30-08.png",
           "cellId": "R08",
           "degrees": [
             7,
@@ -5631,7 +5596,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/30-09.png",
           "cellId": "R08",
           "degrees": [
             7,
@@ -5725,7 +5689,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/30-10.png",
           "cellId": "R08",
           "degrees": [
             7,
@@ -5819,7 +5782,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/30-11.png",
           "cellId": "R08",
           "degrees": [
             7,
@@ -6220,7 +6182,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/34-01.png",
           "cellId": "R09",
           "degrees": [
             7,
@@ -6445,7 +6406,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/34-02.png",
           "cellId": "R09",
           "degrees": [
             7,
@@ -6667,7 +6627,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/34-03.png",
           "cellId": "R09",
           "degrees": [
             7,
@@ -6889,7 +6848,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/34-04.png",
           "cellId": "R09",
           "degrees": [
             7,
@@ -7110,7 +7068,6 @@
             }
           ],
           "rests": [],
-          "crop": "source/score-crops/34-05.png",
           "cellId": "R09",
           "degrees": [
             7,
@@ -9144,7 +9101,7 @@
       {
         "id": "intro-01",
         "track": null,
-        "firstVisibleVideoT": 0.0,
+        "firstVisibleVideoT": 0,
         "lastVisibleVideoT": 17.667,
         "firstFrame": 0,
         "lastFrame": 424,
@@ -9267,7 +9224,7 @@
             "section": "intro",
             "letters": "BCEG",
             "firstVideoT": 4.917,
-            "lastVideoT": 6.0,
+            "lastVideoT": 6,
             "firstFrame": 118,
             "lastFrame": 144,
             "visibleNoteCount": 4,
@@ -9296,7 +9253,7 @@
             "section": "intro",
             "letters": "BC",
             "firstVideoT": 6.5,
-            "lastVideoT": 7.0,
+            "lastVideoT": 7,
             "firstFrame": 156,
             "lastFrame": 168,
             "visibleNoteCount": 2,
@@ -9336,7 +9293,7 @@
         "sourceFrame": {
           "videoFile": "《少女歌剧》配乐的灵魂？藏在TV原声带里的BCEG（7135）动机.mp4",
           "frameNumber": 240,
-          "videoT": 10.0,
+          "videoT": 10,
           "nativeWidth": 3840,
           "nativeHeight": 2160,
           "cropFile": "score-crops/intro-01.png",
@@ -9543,7 +9500,7 @@
         "sourceFrame": {
           "videoFile": "《少女歌剧》配乐的灵魂？藏在TV原声带里的BCEG（7135）动机.mp4",
           "frameNumber": 20634,
-          "videoT": 860.0,
+          "videoT": 860,
           "nativeWidth": 3840,
           "nativeHeight": 2160,
           "cropFile": "score-crops/outro-01.png",

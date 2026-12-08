@@ -214,12 +214,7 @@
     },
     {
       "path": "demos/cases/lemo-dataviz/index.html",
-      "bytes": 2641,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-dataviz/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2654,
       "role": "source"
     },
     {
@@ -294,12 +289,7 @@
     },
     {
       "path": "demos/patterns/data-points-to-pitch/index.html",
-      "bytes": 1043,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/data-points-to-pitch/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1056,
       "role": "source"
     },
     {
@@ -311,6 +301,11 @@
       "path": "entries/patterns/data-points-to-pitch.json",
       "bytes": 2829,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/data-points-to-pitch.jpg",

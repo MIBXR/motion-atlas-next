@@ -223,12 +223,7 @@
     },
     {
       "path": "demos/cases/lemo-blueprint/index.html",
-      "bytes": 2402,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-blueprint/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2415,
       "role": "source"
     },
     {
@@ -303,12 +298,7 @@
     },
     {
       "path": "demos/patterns/oblique-projection-camera/index.html",
-      "bytes": 803,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/oblique-projection-camera/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 816,
       "role": "source"
     },
     {
@@ -320,6 +310,11 @@
       "path": "entries/patterns/oblique-projection-camera.json",
       "bytes": 2327,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/oblique-projection-camera.jpg",

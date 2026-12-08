@@ -91,7 +91,7 @@ export function setListPrefs(patch: Partial<ListPrefs>) {
   listPrefsStore.emit();
 }
 
-/* 收藏：存储格式按各库原站约定（CONTENT.md 第 7 节） */
+/* 收藏：存储格式按各库原站约定 */
 let favFormat: FavoritesFormat;
 let known: Record<Kind, Set<string>>;
 const emptyFav = (): FavSets => ({ cases: [], patterns: [], materials: [] });

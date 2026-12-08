@@ -175,12 +175,7 @@
     },
     {
       "path": "demos/cases/lemo-transit-map/index.html",
-      "bytes": 2394,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-transit-map/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2407,
       "role": "source"
     },
     {
@@ -230,12 +225,7 @@
     },
     {
       "path": "demos/patterns/levels-of-detail-pullback/index.html",
-      "bytes": 820,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/levels-of-detail-pullback/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 833,
       "role": "source"
     },
     {
@@ -247,6 +237,11 @@
       "path": "entries/patterns/levels-of-detail-pullback.json",
       "bytes": 3031,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/levels-of-detail-pullback.jpg",

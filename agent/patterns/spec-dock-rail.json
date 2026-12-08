@@ -199,12 +199,7 @@
     },
     {
       "path": "demos/cases/lemo-hologram-hud/index.html",
-      "bytes": 2251,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-hologram-hud/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2264,
       "role": "source"
     },
     {
@@ -319,12 +314,7 @@
     },
     {
       "path": "demos/patterns/spec-dock-rail/index.html",
-      "bytes": 1089,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/spec-dock-rail/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1102,
       "role": "source"
     },
     {
@@ -336,6 +326,11 @@
       "path": "entries/patterns/spec-dock-rail.json",
       "bytes": 2895,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/spec-dock-rail.jpg",

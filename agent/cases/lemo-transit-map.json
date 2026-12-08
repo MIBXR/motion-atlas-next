@@ -381,12 +381,7 @@
     },
     {
       "path": "demos/cases/lemo-transit-map/index.html",
-      "bytes": 2394,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-transit-map/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2407,
       "role": "source"
     },
     {
@@ -438,6 +433,11 @@
       "path": "entries/cases/lemo-transit-map.json",
       "bytes": 9619,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-transit-map.jpg",

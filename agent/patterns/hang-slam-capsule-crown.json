@@ -115,11 +115,6 @@
       "role": "license"
     },
     {
-      "path": "demos/cases/mg-3d-render/assets/.gitignore",
-      "bytes": 24,
-      "role": "asset"
-    },
-    {
       "path": "demos/cases/mg-3d-render/assets/frames/0000.webp",
       "bytes": 125356,
       "role": "asset"
@@ -1401,12 +1396,7 @@
     },
     {
       "path": "demos/cases/mg-3d-render/index.html",
-      "bytes": 2163,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-3d-render/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2176,
       "role": "source"
     },
     {
@@ -1480,18 +1470,18 @@
       "role": "process"
     },
     {
+      "path": "demos/cases/mg-3d-render/source/out/events.json",
+      "bytes": 419481,
+      "role": "process"
+    },
+    {
       "path": "demos/cases/mg-3d-render/video/preview.mp4",
       "bytes": 10721180,
       "role": "asset"
     },
     {
       "path": "demos/patterns/hang-slam-capsule-crown/index.html",
-      "bytes": 1704,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/hang-slam-capsule-crown/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1717,
       "role": "source"
     },
     {
@@ -1508,6 +1498,11 @@
       "path": "entries/patterns/hang-slam-capsule-crown.json",
       "bytes": 3071,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/hang-slam-capsule-crown.jpg",

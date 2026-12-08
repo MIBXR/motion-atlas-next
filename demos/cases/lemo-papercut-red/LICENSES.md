@@ -7,4 +7,4 @@
 - 配乐为上游原创，采样沿用VSCO2CE、VCSL、Karoryfer或FreePats的[CC0 1.0](audio/CC0-1.0.txt)，逐项来源与所用乐器见[audio/CREDITS](audio/CREDITS)。拟音由上游代码生成。
 - Kokoro TTS语音模型：[Apache-2.0](audio/Apache-2.0.txt)，声音与版本见[audio/CREDITS](audio/CREDITS)。
 - 字体SIL OFL 1.1：[OFL-Fraunces.txt](fonts/OFL-Fraunces.txt)、[OFL-MaShanZheng.txt](fonts/OFL-MaShanZheng.txt)。
-- 原作完整署名：[source/CREDITS](source/CREDITS)。
+- 原作完整署名：[audio/CREDITS](audio/CREDITS)。

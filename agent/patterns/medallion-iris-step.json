@@ -222,12 +222,7 @@
     },
     {
       "path": "demos/cases/lemo-midcentury-toon/index.html",
-      "bytes": 2261,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-midcentury-toon/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2274,
       "role": "source"
     },
     {
@@ -307,12 +302,7 @@
     },
     {
       "path": "demos/patterns/medallion-iris-step/index.html",
-      "bytes": 1892,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/medallion-iris-step/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1905,
       "role": "source"
     },
     {
@@ -324,6 +314,11 @@
       "path": "entries/patterns/medallion-iris-step.json",
       "bytes": 3189,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/medallion-iris-step.jpg",

@@ -388,12 +388,7 @@
     },
     {
       "path": "demos/cases/mg-collage/index.html",
-      "bytes": 2700,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-collage/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2713,
       "role": "source"
     },
     {
@@ -573,12 +568,7 @@
     },
     {
       "path": "demos/cases/mg-paperclip/index.html",
-      "bytes": 2456,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-paperclip/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2469,
       "role": "source"
     },
     {
@@ -618,12 +608,7 @@
     },
     {
       "path": "demos/patterns/sticker-slap-shadow/index.html",
-      "bytes": 3600,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/sticker-slap-shadow/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 3613,
       "role": "source"
     },
     {
@@ -640,6 +625,11 @@
       "path": "entries/patterns/sticker-slap-shadow.json",
       "bytes": 4945,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/sticker-slap-shadow.jpg",

@@ -198,12 +198,7 @@
     },
     {
       "path": "demos/cases/lemo-hologram-hud/index.html",
-      "bytes": 2251,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-hologram-hud/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2264,
       "role": "source"
     },
     {
@@ -318,12 +313,7 @@
     },
     {
       "path": "demos/patterns/seeded-digit-scramble-settle/index.html",
-      "bytes": 1304,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/seeded-digit-scramble-settle/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1317,
       "role": "source"
     },
     {
@@ -335,6 +325,11 @@
       "path": "entries/patterns/seeded-digit-scramble-settle.json",
       "bytes": 2833,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/seeded-digit-scramble-settle.jpg",

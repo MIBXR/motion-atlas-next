@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "kind": "materials",
+  "kind": "material",
   "id": "starlight-bceg-motif",
   "material": {
     "id": "starlight-bceg-motif",
@@ -279,7 +279,7 @@
     },
     {
       "path": "demos/materials/starlight-bceg-motif/demo/data/motif.json",
-      "bytes": 242102,
+      "bytes": 239940,
       "role": "asset"
     },
     {
@@ -354,12 +354,7 @@
     },
     {
       "path": "demos/materials/starlight-bceg-motif/index.html",
-      "bytes": 1096,
-      "role": "source"
-    },
-    {
-      "path": "demos/materials/starlight-bceg-motif/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1109,
       "role": "source"
     },
     {
@@ -651,6 +646,11 @@
       "path": "entries/materials/starlight-bceg-motif.json",
       "bytes": 4815,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/materials/starlight-bceg-motif.jpg",

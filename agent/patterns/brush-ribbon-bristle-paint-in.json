@@ -95,7 +95,7 @@
   "files": [
     {
       "path": "demos/cases/lemo-watercolor/LICENSES.md",
-      "bytes": 1683,
+      "bytes": 1609,
       "role": "license"
     },
     {
@@ -290,13 +290,18 @@
     },
     {
       "path": "demos/cases/lemo-watercolor/index.html",
-      "bytes": 2285,
+      "bytes": 2298,
       "role": "source"
     },
     {
-      "path": "demos/cases/lemo-watercolor/motion-kit.js",
-      "bytes": 171957,
-      "role": "source"
+      "path": "demos/cases/lemo-watercolor/licenses/LICENSE-topojson-client",
+      "bytes": 734,
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/lemo-watercolor/licenses/LICENSE-world-atlas",
+      "bytes": 734,
+      "role": "license"
     },
     {
       "path": "demos/cases/lemo-watercolor/source/CREDITS",
@@ -425,12 +430,7 @@
     },
     {
       "path": "demos/patterns/brush-ribbon-bristle-paint-in/index.html",
-      "bytes": 884,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/brush-ribbon-bristle-paint-in/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 897,
       "role": "source"
     },
     {
@@ -442,6 +442,11 @@
       "path": "entries/patterns/brush-ribbon-bristle-paint-in.json",
       "bytes": 3273,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/brush-ribbon-bristle-paint-in.jpg",

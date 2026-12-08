@@ -278,12 +278,7 @@
     },
     {
       "path": "demos/cases/lemo-art-deco/index.html",
-      "bytes": 3043,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-art-deco/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 3056,
       "role": "source"
     },
     {
@@ -373,12 +368,7 @@
     },
     {
       "path": "demos/patterns/fan-sunburst-clockface/index.html",
-      "bytes": 826,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/fan-sunburst-clockface/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 839,
       "role": "source"
     },
     {
@@ -390,6 +380,11 @@
       "path": "entries/patterns/fan-sunburst-clockface.json",
       "bytes": 2525,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/fan-sunburst-clockface.jpg",

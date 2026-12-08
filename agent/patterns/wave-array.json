@@ -142,7 +142,7 @@
   "files": [
     {
       "path": "demos/cases/archive-os/LICENSES.md",
-      "bytes": 637,
+      "bytes": 680,
       "role": "license"
     },
     {
@@ -4312,13 +4312,13 @@
     },
     {
       "path": "demos/cases/archive-os/index.html",
-      "bytes": 701,
+      "bytes": 714,
       "role": "source"
     },
     {
-      "path": "demos/cases/archive-os/motion-kit.js",
-      "bytes": 171957,
-      "role": "source"
+      "path": "demos/cases/archive-os/licenses/PR15-ATTRIBUTION.md",
+      "bytes": 1948,
+      "role": "doc"
     },
     {
       "path": "demos/cases/archive-os/source/rhinelabui/LICENSE",
@@ -4332,12 +4332,12 @@
     },
     {
       "path": "demos/cases/archive-os/source/rhinelabui/README.md",
-      "bytes": 23196,
+      "bytes": 23230,
       "role": "process"
     },
     {
       "path": "demos/cases/archive-os/source/rhinelabui/UPSTREAM.md",
-      "bytes": 6432,
+      "bytes": 6484,
       "role": "process"
     },
     {
@@ -4392,7 +4392,7 @@
     },
     {
       "path": "demos/cases/archive-os/source/rhinelabui/content/README.md",
-      "bytes": 2554,
+      "bytes": 2588,
       "role": "process"
     },
     {
@@ -4977,12 +4977,7 @@
     },
     {
       "path": "demos/cases/mg-liquid/index.html",
-      "bytes": 1759,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-liquid/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1772,
       "role": "source"
     },
     {
@@ -5011,6 +5006,11 @@
       "role": "process"
     },
     {
+      "path": "demos/cases/mg-liquid/source/out/cues_derived.json",
+      "bytes": 5548,
+      "role": "process"
+    },
+    {
       "path": "demos/patterns/wave-array/LICENSES.md",
       "bytes": 247,
       "role": "license"
@@ -5027,7 +5027,7 @@
     },
     {
       "path": "demos/patterns/wave-array/index.html",
-      "bytes": 516,
+      "bytes": 529,
       "role": "source"
     },
     {
@@ -5057,12 +5057,7 @@
     },
     {
       "path": "demos/patterns/wave-array/mechanism/scene.html",
-      "bytes": 4938,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/wave-array/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 4951,
       "role": "source"
     },
     {
@@ -5072,7 +5067,7 @@
     },
     {
       "path": "docs/cases/archive-os.md",
-      "bytes": 2503,
+      "bytes": 2561,
       "role": "doc"
     },
     {
@@ -5089,6 +5084,11 @@
       "path": "entries/patterns/wave-array.json",
       "bytes": 7880,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/wave-array-portrait.jpg",

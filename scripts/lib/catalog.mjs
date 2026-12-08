@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const labels = JSON.parse(fs.readFileSync(new URL('./labels.json', import.meta.url), 'utf8'));
+const labels = JSON.parse(fs.readFileSync(new URL('../../entries/labels.json', import.meta.url), 'utf8'));
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const SCHEMA_VERSION = 1;
@@ -99,7 +99,7 @@ function embedRuntimeFiles(htmlPaths) {
   for (const p of htmlPaths) {
     if (!exists(p)) continue;
     const html = read(p);
-    for (const file of ['site/runtime/embed-theme.js', 'site/runtime/embed-demo.js', 'site/runtime/demo-scrollbars.css']) {
+    for (const file of ['kit/motion-kit.js', 'site/runtime/embed-theme.js', 'site/runtime/embed-demo.js', 'site/runtime/demo-scrollbars.css']) {
       if (html.includes(file)) runtime.add(file);
     }
   }
@@ -141,7 +141,6 @@ function promptDoc(kind, e) {
 export function buildAll() {
   const entries = loadEntries();
   const files = {};
-  const kitTargets = [];
   const documentsFor = (kind, e) => Object.fromEntries([
     ['research', `docs/${kind}/${e.id}.md`],
     ['fidelity', `demos/${kind}/${e.id}/fidelity.md`],
@@ -150,9 +149,6 @@ export function buildAll() {
   const cases = entries.cases.map(c => ({ ...clean(c), ...documentsFor('cases', c), preview: previewFor('cases', c.id), previewPortrait: previewFor('cases', `${c.id}-portrait`) }));
   const patterns = entries.patterns.map(p => ({ ...clean(p), ...documentsFor('patterns', p), preview: previewFor('patterns', p.id), previewPortrait: previewFor('patterns', `${p.id}-portrait`) }));
   const materials = entries.materials.map(r => ({ ...clean(r), ...documentsFor('materials', r), preview: r.preview || r.gallery?.[0]?.path || previewFor('materials', r.id), ...(r.snapshotPath ? { snapshotFiles: walk(r.snapshotPath.replace(/\/$/, '')) } : {}) }));
-  for (const e of [...entries.cases, ...entries.patterns, ...entries.materials].filter(e => e.demo)) {
-    if (/\bsrc=["'](?:\.\/)?motion-kit\.js["']/.test(read(e.demo))) kitTargets.push(demoDir(e.demo));
-  }
 
   for (const [kind, list] of Object.entries({ cases, patterns, materials })) {
     for (const e of list) if (e.prompt) files[`prompts/${kind}/${e.id}.md`] = promptDoc(kind, e);
@@ -163,8 +159,8 @@ export function buildAll() {
   // README 计数块
   if (exists('README.md')) {
     const readme = read('README.md');
-    const block = `<!-- counts:start -->\n**${cases.length} 个案例**　·　**${patterns.length} 个巧思**　·　**${materials.length} 个素材**　·　**${cases.filter((c) => c.timeline).length} 个可逐帧渲染的 Demo**\n<!-- counts:end -->`;
-    files['README.md'] = readme.replace(/<!-- counts:start -->[\s\S]*?<!-- counts:end -->/, block);
+    const block = `<!-- atlas-counts:start -->\n**${cases.length} 个案例**　·　**${patterns.length} 个巧思**　·　**${materials.length} 个素材**　·　**${cases.filter((c) => c.timeline).length} 个可逐帧渲染的 Demo**\n<!-- atlas-counts:end -->`;
+    files['README.md'] = readme.replace(/<!-- atlas-counts:start -->[\s\S]*?<!-- atlas-counts:end -->/, block);
   }
 
   // Agent 资料包
@@ -210,7 +206,7 @@ export function buildAll() {
   for (const r of materials) {
     const snapshotDocuments = (r.snapshotFiles || []).filter(p => p.endsWith('.md') && p !== r.snapshotPath + r.snapshotEntry).map(p => [p, read(p)]);
     const bundle = {
-      schemaVersion: SCHEMA_VERSION, kind: 'materials', id: r.id, material: r,
+      schemaVersion: SCHEMA_VERSION, kind: 'material', id: r.id, material: r,
       documents: {
         ...entryDocuments(r),
         ...(r.snapshotPath ? { snapshot: read(r.snapshotPath + r.snapshotEntry), references: Object.fromEntries(snapshotDocuments) } : {}),
@@ -256,7 +252,7 @@ export function buildAll() {
   files['agent/catalog.json'] = JSON.stringify(catalog, null, 2) + '\n';
 
   files['data/atlas.json'] = JSON.stringify(buildAtlas(entries, files), null, 2) + '\n';
-  return { files, kitTargets, cases, patterns, materials };
+  return { files, cases, patterns, materials };
 }
 
 function buildAtlas(entries, files) {

@@ -206,12 +206,7 @@
     },
     {
       "path": "demos/cases/mg-liquid/index.html",
-      "bytes": 1759,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-liquid/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1772,
       "role": "source"
     },
     {
@@ -240,13 +235,13 @@
       "role": "process"
     },
     {
-      "path": "demos/patterns/liquid-bar-split-wordmark/index.html",
-      "bytes": 1403,
-      "role": "source"
+      "path": "demos/cases/mg-liquid/source/out/cues_derived.json",
+      "bytes": 5548,
+      "role": "process"
     },
     {
-      "path": "demos/patterns/liquid-bar-split-wordmark/motion-kit.js",
-      "bytes": 171957,
+      "path": "demos/patterns/liquid-bar-split-wordmark/index.html",
+      "bytes": 1416,
       "role": "source"
     },
     {
@@ -258,6 +253,11 @@
       "path": "entries/patterns/liquid-bar-split-wordmark.json",
       "bytes": 2989,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/liquid-bar-split-wordmark.jpg",

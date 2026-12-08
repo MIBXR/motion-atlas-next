@@ -89,7 +89,7 @@
   "files": [
     {
       "path": "demos/cases/lemo-news-package/LICENSES.md",
-      "bytes": 1897,
+      "bytes": 1892,
       "role": "license"
     },
     {
@@ -224,13 +224,13 @@
     },
     {
       "path": "demos/cases/lemo-news-package/index.html",
-      "bytes": 2336,
+      "bytes": 2349,
       "role": "source"
     },
     {
-      "path": "demos/cases/lemo-news-package/motion-kit.js",
-      "bytes": 171957,
-      "role": "source"
+      "path": "demos/cases/lemo-news-package/licenses/LICENSE-world-atlas",
+      "bytes": 734,
+      "role": "license"
     },
     {
       "path": "demos/cases/lemo-news-package/source/CREDITS",
@@ -339,12 +339,7 @@
     },
     {
       "path": "demos/patterns/lower-third-rundown/index.html",
-      "bytes": 1317,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/lower-third-rundown/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1330,
       "role": "source"
     },
     {
@@ -356,6 +351,11 @@
       "path": "entries/patterns/lower-third-rundown.json",
       "bytes": 2922,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/lower-third-rundown.jpg",

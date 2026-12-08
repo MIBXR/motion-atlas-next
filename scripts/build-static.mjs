@@ -1,42 +1,46 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { build } from 'vite';
+import { fileURLToPath } from 'node:url';
 import { ROOT } from './lib/catalog.mjs';
-import { assetSources, demoSourcePath, rewriteCSS, rewriteHTML } from './lib/site-assets.mjs';
-import './build.mjs';
+import { assetSources, isSourceArchivePath, pureSnapshotPrefixes, rewriteCSS, rewriteHTML } from './lib/site-assets.mjs';
 
-const args = process.argv.slice(2);
-let site = false, commit;
-for (let i = 0; i < args.length; i++) {
-  if (args[i] === '--site') site = true;
-  else if (args[i] === '--commit') commit = args[++i];
-  else throw new Error('Usage: node scripts/build-static.mjs [--site --commit <40-character commit>]');
-}
-const directories = ['agent', 'data', 'demos', 'docs', 'entries', 'kit', 'previews', 'prompts', 'scripts/templates', 'site/runtime', 'site/icons'];
-const sources = site ? assetSources(ROOT, directories, commit) : { assets: {} };
+const catalogSource = sha => ({
+  repository: 'MIBXR/motion-atlas-next',
+  commit: sha,
+  baseUrl: `https://raw.githubusercontent.com/MIBXR/motion-atlas-next/${sha}/`,
+});
+const directories = ['agent', 'demos', 'docs', 'kit', 'previews', 'prompts', 'site/runtime', 'site/icons'];
 const output = path.join(ROOT, 'dist');
 const repoPath = (root, file) => path.relative(root, file).split(path.sep).join('/');
-const kitPath = 'kit/motion-kit.js';
-const kitBytes = site ? fs.readFileSync(path.join(ROOT, kitPath)) : null;
-const moved = new Map();
-await build({ configFile: path.join(ROOT, 'vite.config.ts') });
 
-for (const directory of directories) {
-  fs.cpSync(path.join(ROOT, directory), path.join(output, directory), {
-    recursive: true,
-    filter(file) {
-      const filename = repoPath(ROOT, file);
-      if (sources.assets[filename] || (site && demoSourcePath.test(filename))) return false;
-      if (kitBytes && /^demos\/.*\/motion-kit\.js$/.test(filename) && fs.readFileSync(file).equals(kitBytes)) {
-        moved.set(filename, kitPath);
-        return false;
-      }
-      return true;
-    },
-  });
-}
-fs.copyFileSync(path.join(ROOT, 'asset-cache-worker.js'), path.join(output, 'asset-cache-worker.js'));
+export function prepareStatic(assetsMode = 'local', commit) {
+  if (assetsMode !== 'local' && assetsMode !== 'github') {
+    throw new Error('Usage: node scripts/build-static.mjs --assets=local|github [--commit <40-digit hex>]');
+  }
+  const site = assetsMode === 'github';
+  if (commit !== undefined && !/^[0-9a-f]{40}$/i.test(commit)) {
+    throw new Error('--commit must be a 40-character hexadecimal commit');
+  }
+  if (!fs.existsSync(output)) {
+    throw new Error('dist/ not found. Run `vite build` before scripts/build-static.mjs.');
+  }
+  const sources = site ? assetSources(ROOT, directories, commit) : { assets: {} };
+  const pureSnapshots = site ? pureSnapshotPrefixes() : [];
+  const moved = new Map();
+
+  for (const directory of directories) {
+    fs.cpSync(path.join(ROOT, directory), path.join(output, directory), {
+      recursive: true,
+      filter(file) {
+        const filename = repoPath(ROOT, file);
+        if (sources.assets[filename] || (site && isSourceArchivePath(filename, pureSnapshots))) return false;
+        return true;
+      },
+    });
+  }
+  fs.copyFileSync(path.join(ROOT, 'asset-cache-worker.js'), path.join(output, 'asset-cache-worker.js'));
 
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const scriptOrStyle = /\.(?:m?js|css)$/i;
@@ -192,25 +196,25 @@ for (const file of files) {
 console.log(`%40 paths · ${rewrittenFiles} files · ${replacements} replacements`);
 
 let filenames = new Set(files.map(file => repoPath(output, file)));
+fs.mkdirSync(path.join(output, 'data'), { recursive: true });
 if (site) {
   const shared = shareVendor(filenames);
-  filenames = new Set([...filenames].filter(filename => !moved.has(filename)).concat([...shared]));
+  filenames = new Set([...filenames].filter(filename => !moved.has(filename)).concat([...shared], ['data/asset-sources.js']));
   fs.writeFileSync(path.join(output, 'data/asset-sources.js'), `globalThis.MotionAtlasAssetSources = ${JSON.stringify(sources)};\n`);
+} else {
+  fs.copyFileSync(path.join(ROOT, 'data/asset-sources.js'), path.join(output, 'data/asset-sources.js'));
+  filenames.add('data/asset-sources.js');
 }
 
 const coreRoles = new Set(['source', 'doc', 'entry', 'license']);
 let bytes = 0, count = 0;
 for (const filename of filenames) {
   const file = path.join(output, filename);
-  if (site && (demoRuntime.test(filename) || /\.(?:html|css)$/.test(filename) || filename === kitPath)) {
+  if (site && (demoRuntime.test(filename) || /\.(?:html|css)$/.test(filename))) {
     const text = fs.readFileSync(file, 'utf8');
     let rewritten = demoRuntime.test(filename) ? rewriteMoved(text, filename) : text;
     if (filename.endsWith('.html')) rewritten = rewriteHTML(rewritten, filename, sources);
     else if (filename.endsWith('.css')) rewritten = rewriteCSS(rewritten, filename, sources);
-    else if (filename === kitPath) {
-      // The shared kit also loads the asset cache from the site root.
-      rewritten = rewritten.replace('demos\\/(?:cases|patterns|materials)\\/[^/]+\\/motion-kit', '(?:kit|demos\\/(?:cases|patterns|materials)\\/[^/]+)\\/motion-kit');
-    }
     if (rewritten !== text) fs.writeFileSync(file, rewritten);
   } else if (site && /\.json$/i.test(filename)) {
     const text = fs.readFileSync(file, 'utf8');
@@ -221,12 +225,129 @@ for (const filename of filenames) {
         const caseDirs = data.sourceCases.map(({ caseId }) => `demos/cases/${caseId}/`);
         data.files = data.files.filter(({ path, role }) => coreRoles.has(role) || !caseDirs.some(dir => path.startsWith(dir)));
       }
+      if (filename === 'agent/catalog.json') data.source = catalogSource(sources.commit);
       fs.writeFileSync(file, JSON.stringify(data));
     }
   }
   count++;
   bytes += fs.statSync(file).size;
 }
-const omittedBytes = Object.values(sources.assets).reduce((sum, asset) => sum + asset.bytes, 0);
-console.log(`static site ready · dist/ · ${site ? 'site' : 'local'} · ${count} files · ${bytes} bytes (${(bytes / 1024 / 1024).toFixed(2)} MiB)`);
-if (site) console.log(`GitHub media · ${Object.keys(sources.assets).length} files · ${omittedBytes} bytes · commit ${sources.commit}`);
+if (!site && commit) {
+  const catalogPath = path.join(output, 'agent/catalog.json');
+  const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
+  catalog.source = catalogSource(commit);
+  fs.writeFileSync(catalogPath, JSON.stringify(catalog, null, 2) + '\n');
+}
+if (site) {
+  assertDistPublishContract(output, pureSnapshots, commit, bytes);
+}
+  const omittedBytes = Object.values(sources.assets).reduce((sum, asset) => sum + asset.bytes, 0);
+  console.log(`static site ready · dist/ · ${assetsMode} · ${count} files · ${bytes} bytes (${(bytes / 1024 / 1024).toFixed(2)} MiB)`);
+  if (site) console.log(`GitHub media · ${Object.keys(sources.assets).length} files · ${omittedBytes} bytes · commit ${sources.commit}`);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2);
+  let assetsMode = 'local', commit;
+  while (args.length) {
+    const arg = args.shift();
+    if (/^--assets=(?:local|github)$/.test(arg)) assetsMode = arg.split('=')[1];
+    else if (arg === '--commit' && args.length) commit = args.shift();
+    else throw new Error('Usage: node scripts/build-static.mjs --assets=local|github [--commit <40-digit hex>]');
+  }
+  prepareStatic(assetsMode, commit);
+}
+
+export function assertDistPublishContract(distDir, snapshots, expectedCommit, totalBytes, sourceRoot = ROOT) {
+  const violations = [];
+  const expectedRepo = 'MIBXR/motion-atlas-next';
+  const expectedBaseUrl = expectedCommit ? `https://raw.githubusercontent.com/${expectedRepo}/${expectedCommit}/` : '';
+  const distDemosDir = path.join(distDir, 'demos');
+  if (fs.existsSync(distDemosDir)) {
+    const checkDemos = directory => {
+      for (const item of fs.readdirSync(directory, { withFileTypes: true })) {
+        const target = path.join(directory, item.name);
+        const rel = repoPath(distDir, target);
+        if (item.isDirectory()) {
+          if (rel.split('/').includes('source')) {
+            violations.push(`dist/demos contains forbidden source/ directory: ${rel}`);
+            continue;
+          }
+          checkDemos(target);
+        } else if (item.isFile()) {
+          if (rel.split('/').includes('source')) {
+            violations.push(`dist/demos contains forbidden source/ file: ${rel}`);
+          }
+          if (snapshots.some(prefix => rel.startsWith(prefix))) {
+            violations.push(`dist/demos contains forbidden pure-snapshot file: ${rel}`);
+          }
+        }
+      }
+    };
+    checkDemos(distDemosDir);
+  }
+  for (const prefix of snapshots) {
+    const dir = path.join(distDir, prefix.slice(0, -1));
+    if (fs.existsSync(dir)) violations.push(`dist/ contains forbidden pure-snapshot directory: ${prefix}`);
+  }
+  if (fs.existsSync(path.join(distDir, 'entries'))) violations.push('dist/entries/ must not exist in published output');
+  if (fs.existsSync(path.join(distDir, 'scripts'))) violations.push('dist/scripts/ must not exist in published output');
+  const distDataDir = path.join(distDir, 'data');
+  const dataEntries = fs.existsSync(distDataDir) ? fs.readdirSync(distDataDir).sort() : [];
+  if (dataEntries.length !== 1 || dataEntries[0] !== 'asset-sources.js') {
+    violations.push(`dist/data/ must contain only ["asset-sources.js"], found ${JSON.stringify(dataEntries)}`);
+  }
+  const catalogPath = path.join(distDir, 'agent/catalog.json');
+  const assetSourcesPath = path.join(distDir, 'data/asset-sources.js');
+  if (!fs.existsSync(catalogPath)) violations.push('dist/agent/catalog.json is missing');
+  if (!fs.existsSync(assetSourcesPath)) violations.push('dist/data/asset-sources.js is missing');
+  let verifiedAssetCount = 0;
+  if (fs.existsSync(catalogPath) && fs.existsSync(assetSourcesPath)) {
+    const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
+    const assetMatch = fs.readFileSync(assetSourcesPath, 'utf8').match(/(?:globalThis|window|self)\.MotionAtlasAssetSources\s*=\s*(\{[\s\S]*\})\s*;\s*$/);
+    const assetData = assetMatch ? JSON.parse(assetMatch[1]) : null;
+    const catalogCommit = catalog?.source?.commit;
+    const catalogBaseUrl = catalog?.source?.baseUrl;
+    const catalogRepo = catalog?.source?.repository;
+    const assetCommit = assetData?.commit;
+    const assetBaseUrl = assetData?.baseUrl;
+    if (!expectedCommit || !/^[0-9a-f]{40}$/i.test(expectedCommit) || catalogCommit !== expectedCommit || assetCommit !== expectedCommit) {
+      violations.push(`commit mismatch: --commit=${expectedCommit}, catalog=${catalogCommit}, asset-sources=${assetCommit}`);
+    }
+    if (catalogRepo !== expectedRepo) {
+      violations.push(`catalog repository mismatch: expected=${expectedRepo}, got=${catalogRepo}`);
+    }
+    if (catalogBaseUrl !== expectedBaseUrl || assetBaseUrl !== expectedBaseUrl) {
+      violations.push(`baseUrl mismatch: expected=${expectedBaseUrl}, catalog=${catalogBaseUrl}, asset-sources=${assetBaseUrl}`);
+    }
+    if (expectedCommit && /^[0-9a-f]{40}$/i.test(expectedCommit)) {
+      let commitExists = false;
+      try {
+        execFileSync('git', ['cat-file', '-e', `${expectedCommit}^{commit}`], { cwd: sourceRoot, stdio: 'ignore' });
+        commitExists = true;
+      } catch {
+        violations.push(`commit ${expectedCommit} does not exist in Git repository`);
+      }
+      if (commitExists && assetData?.assets && typeof assetData.assets === 'object') {
+        const treeRaw = execFileSync('git', ['ls-tree', '-r', '--name-only', '-z', expectedCommit], {
+          cwd: sourceRoot,
+          encoding: 'utf8',
+          maxBuffer: 64 * 1024 * 1024,
+        });
+        const commitTree = new Set(treeRaw.split('\0').filter(Boolean));
+        const assetKeys = Object.keys(assetData.assets);
+        verifiedAssetCount = assetKeys.length;
+        const missing = assetKeys.filter(key => !commitTree.has(key));
+        if (missing.length) {
+          const sample = missing.slice(0, 10).join(', ') + (missing.length > 10 ? ` (+${missing.length - 10} more)` : '');
+          violations.push(`${missing.length} offloaded asset(s) missing from commit ${expectedCommit}: ${sample}`);
+        }
+      }
+    }
+  }
+  if (violations.length) {
+    throw new Error(`dist-publish-contract FAILED (${violations.length} violations):\n- ${violations.join('\n- ')}`);
+  }
+  if (totalBytes > 200000000) console.warn(`Warning: dist exceeds 200 MB: ${totalBytes} bytes.`);
+  console.log(`dist-publish-contract PASS (0 source/, 0 pure-snapshot, minimal dist/data, commit ${expectedCommit}, ${verifiedAssetCount} assets verified in Git tree).`);
+}

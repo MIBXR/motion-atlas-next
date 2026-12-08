@@ -195,12 +195,7 @@
     },
     {
       "path": "demos/cases/mg-pixel/index.html",
-      "bytes": 2128,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-pixel/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2141,
       "role": "source"
     },
     {
@@ -215,12 +210,7 @@
     },
     {
       "path": "demos/patterns/stepped-palette-daynight/index.html",
-      "bytes": 1474,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/stepped-palette-daynight/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1487,
       "role": "source"
     },
     {
@@ -232,6 +222,11 @@
       "path": "entries/patterns/stepped-palette-daynight.json",
       "bytes": 3395,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/stepped-palette-daynight.jpg",

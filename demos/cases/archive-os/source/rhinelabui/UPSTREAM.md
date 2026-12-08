@@ -43,7 +43,7 @@
 
 ## 构建与胶片锚点
 
-在仓库根目录运行 `node demos/cases/archive-os/source/rhinelabui/build.mjs --sync-assets <上游public目录>` 同步资源并构建；运行 `npm run build:archive` 直接复用 `film/app/` 中的资源。app 构建产物入库。`npm run build:local` 将源码、许可与全部运行资源复制到 `dist/`；`npm run build:site` 同样保留 `source/`，大媒体通过固定 Git 提交地址加载。
+在仓库根目录运行 `node demos/cases/archive-os/source/rhinelabui/build.mjs --sync-assets <上游public目录>` 同步资源并构建；直接运行 `node demos/cases/archive-os/source/rhinelabui/build.mjs` 复用 `film/app/` 中的资源。app 构建产物入库。`npm run build:local` 将源码、许可与全部运行资源复制到 `dist/`；`npm run build:site -- --commit <提交号>` 剥离 `source/`，大媒体通过固定 Git 提交地址加载。
 
 胶片零点对应原版白底开场第一帧。阵列视觉阶段第1320步=22.0s，首次detail第2100步=A35.0s；B=A+27.6=62.6s，duration=A+42.6=77.6s。自然读取X-001，之后按 `film/sequence.js` 派发固定动作。
 

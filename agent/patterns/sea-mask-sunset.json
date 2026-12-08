@@ -185,12 +185,7 @@
     },
     {
       "path": "demos/cases/mg-morph/index.html",
-      "bytes": 2250,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-morph/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2263,
       "role": "source"
     },
     {
@@ -210,12 +205,7 @@
     },
     {
       "path": "demos/patterns/sea-mask-sunset/index.html",
-      "bytes": 1384,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/sea-mask-sunset/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1397,
       "role": "source"
     },
     {
@@ -227,6 +217,11 @@
       "path": "entries/patterns/sea-mask-sunset.json",
       "bytes": 2569,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/sea-mask-sunset.jpg",

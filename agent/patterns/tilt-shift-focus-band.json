@@ -234,12 +234,7 @@
     },
     {
       "path": "demos/cases/lemo-hd-2d/index.html",
-      "bytes": 2397,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-hd-2d/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2410,
       "role": "source"
     },
     {
@@ -384,12 +379,7 @@
     },
     {
       "path": "demos/patterns/tilt-shift-focus-band/index.html",
-      "bytes": 780,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/tilt-shift-focus-band/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 793,
       "role": "source"
     },
     {
@@ -401,6 +391,11 @@
       "path": "entries/patterns/tilt-shift-focus-band.json",
       "bytes": 2590,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/tilt-shift-focus-band.jpg",

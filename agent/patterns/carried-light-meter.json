@@ -246,12 +246,7 @@
     },
     {
       "path": "demos/cases/lemo-hd-2d/index.html",
-      "bytes": 2397,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-hd-2d/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2410,
       "role": "source"
     },
     {
@@ -396,12 +391,7 @@
     },
     {
       "path": "demos/patterns/carried-light-meter/index.html",
-      "bytes": 1104,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/carried-light-meter/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1117,
       "role": "source"
     },
     {
@@ -413,6 +403,11 @@
       "path": "entries/patterns/carried-light-meter.json",
       "bytes": 3225,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/carried-light-meter.jpg",

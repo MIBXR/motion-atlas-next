@@ -132,7 +132,7 @@
   "files": [
     {
       "path": "demos/cases/lemo-paper-popup/LICENSES.md",
-      "bytes": 1896,
+      "bytes": 1831,
       "role": "license"
     },
     {
@@ -447,12 +447,7 @@
     },
     {
       "path": "demos/cases/lemo-paper-popup/index.html",
-      "bytes": 4770,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-paper-popup/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 4783,
       "role": "source"
     },
     {
@@ -742,12 +737,7 @@
     },
     {
       "path": "demos/cases/mg-bauhaus/index.html",
-      "bytes": 2020,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-bauhaus/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2033,
       "role": "source"
     },
     {
@@ -762,12 +752,7 @@
     },
     {
       "path": "demos/patterns/flip-tile-cascade/index.html",
-      "bytes": 1554,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/flip-tile-cascade/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1567,
       "role": "source"
     },
     {
@@ -784,6 +769,11 @@
       "path": "entries/patterns/flip-tile-cascade.json",
       "bytes": 3965,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/flip-tile-cascade.jpg",

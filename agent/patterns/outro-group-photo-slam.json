@@ -456,12 +456,7 @@
     },
     {
       "path": "demos/cases/ink-press/index.html",
-      "bytes": 2430,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/ink-press/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2443,
       "role": "source"
     },
     {
@@ -521,12 +516,7 @@
     },
     {
       "path": "demos/patterns/outro-group-photo-slam/index.html",
-      "bytes": 1393,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/outro-group-photo-slam/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1406,
       "role": "source"
     },
     {
@@ -538,6 +528,11 @@
       "path": "entries/patterns/outro-group-photo-slam.json",
       "bytes": 3617,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/outro-group-photo-slam.jpg",

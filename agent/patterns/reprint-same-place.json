@@ -183,12 +183,7 @@
     },
     {
       "path": "demos/cases/lemo-printed-long-take/index.html",
-      "bytes": 2591,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-printed-long-take/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2604,
       "role": "source"
     },
     {
@@ -283,12 +278,7 @@
     },
     {
       "path": "demos/patterns/reprint-same-place/index.html",
-      "bytes": 826,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/reprint-same-place/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 839,
       "role": "source"
     },
     {
@@ -300,6 +290,11 @@
       "path": "entries/patterns/reprint-same-place.json",
       "bytes": 2661,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/reprint-same-place.jpg",

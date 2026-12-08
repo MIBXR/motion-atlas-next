@@ -647,12 +647,7 @@
     },
     {
       "path": "demos/cases/mg-cel-boil/index.html",
-      "bytes": 2718,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-cel-boil/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2731,
       "role": "source"
     },
     {
@@ -724,6 +719,11 @@
       "path": "entries/cases/mg-cel-boil.json",
       "bytes": 24679,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/cases/mg-cel-boil.jpg",

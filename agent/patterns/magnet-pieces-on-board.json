@@ -324,12 +324,7 @@
     },
     {
       "path": "demos/cases/lemo-briefing-board/index.html",
-      "bytes": 3290,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-briefing-board/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 3303,
       "role": "source"
     },
     {
@@ -519,7 +514,7 @@
     },
     {
       "path": "demos/cases/lemo-whiteboard/LICENSES.md",
-      "bytes": 1190,
+      "bytes": 1122,
       "role": "license"
     },
     {
@@ -619,12 +614,7 @@
     },
     {
       "path": "demos/cases/lemo-whiteboard/index.html",
-      "bytes": 2466,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-whiteboard/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2479,
       "role": "source"
     },
     {
@@ -689,12 +679,7 @@
     },
     {
       "path": "demos/patterns/magnet-pieces-on-board/index.html",
-      "bytes": 1141,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/magnet-pieces-on-board/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1154,
       "role": "source"
     },
     {
@@ -726,6 +711,11 @@
       "path": "entries/patterns/magnet-pieces-on-board.json",
       "bytes": 3292,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/magnet-pieces-on-board.jpg",

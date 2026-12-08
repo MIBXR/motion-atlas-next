@@ -324,12 +324,7 @@
     },
     {
       "path": "demos/cases/mg-collage/index.html",
-      "bytes": 2700,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-collage/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2713,
       "role": "source"
     },
     {
@@ -389,12 +384,7 @@
     },
     {
       "path": "demos/patterns/pinch-rip-cylinder-peel/index.html",
-      "bytes": 1384,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/pinch-rip-cylinder-peel/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1397,
       "role": "source"
     },
     {
@@ -406,6 +396,11 @@
       "path": "entries/patterns/pinch-rip-cylinder-peel.json",
       "bytes": 2821,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/pinch-rip-cylinder-peel.jpg",

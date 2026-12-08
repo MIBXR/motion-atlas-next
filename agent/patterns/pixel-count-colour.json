@@ -91,7 +91,7 @@
   "files": [
     {
       "path": "demos/cases/lemo-microscope/LICENSES.md",
-      "bytes": 2482,
+      "bytes": 2483,
       "role": "license"
     },
     {
@@ -271,13 +271,13 @@
     },
     {
       "path": "demos/cases/lemo-microscope/index.html",
-      "bytes": 2662,
+      "bytes": 2675,
       "role": "source"
     },
     {
-      "path": "demos/cases/lemo-microscope/motion-kit.js",
-      "bytes": 171957,
-      "role": "source"
+      "path": "demos/cases/lemo-microscope/licenses/OpenSlide-index.yaml",
+      "bytes": 632,
+      "role": "asset"
     },
     {
       "path": "demos/cases/lemo-microscope/source/CREDITS",
@@ -376,23 +376,23 @@
     },
     {
       "path": "demos/patterns/pixel-count-colour/index.html",
-      "bytes": 815,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/pixel-count-colour/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 828,
       "role": "source"
     },
     {
       "path": "entries/cases/lemo-microscope.json",
-      "bytes": 10115,
+      "bytes": 10113,
       "role": "entry"
     },
     {
       "path": "entries/patterns/pixel-count-colour.json",
       "bytes": 3129,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/pixel-count-colour.jpg",

@@ -114,13 +114,8 @@
   "entrypoint": "demos/patterns/key-change-color-flip/index.html",
   "files": [
     {
-      "path": "demos/cases/butterfly-garden-score/.gitignore",
-      "bytes": 56,
-      "role": "asset"
-    },
-    {
       "path": "demos/cases/butterfly-garden-score/LICENSES.md",
-      "bytes": 1327,
+      "bytes": 1320,
       "role": "license"
     },
     {
@@ -354,6 +349,11 @@
       "role": "license"
     },
     {
+      "path": "demos/cases/butterfly-garden-score/fonts/OFL-notosansjp.txt",
+      "bytes": 4388,
+      "role": "license"
+    },
+    {
       "path": "demos/cases/butterfly-garden-score/fonts/OFL-notoserifsc.txt",
       "bytes": 4350,
       "role": "license"
@@ -370,12 +370,7 @@
     },
     {
       "path": "demos/cases/butterfly-garden-score/index.html",
-      "bytes": 2478,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/butterfly-garden-score/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2491,
       "role": "source"
     },
     {
@@ -535,12 +530,7 @@
     },
     {
       "path": "demos/patterns/key-change-color-flip/index.html",
-      "bytes": 1489,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/key-change-color-flip/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1502,
       "role": "source"
     },
     {
@@ -557,6 +547,11 @@
       "path": "entries/patterns/key-change-color-flip.json",
       "bytes": 4445,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/key-change-color-flip.jpg",

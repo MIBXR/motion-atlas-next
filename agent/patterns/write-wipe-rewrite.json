@@ -237,12 +237,7 @@
     },
     {
       "path": "demos/cases/lemo-blueprint/index.html",
-      "bytes": 2402,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-blueprint/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2415,
       "role": "source"
     },
     {
@@ -317,7 +312,7 @@
     },
     {
       "path": "demos/cases/lemo-chalkboard/LICENSES.md",
-      "bytes": 1214,
+      "bytes": 1146,
       "role": "license"
     },
     {
@@ -457,12 +452,7 @@
     },
     {
       "path": "demos/cases/lemo-chalkboard/index.html",
-      "bytes": 2639,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-chalkboard/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2652,
       "role": "source"
     },
     {
@@ -542,12 +532,7 @@
     },
     {
       "path": "demos/patterns/write-wipe-rewrite/index.html",
-      "bytes": 805,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/write-wipe-rewrite/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 818,
       "role": "source"
     },
     {
@@ -564,6 +549,11 @@
       "path": "entries/patterns/write-wipe-rewrite.json",
       "bytes": 3057,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/write-wipe-rewrite.jpg",

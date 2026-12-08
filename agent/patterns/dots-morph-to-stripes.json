@@ -208,12 +208,7 @@
     },
     {
       "path": "demos/cases/lemo-dataviz/index.html",
-      "bytes": 2641,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-dataviz/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2654,
       "role": "source"
     },
     {
@@ -288,12 +283,7 @@
     },
     {
       "path": "demos/patterns/dots-morph-to-stripes/index.html",
-      "bytes": 796,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/dots-morph-to-stripes/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 809,
       "role": "source"
     },
     {
@@ -305,6 +295,11 @@
       "path": "entries/patterns/dots-morph-to-stripes.json",
       "bytes": 2607,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/dots-morph-to-stripes.jpg",

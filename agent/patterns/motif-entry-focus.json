@@ -130,13 +130,8 @@
   "entrypoint": "demos/patterns/motif-entry-focus/index.html",
   "files": [
     {
-      "path": "demos/cases/butterfly-garden-score/.gitignore",
-      "bytes": 56,
-      "role": "asset"
-    },
-    {
       "path": "demos/cases/butterfly-garden-score/LICENSES.md",
-      "bytes": 1327,
+      "bytes": 1320,
       "role": "license"
     },
     {
@@ -370,6 +365,11 @@
       "role": "license"
     },
     {
+      "path": "demos/cases/butterfly-garden-score/fonts/OFL-notosansjp.txt",
+      "bytes": 4388,
+      "role": "license"
+    },
+    {
       "path": "demos/cases/butterfly-garden-score/fonts/OFL-notoserifsc.txt",
       "bytes": 4350,
       "role": "license"
@@ -386,12 +386,7 @@
     },
     {
       "path": "demos/cases/butterfly-garden-score/index.html",
-      "bytes": 2478,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/butterfly-garden-score/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2491,
       "role": "source"
     },
     {
@@ -551,12 +546,7 @@
     },
     {
       "path": "demos/patterns/motif-entry-focus/index.html",
-      "bytes": 1994,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/motif-entry-focus/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2007,
       "role": "source"
     },
     {
@@ -573,6 +563,11 @@
       "path": "entries/patterns/motif-entry-focus.json",
       "bytes": 4920,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/motif-entry-focus.jpg",

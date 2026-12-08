@@ -245,12 +245,7 @@
     },
     {
       "path": "demos/cases/mg-cel-boil/index.html",
-      "bytes": 2718,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-cel-boil/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2731,
       "role": "source"
     },
     {
@@ -320,12 +315,7 @@
     },
     {
       "path": "demos/patterns/flipbook-pullback/index.html",
-      "bytes": 1617,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/flipbook-pullback/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1630,
       "role": "source"
     },
     {
@@ -337,6 +327,11 @@
       "path": "entries/patterns/flipbook-pullback.json",
       "bytes": 3840,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/flipbook-pullback.jpg",

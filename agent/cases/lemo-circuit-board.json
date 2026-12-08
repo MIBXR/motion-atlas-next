@@ -480,12 +480,7 @@
     },
     {
       "path": "demos/cases/lemo-circuit-board/index.html",
-      "bytes": 2671,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-circuit-board/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2684,
       "role": "source"
     },
     {
@@ -552,6 +547,11 @@
       "path": "entries/cases/lemo-circuit-board.json",
       "bytes": 11419,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/cases/lemo-circuit-board.jpg",

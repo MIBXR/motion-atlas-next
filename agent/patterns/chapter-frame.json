@@ -196,12 +196,7 @@
     },
     {
       "path": "demos/cases/map-pilgrimage/index.html",
-      "bytes": 7729,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/map-pilgrimage/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 7742,
       "role": "source"
     },
     {
@@ -226,7 +221,7 @@
     },
     {
       "path": "demos/patterns/chapter-frame/index.html",
-      "bytes": 555,
+      "bytes": 568,
       "role": "source"
     },
     {
@@ -246,7 +241,7 @@
     },
     {
       "path": "demos/patterns/chapter-frame/mechanism/scene.html",
-      "bytes": 7883,
+      "bytes": 7896,
       "role": "source"
     },
     {
@@ -257,11 +252,6 @@
     {
       "path": "demos/patterns/chapter-frame/mechanism/style.css",
       "bytes": 41282,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/chapter-frame/motion-kit.js",
-      "bytes": 171957,
       "role": "source"
     },
     {
@@ -278,6 +268,11 @@
       "path": "entries/patterns/chapter-frame.json",
       "bytes": 5447,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/chapter-frame-portrait.jpg",

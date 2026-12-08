@@ -224,7 +224,7 @@
   "files": [
     {
       "path": "demos/cases/lemo-crayon-book/LICENSES.md",
-      "bytes": 1116,
+      "bytes": 1114,
       "role": "license"
     },
     {
@@ -389,12 +389,7 @@
     },
     {
       "path": "demos/cases/lemo-crayon-book/index.html",
-      "bytes": 2270,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-crayon-book/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2283,
       "role": "source"
     },
     {
@@ -584,12 +579,7 @@
     },
     {
       "path": "demos/cases/mg-cel-boil/index.html",
-      "bytes": 2718,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-cel-boil/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2731,
       "role": "source"
     },
     {
@@ -829,12 +819,7 @@
     },
     {
       "path": "demos/cases/mg-hanazi/index.html",
-      "bytes": 2291,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-hanazi/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2304,
       "role": "source"
     },
     {
@@ -879,7 +864,7 @@
     },
     {
       "path": "demos/cases/pdoom-video/film/index.html",
-      "bytes": 1622,
+      "bytes": 1635,
       "role": "source"
     },
     {
@@ -989,12 +974,7 @@
     },
     {
       "path": "demos/cases/pdoom-video/index.html",
-      "bytes": 2751,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/pdoom-video/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2764,
       "role": "source"
     },
     {
@@ -1059,12 +1039,7 @@
     },
     {
       "path": "demos/patterns/cel-line-boil/index.html",
-      "bytes": 3298,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/cel-line-boil/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 3311,
       "role": "source"
     },
     {
@@ -1096,6 +1071,11 @@
       "path": "entries/patterns/cel-line-boil.json",
       "bytes": 6603,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/cel-line-boil-portrait.jpg",

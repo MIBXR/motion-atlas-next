@@ -277,7 +277,7 @@
     },
     {
       "scope": "第三方素材与声音",
-      "notes": "3DBAG LOD1.3建筑、Kadaster BAG建成年份、BGT水面与桥面，1:1000白模和实算冬至阴影。 100 BPM原配乐、采样管弦与玻璃音、投影机与继电器拟音、Kokoro bm_george旁白。 原始记录见[source/CREDITS](source/CREDITS)，许可索引见[LICENSES.md](LICENSES.md)。"
+      "notes": "3DBAG LOD1.3建筑、Kadaster BAG建成年份、BGT水面与桥面，1:1000白模和实算冬至阴影。 100 BPM原配乐、采样管弦与玻璃音、投影机与继电器拟音、Kokoro bm_george旁白。 原始记录见[audio/CREDITS](audio/CREDITS)，许可索引见[LICENSES.md](LICENSES.md)。"
     },
     {
       "scope": "字体",

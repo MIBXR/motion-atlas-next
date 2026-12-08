@@ -469,12 +469,7 @@
     },
     {
       "path": "demos/cases/mg-line-art/index.html",
-      "bytes": 2256,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-line-art/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2269,
       "role": "source"
     },
     {
@@ -508,6 +503,11 @@
       "role": "process"
     },
     {
+      "path": "demos/cases/mg-line-art/source/out/timing.json",
+      "bytes": 8840,
+      "role": "process"
+    },
+    {
       "path": "demos/cases/mg-line-art/source/tools/dump_timing.mjs",
       "bytes": 2188,
       "role": "process"
@@ -521,6 +521,11 @@
       "path": "entries/cases/mg-line-art.json",
       "bytes": 19614,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/cases/mg-line-art.jpg",

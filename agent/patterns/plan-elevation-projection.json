@@ -312,12 +312,7 @@
     },
     {
       "path": "demos/cases/lemo-briefing-board/index.html",
-      "bytes": 3290,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-briefing-board/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 3303,
       "role": "source"
     },
     {
@@ -507,12 +502,7 @@
     },
     {
       "path": "demos/patterns/plan-elevation-projection/index.html",
-      "bytes": 878,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/plan-elevation-projection/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 891,
       "role": "source"
     },
     {
@@ -539,6 +529,11 @@
       "path": "entries/patterns/plan-elevation-projection.json",
       "bytes": 2967,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/plan-elevation-projection.jpg",

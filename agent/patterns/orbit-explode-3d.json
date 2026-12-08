@@ -85,7 +85,7 @@
   "files": [
     {
       "path": "demos/cases/lemo-teardown/LICENSES.md",
-      "bytes": 1165,
+      "bytes": 1191,
       "role": "license"
     },
     {
@@ -189,16 +189,6 @@
       "role": "source"
     },
     {
-      "path": "demos/cases/lemo-teardown/film/voice/out/dur.json",
-      "bytes": 127,
-      "role": "asset"
-    },
-    {
-      "path": "demos/cases/lemo-teardown/film/voice/out/words.json",
-      "bytes": 1227,
-      "role": "asset"
-    },
-    {
       "path": "demos/cases/lemo-teardown/fonts/Inter.ttf",
       "bytes": 876576,
       "role": "font"
@@ -240,13 +230,18 @@
     },
     {
       "path": "demos/cases/lemo-teardown/index.html",
-      "bytes": 4088,
+      "bytes": 4037,
       "role": "source"
     },
     {
-      "path": "demos/cases/lemo-teardown/motion-kit.js",
-      "bytes": 171957,
-      "role": "source"
+      "path": "demos/cases/lemo-teardown/licenses/LICENSE_CC",
+      "bytes": 18657,
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/lemo-teardown/licenses/LICENSE_MIT",
+      "bytes": 1064,
+      "role": "license"
     },
     {
       "path": "demos/cases/lemo-teardown/source/CREDITS",
@@ -260,7 +255,7 @@
     },
     {
       "path": "demos/cases/lemo-teardown/source/README.md",
-      "bytes": 2521,
+      "bytes": 2627,
       "role": "process"
     },
     {
@@ -356,6 +351,16 @@
     {
       "path": "demos/cases/lemo-teardown/source/voice/lines.json",
       "bytes": 1228,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-teardown/source/voice/out/dur.json",
+      "bytes": 127,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-teardown/source/voice/out/words.json",
+      "bytes": 1227,
       "role": "process"
     },
     {
@@ -465,12 +470,7 @@
     },
     {
       "path": "demos/patterns/orbit-explode-3d/index.html",
-      "bytes": 847,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/orbit-explode-3d/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 860,
       "role": "source"
     },
     {
@@ -482,6 +482,11 @@
       "path": "entries/patterns/orbit-explode-3d.json",
       "bytes": 2994,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/orbit-explode-3d.jpg",

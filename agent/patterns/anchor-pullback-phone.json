@@ -341,12 +341,7 @@
     },
     {
       "path": "demos/cases/lemo-brick-toy/index.html",
-      "bytes": 3136,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-brick-toy/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 3149,
       "role": "source"
     },
     {
@@ -491,7 +486,7 @@
     },
     {
       "path": "demos/cases/lemo-crayon-book/LICENSES.md",
-      "bytes": 1116,
+      "bytes": 1114,
       "role": "license"
     },
     {
@@ -656,12 +651,7 @@
     },
     {
       "path": "demos/cases/lemo-crayon-book/index.html",
-      "bytes": 2270,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-crayon-book/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2283,
       "role": "source"
     },
     {
@@ -741,7 +731,7 @@
     },
     {
       "path": "demos/cases/lemo-shadow-puppet/LICENSES.md",
-      "bytes": 954,
+      "bytes": 952,
       "role": "license"
     },
     {
@@ -891,12 +881,7 @@
     },
     {
       "path": "demos/cases/lemo-shadow-puppet/index.html",
-      "bytes": 2520,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-shadow-puppet/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2533,
       "role": "source"
     },
     {
@@ -971,7 +956,7 @@
     },
     {
       "path": "demos/cases/lemo-ukiyoe/LICENSES.md",
-      "bytes": 934,
+      "bytes": 932,
       "role": "license"
     },
     {
@@ -1101,12 +1086,7 @@
     },
     {
       "path": "demos/cases/lemo-ukiyoe/index.html",
-      "bytes": 2412,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/lemo-ukiyoe/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2425,
       "role": "source"
     },
     {
@@ -1281,12 +1261,7 @@
     },
     {
       "path": "demos/cases/mg-paperclip/index.html",
-      "bytes": 2456,
-      "role": "source"
-    },
-    {
-      "path": "demos/cases/mg-paperclip/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 2469,
       "role": "source"
     },
     {
@@ -1326,12 +1301,7 @@
     },
     {
       "path": "demos/patterns/anchor-pullback-phone/index.html",
-      "bytes": 1394,
-      "role": "source"
-    },
-    {
-      "path": "demos/patterns/anchor-pullback-phone/motion-kit.js",
-      "bytes": 171957,
+      "bytes": 1407,
       "role": "source"
     },
     {
@@ -1363,6 +1333,11 @@
       "path": "entries/patterns/anchor-pullback-phone.json",
       "bytes": 3575,
       "role": "entry"
+    },
+    {
+      "path": "kit/motion-kit.js",
+      "bytes": 172030,
+      "role": "source"
     },
     {
       "path": "previews/patterns/anchor-pullback-phone.jpg",
