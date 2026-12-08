@@ -12,6 +12,7 @@ import { openText, TEXT_FILE } from "../core/open-text";
 import { toggleCompare, toggleFavorite, useCompare, useFavorites } from "../core/store";
 import { KIND_NAME, KIND_SINGULAR, type Entry, type Kind } from "../core/types";
 import { byId, useAtlas } from "./context";
+import { useScrollFade } from "./use-scroll-fade";
 
 export const has = (v: unknown): boolean =>
   v != null && v !== "" && !(Array.isArray(v) && v.length === 0) && !(typeof v === "object" && !Array.isArray(v) && Object.keys(v as object).length === 0);
@@ -368,7 +369,8 @@ export function EntryCard({ kind, e, layout }: { kind: Kind; e: Entry; layout: "
 
 /** 详情页正文中的章节目录：横向滚动；页面上下滚动时当前章节高亮，并在条内滚到可见位置（只滚动这一条，不动页面）。 */
 export function SectionNav({ sections, active }: { sections: { id: string; title: string }[]; active?: string }) {
-  const nav = useRef<HTMLElement>(null);
+  const nav = useRef<HTMLDivElement>(null);
+  useScrollFade(nav, [sections]);
   useEffect(() => {
     const el = nav.current, link = el?.querySelector<HTMLElement>(`[data-id="${active}"]`);
     if (!el || !link) return;
@@ -377,11 +379,13 @@ export function SectionNav({ sections, active }: { sections: { id: string; title
   }, [active]);
   if (sections.length < 2) return null;
   return (
-    <nav ref={nav} className="section-nav" aria-label="章节">
-      {sections.map(s => (
-        <a key={s.id} data-id={s.id} href={`#sec-${s.id}`} aria-current={s.id === active ? "location" : undefined}
-          onClick={ev => { ev.preventDefault(); allowScroll(2000); document.getElementById(`sec-${s.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>{s.title}</a>
-      ))}
+    <nav className="section-nav" aria-label="章节">
+      <div ref={nav} className="section-nav-track scroll-fade">
+        {sections.map(s => (
+          <a key={s.id} data-id={s.id} href={`#sec-${s.id}`} aria-current={s.id === active ? "location" : undefined}
+            onClick={ev => { ev.preventDefault(); allowScroll(2000); document.getElementById(`sec-${s.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>{s.title}</a>
+        ))}
+      </div>
     </nav>
   );
 }

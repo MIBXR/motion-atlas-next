@@ -190,7 +190,7 @@ function Article({ path, anchor, query, onShown }: { path: string; anchor: strin
         <div ref={docBarRef} className="doc-bar">
           <Button variant="secondary" size="sm" className="doc-bar-dir" aria-label="文档目录" title="文档目录" onClick={() => setDocsOpen(true)}><FolderTree /></Button>
           <span className="doc-bar-title" title={path}>{info?.title || article?.title || path.split("/").at(-1)?.replace(/\.md$/i, "")}</span>
-          {article && article.toc.length > 1 ? <Button variant="secondary" size="sm" className="doc-bar-toc" aria-label={`本节目录：${currentText}`} onClick={() => setTocOpen(true)}><ListTree /><span>{currentText}</span><ChevronDown /></Button> : null}
+          {article && article.toc.length > 1 ? <Button variant="secondary" size="sm" className="doc-bar-toc" aria-label={`本节目录：${currentText}`} onClick={() => setTocOpen(true)}><ListTree /><span className="doc-bar-toc-label">{currentText}</span><ChevronDown /></Button> : null}
           {article ? <LinkButton variant="ghost" size="sm" href={rawHref} target="_blank" rel="noopener" aria-label="原文" title="原文" onClick={source ? undefined : openText}><ExternalLink /></LinkButton> : null}
         </div>
         <Drawer open={docsOpen} onOpenChange={setDocsOpen}><DrawerContent title="文档目录" side="bottom" className="filter-drawer">

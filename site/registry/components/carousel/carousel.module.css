@@ -12,7 +12,11 @@
 
 /* Controls line up with the edges of the centered slide. */
 .controls { display: flex; min-width: 0; align-items: center; gap: var(--space-2); padding-inline: calc((100cqw - var(--carousel-slide)) / 2); }
-.tabs { display: flex; min-width: 0; align-items: center; }
+.tabs { --fade-left: 0px; --fade-right: 0px; position: relative; display: flex; min-width: 0; align-items: center; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs[data-fade-end]:not([data-fade-start]) { -webkit-mask-image: linear-gradient(to right, #000, #000 calc(100% - var(--fade-right)), transparent); mask-image: linear-gradient(to right, #000, #000 calc(100% - var(--fade-right)), transparent); }
+.tabs[data-fade-start]:not([data-fade-end]) { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-left), #000); mask-image: linear-gradient(to right, transparent, #000 var(--fade-left), #000); }
+.tabs[data-fade-start][data-fade-end] { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent); }
 .tab { display: grid; height: var(--control-height-sm); flex: none; place-items: center; border: 0; border-radius: var(--radius-pill); padding: 0 5px; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* Resting dots use the strong border color; the fill fades in as the pill forms, and the drain covers it from the right while rotation runs. */
 .dot { position: relative; display: block; width: 6px; height: 6px; overflow: hidden; border-radius: var(--radius-pill); background: var(--border-strong); transition: background-color var(--duration-fast) var(--ease-standard); }

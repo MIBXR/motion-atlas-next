@@ -90,7 +90,35 @@ export function Carousel({ label, children, index: controlledIndex, defaultIndex
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const playRef = useRef<HTMLButtonElement>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  useLayoutEffect(() => {
+    const node = tabsRef.current;
+    if (!node) return;
+    const sync = () => {
+      const max = Math.max(0, node.scrollWidth - node.clientWidth);
+      const left = node.scrollLeft > 1 ? Math.min(20, node.scrollLeft) : 0;
+      const right = max - node.scrollLeft > 1 ? Math.min(20, max - node.scrollLeft) : 0;
+      node.toggleAttribute("data-fade-start", left > 0);
+      node.toggleAttribute("data-fade-end", right > 0);
+      if (left > 0) node.style.setProperty("--fade-left", `${left}px`);
+      else node.style.removeProperty("--fade-left");
+      if (right > 0) node.style.setProperty("--fade-right", `${right}px`);
+      else node.style.removeProperty("--fade-right");
+    };
+    sync();
+    node.addEventListener("scroll", sync, { passive: true });
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(sync);
+    observer?.observe(node);
+    return () => { node.removeEventListener("scroll", sync); observer?.disconnect(); };
+  }, [count]);
+  useEffect(() => {
+    const node = tabsRef.current, tab = tabRefs.current[index];
+    if (!node || !tab || node.scrollWidth <= node.clientWidth) return;
+    const room = 20, start = tab.offsetLeft - room, end = tab.offsetLeft + tab.offsetWidth + room - node.clientWidth;
+    const left = node.scrollLeft > start ? start : node.scrollLeft < end ? end : node.scrollLeft;
+    if (left !== node.scrollLeft) node.scrollTo({ left: Math.max(0, left), behavior: reduced ? "auto" : "smooth" });
+  }, [index, reduced]);
   const metrics = useRef({ step: 0, width: 0 });
   const target = useRef(index);
   const travel = useRef<AnimationPlaybackControls | null>(null);
@@ -313,7 +341,7 @@ export function Carousel({ label, children, index: controlledIndex, defaultIndex
           </motion.span>
         </AnimatePresence></span>
       </button>}
-      <div className={styles.tabs} role="tablist" aria-label="选择图片">
+      <div ref={tabsRef} className={styles.tabs} role="tablist" aria-label="选择图片">
         {slides.map((_, i) => <Dot key={i} index={i} last={last} progress={progress} drain={drains[i]!} selected={i === index} label={slideLabel(i, count)} controls={`${id}-slide-${i}`}
           tabRef={node => { tabRefs.current[i] = node; }} onSelect={() => select(i)} />)}
       </div>

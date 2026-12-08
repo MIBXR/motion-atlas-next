@@ -21,6 +21,8 @@
 .iconOnly { width: calc(var(--bg-h) - 2px); padding: 0; }
 .trigger { width: calc(var(--bg-h) - 6px); min-width: 0; padding: 0; color: var(--bg-muted-ink); transition: color var(--duration-fast) var(--ease-standard); }
 .trigger[data-state="open"] { color: inherit; }
+.trigger.iconOnly { width: calc(var(--bg-h) - 2px); color: inherit; }
+.segment[data-active] { color: var(--accent-strong); }
 .segment[aria-disabled="true"] { cursor: not-allowed; }
 .segment[aria-disabled="true"] .content { opacity: .4; }
 .group[aria-disabled="true"] .segment { cursor: not-allowed; }
@@ -76,6 +78,8 @@
 .itemIcon { display: inline-flex; flex: none; color: var(--text-secondary); }
 .itemIcon svg { width: 16px; height: 16px; stroke-width: 1.75; }
 .itemLabel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item[data-active] { color: var(--accent-strong); font-weight: 500; }
+.item[data-active] .itemIcon { color: var(--accent-strong); }
 .destructive, .destructive .itemIcon { color: var(--danger); }
 .destructive[data-highlighted] { background: color-mix(in oklab, var(--danger) 8%, var(--surface)); }
 @keyframes menu-exit { to { --menu-exit: 1; } }

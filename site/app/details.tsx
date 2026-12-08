@@ -5,7 +5,7 @@ import Badge from "@/registry/components/badge/badge";
 import { Combobox } from "@/registry/components/combobox/combobox";
 import { Dialog, DialogContent } from "@/registry/components/dialog/dialog";
 import { Carousel } from "@/registry/components/carousel/carousel";
-import { ExternalLink, Play, ChevronLeft, ChevronRight } from "@/ui/icons";
+import { ExternalLink, Play } from "@/ui/icons";
 import { publishedSourceUrls } from "@/core/markdown";
 import { href } from "@/core/router";
 import { openText, TEXT_FILE } from "@/core/open-text";
@@ -210,7 +210,6 @@ function MaterialStage({ e, demos, demosReady = true, defaultDemoId }: {
   const countText = unregistered || i < 0 ? `—/${list.length}` : `${i + 1}/${list.length}`;
   const tools = list.length > 1 ? (
     <div className="demo-picker">
-      <Button variant="secondary" size="md" aria-label="上一个样例" disabled={i <= 0} onClick={() => ctrl.selectDemo(list[i - 1])}><ChevronLeft /></Button>
       <div className="picker picker-demo">
         <Combobox
           label={`样例（${countText}）`}
@@ -226,7 +225,6 @@ function MaterialStage({ e, demos, demosReady = true, defaultDemoId }: {
         />
       </div>
       <span className="picker-count muted">{countText}</span>
-      <Button variant="secondary" size="md" aria-label="下一个样例" disabled={i < 0 || i >= list.length - 1} onClick={() => ctrl.selectDemo(list[i + 1])}><ChevronRight /></Button>
     </div>
   ) : null;
   const banner = unregistered ? (
