@@ -90,7 +90,7 @@
 | `source/` | 机制的可编辑源码与制作资料（零运行依赖，不随线上 `dist/` 分发） |
 | `LICENSES.md` | 许可索引 |
 
-重放型仅包含入口与运行时副本；带有本地实现的为拆分型。技术接入与时间协议见[渲染管线](docs/pipeline.md#mountfilm-与-replay)。
+重放型仅包含入口（直接相对引用 `kit/motion-kit.js`）；带有本地实现的为拆分型。技术接入与时间协议见[渲染管线](docs/pipeline.md#mountfilm-与-replay)。
 
 素材按形态分为两类：**可运行素材**（有 `demo`、无 `snapshotPath`）与**纯快照素材**（仅有 `snapshotPath`、无 `demo`，用于 Agent Skill 与提示词／参考资料；作者画廊图片统一保存在 `previews/materials/<id>/`，整个快照目录不进入线上 `dist/`，在线阅读自动路由至固定提交的 GitHub）。
 
@@ -175,7 +175,7 @@
 在仓库根目录运行：
 
 ```bash
-npm run build      # 同步 Demo 运行时，生成 Prompt、Agent 资料包、网站数据与计数
+npm run build      # 生成 Prompt、Agent 资料包、网站数据与计数
 npm run check      # 执行基础校验与 8 项零例外静态防回归门禁
 npm run typecheck  # 检查 TypeScript 类型
 npm run dev        # 生成数据并启动 http://localhost:5311 开发服务
@@ -209,7 +209,16 @@ node scripts/capture.mjs --only <id>    # 生成指定条目的预览截图
 git ls-files --others --ignored --exclude-standard
 ```
 
-`npm run build:local` 输出本地可用的完整 `dist/`；`npm run build:site -- --commit <提交号>` 输出遵循最小发布面契约的线上 `dist/`（不包含已内联的 `data/atlas.json`、`entries/`、`scripts/templates/`、所有 `demos/*/*/source/` 与纯快照目录，`dist/data/` 仅保留 `asset-sources.js`），媒体按[渲染管线](docs/pipeline.md#十三发布素材地址)的规则（`demos/` 0 B、非 `demos/` 目录 `>= 32 KiB`，工作区未提交或改动媒体自动保留本地防 404）从 `MIBXR/motion-atlas-next` 该提交的 GitHub 地址加载，并同步把同一完整提交注入 `dist/agent/catalog.json` 且执行 `dist-publish-contract` 硬断言。提交号为已推送的 40 位十六进制 Git 提交号。`dist/` 是纯静态文件，可放在任意静态主机的任意子路径（`base: ./`、hash 路由）。
+`npm run build:local` 输出本地可用的完整 `dist/`；`npm run build:site -- --commit <提交号>` 输出遵循最小发布面契约的线上 `dist/`（不包含已内联的 `data/atlas.json`、`entries/`、`scripts/templates/`、所有 `demos/*/*/source/` 与纯快照目录，`dist/data/` 仅保留 `asset-sources.js`），媒体按[渲染管线](docs/pipeline.md#十三发布素材地址)的规则（`demos/` 0 B、非 `demos/` 目录 `>= 32 KiB`，工作区未提交或改动媒体自动保留本地防 404）从 `MIBXR/motion-atlas-next` 该提交的 GitHub 地址加载，并同步把同一完整提交注入 `dist/agent/catalog.json` 且执行 `dist-publish-contract` 硬断言（校验 0 `source/`、0 纯快照、全部卸载资产均真实存在于目标 Git 提交树，且 `commit`/`repository`/`baseUrl` 严格一致）。提交号为已推送的 40 位十六进制 Git 提交号。`dist/` 是纯静态文件，可放在任意静态主机的任意子路径（`base: ./`、hash 路由）。
+
+向发布 checkout 同步 `dist/` 时执行：
+
+```bash
+npm run build:site -- --commit <已推送提交的完整 SHA>
+node scripts/export-site.mjs --checkout <绝对路径>
+```
+
+导出脚本会校验 `.openai/hosting.json`、部署索引与部署素材映射的提交一致性后再原子替换目标 `dist/`。
 
 参考视频取帧使用 `node scripts/frames.mjs <video>`，生成带时间码的接触表。
 

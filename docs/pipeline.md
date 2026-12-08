@@ -445,7 +445,7 @@ ffmpeg -y -framerate 30 -i renders/map-pilgrimage/frame-%05d.png -i renders/map-
 
 JS、CSS、HTML、JSON 等非媒体运行文件随站点部署。
 
-`site/runtime/asset-runtime.js` 提供 `MotionAtlasAssets.resolve(url)` 并同步拦截 `fetch`、`Image`、`HTMLMediaElement`、`FontFace` 与 `a[href]`，同时为映射到 GitHub Raw 的图片自动补齐 `crossOrigin="anonymous"`，保障 Canvas/WebGL 像素读取与 `LICENSES.md` / 详情文件清单中的音频与二进制链接在线可达；MotionKit 提供预加载、缓存、进度与就绪通知。地图瓦片及清单外请求使用其配置地址，发布模式需要访问对应网络来源。
+`site/runtime/asset-runtime.js` 提供 `MotionAtlasAssets.resolve(url)` 并同步拦截 `fetch`、`Image`、`HTMLMediaElement`、`FontFace`、`Element.setAttribute`、`innerHTML`、`a[href]` 以及行内 `style`／`CSSStyleDeclaration`（通过同源根窗口共享的双向 `WeakMap` 透明 `Proxy` 兼容 WebIDL 原型借用与跨 iframe 写入，并按接收元素所属文档 `baseURI` 解析相对路径），同时为映射到 GitHub Raw 的图片自动补齐 `crossOrigin="anonymous"`，保障 Canvas/WebGL 像素读取与 `LICENSES.md` / 详情文件清单中的音频与二进制链接在线可达；MotionKit 提供预加载、缓存、进度与就绪通知。地图瓦片及清单外请求使用其配置地址，发布模式需要访问对应网络来源。
 
 服务工作线程只把固定提交清单中的合格静态素材写入版本化 Cache API 存储桶，命中时直接读取。视频和 Range 请求交给网络，未版本化素材使用原生 HTTP 缓存。资源解析或解码失败时可按 URL 驱逐，并绕过坏条目重取。
 
