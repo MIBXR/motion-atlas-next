@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 660" width="960" height="660" role="img" aria-labelledby="ma-arch-title ma-arch-desc">
   <title id="ma-arch-title">Motion Atlas 四层系统总体架构</title>
-  <desc id="ma-arch-desc">展示 Motion Atlas 从内容真源与唯一 MotionKit 运行时、构建与副本同步层、工作台播放与节奏实验室层到三类消费入口的整体架构。</desc>
+  <desc id="ma-arch-desc">展示 Motion Atlas 从内容真源与唯一 MotionKit 运行时、构建与校验发布层、工作台播放与节奏实验室层到三类消费入口的整体架构。</desc>
   <defs>
     <style>
       .sans { font-family: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
@@ -98,8 +98,8 @@
   <!-- LAYER 2: BUILD & DELIVERY -->
   <g transform="translate(32, 408)">
     <rect x="0" y="0" width="896" height="106" rx="12" fill="#ECFDF5" stroke="#34D399" stroke-width="1.2"/>
-    <text x="16" y="22" class="sans layer-tag" fill="#047857">LAYER 2 · 构建、运行时同步与静态发布管线</text>
-    <text x="292" y="22" class="mono sub" fill="#065F46">scripts/build.mjs · check.mjs · build-static.mjs</text>
+    <text x="16" y="22" class="sans layer-tag" fill="#047857">LAYER 2 · 构建、校验与静态发布管线</text>
+    <text x="272" y="22" class="mono sub" fill="#065F46">scripts/build.mjs · check.mjs · build-static.mjs</text>
 
     <g transform="translate(16, 34)" filter="url(#card-shadow)">
       <rect width="206" height="58" rx="8" fill="#FFFFFF" stroke="#A7F3D0"/>
@@ -109,12 +109,12 @@
     <g transform="translate(236, 34)" filter="url(#card-shadow)">
       <rect width="206" height="58" rx="8" fill="#FFFFFF" stroke="#A7F3D0"/>
       <text x="12" y="22" class="sans box-title">数据与 Agent 包派生</text>
-      <text x="12" y="42" class="mono box-body">atlas.json · agent（含 runtime）</text>
+      <text x="12" y="42" class="mono box-body" font-size="10.5">atlas.json · agent（含 runtime）</text>
     </g>
     <g transform="translate(456, 34)" filter="url(#card-shadow)">
       <rect width="206" height="58" rx="8" fill="#FFFFFF" stroke="#A7F3D0"/>
-      <text x="12" y="22" class="sans box-title">MP4 与条目门禁校验</text>
-      <text x="12" y="42" class="sans box-body">核对时长/帧率 · LF · 引用</text>
+      <text x="12" y="22" class="sans box-title">9 项零例外门禁校验</text>
+      <text x="12" y="42" class="sans box-body">8 项静态门禁 · MP4 · 发布契约</text>
     </g>
     <g transform="translate(676, 34)" filter="url(#card-shadow)">
       <rect width="204" height="58" rx="8" fill="#FFFFFF" stroke="#A7F3D0"/>
@@ -125,7 +125,7 @@
 
   <!-- Arrow Layer 1 -> Layer 2 -->
   <line x1="480" y1="542" x2="480" y2="516" stroke="#64748B" stroke-width="1.6" marker-end="url(#arr-slate)"/>
-  <text x="490" y="534" class="sans arrow-label">npm run build 同步运行时并派生全站产物</text>
+  <text x="490" y="534" class="sans arrow-label">npm run build 读取真源并派生全站产物</text>
 
   <!-- LAYER 1: CONTENT SOURCE -->
   <g transform="translate(32, 544)">
@@ -135,8 +135,8 @@
 
     <g transform="translate(16, 34)" filter="url(#card-shadow)">
       <rect width="206" height="48" rx="8" fill="#FFFFFF" stroke="#C7D2FE"/>
-      <text x="12" y="20" class="mono box-title">entries/</text>
-      <text x="12" y="38" class="sans box-body">70 案例 · 179 巧思 · 10 素材 JSON</text>
+      <text x="12" y="20" class="mono box-title">entries/ &amp; labels.json</text>
+      <text x="12" y="38" class="sans box-body">70 案例 · 179 巧思 · 10 素材</text>
     </g>
     <g transform="translate(236, 34)" filter="url(#card-shadow)">
       <rect width="206" height="48" rx="8" fill="#FFFFFF" stroke="#C7D2FE"/>
@@ -150,8 +150,8 @@
     </g>
     <g transform="translate(676, 34)" filter="url(#card-shadow)">
       <rect width="204" height="48" rx="8" fill="#FFFFFF" stroke="#C7D2FE"/>
-      <text x="12" y="20" class="mono box-title">docs/ &amp; labels.json</text>
-      <text x="12" y="38" class="sans box-body">指南、渲染管线、研究与标签字典</text>
+      <text x="12" y="20" class="mono box-title">docs/ &amp; previews/</text>
+      <text x="12" y="38" class="sans box-body">指南、渲染管线、研究与预览图</text>
     </g>
   </g>
 </svg>
