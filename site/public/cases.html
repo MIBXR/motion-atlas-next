@@ -3,5 +3,11 @@
 <title>跳转到案例</title>
 <script>
   var h = location.hash.slice(1);
-  location.replace("./#/cases" + (h.startsWith("case/") ? "/" + h.slice(5) : ""));
+  var params = new URLSearchParams(location.search);
+  if (params.has("carrier")) {
+    params.set("carriers", params.get("carriers") || params.get("carrier"));
+    params.delete("carrier");
+  }
+  var query = params.toString();
+  location.replace("./#/cases" + (h.startsWith("case/") ? "/" + h.slice(5) : query ? "?" + query : ""));
 </script>

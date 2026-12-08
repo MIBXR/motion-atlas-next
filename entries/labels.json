@@ -83,10 +83,13 @@
   },
   "DOC_GROUPS": {
     "path": {
-      "docs/": "指南",
+      "docs/guide.md": "项目指南",
+      "docs/agent.md": "项目指南",
+      "docs/architecture.md": "项目指南",
+      "docs/": "方法与研究",
       "docs/cases/": "案例研究",
       "docs/patterns/": "巧思研究",
-      "docs/materials/": "素材说明"
+      "docs/materials/": "素材使用"
     }
   },
   "ROLE_NAME": {

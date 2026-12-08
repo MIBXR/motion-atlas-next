@@ -1,4 +1,4 @@
-# 充气字母的三维制作
+# 充气字母 · 三维制作
 
 作品与固定来源见[案例条目](../../entries/cases/mg-3d-render.json)，导演输入与制作约束来自 [mg-styles-15](../materials/mg-styles-15.md)。场景、模拟、网格和配乐入口保存在[制作源码](../../demos/cases/mg-3d-render/source/README.md)。
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 构建：生成站点数据、Prompt 文档、Agent 资料包与 README 计数。
+// 构建：生成站点数据、Prompt 文档、Agent 资料包、文档索引与 README 计数。
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, buildAll, walk } from './lib/catalog.mjs';

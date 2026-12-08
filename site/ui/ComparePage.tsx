@@ -19,7 +19,11 @@ export function ComparePage() {
     if (basket.join() !== ids.join()) setCompare(ids);
   }, [ids.join()]);
   const cases = ids.map(id => byId(data.cases, id)!);
-  const remove = (id: string) => navigate(href("/compare", { ids: ids.filter(x => x !== id) }));
+  const remove = (id: string) => {
+    const next = ids.filter(x => x !== id);
+    setCompare(next);
+    navigate(href("/compare", { ids: next }));
+  };
   const add = (id: string) => navigate(href("/compare", { ids: [...ids, id] }));
 
   return (

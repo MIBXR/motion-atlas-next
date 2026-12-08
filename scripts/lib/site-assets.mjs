@@ -87,5 +87,8 @@ export function rewriteHTML(text, filename, sources) {
   });
   const relative = target => path.posix.relative(path.posix.dirname(filename), target);
   const scripts = `<script src="${relative('data/asset-sources.js')}"></script><script src="${relative('site/runtime/asset-runtime.js')}"></script>`;
-  return rewritten.replace(/<head\b[^>]*>/i, head => head + scripts);
+  return rewritten.replace(/(<head\b[^>]*>)([\s\S]*?)(?=<\/head\b|<body\b|$)/i, (_, opening, contents) => {
+    const metadata = /<meta\b[^>]*\scharset\s*=[^>]*>(?:\s*<meta\b[^>]*\sname\s*=\s*["']?viewport\b[^>]*>)?/i;
+    return opening + (metadata.test(contents) ? contents.replace(metadata, tags => tags + scripts) : scripts + contents);
+  });
 }

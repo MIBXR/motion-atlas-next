@@ -1,4 +1,4 @@
-# lemo-opuscar
+# lemo-opuscar · 使用说明
 
 Lemomo（[@lemomo-ai](https://github.com/lemomo-ai)）的代码影片风格库，收录66种风格及各自的示范短片，提供导演和技术指南，还包含串起98部奥斯卡最佳影片的长片 OPUSCAR 98。本库原文快照固定在 [`bebbbe1aa92a3cb4bb6f83500e61b23a17d1aa00`](https://github.com/lemomo-ai/lemo-opuscar/tree/bebbbe1aa92a3cb4bb6f83500e61b23a17d1aa00)；代码与文档为 MIT，示范成片和静帧为 CC BY 4.0，第三方资源与配音例外见[素材条目的许可](https://motion-atlas-library.mibxranime.chatgpt.site/#/materials/lemo-opuscar)。
 

@@ -866,9 +866,11 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
   }, [seek]);
 
   useEffect(() => {
+    const player = box.current;
+    if (!player) return;
     const onKey = (ev: KeyboardEvent) => {
       const t = ev.target as HTMLElement;
-      if (ev.metaKey || ev.ctrlKey || ev.altKey || t.closest("input, textarea, select, [contenteditable]")) return;
+      if (ev.metaKey || ev.ctrlKey || ev.altKey || t.closest("button, a, input, textarea, select, [contenteditable]")) return;
       if (document.querySelector('[role="dialog"][data-state="open"], [aria-modal="true"]')) return;
       const time = timeRef.current;
       const step = ev.shiftKey ? 5 : 1;
@@ -883,12 +885,12 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
         "?": () => setHelp(h => !h),
       };
       const fn = map[ev.key];
-      if (!fn || (t.closest("button, a") && (ev.key === " " || ev.key === "Enter"))) return;
+      if (!fn) return;
       ev.preventDefault();
       fn();
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    player.addEventListener("keydown", onKey);
+    return () => player.removeEventListener("keydown", onKey);
   }, [toggle, seek, duration, jumpBeat, toggleFull, toggleSound, orients, orient, setOrientTo]);
 
   const multi = orients.length > 1;
@@ -902,7 +904,7 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
   const path = energy?.length ? energy.map(([x, y], i) => `${i ? "L" : "M"}${(x * 1000).toFixed(1)},${(40 - y * 36).toFixed(1)}`).join(" ") : null;
 
   return (
-    <div className="player" ref={box} data-full={full || undefined}>
+    <div className="player" ref={box} tabIndex={0} data-full={full || undefined}>
       <div className="player-screen" data-orient={orient} data-loading={!ready && !load.interrupted || undefined}>
         <iframe key={src + reload} ref={frame} title={title} allow="autoplay; fullscreen" inert={!ready} />
         <StageLoadOverlay state={load} src={openHref} onRetry={() => setReload(n => n + 1)} />
