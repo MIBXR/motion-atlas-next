@@ -32,7 +32,10 @@
 .timeline-head { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--accent); pointer-events: none; box-shadow: 0 0 0 1px color-mix(in oklab, var(--background) 60%, transparent); }
 .beat-tick { position: absolute; top: 0; bottom: 0; width: 12px; margin-left: -6px; border: 0; padding: 0; background: none; cursor: pointer; }
 .beat-tick::after { content: ""; position: absolute; left: 5px; top: 0; bottom: 0; width: 2px; border-radius: 1px; background: color-mix(in oklab, var(--foreground) 32%, transparent); }
-.beat-tick:hover::after { background: var(--foreground); }
+@media (hover: hover) and (pointer: fine) {
+  .beat-tick:hover::after { background: var(--foreground); }
+}
+.beat-tick:active::after { background: var(--foreground); }
 .beat-tick[data-current]::after { background: var(--accent-strong); }
 .timeline:focus-visible { outline-offset: 2px; }
 
