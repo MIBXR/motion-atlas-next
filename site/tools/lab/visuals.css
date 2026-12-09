@@ -25,7 +25,10 @@
 .tl-a { cursor: grab; outline: none; }
 .tl-a .hit-area { fill: transparent; }
 .tl-a .dot { fill: var(--surface); stroke: var(--foreground); stroke-width: 2.2; transform: scale(calc(1 + var(--hit, 0) * .7)); transform-box: fill-box; transform-origin: center; }
-.tl-a:hover .dot { stroke: var(--accent); }
+@media (hover: hover) and (pointer: fine) {
+  .tl-a:hover .dot { stroke: var(--accent); }
+}
+.tl-a:active .dot { stroke: var(--accent); }
 .tl-a:focus-visible .dot { stroke: var(--accent); stroke-width: 3.5; }
 .tl-dev { text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
 .tl-dev.early { fill: var(--series-3); }
