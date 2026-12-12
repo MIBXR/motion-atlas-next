@@ -1,3 +1,5 @@
+import { bestField, entryHref, entryIndex, terms } from "../core/search";
+import { HighlightText, Snippet } from "./search-results";
 // 详情页与列表共用的展示块。字段缺失时组件返回 null，调用方无需判断。
 import { Children, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { allowScroll } from "../core/scroll-guard";
@@ -248,7 +250,7 @@ export function CompareButton({ id, compact }: { id: string; compact?: boolean }
 }
 
 /** 卡片单行标签条（网格与列表共用）：量出每个标签的自然宽度，放不下时自动折叠尾部为 "+N"，悬浮显示剩余标签。 */
-function SingleLineChips({ chips }: { chips: string[] }) {
+function SingleLineChips({ chips, words }: { chips: string[]; words: string[] }) {
   const rowRef = useRef<HTMLDivElement>(null);
   const widthsRef = useRef<{ key: string; widths: number[] }>({ key: "", widths: [] });
   const key = chips.join("\0");
@@ -331,7 +333,7 @@ function SingleLineChips({ chips }: { chips: string[] }) {
   const hidden = chips.slice(effective.count);
   return (
     <div ref={rowRef} className="card-chips card-chips-single" data-truncate={effective.truncate || undefined}>
-      {shown.map(c => <Badge key={c}>{c}</Badge>)}
+      {shown.map(c => <Badge key={c}><HighlightText text={c} words={words} /></Badge>)}
       {hidden.length > 0 ? (
         <Tooltip content={hidden.join("、")} side="top">
           <span className="card-chip-more" aria-label={`还有 ${hidden.length} 个标签：${hidden.join("、")}`}>
@@ -343,21 +345,24 @@ function SingleLineChips({ chips }: { chips: string[] }) {
   );
 }
 
-export function EntryCard({ kind, e, layout }: { kind: Kind; e: Entry; layout: "grid" | "list" }) {
+export function EntryCard({ kind, e, layout, query = "" }: { query?: string; kind: Kind; e: Entry; layout: "grid" | "list" }) {
   const { cardMeta } = useAtlas();
+  const words = terms(query);
+  const field = words.length ? bestField(entryIndex(e).fields, words) : undefined;
   const meta = cardMeta(kind, e);
   const chips = [...new Set(meta.chips.filter(Boolean))];
   return (
-    <a className={`card card-${layout}`} href={href(`/${kind}/${e.id}`)}>
+    <a className={`card card-${layout}`} href={entryHref(kind, e, query, field)}>
       <div className="card-cover">
         {e.$.preview ? <img src={e.$.preview} alt="" loading="lazy" decoding="async" /> : <span className="card-cover-ph">{KIND_NAME[kind]}</span>}
-        <span className="card-order mono">{String(e.order).padStart(3, "0")}</span>
+        <span className="card-order mono"><HighlightText text={String(e.order).padStart(3, "0")} words={words} /></span>
       </div>
       <div className="card-body">
-        <h3 title={layout === "list" ? e.title : undefined}>{e.title}</h3>
-        {meta.subtitle ? <p className="card-sub" title={layout === "list" ? meta.subtitle : undefined}>{meta.subtitle}</p> : null}
-        {e.summary ? <p className="card-summary" title={layout === "list" ? e.summary : undefined}>{e.summary}</p> : null}
-        <SingleLineChips chips={chips} />
+        <h3 title={layout === "list" ? e.title : undefined}><HighlightText text={e.title} words={words} /></h3>
+        {meta.subtitle ? <p className="card-sub" title={layout === "list" ? meta.subtitle : undefined}><HighlightText text={meta.subtitle} words={words} /></p> : null}
+        {field && ![e.title, meta.subtitle].includes(field.text) ? <Snippet field={field} words={words} /> :
+          e.summary ? <p className="card-summary" title={layout === "list" ? e.summary : undefined}><HighlightText text={e.summary} words={words} /></p> : null}
+        <SingleLineChips chips={chips} words={words} />
       </div>
       <div className="card-actions">
         <FavButton kind={kind} id={e.id} compact />

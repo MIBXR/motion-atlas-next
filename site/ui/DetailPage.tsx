@@ -1,3 +1,6 @@
+import { bestField, entryIndex, terms } from "../core/search";
+import { SearchPosition } from "./search-results";
+import { createPortal } from "react-dom";
 import { LinkButton } from "@/ui/LinkButton";
 import { Button } from "@/registry/components/button/button";
 import { ButtonGroup, type ButtonGroupItem, type ButtonGroupMenuItem } from "@/registry/components/button-group/button-group";
@@ -5,7 +8,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import { EmptyState } from "@/registry/components/empty-state/empty-state";
 import { Breadcrumb } from "@/registry/components/breadcrumb/breadcrumb";
 import { ChevronLeft, ChevronRight, Download, Ellipsis, GitCompareArrows, Star } from "./icons";
-import { href } from "../core/router";
+import { href, useRoute } from "../core/router";
 import { toggleCompare, toggleFavorite, useCompare, useFavorites } from "../core/store";
 import { KIND_NAME, type Entry, type Kind } from "../core/types";
 import { SectionNav } from "./blocks";
@@ -44,7 +47,7 @@ export function GalleryStage({ e, children }: { e: Entry; children: ReactNode })
 
 const MIN_ACTION_GAP = 24;
 
-function DetailActions({ kind, e, actions }: { kind: Kind; e: Entry; actions?: ReactNode }) {
+function DetailActions({ kind, e, actions, inTopbar }: { kind: Kind; e: Entry; actions?: ReactNode; inTopbar: boolean }) {
   const fav = useFavorites();
   const compare = useCompare();
   const favOn = fav[kind].includes(e.id);
@@ -122,7 +125,7 @@ function DetailActions({ kind, e, actions }: { kind: Kind; e: Entry; actions?: R
       measureRef.current = undefined;
       observer.disconnect();
     };
-  }, [hasActions]);
+  }, [hasActions, inTopbar]);
 
   useLayoutEffect(() => { measureRef.current?.(); }, [items]);
 
@@ -132,16 +135,16 @@ function DetailActions({ kind, e, actions }: { kind: Kind; e: Entry; actions?: R
         className="detail-actions-group"
         label="条目操作"
         size="sm"
-        collapseLabels={false}
-        items={compact ? [] : items}
-        menu={compact ? { label: "更多操作", icon: <Ellipsis aria-hidden="true" />, items: menuItems } : undefined}
+        collapseLabels={inTopbar}
+        items={compact && !inTopbar ? [] : items}
+        menu={compact && !inTopbar ? { label: "更多操作", icon: <Ellipsis aria-hidden="true" />, items: menuItems } : undefined}
       />
       {actions ? <div ref={extraRef} className="detail-actions-extra">{actions}</div> : null}
-      <div inert aria-hidden="true" style={{ position: "absolute", top: 0, left: 0, width: 0, height: 0, overflow: "hidden", visibility: "hidden", pointerEvents: "none" }}>
+      {!inTopbar && <div inert aria-hidden="true" style={{ position: "absolute", top: 0, left: 0, width: 0, height: 0, overflow: "hidden", visibility: "hidden", pointerEvents: "none" }}>
         <div ref={measureGroupRef} style={{ width: "max-content" }}>
           <ButtonGroup className="detail-actions-group" label="条目操作" size="sm" collapseLabels={false} items={items} style={{ width: "max-content", maxWidth: "none" }} />
         </div>
-      </div>
+      </div>}
     </div>
   );
 }
@@ -158,6 +161,20 @@ export interface DetailLayoutProps {
 }
 
 export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children }: DetailLayoutProps) {
+  const [topbar, setTopbar] = useState<{ breadcrumb: HTMLElement; tools: HTMLElement } | null>(null);
+  useLayoutEffect(() => {
+    const wide = matchMedia("(min-width: 1024px)");
+    const update = () => setTopbar(wide.matches ? {
+      breadcrumb: document.getElementById("detail-breadcrumb")!,
+      tools: document.getElementById("detail-tools")!,
+    } : null);
+    update();
+    wide.addEventListener("change", update);
+    return () => wide.removeEventListener("change", update);
+  }, []);
+  const root = useRef<HTMLDivElement>(null);
+  const query = useRoute().params.get("find") ?? "";
+  const field = query ? bestField(entryIndex(e).fields, terms(query)) : undefined;
   const content = useRef<HTMLDivElement>(null);
   const metaRef = useRef<HTMLDivElement>(null);
   const hasMeta = Boolean(meta);
@@ -186,18 +203,23 @@ export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children
     window.addEventListener("resize", onScroll);
     return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); cancelAnimationFrame(raf); };
   }, [e, sections]);
+  const breadcrumb = <Breadcrumb ariaLabel="位置" items={[{ label: KIND_NAME[kind], href: `#/${kind}` }, { label: String(e.order).padStart(3, "0") }]} />;
+  const tools = <>
+    <DetailActions kind={kind} e={e} actions={actions} inTopbar={!!topbar} />
+    <Neighbors kind={kind} e={e} />
+  </>;
   return (
-    <div className="page detail-page" data-has-stage={stage ? "" : undefined}>
+    <div ref={root} className="page detail-page" data-has-stage={stage ? "" : undefined}>
       <header className="detail-head">
-        <Breadcrumb ariaLabel="位置" items={[{ label: KIND_NAME[kind], href: `#/${kind}` }, { label: String(e.order).padStart(3, "0") }]} />
-        <Neighbors kind={kind} e={e} />
+        {topbar ? createPortal(breadcrumb, topbar.breadcrumb) : breadcrumb}
+        {topbar ? createPortal(tools, topbar.tools) : tools}
         <div className="detail-head-main">
           <h1>{e.title}</h1>
           {subtitle ? <p className="detail-sub">{subtitle}</p> : null}
           {meta ? <div ref={metaRef} className="detail-meta scroll-fade">{meta}</div> : null}
         </div>
-        <DetailActions kind={kind} e={e} actions={actions} />
       </header>
+      {query && <SearchPosition root={root} field={field} content={e} />}
       <div className="detail-body">
         {stage ? <div className="detail-stage">{stage}</div> : null}
         <div className="detail-content">

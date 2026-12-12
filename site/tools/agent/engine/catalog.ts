@@ -1,3 +1,4 @@
+import { matches, terms } from "@/core/search";
 import type { AtlasData } from "@/core/types";
 import type { AgentItem, AgentState } from "./types";
 
@@ -11,8 +12,8 @@ export function createItems(data: AtlasData): AgentItem[] {
   ];
 }
 export function filterItems(items: AgentItem[], kind: AgentState["kind"], query: string) {
-  const q = query.trim().toLowerCase();
-  return items.filter(x => (kind === 'all' || x.kind === kind) && (!q || [x.e.id, x.e.title, x.e.summary, x.sub, ...(x.e.tags || [])].join(' ').toLowerCase().includes(q)));
+  const words = terms(query);
+  return items.filter(x => (kind === "all" || x.kind === kind) && matches(x.e, words));
 }
 export function ordered(S: AgentState, byId: Map<string, AgentItem>) {
   return S.sel.map(id => byId.get(id)!).filter(Boolean).sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'cases' ? -1 : 1) || (ROLE_ORDER[a.role] ?? -1) - (ROLE_ORDER[b.role] ?? -1));

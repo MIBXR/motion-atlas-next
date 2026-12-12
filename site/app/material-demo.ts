@@ -97,8 +97,6 @@ export interface DemoSyncBridge {
 }
 
 export interface MaterialDemoControllerOptions {
-  demos?: MaterialDemoEntry[];
-  demosReady?: boolean;
   defaultDemoId?: string;
 }
 
@@ -133,13 +131,6 @@ interface PendingCommand {
   reqId: number;
   targetDemo: MaterialDemoEntry;
   timer: number;
-}
-
-interface RawReportedState {
-  id?: string | null;
-  href: string;
-  title?: string;
-  isReady?: boolean;
 }
 
 function normalizeDocPath(url: URL): string {
@@ -277,11 +268,7 @@ export function useMaterialDemoController(
   e: Entry,
   options: MaterialDemoControllerOptions = {},
 ): MaterialDemoController {
-  const demos = useMemo(
-    () => (options.demos ?? ((e.demos ?? []) as MaterialDemoEntry[])),
-    [e.demos, options.demos],
-  );
-  const demosReady = options.demosReady ?? true;
+  const demos = useMemo(() => (e.demos ?? []) as MaterialDemoEntry[], [e.demos]);
   const defaultDemoId = options.defaultDemoId ?? demos[0]?.id ?? null;
 
   const route = useRoute();
@@ -292,7 +279,7 @@ export function useMaterialDemoController(
   const initialDemo = useMemo(() => {
     const wanted = routeDemoParam ?? defaultDemoId;
     return (wanted ? demos.find(demo => demo.id === wanted) : null) ?? demos[0] ?? null;
-    // 仅用于当前素材首次挂载初始化，后续路由切换与动态目录加载由下方控制器协调。
+    // 首次挂载时选取起始样例，路由切换交给控制器。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [e.id]);
 
@@ -310,7 +297,6 @@ export function useMaterialDemoController(
 
   const displayedRef = useRef<DisplayedState>(displayed);
   const expectedRouteDemoRef = useRef<string | null>(routeDemoParam);
-  const deferredReportRef = useRef<RawReportedState | null>(null);
   const watcherRef = useRef<MaterialFrameWatcher | null>(null);
   const statusRef = useRef<MaterialStageStatus>("connecting");
   const protocolRef = useRef<ProtocolState>({
@@ -339,7 +325,7 @@ export function useMaterialDemoController(
     const currentRoute = routeRef.current;
     expectedRouteDemoRef.current = nextDemoId;
     if (currentRoute.params.get("demo") === nextDemoId) return;
-    navigate(withParams(currentRoute, { demo: nextDemoId }), { replace: true });
+    navigate(withParams(currentRoute, { demo: nextDemoId, find: null }), { replace: true });
   }, []);
 
   const coldLoad = useCallback((targetDemo: MaterialDemoEntry | null, src: string, unregistered: UnregisteredDemoView | null = null) => {
@@ -397,15 +383,6 @@ export function useMaterialDemoController(
     const baseUrl = watcherRef.current?.getLiveUrl() ?? displayedRef.current.href;
     const resolvedHref = resolveMaterialHref(e.id, raw.href, baseUrl) ?? displayedRef.current.href;
 
-    // 动态目录（如 hyperframes-registry）尚未加载完成时暂存上报，待目录就绪后统一匹配，避免误判为未收录视图。
-    if (!demosReady) {
-      deferredReportRef.current = { ...raw, href: resolvedHref, isReady: stateOptions.isReady };
-      const tentativeId = typeof raw.id === "string" && raw.id ? raw.id : null;
-      commitDisplayed({ demoId: tentativeId, href: resolvedHref, unregistered: null });
-      return;
-    }
-
-    deferredReportRef.current = null;
     if (!demos.length) {
       commitDisplayed({ demoId: null, href: resolvedHref, unregistered: null });
       return;
@@ -434,15 +411,8 @@ export function useMaterialDemoController(
       unregistered: { title, href: resolvedHref },
     });
     syncParentRoute(null);
-  }, [commitDisplayed, defaultDemoId, demos, demosReady, e.id, syncParentRoute]);
+  }, [commitDisplayed, defaultDemoId, demos, e.id, syncParentRoute]);
 
-  // 动态目录就绪后，对早先暂存的协议上报做一次对账。
-  useEffect(() => {
-    if (!demosReady || !deferredReportRef.current) return;
-    const pending = deferredReportRef.current;
-    deferredReportRef.current = null;
-    applyReportedState(pending, { isReady: pending.isReady });
-  }, [applyReportedState, demosReady]);
 
   const demoSync = useMemo<DemoSyncBridge>(() => ({
     onWatcher(watcher) {
@@ -534,13 +504,13 @@ export function useMaterialDemoController(
 
   // 响应外部路由变化（例如浏览器前进/后退或直接修改地址栏 hash）。
   useEffect(() => {
-    if (!demosReady || !demos.length) return;
+    if (!demos.length) return;
     if (routeDemoParam === expectedRouteDemoRef.current) return;
     expectedRouteDemoRef.current = routeDemoParam;
     const fallback = (defaultDemoId ? demos.find(demo => demo.id === defaultDemoId) : null) ?? demos[0];
     const targetDemo = (routeDemoParam ? demos.find(demo => demo.id === routeDemoParam) : null) ?? fallback;
     if (targetDemo) requestDemo(targetDemo, "history");
-  }, [defaultDemoId, demos, demosReady, requestDemo, routeDemoParam]);
+  }, [defaultDemoId, demos, requestDemo, routeDemoParam]);
 
   useEffect(() => () => clearPending(), [clearPending]);
 

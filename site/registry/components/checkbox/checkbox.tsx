@@ -1,7 +1,7 @@
 "use client";
 
 import { forwardRef, useId, useState } from "react";
-import type { ComponentPropsWithoutRef, ElementRef } from "react";
+import type { ComponentPropsWithoutRef, ElementRef, ReactNode } from "react";
 import * as CheckboxPrimitive from "@radix-ui/react-checkbox";
 import { motion, useReducedMotion } from "motion/react";
 import type { Transition } from "motion/react";
@@ -9,8 +9,8 @@ import { motionTokens } from "@/lib/motion-tokens";
 import styles from "./checkbox.module.css";
 
 export interface CheckboxProps extends ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root> {
-  label?: string;
-  description?: string;
+  label?: ReactNode;
+  description?: ReactNode;
 }
 
 /** Both marks share three points, so the check morphs into the dash and back instead of swapping. */

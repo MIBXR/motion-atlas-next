@@ -1,3 +1,4 @@
+import { sampleOption } from "@/ui/search-results";
 import { LinkButton } from "@/ui/LinkButton";
 import { Button } from "@/registry/components/button/button";
 import { useEffect, useRef, useState } from "react";
@@ -14,7 +15,7 @@ import { Bullets, CodeLine, DocLinks, EntryLinks, has, KV, Palette, ParamTable, 
 import { DetailLayout, GalleryStage } from "@/ui/DetailPage";
 import { useAtlas } from "@/ui/context";
 import { MaterialFrame, MotionPlayer, seekPlayer, type Beat } from "./player";
-import { useMaterialDemoController, type MaterialDemoEntry } from "./material-demo";
+import { useMaterialDemoController } from "./material-demo";
 
 declare global {
   interface Window {
@@ -199,13 +200,8 @@ export function PatternDetail({ e }: { e: Entry }) {
 
 /* ---------- 素材 ---------- */
 
-function MaterialStage({ e, demos, demosReady = true, defaultDemoId }: {
-  e: Entry;
-  demos?: MaterialDemoEntry[];
-  demosReady?: boolean;
-  defaultDemoId?: string;
-}) {
-  const ctrl = useMaterialDemoController(e, { demos, demosReady, defaultDemoId });
+function MaterialStage({ e }: { e: Entry }) {
+  const ctrl = useMaterialDemoController(e, { defaultDemoId: e.id === "hyperframes-registry" ? "product-turntable" : undefined });
   const { demos: list, activeDemo: cur, activeIndex: i, unregistered } = ctrl;
   const countText = unregistered || i < 0 ? `—/${list.length}` : `${i + 1}/${list.length}`;
   const tools = list.length > 1 ? (
@@ -216,11 +212,7 @@ function MaterialStage({ e, demos, demosReady = true, defaultDemoId }: {
           placeholder={unregistered ? `页内视图 · ${unregistered.title}` : "搜索样例"}
           value={cur?.id ?? ""}
           onValueChange={v => ctrl.selectDemo(list.find(d => d.id === v))}
-          options={list.map(d => ({
-            value: d.id,
-            label: d.title,
-            keywords: [d.group ?? "", d.component ?? "", d.id, ...(d.keywords ?? [])].filter(Boolean),
-          }))}
+          options={list.map(d => sampleOption(d))}
           clearable={false}
         />
       </div>
@@ -245,36 +237,6 @@ function MaterialStage({ e, demos, demosReady = true, defaultDemoId }: {
       onOpenInNewTab={ctrl.openInNewTab}
     />
   );
-}
-
-/** hyperframes-registry 的 456 个目录项从本地清单加载，共用同一套双向同步协议。 */
-function HyperFramesRegistryStage({ e }: { e: Entry }) {
-  const [state, setState] = useState<{ demos: MaterialDemoEntry[]; ready: boolean }>({ demos: [], ready: false });
-  const base = e.demo.replace(/index\.html$/, "");
-  useEffect(() => {
-    let active = true;
-    setState({ demos: [], ready: false });
-    Promise.all([
-      fetch(base + "demo/catalog-index.json").then(r => r.json()),
-      fetch(base + "demo/labels.json").then(r => r.json()),
-    ])
-      .then(([items, labels]: [{ name: string; category: string }[], { items?: Record<string, string>; categories?: Record<string, string> }]) => {
-        if (!active) return;
-        const demos: MaterialDemoEntry[] = items.map(({ name, category }) => ({
-          id: name,
-          title: labels.items?.[name] ? `${labels.items[name]} · ${name}` : name,
-          group: labels.categories?.[category] ?? category,
-          component: name,
-          entrypoint: `${e.demo}?demo=${encodeURIComponent(name)}`,
-        }));
-        setState({ demos, ready: true });
-      })
-      .catch(() => {
-        if (active) setState({ demos: [], ready: true });
-      });
-    return () => { active = false; };
-  }, [base, e.demo]);
-  return <MaterialStage e={e} demos={state.demos} demosReady={state.ready} defaultDemoId="product-turntable" />;
 }
 
 type ImageStatus = "pending" | "loading" | "slow" | "failed" | "ready";
@@ -368,7 +330,7 @@ export function MaterialDetail({ e }: { e: Entry }) {
         {e.upstream?.version ? <Badge>v{e.upstream.version}</Badge> : null}
         {e.license?.name ? <Badge tone="info">{e.license.name}</Badge> : null}
       </>}
-      stage={e.demo ? (e.id === "hyperframes-registry" ? <HyperFramesRegistryStage key={e.id} e={e} /> : <MaterialStage key={e.id} e={e} />) : has(e.gallery) ? <GalleryStage e={e}><Gallery e={e} /></GalleryStage> : null}
+      stage={e.demo ? <MaterialStage key={e.id} e={e} /> : has(e.gallery) ? <GalleryStage e={e}><Gallery e={e} /></GalleryStage> : null}
     >
       {e.demo ? <Section id="gallery" title={`画廊（${e.gallery?.length ?? 0}）`}>{has(e.gallery) ? <Gallery e={e} /> : null}</Section> : null}
       <Section id="install" title="安装与取材"><CodeLine text={e.install} label="复制命令" /><Prose text={e.carrierNote} /></Section>

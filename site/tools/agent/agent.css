@@ -13,6 +13,8 @@
 .agent-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); align-items: start; padding: var(--space-3); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-control); }
 .agent-item[data-selected] { border-color: var(--accent); background: var(--accent-subtle); }
 .agent-item label { cursor: pointer; }
+.agent-hit { grid-column: 1 / -1; text-decoration: none; }
+.agent-hit:hover { text-decoration: underline; }
 .agent-item > div, .agent-item > div > div { min-width: 0; }
 .agent-item [id$="-description"] { overflow-wrap: anywhere; }
 .agent-warning { font-size: var(--text-sm); }

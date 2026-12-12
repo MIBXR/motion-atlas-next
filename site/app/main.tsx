@@ -1,3 +1,5 @@
+import registry from "../../demos/materials/hyperframes-registry/demo/catalog-index.json";
+import translations from "../../demos/materials/hyperframes-registry/demo/labels.json";
 import atlas from "../../data/atlas.json";
 import { mountAtlas } from "@/ui/App";
 import { AudioWaveform, Workflow } from "@/ui/icons";
@@ -8,6 +10,15 @@ import { CaseDetail, MaterialDetail, PatternDetail } from "./details";
 import "./motion.css";
 
 const data: AtlasData = { ...atlas.entries, docs: atlas.docs, labels: atlas.labels };
+const hyperframes = data.materials.find(e => e.id === "hyperframes-registry");
+if (hyperframes) {
+  const labels: { items: Record<string, string>; categories: Record<string, string> } = translations;
+  hyperframes.demos = registry.map(({ name, category }) => ({
+    id: name, title: labels.items[name] ? `${labels.items[name]} · ${name}` : name,
+    group: labels.categories[category] ?? category, keywords: [category], component: name,
+    entrypoint: `${hyperframes.demo}?demo=${encodeURIComponent(name)}`,
+  }));
+}
 const L = data.labels;
 const label = (dict: Record<string, string> | undefined) => (v: string) => dict?.[v] ?? v;
 const C = L.cases;
