@@ -1,5 +1,5 @@
 import { createPortal } from "react-dom";
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Button } from "@/registry/components/button/button";
 import { ChevronUp, ChevronDown, X } from "lucide-react";
 import { accepts, bestField, entryIndex, sampleFields, terms, type Field, type Sample, type SearchIndex } from "../core/search";
@@ -93,16 +93,17 @@ export function documentHref(doc: DocInfo, field: Field | undefined, q: string, 
 }
 
 // 同一段的链接、行内代码、强调文字共用一个文本坐标系，定位时再映射回 DOM。
-function findRanges(container: HTMLElement, words: string[]) {
-  const found: Range[] = [];
+function pageBlocks(container: HTMLElement) {
   const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
   const blocks: { element: Element; text: string; nodes: { node: Node; start: number; end: number }[] }[] = [];
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const el = node.parentElement!;
-    const area = el.closest(".markdown,.doc-path,.detail-head-main,.detail-sections,.locate-note,.gallery-stage");
-    if (!area || (area.classList.contains("doc-path") && !area.getClientRects().length)) continue;
-    const hidden = el.closest("[aria-hidden=true],[inert]");
-    if (hidden && area.contains(hidden)) continue;
+    const area = el.closest(".markdown,.doc-path,.detail-head-main,.detail-sections,.locate-note,.gallery-stage,.compare-table,.favorites-page .home-block,.agent-sections,.lab-sections,.page-head");
+    if (!area || !container.contains(area)) continue;
+    // Radix 会给面板外的正文加上 data-aria-hidden，直到关闭动画结束。
+    const hidden = el.closest("[aria-hidden=true]:not([data-aria-hidden]),[inert],[hidden],.visually-hidden,svg,.card-actions,.head-actions,.picker,.search-wrap");
+    if (hidden && container !== hidden && container.contains(hidden)) continue;
+    if (!el.getClientRects().length && !el.closest("details:not([open])")) continue;
     const element = el.closest("p,li,h1,h2,h3,h4,h5,h6,td,th,dt,dd,pre,summary,figcaption,div") ?? area;
     if (blocks.at(-1)?.element !== element) blocks.push({ element, text: "", nodes: [] });
     const block = blocks.at(-1)!;
@@ -110,17 +111,82 @@ function findRanges(container: HTMLElement, words: string[]) {
     block.text += node.textContent;
     block.nodes.push({ node, start, end: block.text.length });
   }
+  return blocks;
+}
+
+type PageBlock = ReturnType<typeof pageBlocks>[number];
+
+function pageMatches(blocks: PageBlock[], words: string[], field?: Field, anchor?: string | null) {
+  const missing = new Set(words);
+  const second = field?.t !== undefined ? `${field.t}s` : "";
+  const displayTime = field?.t !== undefined && missing.has(second) ? `${field.t.toFixed(2)}s` : "";
+  if (displayTime && !missing.has(displayTime)) words.push(displayTime);
+  const matches = [];
+  const heading = anchor && document.getElementById(anchor);
+  let byField = -1, byHeading = -1;
   for (const block of blocks) {
-    for (const [start, end] of ranges(block.text, words)) {
-      const first = block.nodes.find(n => n.end > start)!;
-      const last = block.nodes.find(n => n.end >= end)!;
-      const range = new Range();
-      range.setStart(first.node, start - first.start);
-      range.setEnd(last.node, end - last.start);
-      found.push(range);
+    const positions = ranges(block.text, words);
+    if (!positions.length) continue;
+    if (field && byField < 0 && block.text.includes(field.text)) byField = matches.length;
+    if (heading && byHeading < 0 && (heading.contains(block.element) ||
+        heading.compareDocumentPosition(block.element) & Node.DOCUMENT_POSITION_FOLLOWING)) byHeading = matches.length;
+    for (const [start, end] of positions) {
+      const match = block.text.slice(start, end).toLowerCase();
+      missing.delete(match);
+      if (match === displayTime) missing.delete(second);
+      matches.push({ block, start, end });
     }
   }
-  return found;
+  return { matches, complete: !missing.size, target: byField >= 0 ? byField : Math.max(0, byHeading) };
+}
+
+function toRange({ block, start, end }: ReturnType<typeof pageMatches>["matches"][number]) {
+  const first = block.nodes.find(n => n.end > start)!;
+  const last = block.nodes.find(n => n.end >= end)!;
+  const range = new Range();
+  range.setStart(first.node, start - first.start);
+  range.setEnd(last.node, end - last.start);
+  return range;
+}
+
+export function usePageFind(root: RefObject<HTMLElement | null>, query: string, enabled: boolean, entry?: Entry) {
+  const route = useRoute();
+  const path = route.params.get("path");
+  const [blocks, setBlocks] = useState<PageBlock[]>([]);
+  useLayoutEffect(() => {
+    const main = root.current;
+    if (!enabled || !main) { setBlocks([]); return; }
+    const read = () => {
+      const article = path ? main.querySelector<HTMLElement>(".doc-reader") : main;
+      setBlocks(article ? pageBlocks(article) : []);
+    };
+    read();
+    if (path && !main.querySelector(".markdown")) {
+      const observer = new MutationObserver(() => {
+        if (!main.querySelector(".markdown")) return;
+        observer.disconnect();
+        read();
+      });
+      observer.observe(main, { childList: true, subtree: true });
+      return () => observer.disconnect();
+    }
+  }, [enabled, root, path, route.path]);
+
+  return useMemo(() => {
+    const words = terms(query);
+    if (!enabled || !words.length) return;
+    const field = entry ? bestField(entryIndex(entry).fields, words) : undefined;
+    const { matches, complete, target } = pageMatches(blocks, words, field, route.params.get("h"));
+    const onFind = () => {
+      if (route.params.get("find") === query.trim()) window.dispatchEvent(new Event("atlas-find"));
+      else navigate(withParams(route, { find: query.trim() }), { replace: true });
+    };
+    if (!complete) return { count: 0, onFind };
+    const { block, start, end } = matches[target]!;
+    const from = Math.max(0, start - 14), to = Math.min(block.text.length, Math.max(end, start + 56));
+    const text = (from ? "…" : "") + block.text.slice(from, to) + (to < block.text.length ? "…" : "");
+    return { count: matches.length, onFind, description: <HighlightText text={text} words={words} /> };
+  }, [enabled, blocks, query, entry, route]);
 }
 
 export function SearchPosition({ root, field, content }: { root: RefObject<HTMLElement | null>; field?: Field; content: unknown }) {
@@ -147,20 +213,13 @@ export function SearchPosition({ root, field, content }: { root: RefObject<HTMLE
   }
   useEffect(() => {
     if (!q || !content || !root.current) return;
-    const words = terms(q);
-    if (field?.t !== undefined && words.includes(`${field.t}s`)) words.push(`${field.t.toFixed(2)}s`);
-    const list = findRanges(root.current, [...new Set(words)]);
+    const { matches, target } = pageMatches(pageBlocks(root.current), terms(q), field, anchor);
+    const list = matches.map(toRange);
     results.current = list;
     setCount(list.length);
-    let target = -1;
-    if (field) target = list.findIndex(range => range.startContainer.textContent?.includes(field.text));
-    if (target < 0 && anchor) {
-      const heading = document.getElementById(anchor);
-      if (heading) target = list.findIndex(range => heading.contains(range.startContainer) || !!(heading.compareDocumentPosition(range.startContainer) & Node.DOCUMENT_POSITION_FOLLOWING));
-    }
     if (CSS.highlights) CSS.highlights.set("atlas-matches", new Highlight(...list));
     const jump = () => {
-      if (list.length) move(Math.max(0, target));
+      if (list.length) move(target);
       else if (fallback.current) { allowScroll(); fallback.current.scrollIntoView({ block: "center" }); }
     };
     const raf = requestAnimationFrame(jump);

@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
-import { ArrowRight, ChevronRight, Search, X } from "lucide-react";
+import { ArrowRight, ChevronRight, CornerDownLeft, FileSearch, Search, X } from "lucide-react";
 import { Button } from "../button/button";
 import { Drawer, DrawerContent } from "../drawer/drawer";
 import { Dialog, DialogContent } from "../dialog/dialog";
@@ -28,6 +28,7 @@ export interface SearchPaletteProps {
   items: SearchPaletteItem[];
   placeholder: string;
   loading?: boolean;
+  pageFind?: { count: number; onFind: () => void; description?: ReactNode };
   apply?: { label: string; onApply: () => void; disabled?: boolean };
 }
 
@@ -79,7 +80,7 @@ export function SearchPalette(props: SearchPaletteProps) {
 }
 
 function CommandPalette({
-  query, onQueryChange, group, groups, onGroupChange, items, placeholder, loading, apply, onOpenChange, run, onMount,
+  query, onQueryChange, group, groups, onGroupChange, items, placeholder, loading, pageFind, apply, onOpenChange, run, onMount,
 }: SearchPaletteProps & { run: (action: () => void) => void; onMount: () => void }) {
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -152,6 +153,15 @@ function CommandPalette({
   const scopes = [{ id: "all", label: "全部" }, ...groups];
   const flat: (() => void)[] = [];
   const sections = [];
+  const local = query.trim() ? pageFind : undefined;
+  if (local && local.count > 0) {
+    const item = {
+      id: "page-find", group: "page-find", label: "在本页查找", icon: <FileSearch />,
+      description: local.description, onSelect: local.onFind,
+    };
+    flat.push(() => run(item.onSelect));
+    sections.push({ id: item.group, name: item.label, entries: [{ item, index: 0 }], size: 1 });
+  }
   for (const [id, matches] of grouped) {
     if (group !== "all" && group !== id) continue;
     const name = groups.find(g => g.id === id)?.label ?? id;
@@ -198,10 +208,14 @@ function CommandPalette({
   }
 
   const results = <div id={inputId + "-results"} role="listbox" aria-label="全站结果" className={styles.results}>
+    {local?.count === 0 && flat.length > 0 && <div className={styles.noLocal}>
+      <FileSearch size={15} aria-hidden="true" />本页未找到匹配内容
+    </div>}
     {sections.map(section => <div className={styles.group} role="group" aria-label={section.name} key={section.id}>
-      <span className={styles.groupHeading} aria-hidden="true">{section.name}</span>
+      {section.id !== "page-find" && <span className={styles.groupHeading} aria-hidden="true">{section.name}</span>}
       {section.entries.map(({ item, index }, position) =>
         <button key={item.id} id={optionId(index)} className={styles.result} type="button" role="option"
+          data-page-find={section.id === "page-find" || undefined}
           data-more={position === section.size || undefined} tabIndex={-1} aria-selected={index === active}
           onClick={() => flat[index]?.()} onPointerMove={event => {
             if (event.pointerType === "touch") return;
@@ -211,9 +225,12 @@ function CommandPalette({
           }}>
           <span className={styles.itemIcon} aria-hidden="true">{item.icon ?? <Search />}</span>
           <span className={styles.resultCopy}>
-            <span className={styles.resultLabel}>{item.label}</span>
+            <span className={styles.resultLabel}>{item.label}
+              {section.id === "page-find" && <span className={styles.pageCount}>{local?.count} 处</span>}
+            </span>
             {item.description && <span className={styles.resultDescription}>{item.description}</span>}
           </span>
+          {section.id === "page-find" && <CornerDownLeft size={15} aria-hidden="true" />}
         </button>)}
     </div>)}
     {!flat.length && <div className={styles.empty}>
@@ -243,7 +260,9 @@ function CommandPalette({
     </div>
     <ScrollArea orientation="vertical" className={styles.scroll} viewportRef={listRef} fade={12}>{results}</ScrollArea>
     <div className={styles.footer}>
-      <span role="status" aria-live="polite">{loading ? "正在加载…" : count(group) + " 条结果"}</span>
+      <span role="status" aria-live="polite">{loading ? "正在加载…" : local
+        ? (group === "all" ? "全站" : groups.find(scope => scope.id === group)?.label) + " " + count(group) + " 条"
+        : count(group) + " 条结果"}</span>
       <span className={styles.hint}>↑↓ 选择　↵ 打开　Esc 关闭</span>
       {apply && <Button variant="secondary" size="sm" disabled={apply.disabled} onClick={() => run(apply.onApply)}>
         {apply.label}<ArrowRight size={14} aria-hidden="true" />

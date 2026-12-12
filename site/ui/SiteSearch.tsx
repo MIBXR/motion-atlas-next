@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type RefObject } from "react";
 import { BookOpen, Boxes, Layers, Lightbulb, Search, SwatchBook, Wrench } from "lucide-react";
 import { Button } from "@/registry/components/button/button";
 import { SearchPalette, type SearchPaletteItem } from "@/registry/components/search-palette/search-palette";
-import { useAtlas } from "./context";
+import { byId, useAtlas } from "./context";
 import { href, navigate, useRoute, withParams } from "../core/router";
 import { KINDS, KIND_NAME, type Kind } from "../core/types";
 import { accepts, bestField, entryHref, entryIndex, makeIndex, sampleFields, terms, type Field, type Sample } from "../core/search";
-import { documentHref, HighlightText, Snippet, useDocumentHits } from "./search-results";
+import { documentHref, HighlightText, SearchPosition, Snippet, useDocumentHits, usePageFind } from "./search-results";
 
 const groups = [
   ...KINDS.map(id => ({ id, label: KIND_NAME[id] })),
@@ -18,7 +18,7 @@ const sections: Record<string, [string, string][]> = {
   workflow: [["agent-generator", "指令生成器"], ["agent-steps", "推荐工作流"], ["agent-cli", "命令行"], ["agent-format", "资料格式"]],
 };
 
-export function SiteSearch() {
+export function SiteSearch({ main }: { main: RefObject<HTMLElement | null> }) {
   const { data, tools } = useAtlas();
   const route = useRoute();
   const [open, setOpen] = useState(false);
@@ -27,6 +27,10 @@ export function SiteSearch() {
   const { hits, loading, failed } = useDocumentHits(query, open);
   const [first, second] = route.segs;
   const find = route.params.get("find")?.trim();
+  const entry = second && KINDS.includes(first as Kind) ? byId(data[first as Kind], second) : undefined;
+  const standalone = first === "compare" || first === "favorites" || first === "tools";
+  const reading = !!entry || standalone || first === "docs" && !!route.params.get("path");
+  const pageFind = usePageFind(main, query, open && reading, entry);
   const page = first === "tools" ? tools.find(t => t.id === second)?.title :
     KIND_NAME[first as Kind] ?? ({ docs: "文档", compare: "比较", favorites: "收藏" } as Record<string, string>)[first!] ?? "总览";
   useEffect(() => {
@@ -129,7 +133,8 @@ export function SiteSearch() {
       <div id="search-location" />
     </div>
     <div id="detail-tools" />
-    <SearchPalette open={open} onOpenChange={setOpen} query={query} onQueryChange={setQuery}
+    {standalone && find && <SearchPosition root={main} content={route.path} />}
+    <SearchPalette open={open} onOpenChange={setOpen} query={query} onQueryChange={setQuery} pageFind={pageFind}
       groups={groups} group={group} onGroupChange={setGroup} items={items} loading={loading} apply={apply}
       placeholder={failed ? "文档正文未载入，可搜索条目与目录" : "搜索案例、巧思、素材、文档或工具"} />
   </>;

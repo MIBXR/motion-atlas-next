@@ -1,6 +1,6 @@
 import { SiteSearch } from "./SiteSearch";
 import { Button } from "@/registry/components/button/button";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BookOpen, Boxes, GitCompareArrows, House, Lightbulb, Menu, Monitor, PanelLeftClose, PanelLeftOpen, Star, Swatch } from "./icons";
 import { Drawer, DrawerContent } from "@/registry/components/drawer/drawer";
 import { ScrollArea } from "@/registry/components/scroll-area/scroll-area";
@@ -76,6 +76,7 @@ function Brand() {
 }
 
 export function Shell({ children }: { children: ReactNode }) {
+  const main = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
   const collapsed = useSidebarCollapsed();
   const route = useRoute();
@@ -100,7 +101,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <header className="topbar">
         <Button variant="secondary" size="sm" aria-label="打开导航" onClick={() => setOpen(true)}><Menu /></Button>
         <Brand />
-        <SiteSearch />
+        <SiteSearch main={main} />
       </header>
       <Drawer open={open} onOpenChange={setOpen}>
         <DrawerContent title="导航" side="left" className="nav-drawer" aria-describedby={undefined}>
@@ -108,7 +109,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="sidebar-foot"><ThemeControl compact={false} /></div>
         </DrawerContent>
       </Drawer>
-      <main className="main">{children}</main>
+      <main ref={main} className="main">{children}</main>
     </div>
   );
 }
