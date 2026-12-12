@@ -1,3 +1,5 @@
+import { bestField, entryIndex, terms } from "../core/search";
+import { SearchPosition } from "./search-results";
 import { LinkButton } from "@/ui/LinkButton";
 import { Button } from "@/registry/components/button/button";
 import { ButtonGroup, type ButtonGroupItem, type ButtonGroupMenuItem } from "@/registry/components/button-group/button-group";
@@ -5,7 +7,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import { EmptyState } from "@/registry/components/empty-state/empty-state";
 import { Breadcrumb } from "@/registry/components/breadcrumb/breadcrumb";
 import { ChevronLeft, ChevronRight, Download, Ellipsis, GitCompareArrows, Star } from "./icons";
-import { href } from "../core/router";
+import { href, useRoute } from "../core/router";
 import { toggleCompare, toggleFavorite, useCompare, useFavorites } from "../core/store";
 import { KIND_NAME, type Entry, type Kind } from "../core/types";
 import { SectionNav } from "./blocks";
@@ -158,6 +160,9 @@ export interface DetailLayoutProps {
 }
 
 export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children }: DetailLayoutProps) {
+  const root = useRef<HTMLDivElement>(null);
+  const query = useRoute().params.get("find") ?? "";
+  const field = query ? bestField(entryIndex(e).fields, terms(query)) : undefined;
   const content = useRef<HTMLDivElement>(null);
   const metaRef = useRef<HTMLDivElement>(null);
   const hasMeta = Boolean(meta);
@@ -187,7 +192,7 @@ export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children
     return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); cancelAnimationFrame(raf); };
   }, [e, sections]);
   return (
-    <div className="page detail-page" data-has-stage={stage ? "" : undefined}>
+    <div ref={root} className="page detail-page" data-has-stage={stage ? "" : undefined}>
       <header className="detail-head">
         <Breadcrumb ariaLabel="位置" items={[{ label: KIND_NAME[kind], href: `#/${kind}` }, { label: String(e.order).padStart(3, "0") }]} />
         <Neighbors kind={kind} e={e} />
@@ -198,6 +203,7 @@ export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children
         </div>
         <DetailActions kind={kind} e={e} actions={actions} />
       </header>
+      {query && <SearchPosition root={root} field={field} content={e} />}
       <div className="detail-body">
         {stage ? <div className="detail-stage">{stage}</div> : null}
         <div className="detail-content">

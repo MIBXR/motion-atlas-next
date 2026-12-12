@@ -1,3 +1,4 @@
+import { documentHref, HighlightText, SearchPosition, Snippet, useDocumentHits } from "./search-results";
 import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
@@ -34,22 +35,35 @@ function useGroups() {
   }, [data]);
 }
 
-const Directory = memo(function Directory({ current, query, viewportRef }: { current?: string; query: string; viewportRef: RefObject<HTMLDivElement | null> }) {
+const Directory = memo(function Directory({ current, query, viewportRef, onPick }: {
+  current?: string; query: string; viewportRef: RefObject<HTMLDivElement | null>; onPick?: () => void;
+}) {
   const groups = useGroups();
-  const { data } = useAtlas();
-  const hits = useMemo(() => {
-    const ts = terms(query);
-    return ts.length ? data.docs.filter(d => ts.every(t => (d.title + "\n" + d.path).toLowerCase().includes(t))) : null;
-  }, [data.docs, query]);
-  const nodes = useMemo(() => hits
-    ? hits.map(d => ({ id: d.path, label: `${d.title} · ${d.path}` }))
-    : groups.map(g => ({ id: g.name, label: `${g.name}（${g.docs.length}）`, children: g.docs.map(d => ({ id: d.path, label: d.title })) })), [groups, hits]);
-  return (
-    <div className="doc-dir">
-      {hits ? <p className="muted doc-dir-count">找到 {hits.length} 份文档</p> : null}
-      <DocumentDirectory nodes={nodes} defaultExpandedIds={groups.map(g => g.name)} selectedId={current} viewportRef={viewportRef} onSelect={node => { if (!node.children) navigate(href("/docs", { path: node.id, dq: query || undefined })); }} />
-    </div>
-  );
+  const words = terms(query);
+  const { hits, loading, failed } = useDocumentHits(query, !!words.length);
+  const nodes = useMemo(() => groups.map(g => ({
+    id: g.name, label: `${g.name}（${g.docs.length}）`,
+    children: g.docs.map(d => ({ id: d.path, label: d.title })),
+  })), [groups]);
+  return <div className="doc-dir">
+    {words.length ? <>
+      <p className="muted doc-dir-count" role="status">
+        {loading ? "正在检索正文…" : `找到 ${hits.length} 份文档${failed ? " · 正文未载入，仅搜索目录" : ""}`}
+      </p>
+      {hits.map(({ doc, field }) => <a key={doc.path} className="search-row" aria-current={doc.path === current ? "page" : undefined}
+        href={documentHref(doc, field, query, query)} onClick={event => {
+          if (event.currentTarget.hash === location.hash) window.dispatchEvent(new Event("atlas-find"));
+          onPick?.();
+        }}>
+        <HighlightText text={doc.title} words={words} />
+        {field && field.text !== doc.title ? <Snippet field={field} words={words} /> :
+          <span className="search-snippet"><HighlightText text={doc.path} words={words} /></span>}
+      </a>)}
+    </> : <DocumentDirectory nodes={nodes} defaultExpandedIds={groups.map(g => g.name)} selectedId={current}
+      viewportRef={viewportRef} onSelect={node => {
+        if (!node.children) { onPick?.(); navigate(href("/docs", { path: node.id })); }
+      }} />}
+  </div>;
 });
 
 function Toc({ toc, path, query, active, onPick, viewportRef }: { toc: TocItem[]; path: string; query: string; active?: string; onPick: (id: string) => void; viewportRef?: RefObject<HTMLDivElement | null> }) {
@@ -77,6 +91,7 @@ function Article({ path, anchor, query, onShown }: { path: string; anchor: strin
   const { data } = useAtlas();
   const route = useRoute();
   const info = data.docs.find(d => d.path === path);
+  const metadata = useMemo(() => ({ label: "文档", text: [path, info?.group, info?.title].filter(Boolean).join(" · ") }), [path, info]);
   const safePath = isSafeDocumentPath(path);
   const repositoryUrl = safePath ? repositoryDocumentUrl(path, anchor) : undefined;
   const source = safePath ? publishedSourceUrls(path) : undefined;
@@ -149,7 +164,7 @@ function Article({ path, anchor, query, onShown }: { path: string; anchor: strin
     if (!article) return;
     const same = positioned.current === path;
     positioned.current = path;
-    if (same) { scrollToAnchor(anchor, true); return; }
+    if (same) { if (!route.params.has("find")) scrollToAnchor(anchor, true); return; }
     allowScroll();
     const target = anchor ? document.getElementById(anchor) : null;
     if (target) target.scrollIntoView({ block: "start" });
@@ -193,9 +208,9 @@ function Article({ path, anchor, query, onShown }: { path: string; anchor: strin
           {article && article.toc.length > 1 ? <Button variant="secondary" size="sm" className="doc-bar-toc" aria-label={`本节目录：${currentText}`} onClick={() => setTocOpen(true)}><ListTree /><span className="doc-bar-toc-label">{currentText}</span><ChevronDown /></Button> : null}
           {article ? <LinkButton variant="ghost" size="sm" href={rawHref} target="_blank" rel="noopener" aria-label="原文" title="原文" onClick={source ? undefined : openText}><ExternalLink /></LinkButton> : null}
         </div>
-        <Drawer open={docsOpen} onOpenChange={setDocsOpen}><DrawerContent title="文档目录" side="bottom" className="filter-drawer">
-          <div className="search-wrap"><SearchField label="搜索文档标题与路径" placeholder="搜索文档" value={query} onValueChange={v => navigate(withParams(route, { dq: v }), { replace: true })} /></div>
-          <ScrollArea orientation="vertical" className="doc-dir-panel" maxHeight="60dvh" label="文档目录" fade={24} viewportRef={panelDirectory}><Directory current={path} query={query} viewportRef={panelDirectory} /></ScrollArea>
+        <Drawer open={docsOpen} onOpenChange={setDocsOpen}><DrawerContent title="文档目录" side="bottom" className="filter-drawer search-doc-drawer" onCloseAutoFocus={event => event.preventDefault()}>
+          <div className="search-wrap"><SearchField label="搜索文档标题、路径和正文" placeholder="搜索文档" value={query} onValueChange={v => navigate(withParams(route, { dq: v, find: null }), { replace: true })} /></div>
+          <ScrollArea orientation="vertical" className="doc-dir-panel" maxHeight="60dvh" label="文档目录" fade={24} viewportRef={panelDirectory}><Directory current={path} query={query} viewportRef={panelDirectory} onPick={() => setDocsOpen(false)} /></ScrollArea>
         </DrawerContent></Drawer>
         {article ? <Drawer open={tocOpen} onOpenChange={setTocOpen}><DrawerContent title={`本节目录（${article.toc.length}）`} side="bottom" className="filter-drawer" onCloseAutoFocus={event => {
           if (!pending.current) return;
@@ -209,6 +224,7 @@ function Article({ path, anchor, query, onShown }: { path: string; anchor: strin
         {!state ? <Skeleton lines={8} label="正在读取文档" /> : "error" in state ? (
           <EmptyState title="文档读取失败" description={safePath ? `${path}：${state.error}` : state.error} />
         ) : <>
+          <SearchPosition root={readerRef} field={metadata} content={article} />
           <div className="doc-article-head">
             <span className="doc-path"><FileText aria-hidden="true" /> {path}{info ? ` · ${info.group}` : ""}</span>
             <LinkButton variant="ghost" size="sm" href={rawHref} target="_blank" rel="noopener" onClick={source ? undefined : openText}>原文 <ExternalLink aria-hidden="true" /></LinkButton>
@@ -243,7 +259,7 @@ export function DocsPage() {
       <header className="page-head"><div><h1>文档</h1></div></header>
       <div className="doc-columns">
       <aside ref={directoryColumn} className="doc-sidebar">
-        <div className="search-wrap"><SearchField label="搜索文档标题与路径" placeholder="搜索文档" value={query} onValueChange={v => navigate(withParams(route, { dq: v }), { replace: true })} /></div>
+        <div className="search-wrap"><SearchField label="搜索文档标题、路径和正文" placeholder="搜索文档" value={query} onValueChange={v => navigate(withParams(route, { dq: v, find: null }), { replace: true })} /></div>
         <ScrollArea orientation="vertical" className="doc-dir-scroll" label="文档目录" fade={0} viewportRef={directoryViewport}><Directory key={path ? "reading" : "directory"} current={shownPath ?? lastPath.current ?? undefined} query={query} viewportRef={directoryViewport} /></ScrollArea>
       </aside>
       <div className="doc-main">

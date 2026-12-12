@@ -1,3 +1,4 @@
+import { caseOption } from "./search-results";
 import { Button } from "@/registry/components/button/button";
 import { useEffect } from "react";
 import { EmptyState } from "@/registry/components/empty-state/empty-state";
@@ -33,7 +34,7 @@ export function ComparePage() {
       </header>
       {cases.length < COMPARE_MAX ? (
         <div className="picker compare-add">
-          <Combobox key={ids.join()} label="添加案例" placeholder="添加案例：输入名称搜索" value="" onValueChange={v => v && add(v)} options={data.cases.filter(c => !ids.includes(c.id)).map(c => ({ value: c.id, label: `${String(c.order).padStart(3, "0")} ${c.title}`, keywords: [c.id, ...(c.tags ?? [])] }))} />
+          <Combobox key={ids.join()} label="添加案例" placeholder="添加案例：输入名称搜索" value="" onValueChange={v => v && add(v)} options={data.cases.filter(c => !ids.includes(c.id)).map(c => caseOption(c, `${String(c.order).padStart(3, "0")} ${c.title}`))} />
         </div>
       ) : null}
       {cases.length < 2 ? <EmptyState title="至少选择两个案例" description="在案例卡片或详情页点“加入比较”，或在上方直接添加。最多 3 个。" /> : null}

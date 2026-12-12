@@ -73,7 +73,7 @@ export function HomePage() {
                 <h2>{KIND_NAME[r.kind]} <span className="muted">{r.items.length}</span></h2>
                 {r.items.length ? <LinkButton variant="ghost" size="sm" href={href(`/${r.kind}`, { q })}>在{KIND_NAME[r.kind]}中查看全部 <ChevronRight aria-hidden="true" /></LinkButton> : null}
               </header>
-              {r.items.length ? <div className="card-grid">{r.items.slice(0, 4).map(e => <EntryCard key={e.id} kind={r.kind} e={e} layout="grid" />)}</div> : <p className="muted">没有匹配项。</p>}
+              {r.items.length ? <div className="card-grid">{r.items.slice(0, 4).map(e => <EntryCard key={e.id} kind={r.kind} e={e} layout="grid" query={q} />)}</div> : <p className="muted">没有匹配项。</p>}
             </section>
           ))}
         </div>

@@ -1,3 +1,4 @@
+import { initSearch } from "../core/search";
 import { Component, useLayoutEffect, useMemo, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import "@/registry/foundation.css";
@@ -61,6 +62,7 @@ function Router() {
 }
 
 export function mountAtlas(config: AtlasConfig) {
+  initSearch(config);
   document.documentElement.dataset.lib = "motion";
   document.documentElement.lang = "zh-CN";
   configurePublishedArchives(config.data.materials);

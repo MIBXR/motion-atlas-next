@@ -1,3 +1,4 @@
+import { SiteSearch } from "./SiteSearch";
 import { Button } from "@/registry/components/button/button";
 import { useEffect, useState, type ReactNode } from "react";
 import { BookOpen, Boxes, GitCompareArrows, House, Lightbulb, Menu, Monitor, PanelLeftClose, PanelLeftOpen, Star, Swatch } from "./icons";
@@ -99,6 +100,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <header className="topbar">
         <Button variant="secondary" size="sm" aria-label="打开导航" onClick={() => setOpen(true)}><Menu /></Button>
         <Brand />
+        <SiteSearch />
       </header>
       <Drawer open={open} onOpenChange={setOpen}>
         <DrawerContent title="导航" side="left" className="nav-drawer" aria-describedby={undefined}>

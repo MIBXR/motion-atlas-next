@@ -10,13 +10,19 @@ Motion Atlas 提供完整案例、独立巧思和制作素材。案例与巧思�
 | [案例](https://motion-atlas-library.mibxranime.chatgpt.site/#/cases) | 按画面风格、载体、用途与技术筛选完整作品，查看节奏、分层与 Prompt。 |
 | [巧思](https://motion-atlas-library.mibxranime.chatgpt.site/#/patterns) | 按类型、载体与所属案例筛选机制，查看触发、参数及组合关系。 |
 | [素材](https://motion-atlas-library.mibxranime.chatgpt.site/#/materials) | 按类型查找制作资源，阅读工作流、安装方式、原文与画廊。 |
-| [文档](https://motion-atlas-library.mibxranime.chatgpt.site/#/docs) | 浏览使用指南、设计研究和素材用法，按标题或路径搜索。 |
+| [文档](https://motion-atlas-library.mibxranime.chatgpt.site/#/docs) | 浏览使用指南、设计研究和素材用法，按标题、路径、分组、章节或正文搜索。 |
 | [收藏](https://motion-atlas-library.mibxranime.chatgpt.site/#/favorites) | 查看三类收藏，导入或导出收藏配置。 |
 | [比较](https://motion-atlas-library.mibxranime.chatgpt.site/#/compare) | 选择最多三个案例，按字段并排比较。 |
 | [节奏实验室](https://motion-atlas-library.mibxranime.chatgpt.site/#/tools/rhythm-lab) | 节拍器、A/B 吸附对比、打拍录入、曲线、时长与错峰。 |
 | [Agent 工作流](https://motion-atlas-library.mibxranime.chatgpt.site/#/tools/workflow) | 选条目、生成任务说明、获取结构化资料。 |
 
-搜索覆盖条目中的文字字段，多个词需全部命中；列表支持只看收藏、按编号或名称排序以及正序／反序。收录边界与规则见[贡献指南](../CONTRIBUTING.md#收录边界)。
+顶栏的「全站搜索」也可用 Ctrl / ⌘ K 打开，在案例、巧思、素材、样例、文档和工具间切换。上下键移动，回车打开，Esc 收起。收起后保留面板里的词和分组。选择「在…筛选」才把关键词写入对应列表，页面上的分类、排序和收藏条件仍然有效。
+
+页面搜索直接筛选当前内容。用空格分隔多个关键词，每个词都要命中，可以分布在不同字段。列表会高亮命中的词，正文命中时附上字段和片段。点结果定位原文，用顶栏的上、下箭头跳到上一处或下一处。手机上，列表筛选抽屉可直接预览匹配片段，文档阅读时从底部目录查找。
+
+可按编号、中文角色、信息重点、BPM、时长、节拍时间和样例名称查找。比如在案例中搜「JR HARUKA」可以直接定位地图巡礼的对应节拍。
+
+列表支持只看收藏、按编号或名称排序以及正序／反序。收录边界与规则见[贡献指南](../CONTRIBUTING.md#收录边界)。
 
 Prompt、复刻对照、许可和素材原文从对应条目详情打开。
 

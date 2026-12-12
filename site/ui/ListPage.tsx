@@ -1,3 +1,4 @@
+import { HighlightText, Snippet } from "./search-results";
 import { Button } from "@/registry/components/button/button";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ScrollArea } from "@/registry/components/scroll-area/scroll-area";
@@ -9,7 +10,7 @@ import { EmptyState } from "@/registry/components/empty-state/empty-state";
 import { Drawer, DrawerContent, DrawerTrigger } from "@/registry/components/drawer/drawer";
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Filter, LayoutGrid, List, Star } from "./icons";
 import { navigate, paramList, useRoute, withParams } from "../core/router";
-import { matches, terms } from "../core/search";
+import { bestField, entryHref, entryIndex, matches, terms } from "../core/search";
 import { setListPrefs, useFavorites, useListPrefs, type ListDir, type ListSort, type ListView } from "../core/store";
 import { KIND_NAME, type Entry, type Facet, type Kind } from "../core/types";
 import { EntryCard } from "./blocks";
@@ -104,6 +105,8 @@ export function ListPage({ kind }: { kind: Kind }) {
     set({ [key]: cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v] });
   };
   const active = facets[kind].flatMap(f => s.selected[f.key]!.map(v => ({ id: JSON.stringify([f.key, v]), label: f.label, value: f.display(v), key: f.key, raw: v })));
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const words = terms(s.q);
   const filterCount = active.length + Number(Boolean(s.q.trim())) + Number(s.favOnly);
   const search = (
     <SearchField
@@ -146,7 +149,7 @@ export function ListPage({ kind }: { kind: Kind }) {
     <div ref={page} className="page list-page">
       <header className="page-head">
         <h1>{KIND_NAME[kind]} <span className="muted">{s.items.length} / {data[kind].length}</span></h1>
-        <Drawer>
+        <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
           <DrawerTrigger asChild>
             <Button variant="secondary" size="md" className="only-narrow list-filter-trigger" aria-label={filterCount ? `筛选，已启用 ${filterCount} 项` : "筛选"}>
               <Filter aria-hidden="true" /><span>筛选{filterCount ? ` ${filterCount}` : ""}</span>
@@ -155,6 +158,17 @@ export function ListPage({ kind }: { kind: Kind }) {
           <DrawerContent title={`筛选${KIND_NAME[kind]}`} side="right" className="list-filter-drawer" aria-describedby={undefined}>
             <div className="list-filter-body">
               <div className="search-wrap">{search}</div>
+              {words.length > 0 && <div className="filter-matches">
+                <p role="status" className="muted small">{s.items.length} 项匹配</p>
+                {s.items.slice(0, 3).map(e => {
+                  const field = bestField(entryIndex(e).fields, words);
+                  return <a className="search-row" key={e.id} href={entryHref(kind, e, s.q, field)}>
+                    <HighlightText text={e.title} words={words} />
+                    {field && field.text !== e.title && <Snippet field={field} words={words} />}
+                  </a>;
+                })}
+                <Button variant="secondary" size="sm" onClick={() => setDrawerOpen(false)}>查看全部 {s.items.length} 项结果</Button>
+              </div>}
               <div className="list-filter-controls">
                 <div className="list-filter-row">{sortSwitch}{directionButton("sm")}</div>
                 <div className="list-filter-row">{favoritesButton("sm")}{viewSwitch}</div>
@@ -181,7 +195,7 @@ export function ListPage({ kind }: { kind: Kind }) {
         <div>
           {s.items.length ? (
             <div className={view === "list" ? "card-list" : "card-grid"}>
-              {s.items.map(e => <EntryCard key={e.id} kind={kind} e={e} layout={view} />)}
+              {s.items.map(e => <EntryCard key={e.id} kind={kind} e={e} layout={view} query={s.q} />)}
             </div>
           ) : (
             <EmptyState title="没有匹配的条目" description="换一个关键词，或减少筛选条件。" />

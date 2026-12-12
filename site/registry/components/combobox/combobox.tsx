@@ -22,6 +22,7 @@ export interface ComboboxOption {
   label: string;
   disabled?: boolean;
   keywords?: string[];
+  render?: (query: string) => ReactNode;
 }
 
 export interface ComboboxProps
@@ -217,7 +218,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (disabled) return;
+    if (disabled || event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       if (!open) {
@@ -340,7 +341,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
                   onMouseEnter={() => !option.disabled && setActiveIndex(index)}
                   onClick={() => choose(option)}
                 >
-                  <span>{option.label}</span>
+                  <span>{option.render?.(query) ?? option.label}</span>
                   {option.value === selectedValue && <Check className={styles.check} size={16} strokeWidth={1.75} aria-hidden="true" />}
                 </div>
               )) : <motion.div className={styles.empty} role="status" initial={reduceMotion ? false : { opacity: 0, y: 4, filter: `blur(${motionTokens.blur.soft}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}>{emptyMessage}</motion.div>}
