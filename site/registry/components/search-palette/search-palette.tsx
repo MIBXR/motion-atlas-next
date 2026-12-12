@@ -212,6 +212,15 @@ function CommandPalette({
     document.getElementById(inputId + "-item-" + active)?.scrollIntoView({ block: "nearest" });
   }, [active, inputId, limit]);
 
+  function switchScope(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    if (event.nativeEvent.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    const index = scopes.findIndex(scope => scope.id === group);
+    const step = event.key === "ArrowRight" ? 1 : -1;
+    pickGroup(scopes[(index + step + scopes.length) % scopes.length].id);
+  }
+
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") event.preventDefault();
@@ -263,7 +272,7 @@ function CommandPalette({
     </div>}
   </div>;
 
-  return <div className={styles.palette}>
+  return <div className={styles.palette} onKeyDown={switchScope}>
     <div className={styles.searchRow}>
       <span className={styles.searchIcon}><Search width={18} height={18} strokeWidth={1.75} aria-hidden="true" /></span>
       <input ref={inputRef} id={inputId} role="combobox" aria-label={title} aria-autocomplete="list" aria-expanded="true"
@@ -285,7 +294,7 @@ function CommandPalette({
       <span role="status" aria-live="polite">{inPage
         ? local ? "本页 " + local.count + " 处" : "本页查找"
         : loading ? "正在加载…" : count(group) + " 条结果"}</span>
-      <span className={styles.hint}>{flat.length > 0 && (inPage ? "↵ 定位　" : "↑↓ 选择　↵ 打开　")}Esc 关闭</span>
+      <span className={styles.hint}>←→ 分类　{flat.length > 0 && (inPage ? "↵ 定位　" : "↑↓ 选择　↵ 打开　")}Esc 关闭</span>
       {inPage && <Button variant="secondary" size="sm" onClick={() => pickGroup("all")}>
         搜索全站<ArrowRight size={14} aria-hidden="true" />
       </Button>}

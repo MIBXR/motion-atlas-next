@@ -96,7 +96,7 @@ svg.lucide { width: 16px; height: 16px; flex: none; stroke-width: 1.75; }
 .search-position button { flex: none; width: 30px; min-height: 30px; padding: 0; }
 .search-position > span { padding-inline: 3px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .search-doc-drawer[data-side="bottom"] > :last-child { overflow: hidden; display: flex; flex-direction: column; gap: var(--space-3); }
-.search-doc-drawer .doc-dir-panel { min-height: 0; }
+.search-doc-drawer .doc-dir-panel { min-height: 0; flex-basis: 60dvh; }
 .search-doc-drawer .search-wrap { flex: none; }
 
 .main { min-width: 0; container: workspace / inline-size; }
