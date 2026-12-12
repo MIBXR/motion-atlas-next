@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type RefObject } from "react";
 import { BookOpen, Boxes, Layers, Lightbulb, Search, SwatchBook, Wrench } from "lucide-react";
 import { Button } from "@/registry/components/button/button";
-import { SearchPalette, type SearchPaletteItem } from "@/registry/components/search-palette/search-palette";
+import { SearchPalette, useSearchScope, type SearchPaletteItem } from "@/registry/components/search-palette/search-palette";
 import { byId, useAtlas } from "./context";
 import { href, navigate, useRoute, withParams } from "../core/router";
 import { KINDS, KIND_NAME, type Kind } from "../core/types";
@@ -23,13 +23,18 @@ export function SiteSearch({ main }: { main: RefObject<HTMLElement | null> }) {
   const route = useRoute();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [group, setGroup] = useState("all");
   const { hits, loading, failed } = useDocumentHits(query, open);
   const [first, second] = route.segs;
   const find = route.params.get("find")?.trim();
-  const entry = second && KINDS.includes(first as Kind) ? byId(data[first as Kind], second) : undefined;
-  const standalone = first === "compare" || first === "favorites" || first === "tools";
+  const library = KINDS.find(kind => kind === first);
+  const entry = second && library ? byId(data[library], second) : undefined;
+  const standalone = first === "compare" || first === "favorites" || first === "tools" && tools.some(tool => tool.id === second);
   const reading = !!entry || standalone || first === "docs" && !!route.params.get("path");
+  const subject = first === "docs" ? "path" : first === "compare" ? "ids" :
+    entry && first === "materials" ? "demo" : entry && first === "patterns" ? "source" : undefined;
+  const context = subject ? href(route.path, { [subject]: route.params.get(subject) }) : route.path;
+  const defaultGroup = reading ? "page" : first === "docs" ? "docs" : library ?? "all";
+  const [group, setGroup] = useSearchScope(context, defaultGroup);
   const pageFind = usePageFind(main, query, open && reading, entry);
   const page = first === "tools" ? tools.find(t => t.id === second)?.title :
     KIND_NAME[first as Kind] ?? ({ docs: "文档", compare: "比较", favorites: "收藏" } as Record<string, string>)[first!] ?? "总览";
@@ -134,7 +139,7 @@ export function SiteSearch({ main }: { main: RefObject<HTMLElement | null> }) {
     </div>
     <div id="detail-tools" />
     {standalone && find && <SearchPosition root={main} content={route.path} />}
-    <SearchPalette open={open} onOpenChange={setOpen} query={query} onQueryChange={setQuery} pageFind={pageFind}
+    <SearchPalette open={open} onOpenChange={setOpen} query={query} onQueryChange={setQuery} pageAvailable={reading} pageFind={pageFind}
       groups={groups} group={group} onGroupChange={setGroup} items={items} loading={loading} apply={apply}
       placeholder={failed ? "文档正文未载入，可搜索条目与目录" : "搜索案例、巧思、素材、文档或工具"} />
   </>;

@@ -28,12 +28,19 @@ export interface SearchPaletteProps {
   items: SearchPaletteItem[];
   placeholder: string;
   loading?: boolean;
+  pageAvailable?: boolean;
   pageFind?: { count: number; onFind: () => void; description?: ReactNode };
   apply?: { label: string; onApply: () => void; disabled?: boolean };
 }
 
 const batch = 30;
 const title = "全站搜索";
+
+export function useSearchScope(context: string, defaultGroup: string): [string, (group: string) => void] {
+  const [choice, setChoice] = useState<string>();
+  useLayoutEffect(() => setChoice(undefined), [context, defaultGroup]);
+  return [choice ?? defaultGroup, setChoice];
+}
 
 function useMediaQuery(query: string) {
   const [matches, setMatches] = useState(() => matchMedia(query).matches);
@@ -80,7 +87,7 @@ export function SearchPalette(props: SearchPaletteProps) {
 }
 
 function CommandPalette({
-  query, onQueryChange, group, groups, onGroupChange, items, placeholder, loading, pageFind, apply, onOpenChange, run, onMount,
+  query, onQueryChange, group, groups, onGroupChange, items, placeholder, loading, pageAvailable, pageFind, apply, onOpenChange, run, onMount,
 }: SearchPaletteProps & { run: (action: () => void) => void; onMount: () => void }) {
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -103,8 +110,16 @@ function CommandPalette({
   }, []);
 
   useLayoutEffect(() => {
-    scopesRef.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }, [group]);
+    const row = scopesRef.current!;
+    const selected = row.querySelector('[aria-pressed="true"]');
+    const reveal = () => selected?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    // Counts can resize preceding buttons after the results arrive.
+    const observer = new ResizeObserver(reveal);
+    observer.observe(row);
+    for (const button of row.children) observer.observe(button);
+    reveal();
+    return () => observer.disconnect();
+  }, [group, pageAvailable]);
 
   useLayoutEffect(() => {
     onMount();
@@ -149,11 +164,15 @@ function CommandPalette({
     if (matches) matches.push(item);
     else grouped.set(item.group, [item]);
   }
-  const count = (id: string) => id === "all" ? items.length : grouped.get(id)?.length ?? 0;
   const scopes = [{ id: "all", label: "全部" }, ...groups];
+  if (pageAvailable) scopes.unshift({ id: "page", label: "本页" });
+  const inPage = group === "page";
+  const searching = !!query.trim();
+  const scopeLabel = scopes.find(scope => scope.id === group)?.label;
+  const count = (id: string) => id === "all" ? items.length : grouped.get(id)?.length ?? 0;
   const flat: (() => void)[] = [];
   const sections = [];
-  const local = query.trim() ? pageFind : undefined;
+  const local = inPage && searching ? pageFind : undefined;
   if (local && local.count > 0) {
     const item = {
       id: "page-find", group: "page-find", label: "在本页查找", icon: <FileSearch />,
@@ -207,10 +226,7 @@ function CommandPalette({
     setActiveIndex(Math.max(0, Math.min(active + (event.key === "ArrowDown" ? 1 : -1), flat.length - 1)));
   }
 
-  const results = <div id={inputId + "-results"} role="listbox" aria-label="全站结果" className={styles.results}>
-    {local?.count === 0 && flat.length > 0 && <div className={styles.noLocal}>
-      <FileSearch size={15} aria-hidden="true" />本页未找到匹配内容
-    </div>}
+  const results = <div id={inputId + "-results"} role="listbox" aria-label={inPage ? "本页结果" : "全站结果"} className={styles.results}>
     {sections.map(section => <div className={styles.group} role="group" aria-label={section.name} key={section.id}>
       {section.id !== "page-find" && <span className={styles.groupHeading} aria-hidden="true">{section.name}</span>}
       {section.entries.map(({ item, index }, position) =>
@@ -233,7 +249,12 @@ function CommandPalette({
           {section.id === "page-find" && <CornerDownLeft size={15} aria-hidden="true" />}
         </button>)}
     </div>)}
-    {!flat.length && <div className={styles.empty}>
+    {inPage && !flat.length && <div className={styles.empty}>
+      <FileSearch size={20} aria-hidden="true" />
+      <strong>{searching ? "本页未找到匹配内容" : "在本页查找"}</strong>
+      <span>{searching ? "可切换到全部，继续搜索站内其他内容。" : "输入关键词，定位到当前页面的原文。"}</span>
+    </div>}
+    {!inPage && !flat.length && <div className={styles.empty}>
       <Search size={20} aria-hidden="true" />
       <strong>{loading ? "正在加载…" : "没有匹配结果"}</strong>
       {!loading && <span>{group !== "all" && items.length
@@ -248,23 +269,27 @@ function CommandPalette({
       <input ref={inputRef} id={inputId} role="combobox" aria-label={title} aria-autocomplete="list" aria-expanded="true"
         aria-controls={inputId + "-results"} aria-activedescendant={active >= 0 ? optionId(active) : undefined}
         value={query} onChange={event => change(event.target.value)} onKeyDown={handleKeyDown}
-        placeholder={placeholder} autoComplete="off" spellCheck={false} enterKeyHint="search" />
+        placeholder={inPage ? "在本页查找" : group === "all" ? placeholder : "搜索" + scopeLabel}
+        autoComplete="off" spellCheck={false} enterKeyHint="search" />
       {query && <button className={styles.clearButton} type="button" aria-label="清空全站搜索" onClick={() => change("")}><X size={16} /></button>}
       <button className={styles.closeButton} type="button" aria-label="关闭全站搜索" onClick={() => onOpenChange(false)}>Esc</button>
     </div>
     <div ref={scopesRef} className={styles.scopes + " scroll-fade"} role="group" aria-label="搜索范围">
       {scopes.map(scope => <Button key={scope.id} size="sm" variant={group === scope.id ? "primary" : "ghost"}
         aria-pressed={group === scope.id} onClick={() => pickGroup(scope.id)}>
-        {scope.label} <span className={styles.count}>{count(scope.id)}</span>
+        {scope.label}{searching && scope.id !== "page" && <span className={styles.count}>{count(scope.id)}</span>}
       </Button>)}
     </div>
     <ScrollArea orientation="vertical" className={styles.scroll} viewportRef={listRef} fade={12}>{results}</ScrollArea>
     <div className={styles.footer}>
-      <span role="status" aria-live="polite">{loading ? "正在加载…" : local
-        ? (group === "all" ? "全站" : groups.find(scope => scope.id === group)?.label) + " " + count(group) + " 条"
-        : count(group) + " 条结果"}</span>
-      <span className={styles.hint}>↑↓ 选择　↵ 打开　Esc 关闭</span>
-      {apply && <Button variant="secondary" size="sm" disabled={apply.disabled} onClick={() => run(apply.onApply)}>
+      <span role="status" aria-live="polite">{inPage
+        ? local ? "本页 " + local.count + " 处" : "本页查找"
+        : loading ? "正在加载…" : count(group) + " 条结果"}</span>
+      <span className={styles.hint}>{flat.length > 0 && (inPage ? "↵ 定位　" : "↑↓ 选择　↵ 打开　")}Esc 关闭</span>
+      {inPage && <Button variant="secondary" size="sm" onClick={() => pickGroup("all")}>
+        搜索全站<ArrowRight size={14} aria-hidden="true" />
+      </Button>}
+      {!inPage && apply && <Button variant="secondary" size="sm" disabled={apply.disabled} onClick={() => run(apply.onApply)}>
         {apply.label}<ArrowRight size={14} aria-hidden="true" />
       </Button>}
     </div>
