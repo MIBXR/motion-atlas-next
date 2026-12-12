@@ -177,7 +177,6 @@ export function SearchPosition({ root, field, content }: { root: RefObject<HTMLE
   return <>
     {count === 0 && field && <div ref={fallback} className="search-quote"><Snippet field={field} words={terms(q)} /></div>}
     {host && createPortal(<div className="search-position">
-      <div><span title={q}>{q}</span></div>
       {!!count && <><span role="status">{position + 1} / {count}</span>
       <Button variant="ghost" size="sm" aria-label="上一处" onClick={() => move(position - 1)}><ChevronUp /></Button>
       <Button variant="ghost" size="sm" aria-label="下一处" onClick={() => move(position + 1)}><ChevronDown /></Button></>}

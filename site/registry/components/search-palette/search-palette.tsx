@@ -5,6 +5,7 @@ import { Button } from "../button/button";
 import { Drawer, DrawerContent } from "../drawer/drawer";
 import { Dialog, DialogContent } from "../dialog/dialog";
 import { ScrollArea } from "../scroll-area/scroll-area";
+import { useScrollFade } from "@/ui/use-scroll-fade";
 import styles from "./search-palette.module.css";
 
 export interface SearchPaletteItem {
@@ -82,10 +83,27 @@ function CommandPalette({
 }: SearchPaletteProps & { run: (action: () => void) => void; onMount: () => void }) {
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  const scopesRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const lastPointer = useRef({ x: -1, y: -1 });
   const [activeIndex, setActiveIndex] = useState(0);
   const [limit, setLimit] = useState(batch);
+
+  useScrollFade(scopesRef);
+  useLayoutEffect(() => {
+    const row = scopesRef.current!;
+    function wheel(event: WheelEvent) {
+      if (event.ctrlKey || event.shiftKey || event.deltaX || !event.deltaY || row.scrollWidth <= row.clientWidth) return;
+      event.preventDefault();
+      row.scrollLeft += event.deltaY * (event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1);
+    }
+    row.addEventListener("wheel", wheel, { passive: false });
+    return () => row.removeEventListener("wheel", wheel);
+  }, []);
+
+  useLayoutEffect(() => {
+    scopesRef.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [group]);
 
   useLayoutEffect(() => {
     onMount();
@@ -217,7 +235,7 @@ function CommandPalette({
       {query && <button className={styles.clearButton} type="button" aria-label="清空全站搜索" onClick={() => change("")}><X size={16} /></button>}
       <button className={styles.closeButton} type="button" aria-label="关闭全站搜索" onClick={() => onOpenChange(false)}>Esc</button>
     </div>
-    <div className={styles.scopes} role="group" aria-label="搜索范围">
+    <div ref={scopesRef} className={styles.scopes + " scroll-fade"} role="group" aria-label="搜索范围">
       {scopes.map(scope => <Button key={scope.id} size="sm" variant={group === scope.id ? "primary" : "ghost"}
         aria-pressed={group === scope.id} onClick={() => pickGroup(scope.id)}>
         {scope.label} <span className={styles.count}>{count(scope.id)}</span>

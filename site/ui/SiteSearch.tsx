@@ -26,6 +26,7 @@ export function SiteSearch() {
   const [group, setGroup] = useState("all");
   const { hits, loading, failed } = useDocumentHits(query, open);
   const [first, second] = route.segs;
+  const find = route.params.get("find")?.trim();
   const page = first === "tools" ? tools.find(t => t.id === second)?.title :
     KIND_NAME[first as Kind] ?? ({ docs: "文档", compare: "比较", favorites: "收藏" } as Record<string, string>)[first!] ?? "总览";
   useEffect(() => {
@@ -112,12 +113,22 @@ export function SiteSearch() {
     },
   } : undefined;
   return <>
-    <span className="topbar-page">{page}</span>
-    <div id="search-location" />
-    <Button variant="secondary" size="sm" className="global-search" aria-label="全站搜索" aria-keyshortcuts="Control+k Meta+k"
-      aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
-      <Search aria-hidden="true" /><span>全站搜索</span><kbd>{navigator.platform.startsWith("Mac") ? "⌘ K" : "Ctrl K"}</kbd>
-    </Button>
+    <div className="topbar-page">
+      <div id="detail-breadcrumb" />
+      <span>{page}</span>
+    </div>
+    <div className="topbar-search" data-locating={find ? "" : undefined} role="group" aria-label="搜索与定位">
+      <Button key={find ? "find" : "search"} variant={find ? "ghost" : "secondary"} size="sm" className="global-search"
+        aria-label="全站搜索" aria-keyshortcuts="Control+k Meta+k" title={find || "全站搜索"}
+        aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
+        <Search aria-hidden="true" />
+        {find ? <span className="search-term">{find}</span> : <>
+          <span className="search-caption">全站搜索</span><kbd>{navigator.platform.startsWith("Mac") ? "⌘ K" : "Ctrl K"}</kbd>
+        </>}
+      </Button>
+      <div id="search-location" />
+    </div>
+    <div id="detail-tools" />
     <SearchPalette open={open} onOpenChange={setOpen} query={query} onQueryChange={setQuery}
       groups={groups} group={group} onGroupChange={setGroup} items={items} loading={loading} apply={apply}
       placeholder={failed ? "文档正文未载入，可搜索条目与目录" : "搜索案例、巧思、素材、文档或工具"} />
