@@ -53,8 +53,9 @@ svg.lucide { width: 16px; height: 16px; flex: none; stroke-width: 1.75; }
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-control);
 }
 .topbar-search[data-locating] .global-search { flex: 1; min-width: 0; min-height: calc(var(--control-height-sm) - 2px); justify-content: flex-start; padding-right: 6px; }
-.global-search span:has(.search-term) { min-width: 0; max-width: 100%; }
-.global-search .search-term { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--foreground); }
+.topbar-search[data-locating] #search-location { flex: none; }
+.topbar-search[data-locating] .global-search span:has(.search-term) { flex: 1 1 auto; width: 100% !important; min-width: 0; max-width: 100%; justify-content: flex-start; }
+.global-search .search-term { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--foreground); }
 .global-search kbd { border: 1px solid var(--border); padding: 0 6px; border-radius: 6px; font: 12px/1.65 var(--font-body); color: var(--text-muted); background: var(--surface-muted); }
 @media (min-width: 1024px) {
   .shell { grid-template-rows: var(--topbar) 1fr; }

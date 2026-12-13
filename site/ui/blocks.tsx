@@ -12,7 +12,7 @@ import { ExternalLink, GitCompareArrows, Star } from "./icons";
 import { href } from "../core/router";
 import { openText, TEXT_FILE } from "../core/open-text";
 import { toggleCompare, toggleFavorite, useCompare, useFavorites } from "../core/store";
-import { KIND_NAME, KIND_SINGULAR, type Entry, type Kind } from "../core/types";
+import { KINDS, KIND_NAME, KIND_SINGULAR, type Entry, type Kind } from "../core/types";
 import { byId, useAtlas } from "./context";
 import { useScrollFade } from "./use-scroll-fade";
 
@@ -160,9 +160,38 @@ export function EntryLinks({ kind, ids }: { kind: Kind; ids?: string[] }) {
   return <div className="entry-links">{[...new Set(ids)].map(id => <EntryLink key={id} kind={kind} id={id} />)}</div>;
 }
 
-export function RelatedEntries({ items }: { items?: { kind: string; id: string; note?: string }[] }) {
-  if (!has(items)) return null;
-  return <div className="entry-links">{items!.map((r, i) => <EntryLink key={i} kind={KIND_SINGULAR[r.kind] ?? "cases"} id={r.id} note={r.note} />)}</div>;
+export function RelatedEntries({
+  items,
+  forEntry,
+}: {
+  items?: { kind: string; id: string; note?: string }[];
+  forEntry?: { kind: Kind; id: string };
+}) {
+  const { data } = useAtlas();
+  const list: { kind: Kind; id: string; note?: string }[] = [];
+  const seen = new Set<string>();
+  for (const r of items ?? []) {
+    const k = KIND_SINGULAR[r.kind] ?? (KINDS.includes(r.kind as Kind) ? (r.kind as Kind) : "cases");
+    const key = `${k}:${r.id}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    list.push({ kind: k, id: r.id, note: r.note });
+  }
+  if (forEntry) {
+    for (const k of KINDS) {
+      for (const other of data[k]) {
+        if (k === forEntry.kind && other.id === forEntry.id) continue;
+        const refs = other.relatedEntries as { kind: string; id: string; note?: string }[] | undefined;
+        if (!refs?.some(r => (KIND_SINGULAR[r.kind] ?? r.kind) === forEntry.kind && r.id === forEntry.id)) continue;
+        const key = `${k}:${other.id}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        list.push({ kind: k, id: other.id, note: other.summary });
+      }
+    }
+  }
+  if (!list.length) return null;
+  return <div className="entry-links">{list.map(r => <EntryLink key={`${r.kind}:${r.id}`} kind={r.kind} id={r.id} note={r.note} />)}</div>;
 }
 
 export function DocLinks({ docs }: { docs: { label: string; path?: string }[] }) {
