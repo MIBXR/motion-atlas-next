@@ -142,16 +142,15 @@ export function CodeLine({ text, label = "复制" }: { text?: string; label?: st
   );
 }
 
-export function EntryLink({ kind, id, note }: { kind: Kind; id: string; note?: string }) {
+function EntryLink({ kind, id }: { kind: Kind; id: string }) {
   const { data } = useAtlas();
   const e = byId(data[kind], id);
   return (
-    <a className="entry-link" href={href(`/${kind}/${id}`)}>
+    <a className="entry-link" href={href(`/${kind}/${id}`)} title={e?.title}>
       {e?.$.preview ? <EntryPreview entry={e} /> : <span className="entry-link-ph" />}
       <span>
         <span className="entry-link-kind">{KIND_NAME[kind]}</span>
         <strong>{e?.title ?? id}</strong>
-        {note ? <span className="muted">{note}</span> : null}
       </span>
     </a>
   );
@@ -166,7 +165,14 @@ export function RelatedEntries({ kind, entry }: { kind: Kind; entry: Entry }) {
   const { data } = useAtlas();
   const list = relatedEntries(data, kind, entry);
   if (!list.length) return null;
-  return <div className="entry-links">{list.map(r => <EntryLink key={`${r.kind}:${r.id}`} kind={r.kind} id={r.id} note={r.note} />)}</div>;
+  const alias = kind === "cases" ? "sec-patterns" : kind === "patterns" ? "sec-sources" : undefined;
+  return (
+    <Section id="related" title="关联条目">
+      <div className="entry-links" id={alias}>
+        {list.map(r => <EntryLink key={`${r.kind}:${r.id}`} kind={r.kind} id={r.id} />)}
+      </div>
+    </Section>
+  );
 }
 
 export function DocLinks({ docs }: { docs: { label: string; path?: string }[] }) {
