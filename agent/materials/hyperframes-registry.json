@@ -75,7 +75,7 @@
         "url": "https://github.com/heygen-com/hyperframes/blob/f0b2dd0cdbd926e32cb11435c53819933fcc1ef3/docs/docs.json"
       },
       {
-        "title": "素材卡封面 · 上游原图",
+        "title": "上游预览原图 · Canopy 标题",
         "url": "https://static.heygen.ai/hyperframes-oss/docs/images/catalog/blocks/canopy-part-title.png"
       }
     ],
@@ -119,12 +119,12 @@
     },
     {
       "path": "demos/materials/hyperframes-registry/demo/demo.css",
-      "bytes": 5792,
+      "bytes": 5895,
       "role": "source"
     },
     {
       "path": "demos/materials/hyperframes-registry/demo/demo.js",
-      "bytes": 13116,
+      "bytes": 13182,
       "role": "source"
     },
     {
@@ -2419,7 +2419,7 @@
     },
     {
       "path": "entries/materials/hyperframes-registry.json",
-      "bytes": 3506,
+      "bytes": 3510,
       "role": "entry"
     },
     {

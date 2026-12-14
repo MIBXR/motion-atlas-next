@@ -1,5 +1,6 @@
 // 基于 hash 的路由：#/<路径>?<参数>。静态部署无需服务端回退，前进后退由浏览器历史负责。
 import { useSyncExternalStore } from "react";
+import { changePage } from "./page-transition";
 
 export interface Route { path: string; segs: string[]; params: URLSearchParams }
 export type Params = Record<string, string | number | boolean | string[] | null | undefined>;
@@ -31,23 +32,43 @@ function parse(raw: string): Route {
   return { path: p, segs, params: new URLSearchParams(q) };
 }
 function snapshot(): Route {
-  const raw = read();
-  if (raw !== cachedKey) {
-    const next = parse(raw);
-    cachedKey = raw;
-    cached = next;
+  if (!cachedKey) {
+    cachedKey = read();
+    cached = parse(cachedKey);
   }
   return cached;
 }
 
+// popstate 和 hashchange 可来自同一次导航。过渡截图完成前，订阅者仍读取原页面。
+let pending = "";
+function syncRoute() {
+  const raw = read();
+  if (raw === (pending || cachedKey)) return;
+  pending = raw;
+  const next = parse(raw);
+  const commit = () => {
+    if (raw !== pending) return;
+    pending = "";
+    cachedKey = raw;
+    cached = next;
+    listeners.forEach(fn => fn());
+  };
+  if (next.path === cached.path) commit();
+  else changePage(cached, next, commit);
+}
+
 export function subscribeRoute(cb: () => void) {
   listeners.add(cb);
-  window.addEventListener("hashchange", cb);
-  window.addEventListener("popstate", cb);
+  if (listeners.size === 1) {
+    window.addEventListener("hashchange", syncRoute);
+    window.addEventListener("popstate", syncRoute);
+  }
   return () => {
     listeners.delete(cb);
-    window.removeEventListener("hashchange", cb);
-    window.removeEventListener("popstate", cb);
+    if (!listeners.size) {
+      window.removeEventListener("hashchange", syncRoute);
+      window.removeEventListener("popstate", syncRoute);
+    }
   };
 }
 
@@ -67,7 +88,7 @@ export function href(path: string, params?: Params): string {
 export function navigate(to: string, opts: { replace?: boolean } = {}) {
   if (opts.replace) {
     history.replaceState(history.state, "", to);
-    listeners.forEach(fn => fn());
+    syncRoute();
   } else location.hash = to.replace(/^#/, "");
 }
 

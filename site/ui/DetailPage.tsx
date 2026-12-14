@@ -9,7 +9,7 @@ import { EmptyState } from "@/registry/components/empty-state/empty-state";
 import { Breadcrumb } from "@/registry/components/breadcrumb/breadcrumb";
 import { ChevronLeft, ChevronRight, Download, Ellipsis, GitCompareArrows, Star } from "./icons";
 import { href, useRoute } from "../core/router";
-import { toggleCompare, toggleFavorite, useCompare, useFavorites } from "../core/store";
+import { toggleCompare, toggleFavorite, useCompare, useEffectiveTheme, useFavorites } from "../core/store";
 import { KIND_NAME, type Entry, type Kind } from "../core/types";
 import { SectionNav } from "./blocks";
 import { byId, useAtlas } from "./context";
@@ -203,7 +203,15 @@ export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children
     window.addEventListener("resize", onScroll);
     return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); cancelAnimationFrame(raf); };
   }, [e, sections]);
-  const breadcrumb = <Breadcrumb ariaLabel="位置" items={[{ label: KIND_NAME[kind], href: `#/${kind}` }, { label: String(e.order).padStart(3, "0") }]} />;
+  const selected = useRoute().params;
+  const preview = useEffectiveTheme() === "dark" && e.$.previewDark || e.$.preview;
+  const showCover = !selected.has("source") && !selected.has("demo");
+  const back = history.state?.atlasList;
+  const breadcrumb = <Breadcrumb ariaLabel="位置" items={[{ label: KIND_NAME[kind], href: back?.hash ?? `#/${kind}`, onClick: event => {
+    if (!back || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    history.back();
+  } }, { label: String(e.order).padStart(3, "0") }]} />;
   const tools = <>
     <DetailActions kind={kind} e={e} actions={actions} inTopbar={!!topbar} />
     <Neighbors kind={kind} e={e} />
@@ -221,7 +229,7 @@ export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children
       </header>
       {query && <SearchPosition root={root} field={field} content={e} />}
       <div className="detail-body">
-        {stage ? <div className="detail-stage">{stage}</div> : null}
+        {stage ? <div className="detail-stage" style={showCover && preview ? { ["--stage-preview" as string]: `url("${preview}")` } : undefined}>{stage}</div> : null}
         <div className="detail-content">
           <SectionNav sections={sections} active={active} />
           <div ref={content} className="detail-sections">{children}</div>

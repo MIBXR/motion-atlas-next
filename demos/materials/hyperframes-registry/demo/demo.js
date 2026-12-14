@@ -54,7 +54,11 @@ export async function mountRegistry(root, retry = false) {
     <aside class="hf-aside">
       <button type="button" class="hf-toggle" aria-expanded="false" aria-controls="hf-tree"></button>
       <div class="hf-brandline"><span class="hf-mark" role="img" aria-label="HeyGen HyperFrames"><img class="hf-day" src="${file('demo/brand-light.svg')}" alt=""><img class="hf-night" src="${file('demo/brand-dark.svg')}" alt=""></span><a href="https://hyperframes.heygen.com/catalog" target="_blank" rel="noopener">官网</a></div>
-      <div class="hf-range"><span>精选 55</span><span>模板 8</span><span>全部 456</span><input type="range" min="0" max="2" step="1" aria-label="浏览范围"></div>
+      <div class="hf-range" role="group" aria-label="浏览范围">
+        <button type="button">精选 ${catalog.filter(item => item.local && item.kind !== 'template').length}</button>
+        <button type="button">模板 ${catalog.filter(item => item.kind === 'template').length}</button>
+        <button type="button">全部 ${catalog.length}</button>
+      </div>
       <input hidden class="hf-search" type="search" aria-label="搜索目录" placeholder="搜索名称或分类">
       <nav class="hf-tree" id="hf-tree" aria-label="作品目录"></nav>
     </aside>
@@ -62,7 +66,7 @@ export async function mountRegistry(root, retry = false) {
   const aside = root.querySelector('.hf-aside');
   const toggle = root.querySelector('.hf-toggle');
   const range = root.querySelector('.hf-range');
-  const slider = range.querySelector('input');
+  const tabs = [...range.querySelectorAll('button')];
   const tree = root.querySelector('.hf-tree');
   const filter = root.querySelector('.hf-search');
   const stage = root.querySelector('.hf-stage');
@@ -70,7 +74,7 @@ export async function mountRegistry(root, retry = false) {
   const standalone = location.pathname.startsWith(base.pathname);
   const initial = standalone && catalog.find(item => item.name === new URL(location.href).searchParams.get('demo'));
   const scopeOf = item => (item.kind === 'template' ? 1 : item.local ? 0 : 2);
-  slider.value = initial ? String(scopeOf(initial)) : '0';
+  let scope = initial ? scopeOf(initial) : 0;
   let selection = initial?.name || 'product-turntable';
   let sampleRequest = 0, sampleAbort, muted = true;
   let demoConn = null;
@@ -88,11 +92,8 @@ export async function mountRegistry(root, retry = false) {
     toggle.textContent = open ? '收起作品目录' : '作品目录 · ' + (labels.items[selection] || selection || '全部条目');
   }
   function renderDirectory() {
-    const scope = Number(slider.value);
-    const tabs = [...range.querySelectorAll('span')];
     range.style.setProperty('--scope', String(scope));
-    tabs.forEach((tab, i) => tab.classList.toggle('active', i === scope));
-    slider.setAttribute('aria-valuetext', tabs[scope].textContent);
+    tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', String(i === scope)));
     filter.hidden = scope === 1;
     const query = scope === 1 ? '' : filter.value.trim().toLowerCase();
     const groups = new Map();
@@ -129,11 +130,10 @@ export async function mountRegistry(root, retry = false) {
     }
   }
   function ensureVisibleInDirectory(item) {
-    const scope = Number(slider.value);
     const inCurrentScope = scope === 2 || (scope === 1 ? item.kind === 'template' : (item.local && item.kind !== 'template'));
     let button = [...tree.querySelectorAll('button')].find(node => node.dataset.name === item.name);
     if (!inCurrentScope || !button) {
-      if (!inCurrentScope) slider.value = String(scopeOf(item));
+      if (!inCurrentScope) scope = scopeOf(item);
       if (filter.value) filter.value = '';
       renderDirectory();
       button = [...tree.querySelectorAll('button')].find(node => node.dataset.name === item.name);
@@ -270,7 +270,12 @@ export async function mountRegistry(root, retry = false) {
     demoConn?.report(stateOf(name));
     if (wasOpen) toggle.focus({ preventScroll: true });
   };
-  slider.oninput = renderDirectory;
+  tabs.forEach((tab, index) => {
+    tab.onclick = () => {
+      scope = index;
+      renderDirectory();
+    };
+  });
   filter.oninput = renderDirectory;
   renderDirectory();
   demoConn = window.AtlasEmbedDemo?.connect({

@@ -1,4 +1,5 @@
-import { KINDS, KIND_SINGULAR, type AtlasConfig, type Entry, type Kind } from "./types";
+import { relatedEntries } from "./relations";
+import { KINDS, type AtlasConfig, type Entry, type Kind } from "./types";
 import { href } from "./router";
 
 export interface Field {
@@ -109,10 +110,6 @@ export function initSearch({ data, facets, cardMeta }: AtlasConfig) {
       } else if (value && typeof value === "object") {
         const obj = value as Record<string, unknown>;
         if (key === "sources" && typeof obj.caseId === "string") target = { source: obj.caseId };
-        if (key === "relatedEntries" && typeof obj.kind === "string" && typeof obj.id === "string") {
-          const title = titles[KIND_SINGULAR[obj.kind]!]?.get(obj.id);
-          if (title) fields.push({ label, text: title });
-        }
         if ((path === "rhythm.beats" || path === "markers") && typeof obj.t === "number") {
           target = { t: obj.t, label: `节拍 · ${obj.t}s` };
           fields.push({ ...target, label: "节拍", text: `${obj.t}s · ${obj.t.toFixed(2)}s · ${obj.t} 秒` });
@@ -123,7 +120,12 @@ export function initSearch({ data, facets, cardMeta }: AtlasConfig) {
         }
       }
     }
-    for (const [key, value] of Object.entries(e)) if (!skip.has(key) && key !== "title") collect(value, key, key);
+    for (const [key, value] of Object.entries(e)) if (!skip.has(key) && key !== "title" && key !== "relatedEntries") collect(value, key, key);
+    for (const ref of relatedEntries(data, kind, e)) {
+      const title = titles[ref.kind]?.get(ref.id);
+      if (title) fields.push({ label: "关联条目", text: title });
+      if (ref.note) fields.push({ label: "关联条目", text: ref.note });
+    }
     if (e.rhythm?.bpm) fields.push({ label: "节奏结构", text: `${e.rhythm.bpm} BPM` });
     if (e.rhythm?.duration) fields.push({ label: "时长", text: `${e.rhythm.duration}s · ${e.rhythm.duration} 秒` });
     if (kind === "cases") for (const pattern of data.patterns) {

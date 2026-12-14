@@ -1,6 +1,10 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ButtonGroup, type ButtonGroupItem } from "@/registry/components/button-group/button-group";
 
+export function StageNote({ title, children }: { title?: string; children: string }) {
+  return <p className="locate-note">{title && <strong>{title}</strong>}{children}</p>;
+}
+
 export function StageToolbar({ viewport, content, items }: { viewport?: ReactNode | ((compact: boolean) => ReactNode); content?: ReactNode; items: ButtonGroupItem[] }) {
   const ref = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);

@@ -4,8 +4,8 @@ const app = document.querySelector('#app');
 const audio = document.querySelector('#audio');
 const labels = data.intro.evidenceLabels;
 const palette = getComputedStyle(document.documentElement);
-const white = palette.getPropertyValue('--white').trim();
-const gold = palette.getPropertyValue('--gold').trim();
+const ink = palette.getPropertyValue('--ink').trim();
+const accent = palette.getPropertyValue('--accent').trim();
 const keyNames = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 const scales = [
   ['C', 'D', 'E', 'F', 'G', 'A', 'B'], ['Db', 'Eb', 'F', 'Gb', 'Ab', 'Bb', 'C'],
@@ -16,7 +16,14 @@ const scales = [
   ['Bb', 'C', 'D', 'Eb', 'F', 'G', 'A'], ['B', 'C#', 'D#', 'E', 'F#', 'G#', 'A#'],
 ];
 const pc = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-const icon = type => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${{ play: '<path d="m8 5 11 7-11 7Z"/>', pause: '<path d="M8 5v14M16 5v14"/>', download: '<path d="M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4"/>' }[type]}</svg>`;
+const glyphs = {
+  play: '<path fill="currentColor" d="m7 5 11 7-11 7Z"/>',
+  pause: '<path stroke-width="4" d="M8 5v14M16 5v14"/>',
+  previous: '<path d="M5 5v14"/><path fill="currentColor" d="M18 5 8 12l10 7Z"/>',
+  next: '<path d="M19 5v14"/><path fill="currentColor" d="m6 5 10 7-10 7Z"/>',
+  download: '<path d="M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4"/>',
+};
+const icon = type => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${glyphs[type]}</svg>`;
 const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = seconds => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 const keyLabel = key => (Array.isArray(key) ? key : [key]).map(k => k.replace(' major', ' 大调').replaceAll('Bb', 'B♭').replaceAll('Eb', 'E♭').replaceAll('Ab', 'A♭').replaceAll('Db', 'D♭').replaceAll('Gb', 'G♭').replaceAll('#', '♯')).join(' / ');
@@ -69,7 +76,7 @@ function drawNotation(host, score, degrees) {
   const renderer = new VF.Renderer(host, VF.Renderer.Backends.SVG);
   renderer.resize(width, height);
   const ctx = renderer.getContext();
-  ctx.setFillStyle(white).setStrokeStyle(white);
+  ctx.setFillStyle(ink).setStrokeStyle(ink);
   const noteMap = new Map();
   const beams = [], tuplets = [], staves = [];
   const fifthKeys = ['Cb', 'Gb', 'Db', 'Ab', 'Eb', 'Bb', 'F', 'C', 'G', 'D', 'A', 'E', 'B', 'F#', 'C#'];
@@ -88,8 +95,8 @@ function drawNotation(host, score, degrees) {
     const end = score.barlines.find(x => x.afterNote === lastIndex);
     stave.setBegBarType(beginRepeat ? VF.Barline.type.REPEAT_BEGIN : VF.Barline.type.NONE);
     stave.setEndBarType(end?.type === 'end-repeat' ? VF.Barline.type.REPEAT_END : end ? VF.Barline.type.SINGLE : VF.Barline.type.NONE);
-    stave.setStyle({ fillStyle: white, strokeStyle: white });
-    stave.getModifiers().forEach(modifier => modifier.setStyle({ fillStyle: white, strokeStyle: white }));
+    stave.setStyle({ fillStyle: ink, strokeStyle: ink });
+    stave.getModifiers().forEach(modifier => modifier.setStyle({ fillStyle: ink, strokeStyle: ink }));
     stave.setContext(ctx).draw();
     const vexNotes = notes.map(note => {
       const duration = note.tuplet?.writtenDuration ?? note.duration;
@@ -98,7 +105,7 @@ function drawNotation(host, score, degrees) {
       const parts = written.match(/^([A-G])([#b]?)(-?\d+)$/);
       const key = `${parts[1].toLowerCase()}${parts[2]}/${parts[3]}`;
       const n = new VF.StaveNote({ clef: score.clef || 'treble', keys: [note.rest ? 'b/4' : key], duration: code + (note.rest ? 'r' : ''), auto_stem: true });
-      n.setStyle({ fillStyle: white, strokeStyle: white });
+      n.setStyle({ fillStyle: ink, strokeStyle: ink });
       if (note.accidentalShown) n.addModifier(new VF.Accidental({ sharp: '#', flat: 'b', natural: 'n' }[note.accidentalShown]), 0);
       if (note.index !== null) noteMap.set(note.index, { note: n, data: note, row });
       return n;
@@ -133,7 +140,7 @@ function drawNotation(host, score, degrees) {
     for (let row = 0; row < Math.ceil(bars.length / perRow); row++) {
       const entries = [...noteMap.values()].filter(n => n.row === row);
       const bracket = new VF.TextBracket({ start: entries[0].note, stop: entries.at(-1).note, text: '8', position: VF.TextBracket.Position.TOP });
-      bracket.render_options.color = white;
+      bracket.render_options.color = ink;
       bracket.setFont({ family: 'serif', size: 15 }).setContext(ctx).draw();
     }
   }
@@ -149,9 +156,10 @@ function drawNotation(host, score, degrees) {
     const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
     text.setAttribute('x', note.getAbsoluteX() + 5);
     text.setAttribute('y', row * 188 + 174);
-    text.setAttribute('fill', gold);
+    text.setAttribute('fill', accent);
     text.setAttribute('font-family', 'system-ui, sans-serif');
     text.setAttribute('font-size', '16');
+    text.setAttribute('font-weight', '600');
     text.setAttribute('text-anchor', 'middle');
     text.textContent = n.degree;
     svg.append(text);
@@ -199,6 +207,22 @@ function groupScores(scores) {
   return [...groups.values()];
 }
 
+function changeTrack(step) {
+  const next = data.tracks[data.tracks.indexOf(selectedTrack) + step];
+  if (!next) return;
+  const keepPlaying = !audio.paused;
+  const focus = document.activeElement.id;
+  selectTrack(next.no);
+  if (focus === 'prev-track' || focus === 'next-track') {
+    const button = document.getElementById(focus);
+    (button.disabled ? document.getElementById('toggle-play') : button).focus({ preventScroll: true });
+  }
+  const item = document.querySelector(`[data-track="${next.no}"]`);
+  if (document.activeElement.matches('.track-choice')) item.focus({ preventScroll: true });
+  item.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  if (keepPlaying) toggleAudio();
+}
+
 function selectTrack(no, { notify = true } = {}) {
   playRequest++;
   retryTime = null;
@@ -218,28 +242,71 @@ function selectTrack(no, { notify = true } = {}) {
   const detail = document.querySelector('.track-detail');
   detail.dataset.track = selectedTrack.no;
   const correction = selectedTrack.videoNo !== selectedTrack.ostNo ? ` · 视频标为 ${selectedTrack.videoTitle}，音频来自 OST ${selectedTrack.ostNo} ${selectedTrack.ostTitle}` : '';
-  detail.innerHTML = `<div class="album-head"><img class="cover" src="demo/assets/cover.jpg" alt="少女歌剧 TV 原声带封面"><div><div class="title-row"><span class="badge">${String(selectedTrack.no).padStart(2, '0')}</span><h1>${escape(selectedTrack.title)}</h1></div><p class="track-meta">音频估计约 ${Math.round(selectedTrack.tempo)} BPM · ${selectedTrack.meter || '拍号未标'}${escape(correction)}</p></div></div><div class="position-bar" aria-label="OST 片段位置">${selectedTrack.clips.map((c, i) => `<button class="clip-range" data-clip="${i}" style="left:${c.trackT0 / selectedTrack.ostDuration * 100}%;width:${(c.trackT1 - c.trackT0) / selectedTrack.ostDuration * 100}%" aria-label="播放 ${fmt(c.trackT0)} 至 ${fmt(c.trackT1)}"></button>`).join('')}<span class="playhead"></span></div><div class="transport"><button class="icon-button" id="toggle-play" aria-label="播放">${icon('play')}<span>播放</span></button><time id="position-time"></time></div><div class="score-list"></div>`;
-  for (const button of detail.querySelectorAll('[data-clip]')) button.addEventListener('click', event => {
-    const rect = detail.querySelector('.position-bar').getBoundingClientRect();
+  const index = data.tracks.indexOf(selectedTrack);
+  detail.scrollTop = 0;
+  detail.innerHTML = `
+    <div class="record">
+      <div class="album-head">
+        <div class="sleeve"><img class="cover" src="demo/assets/cover.jpg" alt="少女歌剧 TV 原声带封面"></div>
+        <div class="song">
+          <div class="track-meta">TRACK ${String(selectedTrack.no).padStart(2, '0')}<span>·</span> ≈ ${Math.round(selectedTrack.tempo)} BPM${selectedTrack.meter ? ' · ' + selectedTrack.meter : ''}</div>
+          <h1>${escape(selectedTrack.title)}</h1>
+          ${correction ? `<p>${escape(correction.slice(3))}</p>` : ''}
+        </div>
+      </div>
+      <div class="transport">
+        <div class="transport-buttons">
+          <button id="prev-track" aria-label="上一曲" ${index === 0 ? 'disabled' : ''}>${icon('previous')}</button>
+          <button id="toggle-play" aria-label="播放">${icon('play')}</button>
+          <button id="next-track" aria-label="下一曲" ${index === data.tracks.length - 1 ? 'disabled' : ''}>${icon('next')}</button>
+        </div>
+        <div class="position-bar" role="group" aria-label="OST 收录片段">
+          ${selectedTrack.clips.map((c, i) => `<button class="clip-range" data-clip="${i}" style="left:${c.trackT0 / selectedTrack.ostDuration * 100}%;width:${(c.trackT1 - c.trackT0) / selectedTrack.ostDuration * 100}%" aria-label="播放 ${fmt(c.trackT0)} 至 ${fmt(c.trackT1)}"></button>`).join('')}
+          <span class="playhead"></span><time class="seek-preview" hidden></time>
+        </div>
+        <time id="position-time"></time>
+      </div>
+      <span class="audio-status" role="status"></span>
+    </div>
+    <div class="score-list"></div>`;
+  const bar = detail.querySelector('.position-bar');
+  const preview = bar.querySelector('.seek-preview');
+  for (const button of bar.querySelectorAll('[data-clip]')) {
     const clip = selectedTrack.clips[Number(button.dataset.clip)];
-    const t = Math.min(clip.trackT1 - .01, Math.max(clip.trackT0, (event.clientX - rect.left) / rect.width * selectedTrack.ostDuration));
-    playAt(t);
-  });
+    const at = event => {
+      const rect = button.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+      return clip.trackT0 + (clip.trackT1 - clip.trackT0 - .01) * ratio;
+    };
+    button.addEventListener('pointermove', event => {
+      const time = at(event);
+      preview.textContent = fmt(time);
+      preview.style.left = `${time / selectedTrack.ostDuration * 100}%`;
+      preview.hidden = false;
+    });
+    button.addEventListener('pointerleave', () => { preview.hidden = true; });
+    button.addEventListener('click', event => playAt(event.detail ? at(event) : clip.trackT0));
+  }
   detail.querySelector('#toggle-play').addEventListener('click', toggleAudio);
-  const status = document.createElement('span');
-  status.className = 'audio-status';
-  status.setAttribute('role', 'status');
-  detail.querySelector('.transport').append(status);
+  detail.querySelector('#prev-track').addEventListener('click', () => changeTrack(-1));
+  detail.querySelector('#next-track').addEventListener('click', () => changeTrack(1));
   const list = detail.querySelector('.score-list');
   for (const group of groupScores(selectedTrack.scores)) {
     const score = group[0];
     const card = document.createElement('article');
     card.className = 'score-card';
     card.dataset.scoreIds = group.map(s => s.id).join(' ');
-    card.windows = group.flatMap(s => s.windows);
     const occurrences = group.flatMap(s => s.occurrences);
+    card.occurrences = occurrences;
     const evidences = [...new Set(occurrences.map(o => o.evidence))];
-    card.innerHTML = `<div class="notation"></div><div class="score-footer"><span>${escape(keyLabel(score.key))}</span><a href="?demo=rhythms#${score.cellId}">${score.cellId}</a>${evidences.map(e => `<span class="evidence">${labels[e]}</span>`).join('')}</div><div class="times">${occurrences.map((o, i) => `<button class="time-button" data-occurrence="${i}" data-evidence="${o.evidence}">${fmt(o.trackT0)}<small>${labels[o.evidence]}</small></button>`).join('')}</div>`;
+    card.innerHTML = `
+      <div class="score-heading">
+        <h2>${escape(keyLabel(score.key))}</h2>
+        <a href="?demo=rhythms#${score.cellId}">节奏型 ${score.cellId} ↗</a>
+        ${evidences.length === 1 ? `<span>${labels[evidences[0]]}</span>` : ''}
+      </div>
+      <div class="notation"></div>
+      <div class="times">${occurrences.map((o, i) => `<button class="time-button" data-occurrence="${i}" data-evidence="${o.evidence}" aria-label="播放 ${fmt(o.trackT0)}，${labels[o.evidence]}">${icon('play')}${fmt(o.trackT0)}${evidences.length > 1 ? `<small>${labels[o.evidence]}</small>` : ''}</button>`).join('')}</div>`;
     list.append(card);
     for (const button of card.querySelectorAll('[data-occurrence]')) button.addEventListener('click', () => playAt(occurrences[Number(button.dataset.occurrence)].trackT0));
     watchNotation(card.querySelector('.notation'), score, score.degrees);
@@ -317,9 +384,27 @@ function updatePosition() {
   const time = selectedTrack.clips[clipIndex].trackT0 + audio.currentTime;
   playhead.style.left = `${time / selectedTrack.ostDuration * 100}%`;
   timeEl.textContent = `${fmt(time)} / ${fmt(selectedTrack.ostDuration)}`;
-  button.setAttribute('aria-label', audio.paused ? '播放' : '暂停');
-  button.innerHTML = icon(audio.paused ? 'play' : 'pause') + `<span>${audio.paused ? '播放' : '暂停'}</span>`;
-  for (const card of document.querySelectorAll('.score-card')) card.classList.toggle('is-playing', !audio.paused && card.windows.some(w => time >= w.trackT0 && time < w.trackT1));
+  const playing = !audio.paused;
+  if (button.dataset.playing !== String(playing)) {
+    button.dataset.playing = String(playing);
+    button.setAttribute('aria-label', playing ? '暂停' : '播放');
+    button.innerHTML = icon(playing ? 'pause' : 'play');
+    document.querySelector('.track-layout').classList.toggle('is-playing', playing);
+  }
+  for (const segment of document.querySelectorAll('.clip-range')) {
+    const clip = selectedTrack.clips[Number(segment.dataset.clip)];
+    const progress = Math.max(0, Math.min(1, (time - clip.trackT0) / (clip.trackT1 - clip.trackT0)));
+    segment.style.setProperty('--played', `${progress * 100}%`);
+  }
+  for (const card of document.querySelectorAll('.score-card')) {
+    const active = playing ? card.occurrences.findIndex(o => time >= o.trackT0 - .001 && time < o.trackT1) : -1;
+    card.classList.toggle('is-playing', active !== -1);
+    for (const cue of card.querySelectorAll('.time-button')) {
+      const current = Number(cue.dataset.occurrence) === active;
+      if (current) cue.setAttribute('aria-current', 'true');
+      else cue.removeAttribute('aria-current');
+    }
+  }
 }
 audio.addEventListener('ended', async () => {
   if (selectedTrack && clipIndex + 1 < selectedTrack.clips.length) {
@@ -446,7 +531,16 @@ function renderMode(nextMode, { hash = '', notify = false } = {}) {
   }
   if (nextMode === 'tracks') {
     selectedTrack = null;
-    app.innerHTML = `<div class="track-layout"><aside class="track-list" aria-label="原声带曲目">${data.tracks.map(t => `<button class="track-choice" data-track="${t.no}"><span class="badge">${String(t.no).padStart(2, '0')}</span><span class="track-name">${escape(t.title)}</span><span class="score-count">${t.scores.length} 张</span></button>`).join('')}</aside><section class="track-detail" aria-label="曲目片段与谱例"></section></div>`;
+    app.innerHTML = `<div class="track-layout">
+      <aside class="track-list" aria-label="原声带曲目">${data.tracks.map(t => `
+        <button class="track-choice" data-track="${t.no}">
+          <span class="track-no">${String(t.no).padStart(2, '0')}</span>
+          <span class="track-name">${escape(t.title)}</span>
+          <span class="meter" aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>`).join('')}
+      </aside>
+      <section class="track-detail" aria-label="曲目片段与谱例"></section>
+    </div>`;
     for (const button of app.querySelectorAll('[data-track]')) {
       button.addEventListener('click', () => selectTrack(Number(button.dataset.track), { notify: true }));
     }
@@ -465,7 +559,11 @@ function renderMode(nextMode, { hash = '', notify = false } = {}) {
     document.querySelector('.rhythm-controls').append(status);
     resize.observe(document.querySelector('.rhythm-page'));
     document.querySelector('#key-select').addEventListener('change', () => { stopSynth(); renderRhythms(); });
-    document.querySelector('#tempo').addEventListener('input', event => { document.querySelector('output').textContent = `${event.target.value} BPM`; stopSynth(); });
+    document.querySelector('#tempo').addEventListener('input', ({ target }) => {
+      target.style.setProperty('--tempo', `${(target.value - target.min) / (target.max - target.min) * 100}%`);
+      document.querySelector('output').textContent = `${target.value} BPM`;
+      stopSynth();
+    });
     for (const button of app.querySelectorAll('[data-synth]')) button.addEventListener('click', () => {
       const cell = data.cells.find(c => c.id === button.dataset.synth);
       if (synthPlaying && lastCell === cell.id) stopSynth();
@@ -500,7 +598,7 @@ window.addEventListener('popstate', () => {
 
 document.addEventListener('keydown', event => {
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(event.target.tagName)) return;
-  if (event.code === 'Space') {
+  if (event.code === 'Space' && !event.target.closest('button, a')) {
     event.preventDefault();
     if (currentMode === 'tracks') toggleAudio();
     else if (synthPlaying) stopSynth();
@@ -508,10 +606,7 @@ document.addEventListener('keydown', event => {
   }
   if (currentMode === 'tracks' && selectedTrack && ['ArrowUp', 'ArrowDown'].includes(event.code)) {
     event.preventDefault();
-    const index = data.tracks.indexOf(selectedTrack);
-    const next = Math.min(data.tracks.length - 1, Math.max(0, index + (event.code === 'ArrowDown' ? 1 : -1)));
-    selectTrack(data.tracks[next].no, { notify: true });
-    document.querySelector(`[data-track="${selectedTrack.no}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    changeTrack(event.code === 'ArrowDown' ? 1 : -1);
   }
 });
 await document.fonts.ready;

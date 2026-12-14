@@ -56,7 +56,7 @@
 | `docs/` | 内容源：给人读的文档 | 根目录放通用文档；`{cases,patterns,materials}/<id>.md` 放单条文档；`readme/` 放 README 配图 |
 | `prompts/` | 生成 | `{cases,patterns,materials}/<id>.md`，条目有 prompt 才生成 |
 | `agent/` | 生成 | 根目录仅 `catalog.json`；各类目录含 `index.json` 与 `<id>.json` 资料包 |
-| `previews/` | 生成或截图 | `{cases,patterns,materials}/<id>.<ext>`；变体后缀 `-portrait`、`-mobile`、`-reference`；作者效果图放 `materials/<id>/` |
+| `previews/` | 生成或截图 | `{cases,patterns,materials}/<id>.<ext>`；变体后缀 `-light`、`-dark`、`-portrait`、`-mobile`、`-reference`；作者效果图放 `materials/<id>/` |
 | `data/` | 生成：站点运行时数据 | `atlas.json` 保存条目、文档目录与标签；`asset-sources.js` 保存素材地址映射 |
 | `site/` | 站点代码 | 网站源码为 `index.html`、`public/`、`app/`、`core/`、`ui/`、`tools/`（`lab/`、`agent/`）、`lib/`、`registry/`、`vite/`；内容运行时为 `runtime/`（素材解析、缓存、内嵌主题同步、内嵌样例双向同步与滚动条）、`icons/`；`public/` 下的 `cases.html`、`patterns.html`、`materials.html`、`docs.html`、`lab.html`、`agent.html` 处理对应地址跳转 |
 | `kit/` | Demo 运行时 | `motion-kit.js` |
@@ -145,6 +145,29 @@
 
 `README.md` 介绍项目并提供入口；本文件集中说明收录规则、目录规范、新增流程与字段；`AGENTS.md` 规定仓库修改操作。
 
+## 素材展示与验收
+
+先确定使用者要试什么。Skill、提示词与静态作品集直接用站内工作流、原文和画廊。只有试排、调参、分层浏览、播放等操作能帮助判断资源是否适用时，才制作交互 Demo。按以下顺序选择展示依据。
+
+1. **对应案例。** 查找本库已收录的作品，沿用能表现素材特性的构图、控件和交互反馈。围绕试用任务组织页面，保留关键操作。
+2. **官方演示。** 参考官方样张、示例应用或组件演练场，保留示例与操作方式，移除与试用无关的营销和站点导航。
+3. **素材本身。** 组件、字形或音画语言足以组织完整界面时，用它构建可操作的场景。选中态、拖动、键盘焦点和播放反馈都要符合这一场景。
+4. **站点默认界面。** 缺少合适参照、素材又不足以构成完整界面时，直接复用站点 Arc UI 组件与 foundation 变量。保留演示内容自己的样式，外围工具不另写仿制控件。
+
+首屏直接展示结果，主要操作紧邻作用对象。控件名称、状态和变化应足以说明用途。去掉重复导航、装饰标签、层层嵌套的卡片及口号，详细用法放在详情或素材文档。按能力选择有实质差异的样例，覆盖核心用法和关键状态。区分可在本地操作的样例与外部目录，链接数量不计入本地样例覆盖。
+
+在桌面和手机上从列表进入详情，操作主要控件，再独立打开当前样例。核对实际画面、资源加载与重试、切换和返回。同步主题的作品在宿主与独立入口都要验证深浅色。可在同一文档切换的样例要验证内外双向热切、地址恢复和后退历史。没有自定义滚动条时使用站点滚动条。案例和巧思同样按适用范围核对这些行为，保留原作固定主题、自定义滚动条及特有交互。
+
+时间线素材先确定可播范围与首帧。切换样例时停止上一个实例，核对播放、暂停、定位与重播。声音样例由用户启动，曲目、片段、谱例和时间轴共享当前位置。模板与模块分清本地可播项和上游索引，切换画幅时避免遮住主要内容。
+
+验收时以可见、可操作为准。在开发服务和静态构建中分别检查首次打开及切换样例后的内容，确认组件已挂载、画布已有首帧、可见图片已解码。即使 iframe 加载完成，也要排查空白舞台、隐藏的错误提示及模块加载失败。技术参数、接入代码和后备状态的模拟入口放在次级区域，真实故障在原位提示并提供恢复操作。
+
+### 详情说明与关联
+
+巧思和素材舞台的高亮区最多包含标题与一段完整解释。工具栏已有相同标题时可省略，必要的英文名并入标题。宽屏可并排，窄屏自然换行，不截断解释或缩小字号。多来源选择器只切换当前来源，来源案例链接放在详情的来源区。
+
+巧思通过 `sources[].caseId` 指向案例，案例通过 `patternIds` 指回巧思。案例与素材通过 `relatedEntries` 记录直接关系，详情双向展示并去重。巧思与素材之间不建关联，共用同一案例也不推导关系。保留巧思间的搭配与冲突、素材间有依据的直接关联。
+
 ## 新增流程
 
 首次运行 `npm install`；复制模板后运行 `npm run build`，各 Demo HTML 按相对路径直接引用唯一的 `kit/motion-kit.js`（导出时自动携带），`npm run dev` 后在 `http://localhost:5311` 查看。新取值（新载体、新巧思类型等）需在 `entries/labels.json` 中补中文名。
@@ -165,7 +188,7 @@
 
 ### 素材
 
-1. 在 `entries/materials/<id>.json` 填写类型、来源、版本、许可、用途、适用／避用、工作流、安装方式与盘点证据。有真实案例时通过 `relatedEntries` 关联，暂无案例时填空数组。
+1. 按[素材展示与验收](#素材展示与验收)选择展示方式。在 `entries/materials/<id>.json` 填写类型、来源、版本、许可、用途、适用／避用、工作流、安装方式与盘点证据。有真实案例时通过 `relatedEntries` 关联，没有直接关联时填空数组。
 2. 把可运行样例或完整原文快照放入 `demos/materials/<id>/`，可运行样例使用 `scripts/templates/material-demo/`。支持深浅色的可运行素材在 `<head>` 引入 `site/runtime/embed-theme.js`（固定美学主题的素材不引入）；提供页内多样例或视图切换的素材在 `<head>` 引入 `site/runtime/embed-demo.js` 并接入 `AtlasEmbedDemo.connect(...)`，使外层下拉框、上下翻页、父地址栏 `?demo=`、重新加载与新标签页保持双向热同步（构建期自动把引用的 `site/runtime/` 脚本打入 Agent 资料包）。按第三方资源规则保存文件。
 3. 叙述性中文用法写入 `docs/materials/<id>.md`。`npm run build` 自动将入口写入 `docs/materials/README.md`。作者效果图放入 `previews/materials/<id>/`，逐图事实写入 `gallery`。
 4. 运行构建（见[“构建与检查”](#构建与检查)）。
@@ -188,7 +211,7 @@ npm start                              # 仓库根静态服务，端口 4321
 node scripts/capture.mjs --only <id>    # 生成指定条目的预览截图
 ```
 
-预览截图使用独立临时浏览器配置目录，禁用扩展并隐藏滚动条；导航前传递 `prefers-color-scheme: light`，保留 Demo 自身的固定主题与主题行为。时间线等待 `__motion.ready`，定位后等待字体、可见图片解码与画面绘制完成；其他 Demo 等待其资源和入场过程完成。截图前查看实际画面，不以固定延时作为加载完成的依据。作者效果图保留原件。
+预览截图使用独立临时浏览器配置目录，禁用扩展并隐藏滚动条。按实际主题在导航前设置 `prefers-color-scheme`。跟随主题的 Demo 在同一视口、滚动位置、样例、参数和动画时刻拍摄两版，浅色沿用默认路径，深色使用可选的 `previews/<kind>/<id>-dark.<ext>`。原构图无法复现时成对重拍。固定主题使用单张预览。若默认路径保存上游封面原件，保留文件及出处，另拍真实演示的 `<id>-light.<ext>` 和 `<id>-dark.<ext>` 供站点选用。时间线等待 `__motion.ready`，定位后等待字体、可见图片解码与画面绘制完成；其他 Demo 等待其资源和入场过程完成。截图前查看实际画面，不以固定延时作为加载完成的依据。作者效果图保留原件。
 
 `node scripts/check.mjs` 执行基础校验（LF 换行、已跟踪的忽略类型、预渲染 MP4 元数据与单文件 50 MiB 上限）及 8 项零例外静态防回归门禁：
 
@@ -275,7 +298,7 @@ node scripts/export-site.mjs --checkout <绝对路径>
 
 素材记录 `type`、`upstream`、`license` 与来源证据 `sources`，按实际内容填写工作流、用途、避用、安装方式和关联条目。`upstream.url` 保存原始出处，存在仓库、固定提交或正式版本时再填写对应信息。`license.name` 记录许可状态，`url` 仅在有真实许可或许可声明依据时填写，`notes` 记录独立补充信息，无内容时省略。来源备注说明资料支持的事实。
 
-`relatedEntries` 为 `{ kind, id, note }[]`，`kind` 使用 `case`、`pattern`、`material`，`id` 指向本库条目；`note` 用一句话描述内容或关联关系。
+`relatedEntries` 为 `{ kind, id, note }[]`，`kind` 使用 `case` 或 `material`，`id` 指向本库条目；`note` 用一句话描述内容或关联关系。
 
 `snapshotPath` 指向本体目录，`snapshotEntry` 是该目录内的主文档相对路径，Agent Skill 的主文档为 `SKILL.md`；可运行素材填写 `demo`，多视图或多样例素材可填写 `demos`（`{ id, title, summary?, entrypoint, group?, component? }[]`）。`gallery` 保存 `{ path, caption, kind, sourceUrl, license }`。`gallery.kind` 区分 `work`、`style`、`theme`；`caption` 写明图像或动画的展示形式，`sourceUrl` 和 `license` 保存逐图来源与许可。
 

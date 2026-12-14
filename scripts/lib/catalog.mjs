@@ -289,9 +289,11 @@ function buildAtlas(entries, files) {
       const e = clean(raw);
       const demoDir = `demos/${kind}/${e.id}/`;
       const $ = {};
-      if (kind === 'materials') $.preview = e.preview ?? e.gallery?.[0]?.path ?? previewFor(kind, e.id);
+      const light = previewFor(kind, `${e.id}-light`);
+      $.previewDark = previewFor(kind, `${e.id}-dark`) ?? undefined;
+      if (kind === 'materials') $.preview = light ?? e.preview ?? e.gallery?.[0]?.path ?? previewFor(kind, e.id);
       else {
-        $.preview = previewFor(kind, e.id);
+        $.preview = light ?? previewFor(kind, e.id);
         $.previewPortrait = previewFor(kind, `${e.id}-portrait`);
       }
       $.research = e.research ?? (exists(`docs/${kind}/${e.id}.md`) ? `docs/${kind}/${e.id}.md` : undefined);

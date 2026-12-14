@@ -1,3 +1,4 @@
+import { EntryPreview } from "./EntryPreview";
 import { bestField, entryHref, entryIndex, terms } from "../core/search";
 import { HighlightText, Snippet } from "./search-results";
 // 详情页与列表共用的展示块。字段缺失时组件返回 null，调用方无需判断。
@@ -12,7 +13,8 @@ import { ExternalLink, GitCompareArrows, Star } from "./icons";
 import { href } from "../core/router";
 import { openText, TEXT_FILE } from "../core/open-text";
 import { toggleCompare, toggleFavorite, useCompare, useFavorites } from "../core/store";
-import { KINDS, KIND_NAME, KIND_SINGULAR, type Entry, type Kind } from "../core/types";
+import { relatedEntries } from "../core/relations";
+import { KIND_NAME, type Entry, type Kind } from "../core/types";
 import { byId, useAtlas } from "./context";
 import { useScrollFade } from "./use-scroll-fade";
 
@@ -145,7 +147,7 @@ export function EntryLink({ kind, id, note }: { kind: Kind; id: string; note?: s
   const e = byId(data[kind], id);
   return (
     <a className="entry-link" href={href(`/${kind}/${id}`)}>
-      {e?.$.preview ? <img src={e.$.preview} alt="" loading="lazy" /> : <span className="entry-link-ph" />}
+      {e?.$.preview ? <EntryPreview entry={e} /> : <span className="entry-link-ph" />}
       <span>
         <span className="entry-link-kind">{KIND_NAME[kind]}</span>
         <strong>{e?.title ?? id}</strong>
@@ -160,36 +162,9 @@ export function EntryLinks({ kind, ids }: { kind: Kind; ids?: string[] }) {
   return <div className="entry-links">{[...new Set(ids)].map(id => <EntryLink key={id} kind={kind} id={id} />)}</div>;
 }
 
-export function RelatedEntries({
-  items,
-  forEntry,
-}: {
-  items?: { kind: string; id: string; note?: string }[];
-  forEntry?: { kind: Kind; id: string };
-}) {
+export function RelatedEntries({ kind, entry }: { kind: Kind; entry: Entry }) {
   const { data } = useAtlas();
-  const list: { kind: Kind; id: string; note?: string }[] = [];
-  const seen = new Set<string>();
-  for (const r of items ?? []) {
-    const k = KIND_SINGULAR[r.kind] ?? (KINDS.includes(r.kind as Kind) ? (r.kind as Kind) : "cases");
-    const key = `${k}:${r.id}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    list.push({ kind: k, id: r.id, note: r.note });
-  }
-  if (forEntry) {
-    for (const k of KINDS) {
-      for (const other of data[k]) {
-        if (k === forEntry.kind && other.id === forEntry.id) continue;
-        const refs = other.relatedEntries as { kind: string; id: string; note?: string }[] | undefined;
-        if (!refs?.some(r => (KIND_SINGULAR[r.kind] ?? r.kind) === forEntry.kind && r.id === forEntry.id)) continue;
-        const key = `${k}:${other.id}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        list.push({ kind: k, id: other.id, note: other.summary });
-      }
-    }
-  }
+  const list = relatedEntries(data, kind, entry);
   if (!list.length) return null;
   return <div className="entry-links">{list.map(r => <EntryLink key={`${r.kind}:${r.id}`} kind={r.kind} id={r.id} note={r.note} />)}</div>;
 }
@@ -383,7 +358,7 @@ export function EntryCard({ kind, e, layout, query = "" }: { query?: string; kin
   return (
     <a className={`card card-${layout}`} href={entryHref(kind, e, query, field)}>
       <div className="card-cover">
-        {e.$.preview ? <img src={e.$.preview} alt="" loading="lazy" decoding="async" /> : <span className="card-cover-ph">{KIND_NAME[kind]}</span>}
+        {e.$.preview ? <EntryPreview entry={e} /> : <span className="card-cover-ph">{KIND_NAME[kind]}</span>}
         <span className="card-order mono"><HighlightText text={String(e.order).padStart(3, "0")} words={words} /></span>
       </div>
       <div className="card-body">
