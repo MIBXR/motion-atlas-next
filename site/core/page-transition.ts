@@ -53,7 +53,7 @@ export function changePage(from: Route, to: Route, commit: () => void) {
   });
   active = transition;
   transition.ready.catch(error => {
-    if (error.name !== "AbortError") throw error;
+    if (error.name !== "AbortError" && error.name !== "TimeoutError") throw error;
   });
   transition.finished.finally(() => {
     if (source) source.style.viewTransitionName = "";

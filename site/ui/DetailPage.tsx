@@ -205,7 +205,9 @@ export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children
   }, [e, sections]);
   const selected = useRoute().params;
   const preview = useEffectiveTheme() === "dark" && e.$.previewDark || e.$.preview;
-  const showCover = !selected.has("source") && !selected.has("demo");
+  const cover = preview && !selected.has("source") && !selected.has("demo")
+    ? new URL(window.MotionAtlasAssets?.resolve(preview) ?? preview, document.baseURI).href
+    : null;
   const back = history.state?.atlasList;
   const breadcrumb = <Breadcrumb ariaLabel="位置" items={[{ label: KIND_NAME[kind], href: back?.hash ?? `#/${kind}`, onClick: event => {
     if (!back || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -229,7 +231,7 @@ export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children
       </header>
       {query && <SearchPosition root={root} field={field} content={e} />}
       <div className="detail-body">
-        {stage ? <div className="detail-stage" style={showCover && preview ? { ["--stage-preview" as string]: `url("${preview}")` } : undefined}>{stage}</div> : null}
+        {stage ? <div className="detail-stage" style={cover ? { ["--stage-preview" as string]: `url("${cover}")` } : undefined}>{stage}</div> : null}
         <div className="detail-content">
           <SectionNav sections={sections} active={active} />
           <div ref={content} className="detail-sections">{children}</div>
