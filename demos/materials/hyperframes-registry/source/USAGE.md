@@ -12,4 +12,4 @@ node demos/materials/hyperframes-registry/source/build.mjs
 
 第二个脚本按 `docs/docs.json` 的分类与顺序和 `registry/registry.json` 的模板顺序生成 456 项的 `demo/catalog-index.json`，从播放入口生成 62 项的 `demo/local-items.json`。`vfx-shatter` 保留入库标记，通过官网链接查看，不建立本地播放器。
 
-第三个脚本从 `demo/catalog-index.json`、`demo/local-items.json` 与 `demo/labels.json` 生成初始布局脚本 `demo/initial.js`。
+第三个脚本从 `demo/local-items.json` 提取可播条目的宽高比，生成首帧预留脚本 `demo/initial.js`。目录、播放器控件和命令复制共用站点 Arc UI，在仓库根目录运行 `node scripts/build-material-shell.mjs` 生成运行文件与许可。

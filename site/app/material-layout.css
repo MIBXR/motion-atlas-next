@@ -1,0 +1,19 @@
+:root {
+  --font-body: "Inter Variable", "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", sans-serif;
+  --font-display: "Geist Variable", var(--font-body);
+  --font-mono: "Cascadia Mono", "JetBrains Mono", "SF Mono", Consolas, monospace;
+  --ui-xs: 12px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font: 14px/1.6 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, p { margin: 0; }
+a { color: inherit; }
+.button-link { text-decoration: none; }
+button { font: inherit; color: inherit; }
+svg.lucide { width: 16px; height: 16px; flex: none; stroke-width: 1.75; }

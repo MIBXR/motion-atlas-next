@@ -1,4 +1,5 @@
 import { bestField, entryIndex, terms } from "../core/search";
+import { previewPosition } from "./EntryPreview";
 import { SearchPosition } from "./search-results";
 import { createPortal } from "react-dom";
 import { LinkButton } from "@/ui/LinkButton";
@@ -55,7 +56,6 @@ function DetailActions({ kind, e, actions, inTopbar }: { kind: Kind; e: Entry; a
   const boxRef = useRef<HTMLDivElement>(null);
   const measureGroupRef = useRef<HTMLDivElement>(null);
   const extraRef = useRef<HTMLDivElement>(null);
-  const measureRef = useRef<() => void>(undefined);
   const [compact, setCompact] = useState(false);
   const compactRef = useRef(compact);
   compactRef.current = compact;
@@ -115,19 +115,13 @@ function DetailActions({ kind, e, actions, inTopbar }: { kind: Kind; e: Entry; a
         setCompact(next);
       }
     };
-    measureRef.current = measure;
-    measure();
     const observer = new ResizeObserver(measure);
     observer.observe(box);
     observer.observe(sizer);
     if (extra) observer.observe(extra);
-    return () => {
-      measureRef.current = undefined;
-      observer.disconnect();
-    };
+    return () => observer.disconnect();
   }, [hasActions, inTopbar]);
 
-  useLayoutEffect(() => { measureRef.current?.(); }, [items]);
 
   return (
     <div ref={boxRef} className="detail-actions">
@@ -160,15 +154,19 @@ export interface DetailLayoutProps {
   children: ReactNode;
 }
 
+function topbarSlots() {
+  if (!matchMedia("(min-width: 1024px)").matches) return null;
+  const breadcrumb = document.getElementById("detail-breadcrumb");
+  const tools = document.getElementById("detail-tools");
+  return breadcrumb && tools ? { breadcrumb, tools } : null;
+}
+
 export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children }: DetailLayoutProps) {
-  const [topbar, setTopbar] = useState<{ breadcrumb: HTMLElement; tools: HTMLElement } | null>(null);
+  const [topbar, setTopbar] = useState(topbarSlots);
   useLayoutEffect(() => {
     const wide = matchMedia("(min-width: 1024px)");
-    const update = () => setTopbar(wide.matches ? {
-      breadcrumb: document.getElementById("detail-breadcrumb")!,
-      tools: document.getElementById("detail-tools")!,
-    } : null);
-    update();
+    const update = () => setTopbar(topbarSlots());
+    if (!topbar && wide.matches) update();
     wide.addEventListener("change", update);
     return () => wide.removeEventListener("change", update);
   }, []);
@@ -186,6 +184,7 @@ export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children
   }, [e]);
   // 当前章节：最后一个顶部已越过吸顶章节条下沿的小节。
   const [active, setActive] = useState<string>();
+  const [positioned, setPositioned] = useState(false);
   useEffect(() => {
     let raf = 0;
     const update = () => {
@@ -196,12 +195,14 @@ export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children
       for (const n of nodes) if (n.getBoundingClientRect().top <= line) cur = n;
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) cur = nodes[nodes.length - 1];
       setActive(cur?.id.replace(/^sec-/, ""));
+      setPositioned(true);
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
-    update();
+    const observer = new ResizeObserver(update);
+    if (content.current) observer.observe(content.current);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
-    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); cancelAnimationFrame(raf); };
+    return () => { observer.disconnect(); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); cancelAnimationFrame(raf); };
   }, [e, sections]);
   const selected = useRoute().params;
   const preview = useEffectiveTheme() === "dark" && e.$.previewDark || e.$.preview;
@@ -209,7 +210,8 @@ export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children
     ? new URL(window.MotionAtlasAssets?.resolve(preview) ?? preview, document.baseURI).href
     : null;
   const back = history.state?.atlasList;
-  const breadcrumb = <Breadcrumb ariaLabel="位置" items={[{ label: KIND_NAME[kind], href: back?.hash ?? `#/${kind}`, onClick: event => {
+  // 等正文完成首轮布局后再让面包屑测量文字位置。
+  const breadcrumb = positioned && <Breadcrumb ariaLabel="位置" items={[{ label: KIND_NAME[kind], href: back?.hash ?? `#/${kind}`, onClick: event => {
     if (!back || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     history.back();
@@ -231,7 +233,7 @@ export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children
       </header>
       {query && <SearchPosition root={root} field={field} content={e} />}
       <div className="detail-body">
-        {stage ? <div className="detail-stage" style={cover ? { ["--stage-preview" as string]: `url("${cover}")` } : undefined}>{stage}</div> : null}
+        {stage ? <div className="detail-stage" style={cover ? { ["--stage-position" as string]: previewPosition(e), ["--stage-preview" as string]: `url("${cover}")` } : undefined}>{stage}</div> : null}
         <div className="detail-content">
           <SectionNav sections={sections} active={active} />
           <div ref={content} className="detail-sections">{children}</div>

@@ -48,7 +48,16 @@ function Router() {
   const [first, second] = route.segs;
   // 每次进入新页面回到顶部；同一页内只改参数（筛选、搜索）时保持位置。
   const pageKey = route.segs.join("/");
-  useLayoutEffect(() => { restoreOrTop(); }, [pageKey]);
+  useLayoutEffect(() => {
+    const page = document.querySelector(".main > .page");
+    if (!page) { restoreOrTop(); return; }
+    const observer = new ResizeObserver(() => {
+      observer.disconnect();
+      restoreOrTop();
+    });
+    observer.observe(page);
+    return () => observer.disconnect();
+  }, [pageKey]);
 
   if (first && (KINDS as string[]).includes(first)) {
     return second ? <DetailPage key={`${first}/${second}`} kind={first as Kind} id={second} /> : <ListPage key={first} kind={first as Kind} />;

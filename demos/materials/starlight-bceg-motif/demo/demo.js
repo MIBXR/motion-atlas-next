@@ -1,3 +1,8 @@
+import { h, Fragment, createRoot, useState, useRef, useEffect, useLayoutEffect, useMemo,
+  Button, Tooltip, Drawer, DrawerContent, DrawerTrigger, LinkButton, SegmentedControl, Select, Slider,
+  ArrowUpRight, Music2, ListMusic, Play, Pause, SkipBack, SkipForward, Download,
+} from '../../../../site/runtime/material-shell.js';
+
 const data = await (await MotionKit.load.fetch('demo/data/motif.json')).json();
 const VF = Vex.Flow;
 const app = document.querySelector('#app');
@@ -16,15 +21,6 @@ const scales = [
   ['Bb', 'C', 'D', 'Eb', 'F', 'G', 'A'], ['B', 'C#', 'D#', 'E', 'F#', 'G#', 'A#'],
 ];
 const pc = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-const glyphs = {
-  play: '<path fill="currentColor" d="m7 5 11 7-11 7Z"/>',
-  pause: '<path stroke-width="4" d="M8 5v14M16 5v14"/>',
-  previous: '<path d="M5 5v14"/><path fill="currentColor" d="M18 5 8 12l10 7Z"/>',
-  next: '<path d="M19 5v14"/><path fill="currentColor" d="m6 5 10 7-10 7Z"/>',
-  download: '<path d="M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4"/>',
-};
-const icon = type => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${glyphs[type]}</svg>`;
-const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = seconds => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 const keyLabel = key => (Array.isArray(key) ? key : [key]).map(k => k.replace(' major', ' 大调').replaceAll('Bb', 'B♭').replaceAll('Eb', 'E♭').replaceAll('Ab', 'A♭').replaceAll('Db', 'D♭').replaceAll('Gb', 'G♭').replaceAll('#', '♯')).join(' / ');
 const validMode = value => (value === 'tracks' || value === 'rhythms' ? value : null);
@@ -48,9 +44,7 @@ function stateOf() {
 }
 function reportState() {
   if (demoConn) demoConn.report(stateOf());
-  else {
-    try { history.replaceState(history.state, '', buildHref()); } catch { /* ignore */ }
-  }
+  else history.replaceState(history.state, '', buildHref());
 }
 
 function drawNotation(host, score, degrees) {
@@ -166,37 +160,6 @@ function drawNotation(host, score, degrees) {
   }
 }
 
-let selectedTrack = null, clipIndex = 0, playRequest = 0, retryTime = null;
-const audioFiles = new Map();
-function audioErrorMessage(error) {
-  return error?.name === 'NotAllowedError' ? '浏览器阻止了自动播放，请再次点击试听' : '音频加载失败，请重试';
-}
-function bindInternalLinks(root) {
-  if (!root) return;
-  for (const link of root.querySelectorAll('a[href^="?demo="]')) {
-    link.addEventListener('click', event => {
-      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      const url = new URL(link.getAttribute('href'), location.href);
-      const targetMode = validMode(url.searchParams.get('demo'));
-      if (!targetMode) return;
-      event.preventDefault();
-      renderMode(targetMode, { hash: url.hash, notify: true });
-    });
-  }
-}
-const notationJobs = [];
-function watchNotation(host, score, degrees) {
-  notationJobs.push({ host, score, degrees, width: host.clientWidth });
-  drawNotation(host, score, degrees);
-}
-const resize = new ResizeObserver(() => {
-  for (const job of notationJobs) {
-    if (!job.host.isConnected || job.host.clientWidth === job.width) continue;
-    job.width = job.host.clientWidth;
-    drawNotation(job.host, job.score, job.degrees);
-  }
-});
-
 function groupScores(scores) {
   const groups = new Map();
   for (const score of scores) {
@@ -207,23 +170,36 @@ function groupScores(scores) {
   return [...groups.values()];
 }
 
-function changeTrack(step) {
-  const next = data.tracks[data.tracks.indexOf(selectedTrack) + step];
-  if (!next) return;
-  const keepPlaying = !audio.paused;
-  const focus = document.activeElement.id;
-  selectTrack(next.no);
-  if (focus === 'prev-track' || focus === 'next-track') {
-    const button = document.getElementById(focus);
-    (button.disabled ? document.getElementById('toggle-play') : button).focus({ preventScroll: true });
-  }
-  const item = document.querySelector(`[data-track="${next.no}"]`);
-  if (document.activeElement.matches('.track-choice')) item.focus({ preventScroll: true });
-  item.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  if (keepPlaying) toggleAudio();
+function Notation({ score, degrees }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const host = ref.current;
+    let width;
+    const draw = () => {
+      if (!host.clientWidth || width === host.clientWidth) return;
+      width = host.clientWidth;
+      drawNotation(host, score, degrees);
+    };
+    draw();
+    const observer = new ResizeObserver(draw);
+    observer.observe(host);
+    return () => observer.disconnect();
+  }, [score, degrees]);
+  return h('div', { className: 'notation', ref });
 }
 
-function selectTrack(no, { notify = true } = {}) {
+const pad = n => String(n).padStart(2, '0');
+const root = createRoot(app);
+let keyIndex = 0, tempo = 92;
+let selectedTrack = null, clipIndex = 0, playRequest = 0, retryTime = null;
+const audioFiles = new Map();
+
+function audioErrorMessage(error) {
+  return error?.name === 'NotAllowedError' ? '浏览器阻止了自动播放，请再次点击试听' : '音频加载失败，请重试';
+}
+
+function selectTrack(no, notify = true) {
+  const wasPlaying = !audio.paused;
   playRequest++;
   retryTime = null;
   audio.pause();
@@ -234,92 +210,183 @@ function selectTrack(no, { notify = true } = {}) {
   audio.removeAttribute('src');
   audio.dataset.clip = selectedTrack.clips[0].file;
   audio.load();
-  notationJobs.length = 0;
-  for (const button of document.querySelectorAll('.track-choice')) {
-    if (Number(button.dataset.track) === selectedTrack.no) button.setAttribute('aria-current', 'true');
-    else button.removeAttribute('aria-current');
-  }
-  const detail = document.querySelector('.track-detail');
-  detail.dataset.track = selectedTrack.no;
-  const correction = selectedTrack.videoNo !== selectedTrack.ostNo ? ` · 视频标为 ${selectedTrack.videoTitle}，音频来自 OST ${selectedTrack.ostNo} ${selectedTrack.ostTitle}` : '';
-  const index = data.tracks.indexOf(selectedTrack);
-  detail.scrollTop = 0;
-  detail.innerHTML = `
-    <div class="record">
-      <div class="album-head">
-        <div class="sleeve"><img class="cover" src="demo/assets/cover.jpg" alt="少女歌剧 TV 原声带封面"></div>
-        <div class="song">
-          <div class="track-meta">TRACK ${String(selectedTrack.no).padStart(2, '0')}<span>·</span> ≈ ${Math.round(selectedTrack.tempo)} BPM${selectedTrack.meter ? ' · ' + selectedTrack.meter : ''}</div>
-          <h1>${escape(selectedTrack.title)}</h1>
-          ${correction ? `<p>${escape(correction.slice(3))}</p>` : ''}
-        </div>
-      </div>
-      <div class="transport">
-        <div class="transport-buttons">
-          <button id="prev-track" aria-label="上一曲" ${index === 0 ? 'disabled' : ''}>${icon('previous')}</button>
-          <button id="toggle-play" aria-label="播放">${icon('play')}</button>
-          <button id="next-track" aria-label="下一曲" ${index === data.tracks.length - 1 ? 'disabled' : ''}>${icon('next')}</button>
-        </div>
-        <div class="position-bar" role="group" aria-label="OST 收录片段">
-          ${selectedTrack.clips.map((c, i) => `<button class="clip-range" data-clip="${i}" style="left:${c.trackT0 / selectedTrack.ostDuration * 100}%;width:${(c.trackT1 - c.trackT0) / selectedTrack.ostDuration * 100}%" aria-label="播放 ${fmt(c.trackT0)} 至 ${fmt(c.trackT1)}"></button>`).join('')}
-          <span class="playhead"></span><time class="seek-preview" hidden></time>
-        </div>
-        <time id="position-time"></time>
-      </div>
-      <span class="audio-status" role="status"></span>
-    </div>
-    <div class="score-list"></div>`;
-  const bar = detail.querySelector('.position-bar');
-  const preview = bar.querySelector('.seek-preview');
-  for (const button of bar.querySelectorAll('[data-clip]')) {
-    const clip = selectedTrack.clips[Number(button.dataset.clip)];
-    const at = event => {
-      const rect = button.getBoundingClientRect();
-      const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
-      return clip.trackT0 + (clip.trackT1 - clip.trackT0 - .01) * ratio;
-    };
-    button.addEventListener('pointermove', event => {
-      const time = at(event);
-      preview.textContent = fmt(time);
-      preview.style.left = `${time / selectedTrack.ostDuration * 100}%`;
-      preview.hidden = false;
-    });
-    button.addEventListener('pointerleave', () => { preview.hidden = true; });
-    button.addEventListener('click', event => playAt(event.detail ? at(event) : clip.trackT0));
-  }
-  detail.querySelector('#toggle-play').addEventListener('click', toggleAudio);
-  detail.querySelector('#prev-track').addEventListener('click', () => changeTrack(-1));
-  detail.querySelector('#next-track').addEventListener('click', () => changeTrack(1));
-  const list = detail.querySelector('.score-list');
-  for (const group of groupScores(selectedTrack.scores)) {
-    const score = group[0];
-    const card = document.createElement('article');
-    card.className = 'score-card';
-    card.dataset.scoreIds = group.map(s => s.id).join(' ');
-    const occurrences = group.flatMap(s => s.occurrences);
-    card.occurrences = occurrences;
-    const evidences = [...new Set(occurrences.map(o => o.evidence))];
-    card.innerHTML = `
-      <div class="score-heading">
-        <h2>${escape(keyLabel(score.key))}</h2>
-        <a href="?demo=rhythms#${score.cellId}">节奏型 ${score.cellId} ↗</a>
-        ${evidences.length === 1 ? `<span>${labels[evidences[0]]}</span>` : ''}
-      </div>
-      <div class="notation"></div>
-      <div class="times">${occurrences.map((o, i) => `<button class="time-button" data-occurrence="${i}" data-evidence="${o.evidence}" aria-label="播放 ${fmt(o.trackT0)}，${labels[o.evidence]}">${icon('play')}${fmt(o.trackT0)}${evidences.length > 1 ? `<small>${labels[o.evidence]}</small>` : ''}</button>`).join('')}</div>`;
-    list.append(card);
-    for (const button of card.querySelectorAll('[data-occurrence]')) button.addEventListener('click', () => playAt(occurrences[Number(button.dataset.occurrence)].trackT0));
-    watchNotation(card.querySelector('.notation'), score, score.degrees);
-  }
-  if (!selectedTrack.scores.length) {
-    list.innerHTML = `<section class="audio-candidates"><h2>音频候选</h2>${selectedTrack.candidates.length ? `<div class="candidates">${selectedTrack.candidates.map((c, i) => `<button class="candidate" data-candidate="${i}"><time>${fmt(c.trackT0)}</time><span>${escape(keyLabel(c.key))}</span><span>匹配分 ${c.score.toFixed(3)}</span></button>`).join('')}</div>` : '<p class="empty">未检出达到阈值的候选</p>'}</section>`;
-    for (const button of list.querySelectorAll('[data-candidate]')) button.addEventListener('click', () => playAt(selectedTrack.candidates[Number(button.dataset.candidate)].trackT0));
-  }
-  resize.disconnect();
-  resize.observe(detail);
-  bindInternalLinks(detail);
-  updatePosition();
+  refresh();
+  window.scrollTo({ top: 0, behavior: 'instant' });
   if (notify) reportState();
+  if (wasPlaying) toggleAudio();
+}
+
+function changeTrack(step) {
+  const target = data.tracks[data.tracks.indexOf(selectedTrack) + step];
+  if (target) selectTrack(target.no);
+}
+
+function button(label, Icon, action, props = {}) {
+  return h(Tooltip, { content: label }, h(Button, {
+    variant: 'ghost', size: 'sm', 'aria-label': label, onClick: action, ...props,
+  }, h(Icon, { 'aria-hidden': true })));
+}
+
+function Topbar() {
+  return h('header', { className: 'topbar' },
+    h('div', { className: 'brand' },
+      h('svg', { viewBox: '0 0 36 36', 'aria-hidden': true },
+        h('path', { d: 'M18 1 22 13 35 13 25 21 29 34 18 26 7 34 11 21 1 13 14 13Z' }),
+        h('path', { d: 'M18 1v17L1 13m17 5 17-5M18 18l11 16M18 18 7 34' })),
+      h('strong', null, 'BCEG'), h('span', null, '7 · 1 · 3 · 5')),
+    h(SegmentedControl, {
+      label: '素材页面', value: currentMode, className: 'mode-switch',
+      options: [{ value: 'tracks', label: '曲目' }, { value: 'rhythms', label: '节奏型' }],
+      onValueChange: mode => renderMode(mode, { notify: true }),
+    }));
+}
+
+function Collection({ track }) {
+  const [open, setOpen] = useState(false);
+  return h(Drawer, { open, onOpenChange: setOpen },
+    h(DrawerTrigger, { asChild: true },
+      h(Button, { variant: 'ghost', size: 'sm', className: 'open-list', 'aria-label': '曲目列表' },
+        h(ListMusic), '曲目列表')),
+    h(DrawerContent, { side: 'right', title: '原声选段', className: 'album-drawer' },
+      h('div', { className: 'track-list' },
+        data.tracks.map(item => h(Button, {
+          key: item.no, size: 'sm', variant: 'ghost', className: 'track-choice',
+          'aria-current': item === track ? 'true' : undefined, 'data-track': item.no,
+          onClick: () => { setOpen(false); if (track !== item) selectTrack(item.no); },
+        }, h('span', { className: 'number' }, pad(item.no)), h('span', { className: 'track-title' }, item.title), item === track && h(Music2))))));
+}
+
+function Album({ track, playing }) {
+  return h('div', { className: 'album', 'data-playing': playing || undefined },
+    h('div', { className: 'vinyl', 'aria-hidden': true },
+      h('div', { className: 'label' },
+        h('span', null, 'BCEG'), h('i'), h('small', null, `PCCG-01716   ·   ${pad(track.no)}`))),
+    h('div', { className: 'jacket' },
+      h('div', { className: 'spine', 'aria-hidden': true }, h('span', null, 'ST★RLIGHT'), h('span', null, 'PCCG-01716')),
+      h('img', { src: 'demo/assets/cover.jpg', alt: '少女歌剧 TV 原声带封面', width: 390, height: 429 })));
+}
+
+function Waves({ track, time }) {
+  const [cursor, setCursor] = useState(null);
+  const duration = track.ostDuration;
+  const position = t => `${t / duration * 100}%`;
+  const clips = track.clips;
+  const wave = useMemo(() => clips.map(clip => {
+    const peaks = clip.waveform.split(' ').map(Number);
+    const peak = Math.max(...peaks, 1);
+    const points = peaks.map((n, i) => `M${i + .5} ${50 - Math.max(3, 47 * n / peak)} V${50 + Math.max(3, 47 * n / peak)}`).join('');
+    return { clip, points, size: peaks.length };
+  }), [track]);
+  function pick(event) {
+    const r = event.currentTarget.getBoundingClientRect();
+    const t = (event.clientX - r.left) / r.width * duration;
+    return clips.some(c => t >= c.trackT0 && t < c.trackT1) ? t : null;
+  }
+  function keySeek(event) {
+    const index = clips.findIndex(c => time >= c.trackT0 && time < c.trackT1);
+    const clip = clips[index] || clips[clipIndex];
+    const delta = event.shiftKey ? 5 : 1;
+    let next;
+    if (event.key === 'Home') next = clips[0].trackT0;
+    else if (event.key === 'End') next = clips.at(-1).trackT1 - .05;
+    else if (event.key === 'ArrowRight') next = time + delta < clip.trackT1 ? time + delta : clips[clipIndex + 1]?.trackT0 ?? clip.trackT1 - .05;
+    else if (event.key === 'ArrowLeft') next = time - delta >= clip.trackT0 ? time - delta : (clips[clipIndex - 1]?.trackT1 ?? clip.trackT0 + .05) - .05;
+    else return;
+    event.preventDefault();
+    playAt(next);
+  }
+  return h('div', { className: 'wave-wrap' },
+    h('div', {
+      role: 'slider', tabIndex: 0, className: 'wave', 'aria-label': '收录片段进度',
+      'aria-valuemin': 0, 'aria-valuemax': duration, 'aria-valuenow': Math.min(time, duration),
+      'aria-valuetext': `${fmt(time)} / ${fmt(duration)}`, onKeyDown: keySeek,
+      onPointerMove: event => setCursor(pick(event)), onPointerLeave: () => setCursor(null),
+      onPointerDown: event => {
+        if (event.button !== 0 || pick(event) === null) return;
+        event.currentTarget.setPointerCapture(event.pointerId);
+        setCursor(pick(event));
+      },
+      onPointerUp: event => {
+        if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+        const t = pick(event);
+        if (t !== null) playAt(t);
+        setCursor(null);
+      },
+      onPointerCancel: () => setCursor(null),
+    },
+    wave.map(({clip, points, size}) =>
+      h('svg', { key: clip.file, className: 'clip', 'aria-hidden': true, viewBox: `0 0 ${size} 100`, preserveAspectRatio: 'none',
+        style: { left: position(clip.trackT0), width: position(clip.trackT1 - clip.trackT0) } },
+        h('path', { d: points }),
+        h('path', { d: points, className: 'played', style: { clipPath: `inset(0 ${Math.min(100, Math.max(0, 100 * (clip.trackT1 - time) / (clip.trackT1 - clip.trackT0)))}% 0 0)` } }))),
+    h('span', { className: 'playhead', style: { left: position(time) } }),
+    cursor !== null && h('time', { className: 'seek', style: { left: position(cursor) } }, fmt(cursor))),
+    h('div', { className: 'timescale' }, h('time', null, fmt(time)), h('time', null, fmt(duration))));
+}
+
+function Score({ group, playing, time }) {
+  const score = group[0];
+  const occurrences = group.flatMap(s => s.occurrences);
+  const evidence = [...new Set(occurrences.map(o => o.evidence))];
+  return h('article', { className: 'score', 'data-score-ids': group.map(s => s.id).join(' ') },
+    h('div', { className: 'score-heading' },
+      h('h2', null, keyLabel(score.key)),
+      h(Button, { variant: 'ghost', size: 'sm', onClick: () => renderMode('rhythms', { hash: '#' + score.cellId, notify: true }) },
+        '节奏型 ' + score.cellId, h(ArrowUpRight)),
+      evidence.length === 1 && h('span', null, labels[evidence[0]])),
+    h(Notation, { score, degrees: score.degrees }),
+    h('div', { className: 'times' }, occurrences.map(o =>
+      h(Button, {
+        variant: 'ghost', size: 'sm', key: o.instanceId, className: 'time-button',
+        'aria-current': playing && time >= o.trackT0 - .001 && time < o.trackT1 ? 'true' : undefined,
+        'aria-label': `播放 ${fmt(o.trackT0)}，${labels[o.evidence]}`,
+        onClick: () => playAt(o.trackT0),
+      }, h(Play), fmt(o.trackT0), evidence.length > 1 && h('small', null, labels[o.evidence])))));
+}
+
+function Tracks({ track }) {
+  const [clock, setClock] = useState(0);
+  const groups = useMemo(() => groupScores(track.scores), [track]);
+  useEffect(() => {
+    const update = () => setClock(track.clips[clipIndex].trackT0 + audio.currentTime);
+    audio.addEventListener('timeupdate', update);
+    return () => audio.removeEventListener('timeupdate', update);
+  }, [track]);
+  const time = clock || track.clips[0].trackT0;
+  const playing = !audio.paused;
+  const index = data.tracks.indexOf(track);
+  return h(Fragment, null,
+    h('section', { className: 'deck', 'aria-label': '原声选段' },
+      h(Album, { track, playing }),
+      h('div', { className: 'song' },
+        h('div', { className: 'track-meta' }, h('span', null, `TRACK   ${pad(track.no)}`), h('i'), `≈ ${Math.round(track.tempo)} BPM${track.meter ? ' · ' + track.meter : ''}`),
+        h('h1', { className: track.title.length > 14 ? 'long' : undefined }, track.title),
+        h('p', { className: 'credit' }, '藤澤慶昌', h('span', null, ' ／ '), '加藤達也'),
+        track.videoNo !== track.ostNo && h('p', { className: 'correction' }, `视频标为 ${track.videoTitle}，音频来自 OST ${track.ostNo} ${track.ostTitle}`),
+        h(Waves, { track, time }),
+        h('div', { className: 'controls' },
+          h('div', { className: 'transport' },
+            button('上一曲', SkipBack, () => changeTrack(-1), { id: 'prev-track', disabled: index === 0 }),
+            button(playing ? '暂停' : '播放', playing ? Pause : Play, toggleAudio, { id: 'toggle-play', variant: 'primary', 'data-playing': playing }),
+            button('下一曲', SkipForward, () => changeTrack(1), { id: 'next-track', disabled: index === data.tracks.length - 1 })),
+          h('div', { className: 'jump-links' },
+            h(Button, {
+              variant: 'ghost', size: 'sm',
+              onClick: () => {
+                const sheet = document.querySelector('.score-list');
+                sheet.focus({ preventScroll: true });
+                sheet.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+              },
+            }, h(Music2), groups.length ? '谱例' : '候选'),
+            h(Collection, { track }))),
+        h('div', { className: 'audio-status', role: 'status' }))),
+    h('section', { className: 'score-list', tabIndex: -1, 'aria-label': '谱例与动机' },
+      groups.map(group => h(Score, { group, key: group[0].id, time, playing })),
+      !groups.length && h('article', { className: 'score candidates' },
+        h('h2', null, '音频候选'),
+        track.candidates.length ? track.candidates.map(c => h(Button, {
+          variant: 'ghost', size: 'sm', className: 'candidate', key: c.trackT0, onClick: () => playAt(c.trackT0),
+        }, h(Play), fmt(c.trackT0), keyLabel(c.key), '匹配分 ' + c.score.toFixed(3))) : h('p', null, '未检出达到阈值的候选'))));
 }
 
 async function playAt(time) {
@@ -354,7 +421,7 @@ async function playAt(time) {
     if (request !== playRequest) return;
     retryTime = null;
     if (status) status.textContent = '';
-    updatePosition();
+    refresh();
   } catch (error) {
     if (request !== playRequest) return;
     if (audio.error && audio.dataset.clip === clip.file) {
@@ -375,44 +442,13 @@ function toggleAudio() {
   }
   else audio.pause();
 }
-function updatePosition() {
-  if (!selectedTrack) return;
-  const playhead = document.querySelector('.playhead');
-  const timeEl = document.querySelector('#position-time');
-  const button = document.querySelector('#toggle-play');
-  if (!playhead || !timeEl || !button) return;
-  const time = selectedTrack.clips[clipIndex].trackT0 + audio.currentTime;
-  playhead.style.left = `${time / selectedTrack.ostDuration * 100}%`;
-  timeEl.textContent = `${fmt(time)} / ${fmt(selectedTrack.ostDuration)}`;
-  const playing = !audio.paused;
-  if (button.dataset.playing !== String(playing)) {
-    button.dataset.playing = String(playing);
-    button.setAttribute('aria-label', playing ? '暂停' : '播放');
-    button.innerHTML = icon(playing ? 'pause' : 'play');
-    document.querySelector('.track-layout').classList.toggle('is-playing', playing);
-  }
-  for (const segment of document.querySelectorAll('.clip-range')) {
-    const clip = selectedTrack.clips[Number(segment.dataset.clip)];
-    const progress = Math.max(0, Math.min(1, (time - clip.trackT0) / (clip.trackT1 - clip.trackT0)));
-    segment.style.setProperty('--played', `${progress * 100}%`);
-  }
-  for (const card of document.querySelectorAll('.score-card')) {
-    const active = playing ? card.occurrences.findIndex(o => time >= o.trackT0 - .001 && time < o.trackT1) : -1;
-    card.classList.toggle('is-playing', active !== -1);
-    for (const cue of card.querySelectorAll('.time-button')) {
-      const current = Number(cue.dataset.occurrence) === active;
-      if (current) cue.setAttribute('aria-current', 'true');
-      else cue.removeAttribute('aria-current');
-    }
-  }
-}
 audio.addEventListener('ended', async () => {
   if (selectedTrack && clipIndex + 1 < selectedTrack.clips.length) {
     await playAt(selectedTrack.clips[clipIndex + 1].trackT0);
   }
-  updatePosition();
+  refresh();
 });
-for (const event of ['timeupdate', 'play', 'pause', 'loadedmetadata']) audio.addEventListener(event, updatePosition);
+for (const event of ['play', 'pause', 'loadedmetadata']) audio.addEventListener(event, refresh);
 
 let context, master, delay, feedback, soundOn = true;
 addEventListener('message', event => {
@@ -425,15 +461,12 @@ let oscillators = [], synthTimer, synthPlaying = false, lastCell = null, synthRe
 function stopSynth() {
   synthRequest++;
   clearTimeout(synthTimer);
-  for (const osc of oscillators) { try { osc.stop(); } catch { /* ignore */ } }
+  for (const osc of oscillators) osc.stop();
   oscillators = [];
   synthPlaying = false;
-  document.querySelectorAll('[data-synth]').forEach(b => b.innerHTML = icon('play') + '<span>播放</span>');
-  const all = document.querySelector('#play-all');
-  if (all) all.innerHTML = icon('play') + '<span>全部播放</span>';
+  refresh();
 }
 function transposed(cell) {
-  const keyIndex = Number(document.querySelector('#key-select').value);
   const shift = keyIndex > 6 ? keyIndex - 12 : keyIndex;
   const notes = cell.notes.map(note => {
     if (note.rest) return { ...note };
@@ -448,24 +481,6 @@ function transposed(cell) {
   if (ottava) for (const n of notes) if (!n.rest) n.writtenPitch = n.writtenPitch.replace(/(-?\d+)$/, m => Number(m) - 1);
   const fifths = [0, -5, 2, -3, 4, -1, 6, 1, -4, 3, -2, 5][keyIndex];
   return { ...cell, notes, timeSignature: cell.meter, keySignature: { fifths }, ottava: ottava ? { octaveShift: 1 } : null, rests: [] };
-}
-function renderRhythms() {
-  notationJobs.length = 0;
-  for (const cell of data.cells) {
-    const card = document.querySelector(`#${cell.id}`);
-    const score = transposed(cell);
-    watchNotation(card.querySelector('.notation'), score, score.notes.map(n => n.degree));
-    const total = score.notes.reduce((sum, n) => sum + n.duration, 0);
-    const pitches = score.notes.filter(n => !n.rest).map(n => n.midi);
-    const min = Math.min(...pitches), max = Math.max(...pitches);
-    let beat = 0;
-    card.querySelector('.time-grid').innerHTML = score.notes.map(n => {
-      const left = beat / total * 100;
-      beat += n.duration;
-      const top = n.rest ? 78 : 12 + (max - n.midi) / Math.max(1, max - min) * 62;
-      return `<span class="grid-note${n.rest ? ' is-rest' : ''}" style="left:${left}%;width:${n.duration / total * 100}%;top:${top}px" title="${n.rest ? '休止' : n.pitch} · ${n.duration}">${n.rest ? '休止' : ''}</span>`;
-    }).join('');
-  }
 }
 async function playCells(cells) {
   stopSynth();
@@ -491,7 +506,7 @@ async function playCells(cells) {
   if (request !== synthRequest) return;
   synthPlaying = true;
   let time = context.currentTime + .03;
-  const beat = 60 / Number(document.querySelector('#tempo').value);
+  const beat = 60 / tempo;
   for (const cell of cells) {
     const score = transposed(cell);
     for (const note of score.notes) {
@@ -512,9 +527,74 @@ async function playCells(cells) {
     }
     time += .35;
   }
-  if (cells.length === 1) document.querySelector(`[data-synth="${cells[0].id}"]`).innerHTML = icon('pause') + '<span>暂停</span>';
-  else document.querySelector('#play-all').innerHTML = icon('pause') + '<span>暂停</span>';
+  refresh();
   synthTimer = setTimeout(stopSynth, Math.max(0, (time - context.currentTime + .9) * 1000));
+}
+
+function toggleSynth(cell) {
+  if (synthPlaying && (!cell || cell.id === lastCell)) {
+    stopSynth();
+    return;
+  }
+  lastCell = cell?.id ?? null;
+  playCells(cell ? [cell] : data.cells);
+}
+
+function Rhythm({ cell }) {
+  const score = useMemo(() => transposed(cell), [cell, keyIndex]);
+  const degrees = useMemo(() => score.notes.map(n => n.degree), [score]);
+  const total = score.notes.reduce((sum, n) => sum + n.duration, 0);
+  const pitches = score.notes.filter(n => !n.rest).map(n => n.midi);
+  const min = Math.min(...pitches), max = Math.max(...pitches);
+  const playing = synthPlaying && lastCell === cell.id;
+  let beat = 0;
+  return h('article', { className: 'rhythm-card', id: cell.id },
+    h('div', { className: 'score-heading' }, h('h2', null, cell.id), h('span', null, cell.meter)),
+    h(Notation, { score, degrees }),
+    h('div', { className: 'time-grid', 'aria-label': '音高与时值' }, score.notes.map((n, index) => {
+      const left = beat / total * 100;
+      beat += n.duration;
+      const top = n.rest ? 72 : 8 + (max - n.midi) / Math.max(1, max - min) * 64;
+      return h('span', { key: index, className: 'grid-note', title: `${n.rest ? '休止' : n.pitch} · ${n.duration}`,
+        style: { left: left + '%', width: n.duration / total * 100 + '%', top } }, n.rest ? '休止' : null);
+    })),
+    h('div', { className: 'rhythm-footer' },
+      h('div', { className: 'source-links' }, cell.sourceTracks.length ? cell.sourceTracks.map(no =>
+        h(Button, { key: no, size: 'sm', variant: 'ghost', onClick: () => renderMode('tracks', { hash: `#track-${no}`, notify: true }) },
+          pad(no) + ' ' + data.tracks.find(t => t.no === no).title, h(ArrowUpRight))) : '片头 · 片尾'),
+      h(Button, { variant: 'secondary', size: 'sm', 'data-synth': cell.id, onClick: () => toggleSynth(cell) },
+        h(playing ? Pause : Play), playing ? '停止' : '试听'),
+      h(LinkButton, { variant: 'ghost', download: cell.id + '.mid', href: cell.midi, className: 'download' },
+        h(Download), 'MIDI（C 调）')));
+}
+
+function Rhythms() {
+  useLayoutEffect(() => {
+    if (currentHash) document.getElementById(currentHash.slice(1))?.scrollIntoView({ block: 'start' });
+    else window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [currentHash]);
+  return h('section', { className: 'rhythm-page' },
+    h('div', { className: 'rhythm-controls' },
+      h(Select, { label: '大调', value: String(keyIndex), onValueChange: key => { keyIndex = Number(key); stopSynth(); },
+        options: keyNames.map((key, i) => ({ value: String(i), label: keyLabel(key) })) }),
+      h(Slider, { className: 'tempo', label: '速度', value: tempo, min: 40, max: 200, step: 1,
+        format: n => n + ' BPM', onValueChange: n => { tempo = n; stopSynth(); } }),
+      h(Button, { variant: 'primary', size: 'sm', id: 'play-all', onClick: () => toggleSynth() },
+        h(synthPlaying ? Pause : Play), synthPlaying ? '停止' : '全部播放'),
+      h('span', { className: 'audio-status', role: 'status' })),
+    h('div', { className: 'rhythm-cards' }, data.cells.map(cell => h(Rhythm, { key: cell.id, cell }))));
+}
+
+const mounted = Promise.withResolvers();
+
+function Player() {
+  useLayoutEffect(() => { mounted.resolve(); }, []);
+  return h(Fragment, null, h(Topbar),
+    currentMode === 'tracks' ? h(Tracks, { track: selectedTrack, key: selectedTrack.no }) : h(Rhythms));
+}
+
+function refresh() {
+  root.render(h(Player));
 }
 
 function renderMode(nextMode, { hash = '', notify = false } = {}) {
@@ -522,63 +602,19 @@ function renderMode(nextMode, { hash = '', notify = false } = {}) {
   playRequest++;
   retryTime = null;
   audio.pause();
-  resize.disconnect();
-  notationJobs.length = 0;
   currentMode = nextMode;
-  for (const link of document.querySelectorAll('.topbar [data-mode]')) {
-    if (link.dataset.mode === nextMode) link.setAttribute('aria-current', 'page');
-    else link.removeAttribute('aria-current');
-  }
   if (nextMode === 'tracks') {
-    selectedTrack = null;
-    app.innerHTML = `<div class="track-layout">
-      <aside class="track-list" aria-label="原声带曲目">${data.tracks.map(t => `
-        <button class="track-choice" data-track="${t.no}">
-          <span class="track-no">${String(t.no).padStart(2, '0')}</span>
-          <span class="track-name">${escape(t.title)}</span>
-          <span class="meter" aria-hidden="true"><i></i><i></i><i></i></span>
-        </button>`).join('')}
-      </aside>
-      <section class="track-detail" aria-label="曲目片段与谱例"></section>
-    </div>`;
-    for (const button of app.querySelectorAll('[data-track]')) {
-      button.addEventListener('click', () => selectTrack(Number(button.dataset.track), { notify: true }));
-    }
-    const requested = Number((hash || '').replace(/^#track-/, '')) || lastTrackNo || defaultTrackNo;
-    selectTrack(requested, { notify: false });
-    const activeButton = app.querySelector(`[data-track="${selectedTrack.no}"]`);
-    if (activeButton) activeButton.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    selectTrack(Number(hash.replace(/^#track-/, '')) || lastTrackNo, false);
   } else {
     selectedTrack = null;
-    currentHash = hash && /^#R\d+$/i.test(hash) ? hash : '';
-    app.innerHTML = `<div class="rhythm-page"><div class="rhythm-controls"><label>大调<select id="key-select" aria-label="大调">${keyNames.map((k, i) => `<option value="${i}">${escape(k.replace('b', '♭').replace('#', '♯'))}</option>`).join('')}</select></label><label>速度<input id="tempo" type="range" min="40" max="200" value="92" aria-label="速度"><output for="tempo">92 BPM</output></label><button class="icon-button" id="play-all">${icon('play')}<span>全部播放</span></button></div><div class="rhythm-cards">${data.cells.map(cell => `<article class="rhythm-card" id="${cell.id}"><div class="rhythm-heading"><h2>${cell.id}</h2><span>${cell.meter || '拍号未标'}</span></div><div class="notation"></div><div class="time-grid" aria-label="音高与时值网格"></div><div class="rhythm-footer"><span class="source-links">${cell.sourceTracks.length ? cell.sourceTracks.map(no => `<a href="?demo=tracks#track-${no}">${String(no).padStart(2, '0')} ${escape(data.tracks.find(t => t.no === no).title)}</a>`).join('') : '片头 · 片尾'}</span><button class="icon-button" data-synth="${cell.id}">${icon('play')}<span>播放</span></button><a class="download" download="${cell.id}.mid" href="${cell.midi}">${icon('download')}MIDI（C 调）</a></div></article>`).join('')}</div></div>`;
-    renderRhythms();
-    const status = document.createElement('span');
-    status.className = 'audio-status';
-    status.setAttribute('role', 'status');
-    document.querySelector('.rhythm-controls').append(status);
-    resize.observe(document.querySelector('.rhythm-page'));
-    document.querySelector('#key-select').addEventListener('change', () => { stopSynth(); renderRhythms(); });
-    document.querySelector('#tempo').addEventListener('input', ({ target }) => {
-      target.style.setProperty('--tempo', `${(target.value - target.min) / (target.max - target.min) * 100}%`);
-      document.querySelector('output').textContent = `${target.value} BPM`;
-      stopSynth();
-    });
-    for (const button of app.querySelectorAll('[data-synth]')) button.addEventListener('click', () => {
-      const cell = data.cells.find(c => c.id === button.dataset.synth);
-      if (synthPlaying && lastCell === cell.id) stopSynth();
-      else { lastCell = cell.id; playCells([cell]); }
-    });
-    document.querySelector('#play-all').addEventListener('click', () => { if (synthPlaying) stopSynth(); else { lastCell = null; playCells(data.cells); } });
-    bindInternalLinks(app);
-    if (currentHash) requestAnimationFrame(() => document.querySelector(currentHash)?.scrollIntoView({ block: 'start' }));
-    else window.scrollTo({ top: 0, behavior: 'instant' });
+    currentHash = /^#R\d+$/i.test(hash) ? hash : '';
+    refresh();
   }
   if (notify) reportState();
 }
 
-bindInternalLinks(document.querySelector('.topbar'));
-renderMode(currentMode, { hash: location.hash, notify: false });
+renderMode(currentMode, { hash: location.hash });
+await mounted.promise;
 demoConn = window.AtlasEmbedDemo?.connect({
   read: stateOf,
   select(target) {
@@ -597,14 +633,13 @@ window.addEventListener('popstate', () => {
 });
 
 document.addEventListener('keydown', event => {
-  if (['INPUT', 'SELECT', 'TEXTAREA'].includes(event.target.tagName)) return;
+  if (event.defaultPrevented || event.target.closest('input, select, textarea, [role="slider"], [role="dialog"], [role="combobox"], [role="listbox"]')) return;
   if (event.code === 'Space' && !event.target.closest('button, a')) {
     event.preventDefault();
     if (currentMode === 'tracks') toggleAudio();
-    else if (synthPlaying) stopSynth();
-    else playCells(lastCell ? data.cells.filter(c => c.id === lastCell) : data.cells);
+    else toggleSynth(data.cells.find(c => c.id === lastCell));
   }
-  if (currentMode === 'tracks' && selectedTrack && ['ArrowUp', 'ArrowDown'].includes(event.code)) {
+  if (currentMode === 'tracks' && ['ArrowUp', 'ArrowDown'].includes(event.code)) {
     event.preventDefault();
     changeTrack(event.code === 'ArrowDown' ? 1 : -1);
   }

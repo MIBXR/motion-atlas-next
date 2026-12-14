@@ -138,33 +138,12 @@ svg.lucide { width: 16px; height: 16px; flex: none; stroke-width: 1.75; }
 .shell[data-collapsed] .sidebar-foot, .shell[data-collapsed] .theme-control { flex-direction: column; }
 .shell[data-collapsed] :is(.theme-system, .sidebar-toggle) { width: 38px; height: 38px; min-height: 38px; border-radius: 12px; padding: 0; }
 /* Arc theme-switch 的 split 变体：新外观从正中细缝向两侧展开。 */
-html[data-page-transition]::view-transition-group(root) { animation-duration: 180ms; }
-html[data-page-transition]::view-transition { pointer-events: none; }
-html[data-page-transition]::view-transition-group(atlas-preview) {
-  animation-duration: 340ms;
-  animation-timing-function: cubic-bezier(.22, .74, .18, 1);
-  border-radius: 16px;
-  overflow: clip;
+.preview-flight {
+  position: fixed; inset: 0 auto auto 0; z-index: 19; pointer-events: none;
+  max-width: none; transform-origin: top left; will-change: transform, clip-path;
 }
-html[data-page-transition]::view-transition-old(atlas-preview),
-html[data-page-transition]::view-transition-new(atlas-preview) {
-  width: 100%; height: 100%; object-fit: cover;
-  mix-blend-mode: normal; animation: none;
-}
-html[data-page-transition="expand"]::view-transition-old(atlas-preview) {
-  z-index: 1;
-  animation: preview-depart 340ms ease-out both;
-}
-html[data-page-transition="return"]::view-transition-new(atlas-preview) {
-  animation: preview-depart 300ms ease-in reverse both;
-}
-html[data-page-transition]::view-transition-old(atlas-preview):only-child { animation: preview-fade 180ms ease-out both; }
-@keyframes preview-fade { to { opacity: 0; } }
-@keyframes preview-depart {
-  from { filter: blur(0); opacity: 1; }
-  55% { filter: blur(10px); opacity: 1; }
-  to { filter: blur(14px); opacity: 0; }
-}
+[data-arriving] { opacity: 0 !important; }
+[data-arriving] > :is(.demo-load-notice, .stage-load-overlay) { transition: none; }
 
 html[data-theme-transition="split"]::view-transition-old(root), html[data-theme-transition="split"]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 html[data-theme-transition="split"]::view-transition-new(root) { animation: theme-split 620ms cubic-bezier(.32, .72, 0, 1) both; }
@@ -200,10 +179,10 @@ html[data-theme-transition="split"]::view-transition-new(root) { animation: them
 .head-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 
 /* 列表 */
-.toolbar { position: sticky; top: var(--sticky-top); z-index: 5; display: grid; gap: var(--space-3); padding: var(--space-3) 0; margin: 0 0 var(--space-4); background: color-mix(in oklab, var(--background) 92%, transparent); backdrop-filter: blur(10px); }
+.toolbar { position: sticky; top: var(--sticky-top); z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-3) 0; margin: 0 0 var(--space-4); background: color-mix(in oklab, var(--background) 92%, transparent); backdrop-filter: blur(10px); }
 .search-wrap label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.toolbar-row { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
-.toolbar-spacer { flex: 1; }
+.toolbar-row { display: flex; align-items: center; gap: var(--space-2); }
+.toolbar-row > .search-wrap { flex: 1; min-width: 0; }
 .list-filter-trigger { flex: none; }
 .list-filter-drawer[data-side="right"] { --drawer-size: min(30rem, 84vw); }
 .list-filter-body { display: grid; gap: var(--space-3); }
@@ -319,12 +298,24 @@ html[data-theme-transition="split"]::view-transition-new(root) { animation: them
 .detail-page[data-has-stage] .detail-body { grid-template-columns: minmax(0, 1.45fr) minmax(380px, 1fr); align-items: start; }
 .detail-stage { position: sticky; top: calc(var(--sticky-top) + var(--space-4)); min-width: 0; }
 .detail-content { min-width: 0; }
-.stage-load-overlay[data-cover]:not([data-interrupted])::before {
-  content: ""; position: absolute; inset: -32px; pointer-events: none;
-  background: var(--stage-preview, none) center / cover;
-  filter: blur(16px); opacity: .24;
+.stage-load-overlay[data-cover]:not([data-interrupted]) {
+  background-image: var(--stage-preview, none);
+  background-position: var(--stage-position, center);
+  background-size: cover;
+  background-repeat: no-repeat;
 }
-.stage-load-panel { position: relative; }
+.stage-load-overlay[data-cover]:not([data-interrupted]) > .stage-load-panel {
+  box-sizing: border-box; width: fit-content; max-width: 100%; min-width: min(228px, 100%);
+  padding: var(--space-4) var(--space-5); background: var(--surface); color: var(--foreground);
+  border: 1px solid var(--border); border-radius: var(--radius-control);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 14%);
+}
+.stage-load-overlay[data-cover]:not([data-interrupted]) > .stage-load-panel .stage-load-track { width: min(100%, 180px); }
+@media (prefers-reduced-motion: no-preference) {
+  .stage-load-overlay[data-cover]:not([data-interrupted]) > .stage-load-panel:not([data-hidden]) { animation: panel-arrive 120ms 200ms both; }
+  .stage-load-overlay[data-cover]:not([data-interrupted])[data-leaving] > .stage-load-panel { animation-play-state: paused; }
+}
+@keyframes panel-arrive { from { opacity: 0; } to { opacity: 1; } }
 .detail-stage:has(> .gallery-stage) { position: static; }
 .gallery-stage { display: grid; gap: var(--space-3); padding: var(--space-5); border: 1px solid var(--border); border-radius: 20px; background: var(--surface); }
 .gallery-stage .section-head h2 { font-size: 16px; }
@@ -401,9 +392,9 @@ html[data-theme-transition="split"]::view-transition-new(root) { animation: them
 
 /* 舞台 */
 .stage { display: grid; gap: var(--space-2); container-type: inline-size; }
-.stage-toolbar { display: flex; min-width: 0; gap: var(--space-2); align-items: center; }
+.stage-toolbar { --picker-width: 170px; display: flex; min-width: 0; gap: var(--space-2); align-items: center; }
 .stage-viewport { flex: none; justify-self: start; min-width: 0; }
-.stage-content { display: flex; flex: 1; align-items: center; gap: var(--space-2); min-width: 170px; }
+.stage-content { display: flex; flex: 1; align-items: center; gap: var(--space-2); min-width: var(--picker-width); }
 .stage-content > .picker { flex: 1; width: auto; }
 .demo-picker { display: flex; align-items: center; gap: var(--space-2); min-width: 0; max-width: 100%; flex: 1 1 360px; }
 .locate-note { padding: var(--space-3) var(--space-4); border-radius: var(--radius-control); background: var(--accent-subtle); font-size: 13px; overflow-wrap: anywhere; }

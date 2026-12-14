@@ -41733,6 +41733,7 @@
             "note": "skill 自带的 Ink Press 模板成片，按原工程复刻"
           }
         ],
+        "preview": "previews/materials/video-shotcraft/letterspace-materialize.webp",
         "gallery": [
           {
             "path": "previews/materials/video-shotcraft/brand-ink-open.webp",
@@ -42812,7 +42813,7 @@
           }
         ],
         "$": {
-          "preview": "previews/materials/video-shotcraft/brand-ink-open.webp",
+          "preview": "previews/materials/video-shotcraft/letterspace-materialize.webp",
           "research": "docs/materials/video-shotcraft.md",
           "licenses": "demos/materials/video-shotcraft/LICENSES.md",
           "agent": "agent/materials/video-shotcraft.json",
@@ -43797,6 +43798,7 @@
             "note": "用 Remotion 4.0.484 编写的宣传片，可对照 remotion-markup 的写法"
           }
         ],
+        "preview": "previews/materials/remotion-skills/shape-to-words-transformation.jpg",
         "gallery": [
           {
             "path": "previews/materials/remotion-skills/news-article-headline-highlight.jpg",
@@ -43998,7 +44000,7 @@
         ],
         "research": "docs/materials/remotion-skills.md",
         "$": {
-          "preview": "previews/materials/remotion-skills/news-article-headline-highlight.jpg",
+          "preview": "previews/materials/remotion-skills/shape-to-words-transformation.jpg",
           "research": "docs/materials/remotion-skills.md",
           "agent": "agent/materials/remotion-skills.json",
           "snapshot": "demos/materials/remotion-skills/skills/remotion-best-practices/SKILL.md",
@@ -44218,7 +44220,7 @@
             "url": "https://github.com/heygen-com/hyperframes/blob/f0b2dd0cdbd926e32cb11435c53819933fcc1ef3/docs/docs.json"
           },
           {
-            "title": "上游预览原图 · Canopy 标题",
+            "title": "素材卡封面 · 上游原图",
             "url": "https://static.heygen.ai/hyperframes-oss/docs/images/catalog/blocks/canopy-part-title.png"
           }
         ],
@@ -44227,8 +44229,7 @@
         ],
         "preview": "previews/materials/hyperframes-registry.png",
         "$": {
-          "previewDark": "previews/materials/hyperframes-registry-dark.png",
-          "preview": "previews/materials/hyperframes-registry-light.png",
+          "preview": "previews/materials/hyperframes-registry.png",
           "research": "docs/materials/hyperframes-registry.md",
           "fidelity": "demos/materials/hyperframes-registry/fidelity.md",
           "licenses": "demos/materials/hyperframes-registry/LICENSES.md",
@@ -44280,6 +44281,14 @@
           "notes": "OST 各曲名、片段文件与曲号对应见 demo/data/motif.json；音乐与封面版权归原权利人，个人学习研究收录。视频动机整理归栎社大木。VexFlow 固定 4.2.5，采用 MIT；Noto Serif JP 700、900 完整字库采用 SIL OFL 1.1。"
         },
         "sources": [
+          {
+            "title": "PONY CANYON：原声带封面、发行信息与作曲署名",
+            "url": "https://www.ponycanyon.co.jp/music/PCCG000001716"
+          },
+          {
+            "title": "DSCL：官方网页的视觉与版式参考",
+            "url": "https://dscl.jp/works/starlight/"
+          },
           {
             "title": "栎社大木：BCEG（7135）动机视频",
             "url": "https://www.bilibili.com/video/BV1w5XfBYEPr/"

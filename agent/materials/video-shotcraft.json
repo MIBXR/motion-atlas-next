@@ -50,6 +50,7 @@
         "note": "skill 自带的 Ink Press 模板成片，按原工程复刻"
       }
     ],
+    "preview": "previews/materials/video-shotcraft/letterspace-materialize.webp",
     "gallery": [
       {
         "path": "previews/materials/video-shotcraft/brand-ink-open.webp",
@@ -1129,7 +1130,6 @@
       }
     ],
     "licenses": "demos/materials/video-shotcraft/LICENSES.md",
-    "preview": "previews/materials/video-shotcraft/brand-ink-open.webp",
     "snapshotFiles": [
       "demos/materials/video-shotcraft/.claude-plugin/plugin.json",
       "demos/materials/video-shotcraft/LICENSE",
@@ -5843,7 +5843,7 @@
     },
     {
       "path": "entries/materials/video-shotcraft.json",
-      "bytes": 120996,
+      "bytes": 121076,
       "role": "entry"
     },
     {
