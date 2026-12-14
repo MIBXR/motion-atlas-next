@@ -52,6 +52,9 @@ export function changePage(from: Route, to: Route, commit: () => void) {
     if (target && visible(target)) target.style.viewTransitionName = "atlas-preview";
   });
   active = transition;
+  transition.ready.catch(error => {
+    if (error.name !== "AbortError") throw error;
+  });
   transition.finished.finally(() => {
     if (source) source.style.viewTransitionName = "";
     if (target) target.style.viewTransitionName = "";
