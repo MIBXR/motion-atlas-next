@@ -157,7 +157,8 @@ html[data-workspace-transition]::view-transition-new(workspace) { animation: non
 .main[data-crossfade]::view-transition-old(root),
 html[data-workspace-transition]::view-transition-old(workspace) {
   z-index: 1; mix-blend-mode: normal;
-  animation: page-exit 195ms cubic-bezier(.35, 0, .35, 1) both;
+  clip-path: var(--departure-clip, none);
+  animation: page-exit 175ms cubic-bezier(.18, .62, .36, 1) both;
 }
 @keyframes page-exit { to { opacity: 0; } }
 
@@ -293,6 +294,12 @@ html[data-theme-transition="split"]::view-transition-new(root) { animation: them
 .kind-covers > :first-child { grid-row: span 2; }
 .kind-cover-link img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s var(--ease-standard); }
 @media (hover: hover) and (pointer: fine) { .kind-cover-link:hover img { transform: scale(1.04); } }
+@media (prefers-reduced-motion: no-preference) {
+  .card:active .card-cover img, .card .card-cover img[data-opening],
+  .kind-cover-link:active img, .kind-cover-link img[data-opening] {
+    transform: scale(.985); transition-duration: 70ms;
+  }
+}
 .kind-cover-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .tile-chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .home-block { margin-bottom: var(--space-10); }

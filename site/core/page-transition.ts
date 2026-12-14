@@ -34,24 +34,12 @@ function crop(photo: Pick<HTMLImageElement, "naturalWidth" | "naturalHeight">, r
   };
 }
 
-function stageEstimate(main: HTMLElement, to: Route) {
-  const bounds = main.getBoundingClientRect();
-  const pad = parseFloat(getComputedStyle(main.querySelector(":scope > .page, :scope > .list-slot:not([inert]) > .page")!).paddingLeft);
-  const available = bounds.width - pad * 2;
-  const stacked = bounds.width <= 980;
-  const width = stacked ? available : Math.min((available - 24) * 1.45 / 2.45, available - 404);
-  const timeline = document.documentElement.dataset.lib === "motion" && to.segs[0] !== "materials";
-  const top = timeline ? 200 : to.segs[0] === "cases" ? 250 : 320;
-  const height = timeline ? width * 9 / 16 : stacked ? innerHeight * .66 : Math.max(420, innerHeight - 230);
-  return new DOMRect(bounds.left + pad, top + (bounds.width <= 600 ? 84 : 0), width, height);
-}
-
 type Workspace = HTMLElement & { startViewTransition?: (update: () => void) => ViewTransition };
 
 // 只截取顶栏下方的可见工作区。局部滚动与文档滚动使用同一偏移，吸顶元素保持原位。
-function crossfade(main: Workspace, update: () => void, complete: () => void) {
+function crossfade(main: Workspace, update: () => void, ready: () => void, complete: () => void) {
   const scoped = typeof main.startViewTransition === "function";
-  if (!scoped && !document.startViewTransition) { update(); return; }
+  if (!scoped && !document.startViewTransition) { update(); ready(); return; }
   const shell = main.parentElement!;
   const bounds = main.getBoundingClientRect();
   const y = window.scrollY;
@@ -76,12 +64,14 @@ function crossfade(main: Workspace, update: () => void, complete: () => void) {
     delete main.dataset.crossfade;
     main.style.removeProperty("left");
     main.style.removeProperty("width");
+    root.style.removeProperty("--departure-clip");
     delete root.dataset.workspaceTransition;
     shell.style.removeProperty("min-height");
     if (top !== window.scrollY) window.scrollTo({ top, behavior: "instant" });
   };
-  swap.ready.catch(error => {
+  swap.ready.then(ready, error => {
     if (error.name !== "AbortError" && error.name !== "TimeoutError") throw error;
+    if (!stopped) ready();
   });
   swap.finished.then(() => {
     if (stopped) return;
@@ -91,7 +81,7 @@ function crossfade(main: Workspace, update: () => void, complete: () => void) {
   return () => { stopped = true; swap.skipTransition(); release(); };
 }
 
-let previous: { path: string; source: string; keyboard: boolean; url: string; align: number; naturalWidth: number; naturalHeight: number; rect: DOMRect } | undefined;
+let previous: { path: string; source: string; keyboard: boolean; url: string; align: number; naturalWidth: number; naturalHeight: number } | undefined;
 let cancel: (() => void) | undefined;
 let onLayout: (() => void) | undefined;
 
@@ -134,14 +124,15 @@ export function changePage(from: Route, to: Route, commit: () => void) {
   if (start && thumb?.naturalWidth && url) {
     previous = {
       path: to.path, source: from.path + "?" + from.params, keyboard: !!thumb.closest("a:focus-visible") || !!document.querySelector(".filter-matches a:focus-visible"),
-      url, align, rect: start, naturalWidth: thumb.naturalWidth, naturalHeight: thumb.naturalHeight,
+      url, align, naturalWidth: thumb.naturalWidth, naturalHeight: thumb.naturalHeight,
     };
   }
   const size = previous && previous.url === url ? previous : photo;
-  const destination = originCard?.rect ?? (thumb ? stageEstimate(main, to) : null);
-  const animatePhoto = start && destination && visible(start) && size.naturalWidth > 0 && !document.querySelector('[role="dialog"]');
+  const animatePhoto = start && visible(start) && size.naturalWidth > 0 && !document.querySelector('[role="dialog"]');
   const events = new AbortController();
   let target: HTMLElement | null | undefined;
+  let end: DOMRect | undefined;
+  let backgroundReady = false;
   let movement: Animation | undefined;
   let stopBlend: (() => void) | undefined;
 
@@ -149,7 +140,7 @@ export function changePage(from: Route, to: Route, commit: () => void) {
     photo.remove();
     movement?.cancel();
     movement = undefined;
-    if (source) delete source.dataset.arriving;
+    if (thumb) delete thumb.dataset.opening;
     if (target) delete target.dataset.arriving;
   }
 
@@ -163,26 +154,27 @@ export function changePage(from: Route, to: Route, commit: () => void) {
   }
   cancel = finish;
 
-  // 保持整段动画的时间轴。实测落点只修正后续轨迹，校正量在两端的速度均为零。
-  function trajectory(end: DOMRect, since = 0) {
-    return Array.from({ length: 21 }, (_, i) => {
+  function play() {
+    if (!backgroundReady || !start || !end || !target || events.signal.aborted) return;
+    // 仅在新背景已可见时让它接替出发区域，旧画面在此之前保持完整。
+    if (main?.hasAttribute("data-crossfade")) {
+      const bounds = main.getBoundingClientRect();
+      const x = start.x - bounds.x;
+      const y = start.y - bounds.y;
+      const right = x + start.width;
+      const bottom = y + start.height;
+      root.style.setProperty("--departure-clip",
+        `polygon(evenodd, 0 0,100% 0,100% 100%,0 100%,0 0,${x}px ${y}px,${right}px ${y}px,${right}px ${bottom}px,${x}px ${bottom}px,${x}px ${y}px)`);
+    }
+    target.dataset.arriving = "";
+    const destination = end;
+    const frames = Array.from({ length: 21 }, (_, i) => {
       const t = i / 20;
-      const u = Math.max(0, (t - since) / (1 - since));
-      const correction = u * u * (3 - 2 * u);
-      const coordinate = (key: "x" | "y" | "width" | "height") =>
-        start![key] + (destination![key] - start![key]) * t + (end[key] - destination![key]) * correction;
-      const rect = new DOMRect(coordinate("x"), coordinate("y"), coordinate("width"), coordinate("height"));
-      return crop(size, rect, align);
+      const value = (k: "x" | "y" | "width" | "height") => start[k] + (destination[k] - start[k]) * t;
+      return crop(size, new DOMRect(value("x"), value("y"), value("width"), value("height")), align);
     });
-  }
-
-  if (animatePhoto) {
-    photo.className = "preview-flight";
-    photo.alt = "";
-    document.body.append(photo);
-    if (source) source.dataset.arriving = "";
-    movement = photo.animate(trajectory(destination),
-      { duration: enter ? 425 : 380, easing: "cubic-bezier(.22,.42,.34,1)", fill: "both" });
+    movement = photo.animate(frames, { duration: enter ? 370 : 330, easing: "cubic-bezier(.26,.32,.3,1)", fill: "both" });
+    movement.onfinish = reveal;
   }
 
   function reveal() {
@@ -210,40 +202,33 @@ export function changePage(from: Route, to: Route, commit: () => void) {
       window.addEventListener("wheel", finish, { signal, passive: true });
       window.addEventListener("touchmove", finish, { signal, passive: true });
       if (main.hasAttribute("data-crossfade")) main.scrollTop = window.scrollY;
-      if (!movement) { if (!stopBlend) finish(); return; }
+      if (!animatePhoto) { if (!stopBlend) finish(); return; }
       target = enter ? stage() : card(from.path)?.parentElement;
       if (target && originCard?.source === to.path + "?" + to.params) {
         if (!visible(target.getBoundingClientRect())) target.scrollIntoView({ block: "center", behavior: "instant" });
         if (originCard.keyboard) target.closest("a")?.focus({ preventScroll: true });
       }
-      const end = target?.getBoundingClientRect();
-      if (!target || !end || !visible(end)) {
-        finishPhoto();
-        if (!stopBlend) finish();
+      end = target?.getBoundingClientRect();
+      if (!end || !visible(end)) {
+        finish();
         return;
       }
-      target.dataset.arriving = "";
-      const effect = movement.effect as KeyframeEffect;
-      const elapsed = effect.getComputedTiming().progress ?? 0;
-      if (elapsed >= 1) { reveal(); return; }
-      if (destination && (end.x !== destination.x || end.y !== destination.y ||
-        end.width !== destination.width || end.height !== destination.height)) {
-        effect.setKeyframes(trajectory(end, elapsed));
-      }
-      movement.onfinish = reveal;
+      play();
     };
+    if (animatePhoto) {
+      photo.className = "preview-flight";
+      photo.alt = "";
+      Object.assign(photo.style, crop(size, start, align));
+      document.body.append(photo);
+    }
     commit();
   };
-  const begin = () => {
-    stopBlend = crossfade(main, update, () => {
-      stopBlend = undefined;
-      if (!movement) finish();
-    });
-  };
-  // 封面先获得合成器起始时间，再截取工作区，保持位移的时间轴连续。
-  if (movement) {
-    movement.ready.then(() => { if (!events.signal.aborted) begin(); }, error => {
-      if (error.name !== "AbortError") throw error;
-    });
-  } else begin();
+  if (animatePhoto && thumb) thumb.dataset.opening = "";
+  stopBlend = crossfade(main, update, () => {
+    backgroundReady = true;
+    play();
+  }, () => {
+    stopBlend = undefined;
+    if (!movement) finish();
+  });
 }
