@@ -194,6 +194,8 @@ html[data-theme-transition="split"]::view-transition-new(root) { animation: them
 .list-filter-row > [role="group"] > div { width: 100%; }
 .list-filter-row > [role="group"] button { flex: 1 1 0; min-height: 0; padding: 0; }
 .view-switch button { display: flex; align-items: center; justify-content: center; }
+/* 暂存的列表沿用工作区宽度和排版，裁掉全部内容以免影响详情页的滚动范围。 */
+.list-slot[inert] { height: 0; overflow: clip; opacity: 0; pointer-events: none; }
 .list-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--space-6); align-items: start; }
 .facet-column { position: sticky; top: calc(var(--sticky-top) + var(--toolbar-h, 120px) + 8px); display: flex; max-height: calc(100dvh - var(--fit-top, 0px) - 16px); }
 .facet-scroll { flex: 1; padding-right: var(--space-2); }

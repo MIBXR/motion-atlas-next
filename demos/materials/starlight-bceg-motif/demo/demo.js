@@ -8,9 +8,7 @@ const VF = Vex.Flow;
 const app = document.querySelector('#app');
 const audio = document.querySelector('#audio');
 const labels = data.intro.evidenceLabels;
-const palette = getComputedStyle(document.documentElement);
-const ink = palette.getPropertyValue('--ink').trim();
-const accent = palette.getPropertyValue('--accent').trim();
+const ink = 'var(--ink)';
 const keyNames = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 const scales = [
   ['C', 'D', 'E', 'F', 'G', 'A', 'B'], ['Db', 'Eb', 'F', 'Gb', 'Ab', 'Bb', 'C'],
@@ -26,6 +24,7 @@ const keyLabel = key => (Array.isArray(key) ? key : [key]).map(k => k.replace(' 
 const validMode = value => (value === 'tracks' || value === 'rhythms' ? value : null);
 const defaultTrackNo = data.tracks.find(t => t.scores.length).no;
 
+const themeQuery = window.AtlasEmbedTheme.source === 'query' ? '&theme=' + window.AtlasEmbedTheme.theme : '';
 let currentMode = validMode(new URLSearchParams(location.search).get('demo')) ?? 'tracks';
 let lastTrackNo = defaultTrackNo;
 let currentHash = location.hash || '';
@@ -33,7 +32,7 @@ let demoConn = null;
 
 function buildHref(modeName = currentMode, hash = currentHash) {
   const cleanHash = hash ? (hash.startsWith('#') ? hash : `#${hash}`) : '';
-  return `index.html?demo=${encodeURIComponent(modeName)}${cleanHash}`;
+  return `index.html?demo=${encodeURIComponent(modeName)}${themeQuery}${cleanHash}`;
 }
 function stateOf() {
   return {
@@ -100,6 +99,7 @@ function drawNotation(host, score, degrees) {
       const key = `${parts[1].toLowerCase()}${parts[2]}/${parts[3]}`;
       const n = new VF.StaveNote({ clef: score.clef || 'treble', keys: [note.rest ? 'b/4' : key], duration: code + (note.rest ? 'r' : ''), auto_stem: true });
       n.setStyle({ fillStyle: ink, strokeStyle: ink });
+      n.setLedgerLineStyle({ strokeStyle: ink });
       if (note.accidentalShown) n.addModifier(new VF.Accidental({ sharp: '#', flat: 'b', natural: 'n' }[note.accidentalShown]), 0);
       if (note.index !== null) noteMap.set(note.index, { note: n, data: note, row });
       return n;
@@ -150,7 +150,8 @@ function drawNotation(host, score, degrees) {
     const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
     text.setAttribute('x', note.getAbsoluteX() + 5);
     text.setAttribute('y', row * 188 + 174);
-    text.setAttribute('fill', accent);
+    text.setAttribute('fill', 'var(--accent)');
+    text.setAttribute('stroke', 'none');
     text.setAttribute('font-family', 'system-ui, sans-serif');
     text.setAttribute('font-size', '16');
     text.setAttribute('font-weight', '600');
