@@ -215,7 +215,7 @@ html[data-theme-transition="split"]::view-transition-new(root) { animation: them
 .list-filter-row > [role="group"] button { flex: 1 1 0; min-height: 0; padding: 0; }
 .view-switch button { display: flex; align-items: center; justify-content: center; }
 /* 列表在详情下保留原宽和滚动偏移，返回时直接显示已有视口。 */
-.main:has(> .list-slot) { position: relative; }
+.main:not([data-crossfade]):has(> .list-slot) { position: relative; }
 .list-slot[inert], .list-slot[data-resuming] {
   position: absolute; inset: 0 0 auto; z-index: 17; --sticky-top: 0px;
   height: calc(100dvh - var(--topbar)); overflow: hidden;
