@@ -7,7 +7,7 @@ import { navigate, setLegacyHashMap, subscribeRoute, useRoute, type Route } from
 import buttonStyles from "@/registry/components/button/button.module.css";
 import { configurePublishedArchives } from "../core/markdown";
 import { initFavorites } from "../core/store";
-import { pagePositioned } from "../core/page-transition";
+import { cancelPageChange, initPageTransitions, pagePositioned } from "../core/page-transition";
 import { installScrollGuard, restoreOrTop } from "../core/scroll-guard";
 import { KINDS, type AtlasConfig, type Kind } from "../core/types";
 import { AtlasContext } from "./context";
@@ -28,6 +28,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean
   private unsubscribe?: () => void;
   static getDerivedStateFromError() { return { failed: true }; }
   private reset = () => { if (this.state.failed) this.setState({ failed: false }); };
+  componentDidCatch() { cancelPageChange(); }
   componentDidMount() { this.unsubscribe = subscribeRoute(this.reset); }
   componentWillUnmount() { this.unsubscribe?.(); }
 
@@ -85,6 +86,7 @@ function Router() {
 }
 
 export function mountAtlas(config: AtlasConfig) {
+  initPageTransitions(config);
   initSearch(config);
   document.documentElement.dataset.lib = "motion";
   document.documentElement.lang = "zh-CN";

@@ -102,6 +102,7 @@ const listPrefsStore = makeStore<ListPrefs>(() => {
   } catch { return DEFAULT_LIST_PREFS; }
 }, () => [LIST_PREFS_KEY]);
 export const useListPrefs = listPrefsStore.use;
+export const getListPrefs = listPrefsStore.get;
 export function setListPrefs(patch: Partial<ListPrefs>) {
   const next: ListPrefs = { ...listPrefsStore.get(), ...patch };
   safeStorageSet(LIST_PREFS_KEY, JSON.stringify(next));
@@ -132,6 +133,7 @@ function writeFav(next: FavSets) {
   favStore.emit();
 }
 export const useFavorites = favStore.use;
+export const getFavorites = favStore.get;
 export function toggleFavorite(kind: Kind, id: string) {
   const cur = favStore.get();
   const on = cur[kind].includes(id);

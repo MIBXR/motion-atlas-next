@@ -1,13 +1,15 @@
-import { KINDS, type Kind } from "./types";
+import { createPagePreview } from "../ui/page-preview";
+import { KINDS, type AtlasConfig, type Kind } from "./types";
 import type { Route } from "./router";
+import { getFavorites } from "./store";
 
 function detail(route: Route) {
   return route.segs.length === 2 && KINDS.includes(route.segs[0] as Kind);
 }
 
-function card(path: string) {
-  const links = document.querySelectorAll<HTMLAnchorElement>("a.card, a.kind-cover-link");
-  const match = [...links].filter(a => a.hash.split("?")[0] === "#" + path && !a.closest("[hidden], [inert]"));
+function card(path: string, list?: HTMLElement) {
+  const links = (list ?? document).querySelectorAll<HTMLAnchorElement>("a.card, a.kind-cover-link");
+  const match = [...links].filter(a => a.hash.split("?")[0] === "#" + path && (list || !a.closest("[hidden], [inert]")));
   const link = match.length < 2 ? match[0] :
     match.find(a => a === document.activeElement) ?? match.find(a => visible(a.getBoundingClientRect())) ?? match[0];
   return link?.querySelector<HTMLImageElement>("img");
@@ -22,10 +24,10 @@ function visible(rect: DOMRect) {
 }
 
 // 对原图做等比缩放，裁切窗口按卡片和舞台各自的宽高比计算。
-function crop(photo: Pick<HTMLImageElement, "naturalWidth" | "naturalHeight">, rect: DOMRect, align: number) {
-  const scale = Math.max(rect.width / photo.naturalWidth, rect.height / photo.naturalHeight);
-  const dx = photo.naturalWidth - rect.width / scale;
-  const dy = photo.naturalHeight - rect.height / scale;
+function crop(photo: Pick<HTMLCanvasElement, "width" | "height">, rect: DOMRect, align: number) {
+  const scale = Math.max(rect.width / photo.width, rect.height / photo.height);
+  const dx = photo.width - rect.width / scale;
+  const dy = photo.height - rect.height / scale;
   const x = rect.left - dx * align * scale;
   const y = rect.top - dy * scale / 2;
   return {
@@ -37,9 +39,9 @@ function crop(photo: Pick<HTMLImageElement, "naturalWidth" | "naturalHeight">, r
 type Workspace = HTMLElement & { startViewTransition?: (update: () => void) => ViewTransition };
 
 // 只截取顶栏下方的可见工作区。局部滚动与文档滚动使用同一偏移，吸顶元素保持原位。
-function crossfade(main: Workspace, update: () => void, ready: () => void, complete: () => void) {
+function crossfade(main: Workspace, update: () => void, complete: () => void) {
   const scoped = typeof main.startViewTransition === "function";
-  if (!scoped && !document.startViewTransition) { update(); ready(); return; }
+  if (!scoped && !document.startViewTransition) { update(); return; }
   const shell = main.parentElement!;
   const bounds = main.getBoundingClientRect();
   const y = window.scrollY;
@@ -64,14 +66,12 @@ function crossfade(main: Workspace, update: () => void, ready: () => void, compl
     delete main.dataset.crossfade;
     main.style.removeProperty("left");
     main.style.removeProperty("width");
-    root.style.removeProperty("--departure-clip");
     delete root.dataset.workspaceTransition;
     shell.style.removeProperty("min-height");
     if (top !== window.scrollY) window.scrollTo({ top, behavior: "instant" });
   };
-  swap.ready.then(ready, error => {
+  swap.ready.catch(error => {
     if (error.name !== "AbortError" && error.name !== "TimeoutError") throw error;
-    if (!stopped) ready();
   });
   swap.finished.then(() => {
     if (stopped) return;
@@ -81,9 +81,44 @@ function crossfade(main: Workspace, update: () => void, ready: () => void, compl
   return () => { stopped = true; swap.skipTransition(); release(); };
 }
 
-let previous: { path: string; source: string; keyboard: boolean; url: string; align: number; naturalWidth: number; naturalHeight: number } | undefined;
+type Origin = {
+  path: string;
+  source: string;
+  rect: DOMRect;
+  scroll: number;
+  width: number;
+  height: number;
+  favorite: boolean;
+  url: string;
+  align: number;
+  cover: HTMLCanvasElement;
+};
+
+// 直接复制已解码的画面，强制刷新或禁用缓存时也能在首帧使用。
+function copyCover(thumb: HTMLImageElement) {
+  const canvas = document.createElement("canvas");
+  canvas.className = "preview-flight";
+  canvas.setAttribute("aria-hidden", "true");
+  canvas.width = thumb.naturalWidth;
+  canvas.height = thumb.naturalHeight;
+  canvas.getContext("2d")!.drawImage(thumb, 0, 0);
+  return canvas;
+}
+
+let config: AtlasConfig;
+let clicked: HTMLAnchorElement | null = null;
+let previous: Origin | undefined;
+let keyboardPath: string | undefined;
 let cancel: (() => void) | undefined;
 let onLayout: (() => void) | undefined;
+
+export function initPageTransitions(atlas: AtlasConfig) {
+  config = atlas;
+  document.addEventListener("click", event => {
+    clicked = event.defaultPrevented || event.button || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey
+      ? null : (event.target as Element).closest<HTMLAnchorElement>("a.card, a.kind-cover-link");
+  });
+}
 
 export function pagePositioned() {
   const settle = onLayout;
@@ -93,142 +128,220 @@ export function pagePositioned() {
 
 export function cancelPageChange() { cancel?.(); }
 
+// 返回时让保留的列表在原滚动位置直接接管工作区，挂载完成后再恢复文档滚动。
+function resumeList(main: HTMLElement, slot: HTMLElement) {
+  const shell = main.parentElement!;
+  const y = history.state?.atlasScroll ?? 0;
+  const offset = scrollY;
+  if (slot.scrollTop !== y) slot.scrollTop = y;
+  shell.style.minHeight = `${Math.max(offset, y) + innerHeight}px`;
+  slot.dataset.resuming = "";
+  if (offset) slot.style.top = `${offset}px`;
+  return {
+    element: slot,
+    stage: null,
+    dispose() {
+      delete slot.dataset.resuming;
+      slot.style.removeProperty("top");
+      shell.style.removeProperty("min-height");
+    },
+  };
+}
+
+function frames(size: Origin, start: DOMRect, estimate: DOMRect, end = estimate, since = 0) {
+  return Array.from({ length: 21 }, (_, i) => {
+    const t = i / 20;
+    const u = Math.max(0, (t - since) / (1 - since));
+    const correction = u * u * (3 - 2 * u);
+    const coordinate = (key: "x" | "y" | "width" | "height") =>
+      start[key] + (estimate[key] - start[key]) * t + (end[key] - estimate[key]) * correction;
+    return crop(size.cover, new DOMRect(coordinate("x"), coordinate("y"), coordinate("width"), coordinate("height")), size.align);
+  });
+}
+
 export function changePage(from: Route, to: Route, commit: () => void) {
   cancelPageChange();
-  const root = document.documentElement;
   const enter = !detail(from) && detail(to);
   const exit = detail(from) && !detail(to);
-  const origin = history.state?.atlasList;
-  if (enter && from.path === "/" + to.segs[0] && !origin) {
+  const link = clicked?.hash.split("?")[0] === "#" + to.path ? clicked : null;
+  clicked = null;
+  if (enter) keyboardPath = link?.matches(":focus-visible") || document.querySelector(".filter-matches a:focus-visible") ? to.path : undefined;
+  const restoreFocus = exit && keyboardPath === from.path;
+  const fromList = enter && from.path === "/" + to.segs[0];
+  if (fromList && !history.state?.atlasList) {
     const query = from.params.toString();
     const hash = "#" + from.path + (query ? "?" + query : "");
     history.replaceState({ ...history.state, atlasList: { hash } }, "");
   }
   const main = document.querySelector<HTMLElement>(".shell > .main");
-  if (!main || root.dataset.themeTransition || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (!main || document.documentElement.dataset.themeTransition || document.hidden ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    previous = undefined;
+    if (restoreFocus) onLayout = () => card(from.path)?.closest("a")?.focus({ preventScroll: true });
     commit();
     return;
   }
 
-  const returning = exit && (to.path === "/" || to.path === "/favorites" || to.path === "/" + from.segs[0]);
-  const thumb = enter ? card(to.path) : null;
-  const source = thumb?.parentElement ?? (returning ? stage() : null);
-  const start = source?.getBoundingClientRect();
-  const photo = new Image();
-  const cover = source?.closest<HTMLElement>(".detail-stage")?.style;
-  const originCard = returning && previous?.path === from.path ? previous : undefined;
-  const url = thumb?.currentSrc || cover?.getPropertyValue("--stage-preview").match(/^url\("(.*)"\)$/)?.[1] || originCard?.url;
-  if (url) photo.src = url;
-  const position = thumb?.style.objectPosition || cover?.getPropertyValue("--stage-position");
-  const align = position ? parseFloat(position) / 100 : originCard?.align ?? .5;
-  if (start && thumb?.naturalWidth && url) {
-    previous = {
-      path: to.path, source: from.path + "?" + from.params, keyboard: !!thumb.closest("a:focus-visible") || !!document.querySelector(".filter-matches a:focus-visible"),
-      url, align, naturalWidth: thumb.naturalWidth, naturalHeight: thumb.naturalHeight,
-    };
+  const listing = to.segs.length === 1 && KINDS.includes(to.segs[0] as Kind);
+  if (!detail(to) && !exit) {
+    previous = undefined;
+    const stop = crossfade(main, () => {
+      onLayout = () => { if (main.hasAttribute("data-crossfade")) main.scrollTop = window.scrollY; };
+      commit();
+    }, () => { cancel = undefined; });
+    if (stop) cancel = () => { stop(); onLayout = undefined; cancel = undefined; };
+    return;
   }
-  const size = previous && previous.url === url ? previous : photo;
-  const animatePhoto = start && visible(start) && size.naturalWidth > 0 && !document.querySelector('[role="dialog"]');
-  const events = new AbortController();
-  let target: HTMLElement | null | undefined;
-  let end: DOMRect | undefined;
-  let backgroundReady = false;
-  let movement: Animation | undefined;
-  let stopBlend: (() => void) | undefined;
 
-  function finishPhoto() {
-    photo.remove();
-    movement?.cancel();
-    movement = undefined;
-    if (thumb) delete thumb.dataset.opening;
-    if (target) delete target.dataset.arriving;
+  if (enter && link) history.replaceState({ ...history.state, atlasCard: true }, "");
+  const sourceKey = from.path + "?" + from.params;
+  const origin = exit && previous?.path === from.path && previous.source === to.path + "?" + to.params ? previous : undefined;
+  const forward = enter && !!history.state?.atlasCard && previous?.path === to.path && previous.source === sourceKey;
+  const thumb = enter && link ? link.querySelector<HTMLImageElement>("img") : forward ? card(to.path) : null;
+  const source = thumb?.parentElement ?? (origin ? stage() : null);
+  const start = source?.getBoundingClientRect();
+  if (enter) {
+    previous = start && thumb?.naturalWidth && thumb.currentSrc && visible(start) ? {
+      path: to.path, source: sourceKey, width: main.clientWidth, height: innerHeight,
+      favorite: from.path === "/favorites" || (from.path === "/" && !from.params.get("q") && !!link?.classList.contains("card")),
+      rect: start, scroll: window.scrollY, url: thumb.currentSrc, align: parseFloat(thumb.style.objectPosition || "50%") / 100,
+      cover: copyCover(thumb),
+    } : undefined;
+  } else if (!exit) previous = undefined;
+
+  const slot = origin && listing ? main.querySelector<HTMLElement>(".list-slot[inert]") : null;
+  const viewportWidth = main.clientWidth;
+  const layer = slot ? resumeList(main, slot) : createPagePreview(to, main, config);
+  const thumbnail = slot ? card(from.path, slot) : null;
+  const savedCard = thumbnail?.parentElement;
+  const estimate = enter ? layer.stage?.getBoundingClientRect() : !slot || savedCard ? origin?.rect : undefined;
+  const image = enter ? previous : origin;
+  const valid = image && image.width === viewportWidth && image.height === innerHeight &&
+    (!origin?.favorite || getFavorites()[from.segs[0] as Kind].includes(from.segs[1]!));
+  const flying = !!(valid && start && estimate && visible(start) && visible(estimate) && !document.querySelector('[role="dialog"]'));
+  if (slot && savedCard && estimate && !visible(estimate)) {
+    slot.scrollTop += estimate.top + estimate.height / 2 - innerHeight / 2;
+  }
+  const shift = exit ? -22 : 22;
+  // 长列表样式计算可能跨帧，回程从图层实际提交的时刻起算。
+  const startTime = slot ? performance.now() : document.timeline.currentTime;
+  const arrival = layer.element.animate([
+    { opacity: flying ? .18 : 0, transform: flying ? "none" : `translateX(${shift}px)` },
+    { opacity: 1, transform: "none" },
+  ], { duration: flying ? 120 : 170, easing: "cubic-bezier(.18,.65,.34,1)", fill: "both" });
+  if (startTime != null) arrival.startTime = startTime;
+  const outgoing = !flying && main.querySelector<HTMLElement>(":scope > .page, :scope > .list-slot:not([inert])");
+  const departure = outgoing && outgoing.animate([{ transform: "none" }, { transform: `translateX(${-shift}px)` }],
+    { duration: 170, easing: "ease-out", fill: "both" });
+
+  if (departure && startTime != null) departure.startTime = startTime;
+  const events = new AbortController();
+  if (image && thumbnail?.complete && thumbnail.naturalWidth && thumbnail.currentSrc !== image.url) {
+    image.url = thumbnail.currentSrc;
+    image.cover = copyCover(thumbnail);
+  }
+  const photo = image?.cover;
+  let movement: Animation | undefined;
+  let target: HTMLElement | null | undefined;
+  let handoff: Animation | undefined;
+  let frame = 0;
+  let disposed = false;
+  let mounted = false;
+
+  function removeLayer() {
+    if (disposed) return;
+    disposed = true;
+    arrival.cancel();
+    handoff?.cancel();
+    if (departure) departure.cancel();
+    layer.dispose();
   }
 
   function finish() {
     if (events.signal.aborted) return;
     events.abort();
+    cancelAnimationFrame(frame);
     onLayout = undefined;
-    stopBlend?.();
-    finishPhoto();
+    removeLayer();
+    movement?.cancel();
+    photo?.getAnimations().forEach(animation => animation.cancel());
+    photo?.remove();
+    if (target) delete target.dataset.arriving;
+    if (source) delete source.dataset.arriving;
+    if (savedCard) delete savedCard.dataset.arriving;
     cancel = undefined;
   }
   cancel = finish;
 
-  function play() {
-    if (!backgroundReady || !start || !end || !target || events.signal.aborted) return;
-    // 仅在新背景已可见时让它接替出发区域，旧画面在此之前保持完整。
-    if (main?.hasAttribute("data-crossfade")) {
-      const bounds = main.getBoundingClientRect();
-      const x = start.x - bounds.x;
-      const y = start.y - bounds.y;
-      const right = x + start.width;
-      const bottom = y + start.height;
-      root.style.setProperty("--departure-clip",
-        `polygon(evenodd, 0 0,100% 0,100% 100%,0 100%,0 0,${x}px ${y}px,${right}px ${y}px,${right}px ${bottom}px,${x}px ${bottom}px,${x}px ${y}px)`);
-    }
-    target.dataset.arriving = "";
-    const destination = end;
-    const frames = Array.from({ length: 21 }, (_, i) => {
-      const t = i / 20;
-      const value = (k: "x" | "y" | "width" | "height") => start[k] + (destination[k] - start[k]) * t;
-      return crop(size, new DOMRect(value("x"), value("y"), value("width"), value("height")), align);
-    });
-    movement = photo.animate(frames, { duration: enter ? 370 : 330, easing: "cubic-bezier(.26,.32,.3,1)", fill: "both" });
-    movement.onfinish = reveal;
-  }
-
   function reveal() {
-    if (events.signal.aborted || !target) return;
+    if (!target || !photo || events.signal.aborted) return;
     delete target.dataset.arriving;
-    const done = () => {
-      if (events.signal.aborted) return;
-      finishPhoto();
-      if (!stopBlend) finish();
-    };
-    // 仍在加载时由舞台上的同一张图接手进度展示，已就绪则一次淡入实时画面。
     const loading = target.querySelector(".demo-load-notice:not([data-leaving]), .stage-load-overlay[data-cover]:not([data-leaving])");
     if (!enter || (loading && target.closest<HTMLElement>(".detail-stage")?.style.getPropertyValue("--stage-preview"))) {
-      done();
+      finish();
     } else {
-      photo.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" }).onfinish = done;
+      const fade = photo.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: "forwards" });
+      fade.onfinish = fade.oncancel = finish;
     }
   }
 
-  const update = () => {
-    if (events.signal.aborted) return;
-    onLayout = () => {
-      const { signal } = events;
-      window.addEventListener("resize", finish, { signal });
-      window.addEventListener("wheel", finish, { signal, passive: true });
-      window.addEventListener("touchmove", finish, { signal, passive: true });
-      if (main.hasAttribute("data-crossfade")) main.scrollTop = window.scrollY;
-      if (!animatePhoto) { if (!stopBlend) finish(); return; }
-      target = enter ? stage() : card(from.path)?.parentElement;
-      if (target && originCard?.source === to.path + "?" + to.params) {
-        if (!visible(target.getBoundingClientRect())) target.scrollIntoView({ block: "center", behavior: "instant" });
-        if (originCard.keyboard) target.closest("a")?.focus({ preventScroll: true });
-      }
-      end = target?.getBoundingClientRect();
-      if (!end || !visible(end)) {
-        finish();
-        return;
-      }
-      play();
-    };
-    if (animatePhoto) {
-      photo.className = "preview-flight";
-      photo.alt = "";
-      Object.assign(photo.style, crop(size, start, align));
-      document.body.append(photo);
+  if (flying && photo) {
+    document.body.append(photo);
+    if (source) source.dataset.arriving = "";
+    if (savedCard) savedCard.dataset.arriving = "";
+    movement = photo.animate(frames(image, start, estimate),
+      { duration: enter ? 380 : 340, easing: "cubic-bezier(.25,.4,.32,1)", fill: "both" });
+    if (startTime != null) movement.startTime = startTime;
+  }
+
+  function attach() {
+    // 详情初次排版时把暂存列表停在原视口，返回即可直接显示。
+    if (fromList && image) {
+      const list = main?.querySelector<HTMLElement>(".list-slot[inert]");
+      if (list) list.scrollTop = image.scroll;
     }
+    const { signal } = events;
+    window.addEventListener("resize", finish, { signal });
+    window.addEventListener("wheel", finish, { signal, passive: true });
+    window.addEventListener("touchmove", finish, { signal, passive: true });
+    if (slot) removeLayer();
+    else {
+      handoff = layer.element.animate([{ opacity: getComputedStyle(layer.element).opacity }, { opacity: 0 }],
+        { duration: 115, easing: "ease-out", fill: "both" });
+      handoff.onfinish = handoff.oncancel = movement ? removeLayer : finish;
+    }
+    target = enter ? stage() : card(from.path)?.parentElement;
+    if (target && (origin || restoreFocus)) {
+      if (!visible(target.getBoundingClientRect())) target.scrollIntoView({ block: "center", behavior: "instant" });
+      if (restoreFocus) target.closest("a")?.focus({ preventScroll: true });
+    }
+    if (!movement || !flying) { if (slot) finish(); return; }
+    const end = target?.getBoundingClientRect();
+    if (!target || !end || !visible(end)) { finish(); return; }
+    target.dataset.arriving = "";
+    const effect = movement.effect as KeyframeEffect;
+    const progress = effect.getComputedTiming().progress ?? 0;
+    if (progress >= 1 || movement.playState === "idle") { reveal(); return; }
+    if (Math.max(Math.abs(estimate.x - end.x), Math.abs(estimate.y - end.y),
+      Math.abs(estimate.width - end.width), Math.abs(estimate.height - end.height)) > 1) {
+      effect.setKeyframes(frames(image, start, estimate, end, progress));
+    }
+    movement.onfinish = reveal;
+    movement.oncancel = finish;
+  }
+
+  // 先提交轻量图层，让实际页面的挂载与已经开始的动画并行。
+  const mount = () => {
+    if (mounted || events.signal.aborted) return;
+    mounted = true;
+    onLayout = attach;
     commit();
   };
-  if (animatePhoto && thumb) thumb.dataset.opening = "";
-  stopBlend = crossfade(main, update, () => {
-    backgroundReady = true;
-    play();
-  }, () => {
-    stopBlend = undefined;
-    if (!movement) finish();
-  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) return;
+    finish();
+    if (!mounted) commit();
+  }, { signal: events.signal });
+  if (slot) arrival.onfinish = arrival.oncancel = mount;
+  else frame = requestAnimationFrame(() => { frame = requestAnimationFrame(mount); });
 }
