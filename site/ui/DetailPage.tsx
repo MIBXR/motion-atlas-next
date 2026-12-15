@@ -29,7 +29,7 @@ function Neighbors({ kind, e }: { kind: Kind; e: Entry }) {
   const i = list.indexOf(e);
   const prev = list[i - 1], next = list[i + 1];
   return (
-    <div className="neighbors">
+    <div className="neighbors" data-detail-transition="">
       {prev ? <LinkButton variant="secondary" size="sm" href={href(`/${kind}/${prev.id}`)} aria-label={`上一条：${prev.title}`} title={prev.title}><ChevronLeft /></LinkButton> : <Button variant="secondary" size="sm" aria-label="上一条" title="已是第一条" disabled><ChevronLeft /></Button>}
       {next ? <LinkButton variant="secondary" size="sm" href={href(`/${kind}/${next.id}`)} aria-label={`下一条：${next.title}`} title={next.title}><ChevronRight /></LinkButton> : <Button variant="secondary" size="sm" aria-label="下一条" title="已是最后一条" disabled><ChevronRight /></Button>}
     </div>
@@ -86,6 +86,7 @@ function DetailActions({ kind, e, actions, inTopbar }: { kind: Kind; e: Entry; a
     }] : []),
   ], [kind, e.id, e.$.agent, favOn, compareOn]);
 
+  const iconItems = useMemo(() => items.map(item => ({ ...item, iconOnly: true })), [items]);
   const menuItems = useMemo<ButtonGroupMenuItem[]>(() => items.map(item => ({
     id: item.id,
     label: item.label,
@@ -106,15 +107,16 @@ function DetailActions({ kind, e, actions, inTopbar }: { kind: Kind; e: Entry; a
       const available = box.clientWidth;
       if (!available) return;
       const gap = parseFloat(getComputedStyle(box).columnGap) || 0;
-      const groupWidth = sizer.getBoundingClientRect().width;
-      const extraWidth = extra ? extra.getBoundingClientRect().width + gap : 0;
-      const needed = groupWidth + extraWidth + MIN_ACTION_GAP + (compactRef.current ? 4 : 0);
+      const groupWidth = sizer.offsetWidth;
+      const extraWidth = extra ? extra.offsetWidth + gap : 0;
+      const needed = groupWidth + extraWidth + (inTopbar ? 0 : MIN_ACTION_GAP) + (compactRef.current ? 4 : 0);
       const next = needed > available;
       if (compactRef.current !== next) {
         compactRef.current = next;
         setCompact(next);
       }
     };
+    measure();
     const observer = new ResizeObserver(measure);
     observer.observe(box);
     observer.observe(sizer);
@@ -122,23 +124,22 @@ function DetailActions({ kind, e, actions, inTopbar }: { kind: Kind; e: Entry; a
     return () => observer.disconnect();
   }, [hasActions, inTopbar]);
 
-
   return (
-    <div ref={boxRef} className="detail-actions">
+    <div ref={boxRef} className="detail-actions" data-detail-transition="">
       <ButtonGroup
         className="detail-actions-group"
         label="条目操作"
         size="sm"
-        collapseLabels={inTopbar}
-        items={compact && !inTopbar ? [] : items}
+        collapseLabels={false}
+        items={!compact ? items : inTopbar ? iconItems : []}
         menu={compact && !inTopbar ? { label: "更多操作", icon: <Ellipsis aria-hidden="true" />, items: menuItems } : undefined}
       />
       {actions ? <div ref={extraRef} className="detail-actions-extra">{actions}</div> : null}
-      {!inTopbar && <div inert aria-hidden="true" style={{ position: "absolute", top: 0, left: 0, width: 0, height: 0, overflow: "hidden", visibility: "hidden", pointerEvents: "none" }}>
+      <div inert aria-hidden="true" style={{ position: "absolute", top: 0, left: 0, width: 0, height: 0, overflow: "hidden", visibility: "hidden", pointerEvents: "none" }}>
         <div ref={measureGroupRef} style={{ width: "max-content" }}>
           <ButtonGroup className="detail-actions-group" label="条目操作" size="sm" collapseLabels={false} items={items} style={{ width: "max-content", maxWidth: "none" }} />
         </div>
-      </div>}
+      </div>
     </div>
   );
 }
@@ -184,7 +185,6 @@ export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children
   }, [e]);
   // 当前章节：最后一个顶部已越过吸顶章节条下沿的小节。
   const [active, setActive] = useState<string>();
-  const [positioned, setPositioned] = useState(false);
   useEffect(() => {
     let raf = 0;
     const update = () => {
@@ -195,7 +195,6 @@ export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children
       for (const n of nodes) if (n.getBoundingClientRect().top <= line) cur = n;
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) cur = nodes[nodes.length - 1];
       setActive(cur?.id.replace(/^sec-/, ""));
-      setPositioned(true);
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
     const observer = new ResizeObserver(update);
@@ -210,8 +209,11 @@ export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children
     ? new URL(window.MotionAtlasAssets?.resolve(preview) ?? preview, document.baseURI).href
     : null;
   const back = history.state?.atlasList;
-  // 等正文完成首轮布局后再让面包屑测量文字位置。
-  const breadcrumb = positioned && <Breadcrumb ariaLabel="位置" items={[{ label: KIND_NAME[kind], href: back?.hash ?? `#/${kind}`, onClick: event => {
+  useLayoutEffect(() => {
+    const host = topbar?.breadcrumb ?? root.current?.querySelector(".detail-head");
+    host?.querySelector("nav li:last-child")?.setAttribute("data-detail-transition", "");
+  }, [topbar, e]);
+  const breadcrumb = <Breadcrumb ariaLabel="位置" items={[{ label: KIND_NAME[kind], href: back?.hash ?? `#/${kind}`, onClick: event => {
     if (!back || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     history.back();
@@ -225,18 +227,20 @@ export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children
       <header className="detail-head">
         {topbar ? createPortal(breadcrumb, topbar.breadcrumb) : breadcrumb}
         {topbar ? createPortal(tools, topbar.tools) : tools}
+      </header>
+      <div className="detail-sheet">
         <div className="detail-head-main">
           <h1>{e.title}</h1>
           {subtitle ? <p className="detail-sub">{subtitle}</p> : null}
           {meta ? <div ref={metaRef} className="detail-meta scroll-fade">{meta}</div> : null}
         </div>
-      </header>
-      {query && <SearchPosition root={root} field={field} content={e} />}
-      <div className="detail-body">
-        {stage ? <div className="detail-stage" style={cover ? { ["--stage-position" as string]: previewPosition(e), ["--stage-preview" as string]: `url("${cover}")` } : undefined}>{stage}</div> : null}
-        <div className="detail-content">
-          <SectionNav sections={sections} active={active} />
-          <div ref={content} className="detail-sections">{children}</div>
+        {query && <SearchPosition root={root} field={field} content={e} />}
+        <div className="detail-body">
+          {stage ? <div className="detail-stage" style={cover ? { ["--stage-position" as string]: previewPosition(e), ["--stage-preview" as string]: `url("${cover}")` } : undefined}>{stage}</div> : null}
+          <div className="detail-content">
+            <SectionNav sections={sections} active={active} />
+            <div ref={content} className="detail-sections">{children}</div>
+          </div>
         </div>
       </div>
     </div>

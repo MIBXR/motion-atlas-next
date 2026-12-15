@@ -5,7 +5,7 @@ import { Badge } from "@/registry/components/badge/badge";
 import { Button } from "@/registry/components/button/button";
 import { SearchField } from "@/registry/components/search-field/search-field";
 import { BookOpen, ChevronRight, RefreshCw } from "./icons";
-import { href, navigate, useRoute, withParams } from "../core/router";
+import { href, navigate, type Route, withParams } from "../core/router";
 import { matches, terms } from "../core/search";
 import { useFavorites } from "../core/store";
 import { KINDS, KIND_NAME, type Entry, type Kind } from "../core/types";
@@ -30,9 +30,8 @@ function pickRandomCovers(pool: readonly Entry[], count: number, excludeIds: rea
   return [...shuffle(fresh), ...shuffle(rest).slice(0, count - fresh.length)];
 }
 
-export function HomePage() {
+export function HomePage({ route }: { route: Route }) {
   const { data, name, tagline, facets, tools } = useAtlas();
-  const route = useRoute();
   const fav = useFavorites();
   const q = route.params.get("q") ?? "";
   const results = useMemo(() => {

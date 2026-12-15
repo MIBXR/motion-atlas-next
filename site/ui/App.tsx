@@ -1,5 +1,5 @@
 import { initSearch } from "../core/search";
-import { Component, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
+import { Component, useDeferredValue, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import "@/registry/foundation.css";
 import "./styles.css";
@@ -45,20 +45,32 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean
   }
 }
 
-function Library({ kind, route }: { kind: Kind; route: Route }) {
-  const id = route.segs[1];
-  // 只保留当前库已打开的列表，用列表本身的参数渲染，避免详情的样例或来源改写筛选。
+function Library({ route }: { route: Route }) {
+  const [kind, id] = route.segs;
+  // 保留卡片来自的真实列表，详情的查询参数不参与列表渲染。
   const [listRoute, setListRoute] = useState<Route | null>(id ? null : route);
-  if (!id && listRoute?.params.toString() !== route.params.toString()) setListRoute(route);
-  const list = useMemo(() => listRoute && <ListPage kind={kind} route={listRoute} />, [kind, listRoute]);
+  if (!id && (listRoute?.path !== route.path || listRoute.params.toString() !== route.params.toString())) setListRoute(route);
+  const list = useMemo(() => {
+    if (!listRoute) return null;
+    const name = listRoute.segs[0];
+    if (!name) return <HomePage route={listRoute} />;
+    if (name === "favorites") return <FavoritesPage />;
+    return <ListPage key={name} kind={name as Kind} route={listRoute} />;
+  }, [listRoute]);
   return <>
     {list && <div className="list-slot" aria-hidden={id ? true : undefined} inert={!!id}>{list}</div>}
-    {id && <DetailPage key={id} kind={kind} id={id} />}
+    {id && <DetailPage key={route.path} kind={kind as Kind} id={id} />}
   </>;
 }
 
+function isList(route: Route) {
+  return route.segs.length === 1 && KINDS.includes(route.segs[0] as Kind);
+}
+
 function Router() {
-  const route = useRoute();
+  const current = useRoute();
+  const deferred = useDeferredValue(current);
+  const route = current.path !== deferred.path && isList(current) && isList(deferred) ? deferred : current;
   const [first, second] = route.segs;
   // 每次进入新页面回到顶部；同一页内只改参数（筛选、搜索）时保持位置。
   const pageKey = route.segs.join("/");
@@ -74,19 +86,18 @@ function Router() {
     return () => observer.disconnect();
   }, [pageKey]);
 
-  if (first && (KINDS as string[]).includes(first)) {
-    return <Library key={first} kind={first as Kind} route={route} />;
+  if (!first || first === "favorites" || (KINDS as string[]).includes(first)) {
+    return <Library route={route} />;
   }
   if (first === "docs") return <DocsPage />;
   if (first === "compare") return <ComparePage />;
-  if (first === "favorites") return <FavoritesPage />;
   if (first === "tools" && second === "rhythm-lab") return <LabPage />;
   if (first === "tools" && second === "workflow") return <AgentPage />;
-  return <HomePage />;
+  return <HomePage route={route} />;
 }
 
 export function mountAtlas(config: AtlasConfig) {
-  initPageTransitions(config);
+  initPageTransitions();
   initSearch(config);
   document.documentElement.dataset.lib = "motion";
   document.documentElement.lang = "zh-CN";

@@ -1,6 +1,6 @@
 // 基于 hash 的路由：#/<路径>?<参数>。静态部署无需服务端回退，前进后退由浏览器历史负责。
 import { useSyncExternalStore } from "react";
-import { changePage, cancelPageChange } from "./page-transition";
+import { changePage } from "./page-transition";
 
 export interface Route { path: string; segs: string[]; params: URLSearchParams }
 export type Params = Record<string, string | number | boolean | string[] | null | undefined>;
@@ -39,23 +39,17 @@ function snapshot(): Route {
   return cached;
 }
 
-// popstate 和 hashchange 可来自同一次导航，过渡期间只提交最新的目标地址。
-let pending = "";
+// 同一次导航可能同时触发 popstate 与 hashchange。
 function syncRoute() {
   const raw = read();
-  if (raw === (pending || cachedKey)) return;
-  if (pending) cancelPageChange();
-  pending = raw;
+  if (raw === cachedKey) return;
   const next = parse(raw);
-  const commit = () => {
-    if (raw !== pending) return;
-    pending = "";
-    cachedKey = raw;
+  cachedKey = raw;
+  changePage(cached, next, () => {
+    if (cachedKey !== raw) return;
     cached = next;
     listeners.forEach(fn => fn());
-  };
-  if (next.path === cached.path) commit();
-  else changePage(cached, next, commit);
+  });
 }
 
 export function subscribeRoute(cb: () => void) {

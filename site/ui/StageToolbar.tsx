@@ -26,14 +26,14 @@ export function StageToolbar({ viewport, content, items }: { viewport?: ReactNod
     const fullGroup = fullGroupRef.current!;
     const iconGroup = iconGroupRef.current!;
     const measure = () => {
-      const available = bar.getBoundingClientRect().width;
+      const available = bar.clientWidth;
       if (!available) return;
       const style = getComputedStyle(bar);
       const contentWidth = body ? parseFloat(style.getPropertyValue("--picker-width")) : 0;
       const gap = parseFloat(style.columnGap) || 0;
-      const viewportWidth = fullViewport?.getBoundingClientRect().width ?? 0;
-      const fullWidth = fullGroup.getBoundingClientRect().width;
-      const iconWidth = iconGroup.getBoundingClientRect().width;
+      const viewportWidth = fullViewport?.offsetWidth ?? 0;
+      const fullWidth = fullGroup.offsetWidth;
+      const iconWidth = iconGroup.offsetWidth;
       const singleGap = gap * (Number(hasViewport) + Number(hasContent));
       const singleFull = viewportWidth + contentWidth + fullWidth + singleGap;
       const singleIcon = viewportWidth + contentWidth + iconWidth + singleGap;
@@ -46,6 +46,7 @@ export function StageToolbar({ viewport, content, items }: { viewport?: ReactNod
         setLayout(next);
       }
     };
+    measure();
     const observer = new ResizeObserver(measure);
     observer.observe(bar);
     if (body) observer.observe(body);

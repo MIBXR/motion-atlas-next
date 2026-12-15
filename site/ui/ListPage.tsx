@@ -1,6 +1,6 @@
 import { HighlightText, Snippet } from "./search-results";
 import { Button } from "@/registry/components/button/button";
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ScrollArea } from "@/registry/components/scroll-area/scroll-area";
 import { Checkbox } from "@/registry/components/checkbox/checkbox";
 import { FilterToolbar } from "@/registry/components/filter-toolbar/filter-toolbar";
@@ -83,9 +83,17 @@ function FacetGroup({ facet, counts, selected, onToggle }: { facet: Facet; count
   );
 }
 
+const ListCard = memo(EntryCard);
+
 export function ListPage({ kind, route }: { kind: Kind; route: Route }) {
   const { facets, data } = useAtlas();
   const s = useListState(kind, route);
+  // 优先挂载首屏，深滚动历史记录需要整页高度来恢复位置。
+  const [complete, setComplete] = useState(() => !!history.state?.atlasScroll);
+  useEffect(() => {
+    if (!complete) startTransition(() => setComplete(true));
+  }, [complete]);
+  const items = complete ? s.items : s.items.slice(0, Math.max(24, Math.ceil(innerHeight / 240) * 6));
   const page = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const facetColumn = useRef<HTMLElement>(null);
@@ -205,7 +213,7 @@ export function ListPage({ kind, route }: { kind: Kind; route: Route }) {
         <div>
           {s.items.length ? (
             <div className={view === "list" ? "card-list" : "card-grid"}>
-              {s.items.map(e => <EntryCard key={e.id} kind={kind} e={e} layout={view} query={s.q} />)}
+              {items.map(e => <ListCard key={e.id} kind={kind} e={e} layout={view} query={s.q} />)}
             </div>
           ) : (
             <EmptyState title="没有匹配的条目" description="换一个关键词，或减少筛选条件。" />
