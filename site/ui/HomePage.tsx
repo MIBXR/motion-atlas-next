@@ -1,11 +1,11 @@
 import { EntryPreview } from "./EntryPreview";
 import { LinkButton } from "@/ui/LinkButton";
-import { useLayoutEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Badge } from "@/registry/components/badge/badge";
 import { Button } from "@/registry/components/button/button";
 import { SearchField } from "@/registry/components/search-field/search-field";
 import { BookOpen, ChevronRight, RefreshCw } from "./icons";
-import { href, navigate, type Route, withParams } from "../core/router";
+import { href, navigate, useRoute, withParams } from "../core/router";
 import { matches, terms } from "../core/search";
 import { useFavorites } from "../core/store";
 import { KINDS, KIND_NAME, type Entry, type Kind } from "../core/types";
@@ -30,8 +30,9 @@ function pickRandomCovers(pool: readonly Entry[], count: number, excludeIds: rea
   return [...shuffle(fresh), ...shuffle(rest).slice(0, count - fresh.length)];
 }
 
-export function HomePage({ route }: { route: Route }) {
+export function HomePage() {
   const { data, name, tagline, facets, tools } = useAtlas();
+  const route = useRoute();
   const fav = useFavorites();
   const q = route.params.get("q") ?? "";
   const results = useMemo(() => {
@@ -43,16 +44,8 @@ export function HomePage({ route }: { route: Route }) {
     [data],
   );
   const [featured, setFeatured] = useState<Record<Kind, Entry[]>>(() =>
-    Object.fromEntries(KINDS.map(k => {
-      const ids: string[] = history.state?.atlasFeatured?.[k] ?? [];
-      const saved = ids.map(id => coverPools[k].find(e => e.id === id)).filter(Boolean);
-      return [k, saved.length ? saved : pickRandomCovers(coverPools[k], 3)];
-    })) as Record<Kind, Entry[]>,
+    Object.fromEntries(KINDS.map(k => [k, pickRandomCovers(coverPools[k], 3)])) as Record<Kind, Entry[]>,
   );
-  useLayoutEffect(() => {
-    const atlasFeatured = Object.fromEntries(KINDS.map(k => [k, featured[k].map(e => e.id)]));
-    history.replaceState({ ...history.state, atlasFeatured }, "");
-  }, [featured]);
   const shuffleKind = (k: Kind) => {
     setFeatured(prev => ({
       ...prev,

@@ -22,9 +22,9 @@ function bindHorizontalFade(el: HTMLElement, fade = DEFAULT_FADE): () => void {
     else el.style.removeProperty("--fade-right");
   };
   const schedule = () => { if (!raf) raf = requestAnimationFrame(sync); };
+  sync();
   el.addEventListener("scroll", sync, { passive: true });
-  const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(sync);
-  if (!ro) schedule();
+  const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
   ro?.observe(el);
   for (const child of el.children) ro?.observe(child);
   const mo = typeof MutationObserver === "undefined" ? null : new MutationObserver(() => {
@@ -32,12 +32,11 @@ function bindHorizontalFade(el: HTMLElement, fade = DEFAULT_FADE): () => void {
     schedule();
   });
   mo?.observe(el, { childList: true });
-  document.fonts?.addEventListener("loadingdone", schedule);
+  document.fonts?.ready.then(schedule);
   return () => {
     alive = false;
     cancelAnimationFrame(raf);
     el.removeEventListener("scroll", sync);
-    document.fonts?.removeEventListener("loadingdone", schedule);
     ro?.disconnect();
     mo?.disconnect();
     el.removeAttribute("data-fade-start");

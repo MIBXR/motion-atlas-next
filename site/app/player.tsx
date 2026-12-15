@@ -572,11 +572,10 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
 function StageLoadOverlay({ state, src, onRetry }: { state: StageLoad; src: string; onRetry: () => void }) {
   const ready = state.phase === "ready";
   const [mounted, setMounted] = useState(!ready);
-  const [initial, setInitial] = useState(true);
   useEffect(() => {
     if (!ready) { setMounted(true); return; }
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setMounted(false); setInitial(false); return; }
-    const timer = window.setTimeout(() => { setMounted(false); setInitial(false); }, 240);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setMounted(false); return; }
+    const timer = window.setTimeout(() => setMounted(false), 240);
     return () => window.clearTimeout(timer);
   }, [ready]);
   if (!mounted && ready) return null;
@@ -586,7 +585,7 @@ function StageLoadOverlay({ state, src, onRetry }: { state: StageLoad; src: stri
   const indeterminate = unknownTotal || !totalBytes;
   const width = Math.min(100, Math.max(0, progress * 100));
   const mb = (bytes: number) => (bytes / 1_000_000).toFixed(totalBytes < 1_000_000 ? 2 : 1);
-  return <div className="stage-load-overlay" data-cover={initial || undefined} data-leaving={ready ? "" : undefined} data-interrupted={interrupted || undefined}>
+  return <div className="stage-load-overlay" data-leaving={ready ? "" : undefined} data-interrupted={interrupted || undefined}>
     <div className="stage-load-panel" data-hidden={!state.visible ? "" : undefined} aria-hidden={!state.visible || ready || undefined}>
       <p role={phase === "error" ? "alert" : phase === "stalled" ? "status" : undefined}>{message}</p>
       {interrupted ? <p className="stage-load-note">请点击重试重新载入。</p> :

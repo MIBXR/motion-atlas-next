@@ -1,6 +1,6 @@
 import { HighlightText, Snippet } from "./search-results";
 import { Button } from "@/registry/components/button/button";
-import { memo, startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ScrollArea } from "@/registry/components/scroll-area/scroll-area";
 import { Checkbox } from "@/registry/components/checkbox/checkbox";
 import { FilterToolbar } from "@/registry/components/filter-toolbar/filter-toolbar";
@@ -9,7 +9,7 @@ import SegmentedControl from "@/registry/components/segmented-control/segmented-
 import { EmptyState } from "@/registry/components/empty-state/empty-state";
 import { Drawer, DrawerContent, DrawerTrigger } from "@/registry/components/drawer/drawer";
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Filter, LayoutGrid, List, Star } from "./icons";
-import { navigate, paramList, subscribeRoute, type Route, withParams } from "../core/router";
+import { navigate, paramList, useRoute, withParams } from "../core/router";
 import { bestField, entryHref, entryIndex, matches, terms } from "../core/search";
 import { setListPrefs, useFavorites, useListPrefs, type ListDir, type ListSort, type ListView } from "../core/store";
 import { KIND_NAME, type Entry, type Facet, type Kind } from "../core/types";
@@ -20,8 +20,9 @@ import { useFitTop } from "./use-fit-top";
 const collator = new Intl.Collator("zh-CN");
 
 /** 列表状态在 URL 中维护，布局与排序同时记住并在三类列表间共享（URL 显式传参时优先）。 */
-function useListState(kind: Kind, route: Route) {
+export function useListState(kind: Kind) {
   const { data, facets } = useAtlas();
+  const route = useRoute();
   const fav = useFavorites();
   const prefs = useListPrefs();
   const p = route.params;
@@ -83,17 +84,9 @@ function FacetGroup({ facet, counts, selected, onToggle }: { facet: Facet; count
   );
 }
 
-const ListCard = memo(EntryCard);
-
-export function ListPage({ kind, route }: { kind: Kind; route: Route }) {
+export function ListPage({ kind }: { kind: Kind }) {
   const { facets, data } = useAtlas();
-  const s = useListState(kind, route);
-  // 优先挂载首屏，深滚动历史记录需要整页高度来恢复位置。
-  const [complete, setComplete] = useState(() => !!history.state?.atlasScroll);
-  useEffect(() => {
-    if (!complete) startTransition(() => setComplete(true));
-  }, [complete]);
-  const items = complete ? s.items : s.items.slice(0, Math.max(24, Math.ceil(innerHeight / 240) * 6));
+  const s = useListState(kind);
   const page = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const facetColumn = useRef<HTMLElement>(null);
@@ -113,13 +106,6 @@ export function ListPage({ kind, route }: { kind: Kind; route: Route }) {
   };
   const active = facets[kind].flatMap(f => s.selected[f.key]!.map(v => ({ id: JSON.stringify([f.key, v]), label: f.label, value: f.display(v), key: f.key, raw: v })));
   const [drawerOpen, setDrawerOpen] = useState(false);
-  useLayoutEffect(() => {
-    if (!drawerOpen) return;
-    // 抽屉挂载在 body 中，离开列表时需单独关闭。
-    return subscribeRoute(() => {
-      if (location.hash.split("?")[0] !== `#/${kind}`) setDrawerOpen(false);
-    });
-  }, [drawerOpen, kind]);
   const words = terms(s.q);
   const filterCount = active.length + Number(Boolean(s.q.trim())) + Number(s.favOnly);
   const search = (
@@ -169,12 +155,7 @@ export function ListPage({ kind, route }: { kind: Kind; route: Route }) {
               <Filter aria-hidden="true" /><span>筛选{filterCount ? ` ${filterCount}` : ""}</span>
             </Button>
           </DrawerTrigger>
-          <DrawerContent title={`筛选${KIND_NAME[kind]}`} side="right" className="list-filter-drawer" aria-describedby={undefined}
-            onCloseAutoFocus={event => {
-              if (!page.current?.closest("[inert]")) return;
-              event.preventDefault();
-              document.querySelector<HTMLElement>("#detail-breadcrumb a, .detail-head nav a")?.focus({ preventScroll: true });
-            }}>
+          <DrawerContent title={`筛选${KIND_NAME[kind]}`} side="right" className="list-filter-drawer" aria-describedby={undefined}>
             <div className="list-filter-body">
               <div className="search-wrap">{search}</div>
               {words.length > 0 && <div className="filter-matches">
@@ -213,7 +194,7 @@ export function ListPage({ kind, route }: { kind: Kind; route: Route }) {
         <div>
           {s.items.length ? (
             <div className={view === "list" ? "card-list" : "card-grid"}>
-              {items.map(e => <ListCard key={e.id} kind={kind} e={e} layout={view} query={s.q} />)}
+              {s.items.map(e => <EntryCard key={e.id} kind={kind} e={e} layout={view} query={s.q} />)}
             </div>
           ) : (
             <EmptyState title="没有匹配的条目" description="换一个关键词，或减少筛选条件。" />

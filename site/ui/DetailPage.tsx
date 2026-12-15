@@ -1,5 +1,4 @@
 import { bestField, entryIndex, terms } from "../core/search";
-import { previewPosition } from "./EntryPreview";
 import { SearchPosition } from "./search-results";
 import { createPortal } from "react-dom";
 import { LinkButton } from "@/ui/LinkButton";
@@ -10,7 +9,7 @@ import { EmptyState } from "@/registry/components/empty-state/empty-state";
 import { Breadcrumb } from "@/registry/components/breadcrumb/breadcrumb";
 import { ChevronLeft, ChevronRight, Download, Ellipsis, GitCompareArrows, Star } from "./icons";
 import { href, useRoute } from "../core/router";
-import { toggleCompare, toggleFavorite, useCompare, useEffectiveTheme, useFavorites } from "../core/store";
+import { toggleCompare, toggleFavorite, useCompare, useFavorites } from "../core/store";
 import { KIND_NAME, type Entry, type Kind } from "../core/types";
 import { SectionNav } from "./blocks";
 import { byId, useAtlas } from "./context";
@@ -29,7 +28,7 @@ function Neighbors({ kind, e }: { kind: Kind; e: Entry }) {
   const i = list.indexOf(e);
   const prev = list[i - 1], next = list[i + 1];
   return (
-    <div className="neighbors" data-detail-transition="">
+    <div className="neighbors">
       {prev ? <LinkButton variant="secondary" size="sm" href={href(`/${kind}/${prev.id}`)} aria-label={`上一条：${prev.title}`} title={prev.title}><ChevronLeft /></LinkButton> : <Button variant="secondary" size="sm" aria-label="上一条" title="已是第一条" disabled><ChevronLeft /></Button>}
       {next ? <LinkButton variant="secondary" size="sm" href={href(`/${kind}/${next.id}`)} aria-label={`下一条：${next.title}`} title={next.title}><ChevronRight /></LinkButton> : <Button variant="secondary" size="sm" aria-label="下一条" title="已是最后一条" disabled><ChevronRight /></Button>}
     </div>
@@ -56,6 +55,7 @@ function DetailActions({ kind, e, actions, inTopbar }: { kind: Kind; e: Entry; a
   const boxRef = useRef<HTMLDivElement>(null);
   const measureGroupRef = useRef<HTMLDivElement>(null);
   const extraRef = useRef<HTMLDivElement>(null);
+  const measureRef = useRef<() => void>(undefined);
   const [compact, setCompact] = useState(false);
   const compactRef = useRef(compact);
   compactRef.current = compact;
@@ -86,7 +86,6 @@ function DetailActions({ kind, e, actions, inTopbar }: { kind: Kind; e: Entry; a
     }] : []),
   ], [kind, e.id, e.$.agent, favOn, compareOn]);
 
-  const iconItems = useMemo(() => items.map(item => ({ ...item, iconOnly: true })), [items]);
   const menuItems = useMemo<ButtonGroupMenuItem[]>(() => items.map(item => ({
     id: item.id,
     label: item.label,
@@ -107,39 +106,45 @@ function DetailActions({ kind, e, actions, inTopbar }: { kind: Kind; e: Entry; a
       const available = box.clientWidth;
       if (!available) return;
       const gap = parseFloat(getComputedStyle(box).columnGap) || 0;
-      const groupWidth = sizer.offsetWidth;
-      const extraWidth = extra ? extra.offsetWidth + gap : 0;
-      const needed = groupWidth + extraWidth + (inTopbar ? 0 : MIN_ACTION_GAP) + (compactRef.current ? 4 : 0);
+      const groupWidth = sizer.getBoundingClientRect().width;
+      const extraWidth = extra ? extra.getBoundingClientRect().width + gap : 0;
+      const needed = groupWidth + extraWidth + MIN_ACTION_GAP + (compactRef.current ? 4 : 0);
       const next = needed > available;
       if (compactRef.current !== next) {
         compactRef.current = next;
         setCompact(next);
       }
     };
+    measureRef.current = measure;
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(box);
     observer.observe(sizer);
     if (extra) observer.observe(extra);
-    return () => observer.disconnect();
+    return () => {
+      measureRef.current = undefined;
+      observer.disconnect();
+    };
   }, [hasActions, inTopbar]);
 
+  useLayoutEffect(() => { measureRef.current?.(); }, [items]);
+
   return (
-    <div ref={boxRef} className="detail-actions" data-detail-transition="">
+    <div ref={boxRef} className="detail-actions">
       <ButtonGroup
         className="detail-actions-group"
         label="条目操作"
         size="sm"
-        collapseLabels={false}
-        items={!compact ? items : inTopbar ? iconItems : []}
+        collapseLabels={inTopbar}
+        items={compact && !inTopbar ? [] : items}
         menu={compact && !inTopbar ? { label: "更多操作", icon: <Ellipsis aria-hidden="true" />, items: menuItems } : undefined}
       />
       {actions ? <div ref={extraRef} className="detail-actions-extra">{actions}</div> : null}
-      <div inert aria-hidden="true" style={{ position: "absolute", top: 0, left: 0, width: 0, height: 0, overflow: "hidden", visibility: "hidden", pointerEvents: "none" }}>
+      {!inTopbar && <div inert aria-hidden="true" style={{ position: "absolute", top: 0, left: 0, width: 0, height: 0, overflow: "hidden", visibility: "hidden", pointerEvents: "none" }}>
         <div ref={measureGroupRef} style={{ width: "max-content" }}>
           <ButtonGroup className="detail-actions-group" label="条目操作" size="sm" collapseLabels={false} items={items} style={{ width: "max-content", maxWidth: "none" }} />
         </div>
-      </div>
+      </div>}
     </div>
   );
 }
@@ -155,19 +160,15 @@ export interface DetailLayoutProps {
   children: ReactNode;
 }
 
-function topbarSlots() {
-  if (!matchMedia("(min-width: 1024px)").matches) return null;
-  const breadcrumb = document.getElementById("detail-breadcrumb");
-  const tools = document.getElementById("detail-tools");
-  return breadcrumb && tools ? { breadcrumb, tools } : null;
-}
-
 export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children }: DetailLayoutProps) {
-  const [topbar, setTopbar] = useState(topbarSlots);
+  const [topbar, setTopbar] = useState<{ breadcrumb: HTMLElement; tools: HTMLElement } | null>(null);
   useLayoutEffect(() => {
     const wide = matchMedia("(min-width: 1024px)");
-    const update = () => setTopbar(topbarSlots());
-    if (!topbar && wide.matches) update();
+    const update = () => setTopbar(wide.matches ? {
+      breadcrumb: document.getElementById("detail-breadcrumb")!,
+      tools: document.getElementById("detail-tools")!,
+    } : null);
+    update();
     wide.addEventListener("change", update);
     return () => wide.removeEventListener("change", update);
   }, []);
@@ -197,22 +198,12 @@ export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children
       setActive(cur?.id.replace(/^sec-/, ""));
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
-    const observer = new ResizeObserver(update);
-    if (content.current) observer.observe(content.current);
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
-    return () => { observer.disconnect(); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); cancelAnimationFrame(raf); };
+    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); cancelAnimationFrame(raf); };
   }, [e, sections]);
-  const selected = useRoute().params;
-  const preview = useEffectiveTheme() === "dark" && e.$.previewDark || e.$.preview;
-  const cover = preview && !selected.has("source") && !selected.has("demo")
-    ? new URL(window.MotionAtlasAssets?.resolve(preview) ?? preview, document.baseURI).href
-    : null;
   const back = history.state?.atlasList;
-  useLayoutEffect(() => {
-    const host = topbar?.breadcrumb ?? root.current?.querySelector(".detail-head");
-    host?.querySelector("nav li:last-child")?.setAttribute("data-detail-transition", "");
-  }, [topbar, e]);
   const breadcrumb = <Breadcrumb ariaLabel="位置" items={[{ label: KIND_NAME[kind], href: back?.hash ?? `#/${kind}`, onClick: event => {
     if (!back || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -227,20 +218,18 @@ export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children
       <header className="detail-head">
         {topbar ? createPortal(breadcrumb, topbar.breadcrumb) : breadcrumb}
         {topbar ? createPortal(tools, topbar.tools) : tools}
-      </header>
-      <div className="detail-sheet">
         <div className="detail-head-main">
           <h1>{e.title}</h1>
           {subtitle ? <p className="detail-sub">{subtitle}</p> : null}
           {meta ? <div ref={metaRef} className="detail-meta scroll-fade">{meta}</div> : null}
         </div>
-        {query && <SearchPosition root={root} field={field} content={e} />}
-        <div className="detail-body">
-          {stage ? <div className="detail-stage" style={cover ? { ["--stage-position" as string]: previewPosition(e), ["--stage-preview" as string]: `url("${cover}")` } : undefined}>{stage}</div> : null}
-          <div className="detail-content">
-            <SectionNav sections={sections} active={active} />
-            <div ref={content} className="detail-sections">{children}</div>
-          </div>
+      </header>
+      {query && <SearchPosition root={root} field={field} content={e} />}
+      <div className="detail-body">
+        {stage ? <div className="detail-stage">{stage}</div> : null}
+        <div className="detail-content">
+          <SectionNav sections={sections} active={active} />
+          <div ref={content} className="detail-sections">{children}</div>
         </div>
       </div>
     </div>

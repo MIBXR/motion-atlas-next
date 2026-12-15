@@ -1,6 +1,5 @@
 // 基于 hash 的路由：#/<路径>?<参数>。静态部署无需服务端回退，前进后退由浏览器历史负责。
 import { useSyncExternalStore } from "react";
-import { changePage } from "./page-transition";
 
 export interface Route { path: string; segs: string[]; params: URLSearchParams }
 export type Params = Record<string, string | number | boolean | string[] | null | undefined>;
@@ -32,38 +31,23 @@ function parse(raw: string): Route {
   return { path: p, segs, params: new URLSearchParams(q) };
 }
 function snapshot(): Route {
-  if (!cachedKey) {
-    cachedKey = read();
-    cached = parse(cachedKey);
+  const raw = read();
+  if (raw !== cachedKey) {
+    const next = parse(raw);
+    cachedKey = raw;
+    cached = next;
   }
   return cached;
 }
 
-// 同一次导航可能同时触发 popstate 与 hashchange。
-function syncRoute() {
-  const raw = read();
-  if (raw === cachedKey) return;
-  const next = parse(raw);
-  cachedKey = raw;
-  changePage(cached, next, () => {
-    if (cachedKey !== raw) return;
-    cached = next;
-    listeners.forEach(fn => fn());
-  });
-}
-
 export function subscribeRoute(cb: () => void) {
   listeners.add(cb);
-  if (listeners.size === 1) {
-    window.addEventListener("hashchange", syncRoute);
-    window.addEventListener("popstate", syncRoute);
-  }
+  window.addEventListener("hashchange", cb);
+  window.addEventListener("popstate", cb);
   return () => {
     listeners.delete(cb);
-    if (!listeners.size) {
-      window.removeEventListener("hashchange", syncRoute);
-      window.removeEventListener("popstate", syncRoute);
-    }
+    window.removeEventListener("hashchange", cb);
+    window.removeEventListener("popstate", cb);
   };
 }
 
@@ -83,7 +67,7 @@ export function href(path: string, params?: Params): string {
 export function navigate(to: string, opts: { replace?: boolean } = {}) {
   if (opts.replace) {
     history.replaceState(history.state, "", to);
-    syncRoute();
+    listeners.forEach(fn => fn());
   } else location.hash = to.replace(/^#/, "");
 }
 

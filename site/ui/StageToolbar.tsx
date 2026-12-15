@@ -11,6 +11,7 @@ export function StageToolbar({ viewport, content, items }: { viewport?: ReactNod
   const fullViewportRef = useRef<HTMLDivElement>(null);
   const fullGroupRef = useRef<HTMLDivElement>(null);
   const iconGroupRef = useRef<HTMLDivElement>(null);
+  const measureRef = useRef<() => void>(undefined);
   const [layout, setLayout] = useState({ compactActions: false, compactViewport: false });
   const layoutRef = useRef(layout);
   layoutRef.current = layout;
@@ -26,14 +27,24 @@ export function StageToolbar({ viewport, content, items }: { viewport?: ReactNod
     const fullGroup = fullGroupRef.current!;
     const iconGroup = iconGroupRef.current!;
     const measure = () => {
-      const available = bar.clientWidth;
+      const available = bar.getBoundingClientRect().width;
       if (!available) return;
-      const style = getComputedStyle(bar);
-      const contentWidth = body ? parseFloat(style.getPropertyValue("--picker-width")) : 0;
-      const gap = parseFloat(style.columnGap) || 0;
-      const viewportWidth = fullViewport?.offsetWidth ?? 0;
-      const fullWidth = fullGroup.offsetWidth;
-      const iconWidth = iconGroup.offsetWidth;
+      const wasCompact = bar.hasAttribute("data-compact");
+      if (wasCompact) bar.removeAttribute("data-compact");
+      if (body) {
+        body.style.flex = "none";
+        body.style.width = "min-content";
+      }
+      const contentWidth = body?.getBoundingClientRect().width ?? 0;
+      const gap = parseFloat(getComputedStyle(bar).columnGap) || 0;
+      if (body) {
+        body.style.removeProperty("flex");
+        body.style.removeProperty("width");
+      }
+      if (wasCompact) bar.setAttribute("data-compact", "");
+      const viewportWidth = fullViewport?.getBoundingClientRect().width ?? 0;
+      const fullWidth = fullGroup.getBoundingClientRect().width;
+      const iconWidth = iconGroup.getBoundingClientRect().width;
       const singleGap = gap * (Number(hasViewport) + Number(hasContent));
       const singleFull = viewportWidth + contentWidth + fullWidth + singleGap;
       const singleIcon = viewportWidth + contentWidth + iconWidth + singleGap;
@@ -46,15 +57,19 @@ export function StageToolbar({ viewport, content, items }: { viewport?: ReactNod
         setLayout(next);
       }
     };
-    measure();
+    measureRef.current = measure;
     const observer = new ResizeObserver(measure);
     observer.observe(bar);
     if (body) observer.observe(body);
     if (fullViewport) observer.observe(fullViewport);
     observer.observe(fullGroup);
     observer.observe(iconGroup);
-    return () => observer.disconnect();
+    return () => {
+      measureRef.current = undefined;
+      observer.disconnect();
+    };
   }, [hasViewport, hasContent]);
+  useLayoutEffect(() => { measureRef.current?.(); }, [viewport, content, items]);
   return <div ref={ref} className="stage-toolbar" data-compact={layout.compactViewport ? "" : undefined} role="toolbar" aria-label="舞台工具栏">
     {hasViewport ? <div className="stage-viewport">{renderViewport ? renderViewport(layout.compactViewport) : staticViewport}</div> : null}
     {content ? <div ref={contentRef} className="stage-content">{content}</div> : null}
