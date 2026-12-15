@@ -44,7 +44,21 @@ export function installScrollGuard() {
   document.addEventListener("load", ({ target }) => {
     if (target instanceof HTMLIFrameElement && target.contentDocument) watchInput(target.contentDocument);
   }, true);
+  // 面包屑返回原列表历史记录，保留该次浏览的筛选和滚动位置。
+  let source: { hash: string; target: string } | undefined;
+  window.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const path = location.hash.split("?")[0];
+    const link = (event.target as Element).closest<HTMLAnchorElement>("a[href]");
+    if (!link || !/^#\/(cases|patterns|materials)$/.test(path) || !link.hash.startsWith(path + "/")) return;
+    flush();
+    source = { hash: location.hash, target: link.hash };
+  });
   const onNavigation = () => {
+    if (source?.target === location.hash) {
+      history.replaceState({ ...history.state, atlasList: { hash: source.hash } }, "");
+    }
+    source = undefined;
     clearTimeout(save);
     lastSavedY = savedY();
     intent();

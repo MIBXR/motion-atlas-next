@@ -23,6 +23,10 @@
 
 ## 数据与音频重建
 
-在本体目录运行 `python source/build-data.py`，由 `source/analysis/` 生成页面数据与 C 大调 MIDI。脚本仅使用 Python 标准库。
+在本体目录运行 `python source/build-data.py`，由 `source/analysis/` 生成页面数据与 C 大调 MIDI，并通过 FFmpeg 从 `demo/audio/` 提取各片段的均方根振幅，供播放器绘制波形。
 
 安装 FFmpeg 后运行 `python source/cut-audio.py <OST目录>`，按 `source/analysis/edits.json` 使用 `ffmpeg -c copy` 生成 28 个 MP3 切片；`--help` 列出需要的 OST 文件名。
+
+## 播放与选项控件
+
+[Arc UI 与组件依赖](../../../site/runtime/material-shell-LICENSE.txt)

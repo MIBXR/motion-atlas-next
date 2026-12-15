@@ -180,12 +180,11 @@ export function ListPage({ kind }: { kind: Kind }) {
         </Drawer>
       </header>
       <div ref={bar} className="toolbar">
-        <div className="search-wrap">{search}</div>
         <div className="toolbar-row">
+          <div className="search-wrap">{search}</div>
           {sortSwitch}
           {directionButton("md")}
           {favoritesButton("md")}
-          <span className="toolbar-spacer" />
           {viewSwitch}
         </div>
         {selectedFilters}

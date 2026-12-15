@@ -1,4 +1,5 @@
-import { KINDS, KIND_SINGULAR, type AtlasConfig, type Entry, type Kind } from "./types";
+import { relatedEntries } from "./relations";
+import { KINDS, type AtlasConfig, type Entry, type Kind } from "./types";
 import { href } from "./router";
 
 export interface Field {
@@ -24,7 +25,7 @@ const skip = new Set(["$", "id", "order", "demo", "demos", "preview", "previewMo
 const labels: Record<string, string> = {
   summary: "摘要", subtitle: "副标题", tags: "标签", category: "分类", type: "类型", useCases: "适用场景",
   avoid: "避用", constraints: "约束", composition: "构成", mechanism: "机制", trigger: "触发", effect: "效果",
-  parameters: "参数", patternIds: "关联巧思", sources: "来源", migration: "迁移", tokens: "设计 Token",
+  parameters: "参数", sources: "来源", migration: "迁移", tokens: "设计 Token",
   relatedEntries: "关联条目", install: "安装与取材", demoNote: "样例说明", gallery: "画廊", workflow: "工作流",
   prompt: "Prompt", negativePrompt: "负面 Prompt", license: "许可", upstream: "上游", accent: "强调色", background: "背景色",
   markers: "节拍", style: "画面风格", purpose: "用途", carriers: "载体", tech: "技术", rhythm: "节奏结构", types: "巧思类型",
@@ -86,9 +87,12 @@ export function initSearch({ data, facets, cardMeta }: AtlasConfig) {
       { label: "ID", text: e.id, priority: 1 },
     ];
     const dict = data.labels[kind];
-    for (const facet of facets[kind]) for (const raw of facet.values(e)) {
-      const text = facet.display(raw);
-      if (text) fields.push({ label: facet.label, text, priority: 1, source: facet.key === "source" ? raw : undefined });
+    for (const facet of facets[kind]) {
+      if (facet.key === "source") continue;
+      for (const raw of facet.values(e)) {
+        const text = facet.display(raw);
+        if (text) fields.push({ label: facet.label, text, priority: 1 });
+      }
     }
     for (const text of cardMeta(kind, e).chips) if (text && !fields.some(f => f.text === text)) {
       fields.push({ label: "标签", text, priority: 1 });
@@ -99,9 +103,9 @@ export function initSearch({ data, facets, cardMeta }: AtlasConfig) {
         if (!value) return;
         const name = dict[path]?.[value] ?? dict[path.replace(/^([^.]+)\./, "$1[].")]?.[value];
         if (typeof name === "string") fields.push({ label, text: name, ...target });
-        if (key === "patternIds" || /\.(pairsWellWith|conflicts)$/.test(path)) {
+        if (/\.(pairsWellWith|conflicts)$/.test(path)) {
           const title = titles.patterns!.get(value);
-          if (title) fields.push({ label: "关联巧思", text: title });
+          if (title) fields.push({ label: path.endsWith(".conflicts") ? "冲突" : "适合搭配", text: title });
         }
         fields.push({ label, text: value, priority: key === "tags" || key === "subtitle" ? 1 : key === "summary" ? 2 : 3, ...target });
       } else if (Array.isArray(value)) {
@@ -109,28 +113,26 @@ export function initSearch({ data, facets, cardMeta }: AtlasConfig) {
       } else if (value && typeof value === "object") {
         const obj = value as Record<string, unknown>;
         if (key === "sources" && typeof obj.caseId === "string") target = { source: obj.caseId };
-        if (key === "relatedEntries" && typeof obj.kind === "string" && typeof obj.id === "string") {
-          const title = titles[KIND_SINGULAR[obj.kind]!]?.get(obj.id);
-          if (title) fields.push({ label, text: title });
-        }
         if ((path === "rhythm.beats" || path === "markers") && typeof obj.t === "number") {
           target = { t: obj.t, label: `节拍 · ${obj.t}s` };
           fields.push({ ...target, label: "节拍", text: `${obj.t}s · ${obj.t.toFixed(2)}s · ${obj.t} 秒` });
         }
         if (key === "skillGuide" && typeof obj.id === "string") fields.push({ label: "Skill ID", text: obj.id });
         for (const [child, part] of Object.entries(obj)) {
-          if (!skip.has(child)) collect(part, key, path + "." + child, target);
+          if (!skip.has(child) && !(key === "sources" && child === "caseId")) collect(part, key, path + "." + child, target);
         }
       }
     }
-    for (const [key, value] of Object.entries(e)) if (!skip.has(key) && key !== "title") collect(value, key, key);
+    for (const [key, value] of Object.entries(e)) if (!skip.has(key) && key !== "title" && key !== "relatedEntries" && key !== "patternIds") collect(value, key, key);
+    for (const ref of relatedEntries(data, kind, e)) {
+      const title = titles[ref.kind]?.get(ref.id);
+      const source = kind === "patterns" ? ref.id : undefined;
+      if (title) fields.push({ label: "关联条目", text: title, source, priority: source ? 1 : 3 });
+      fields.push({ label: "关联条目", text: ref.id, source });
+      if (ref.note) fields.push({ label: "关联条目", text: ref.note });
+    }
     if (e.rhythm?.bpm) fields.push({ label: "节奏结构", text: `${e.rhythm.bpm} BPM` });
     if (e.rhythm?.duration) fields.push({ label: "时长", text: `${e.rhythm.duration}s · ${e.rhythm.duration} 秒` });
-    if (kind === "cases") for (const pattern of data.patterns) {
-      if (!e.patternIds?.includes(pattern.id) && pattern.sources?.some((s: Entry) => s.caseId === e.id)) {
-        fields.push({ label: "关联巧思", text: pattern.title });
-      }
-    }
     for (const d of e.demos ?? []) fields.push(...sampleFields(d));
     entries.set(e, makeIndex(fields));
   }

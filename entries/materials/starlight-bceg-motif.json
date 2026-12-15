@@ -26,6 +26,8 @@
     "notes": "OST 各曲名、片段文件与曲号对应见 demo/data/motif.json；音乐与封面版权归原权利人，个人学习研究收录。视频动机整理归栎社大木。VexFlow 固定 4.2.5，采用 MIT；Noto Serif JP 700、900 完整字库采用 SIL OFL 1.1。"
   },
   "sources": [
+    { "title": "PONY CANYON：原声带封面、发行信息与作曲署名", "url": "https://www.ponycanyon.co.jp/music/PCCG000001716" },
+    { "title": "DSCL：官方网页的视觉与版式参考", "url": "https://dscl.jp/works/starlight/" },
     { "title": "栎社大木：BCEG（7135）动机视频", "url": "https://www.bilibili.com/video/BV1w5XfBYEPr/" },
     { "title": "TV 原声带：曲名、曲号及音频片段对应", "url": "demos/materials/starlight-bceg-motif/demo/data/motif.json" },
     { "title": "VexFlow 4.2.5 npm tarball · MIT", "url": "https://registry.npmjs.org/vexflow/-/vexflow-4.2.5.tgz" },

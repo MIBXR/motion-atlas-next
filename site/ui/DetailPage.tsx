@@ -203,7 +203,12 @@ export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children
     window.addEventListener("resize", onScroll);
     return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); cancelAnimationFrame(raf); };
   }, [e, sections]);
-  const breadcrumb = <Breadcrumb ariaLabel="位置" items={[{ label: KIND_NAME[kind], href: `#/${kind}` }, { label: String(e.order).padStart(3, "0") }]} />;
+  const back = history.state?.atlasList;
+  const breadcrumb = <Breadcrumb ariaLabel="位置" items={[{ label: KIND_NAME[kind], href: back?.hash ?? `#/${kind}`, onClick: event => {
+    if (!back || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    history.back();
+  } }, { label: String(e.order).padStart(3, "0") }]} />;
   const tools = <>
     <DetailActions kind={kind} e={e} actions={actions} inTopbar={!!topbar} />
     <Neighbors kind={kind} e={e} />

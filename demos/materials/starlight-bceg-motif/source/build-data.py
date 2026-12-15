@@ -1,14 +1,28 @@
 from pathlib import Path
+from array import array
 from collections import defaultdict
 import copy
 import json
 import re
 import struct
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'source' / 'analysis'
 def load(name):
     return json.loads((SOURCE / name).read_text(encoding='utf-8'))
+
+def waveform(file, bins):
+    audio = subprocess.check_output([
+        'ffmpeg', '-v', 'error', '-i', str(ROOT / file), '-ac', '1', '-ar', '4000', '-f', 's16le', '-'
+    ])
+    samples = array('h', audio)
+    levels = []
+    for i in range(bins):
+        chunk = samples[i * len(samples) // bins:(i + 1) * len(samples) // bins]
+        rms = (sum(n * n for n in chunk) / len(chunk)) ** .5
+        levels.append(round(100 * (rms / 32768) ** .5))
+    return ' '.join(map(str, levels))
 
 edits = load('edits.json')['segments']
 score_data = load('scores.json')
@@ -47,13 +61,14 @@ for no, title in video_titles.items():
     tempo = tempos[no]
     track = {'no': no, 'title': title, 'videoNo': no, 'videoTitle': title, 'ostNo': ost_no, 'ostTitle': ost_title, 'ostFile': filename, 'ostDuration': tempo['ostDuration'], 'tempo': tempo['tempoBpm'], 'tempoConfidence': tempo['confidence'], 'meter': tempo['meter'], 'clips': [], 'scores': [], 'candidates': []}
     for i, row in enumerate(rows, 1):
-        track['clips'].append({'file': f'demo/audio/{no:02d}-{i}.mp3', **{k: row[k] for k in ['trackT0', 'trackT1', 'videoT0', 'videoT1']}})
+        file = f'demo/audio/{no:02d}-{i}.mp3'
+        bins = max(2, round(156 * (row['trackT1'] - row['trackT0']) / track['ostDuration']))
+        track['clips'].append({'file': file, 'waveform': waveform(file, bins), **{k: row[k] for k in ['trackT0', 'trackT1', 'videoT0', 'videoT1']}})
     for original in score_data['scores']:
         if original['track'] is None or int(original['track']) != no:
             continue
         score = copy.deepcopy(original)
         score.pop('sourceFrame', None)
-        score['crop'] = f'source/score-crops/{score["id"]}.png'
         score['cellId'] = cell_by_signature[score_signature(score)]
         matched = [i for i in instances if i['scoreId'] == score['id']]
         representative = next((i for i in matched if i['evidence'] == 'score-and-audio'), matched[0])

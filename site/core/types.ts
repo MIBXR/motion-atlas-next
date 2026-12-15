@@ -7,6 +7,7 @@ export const KIND_SINGULAR: Record<string, Kind> = { case: "cases", pattern: "pa
 
 export interface Derived {
   preview?: string | null;
+  previewDark?: string | null;
   previewPortrait?: string | null;
   research?: string;
   fidelity?: string;

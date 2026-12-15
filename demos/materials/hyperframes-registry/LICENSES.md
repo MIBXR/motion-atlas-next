@@ -2,6 +2,8 @@
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
+目录、播放工具和操作区使用 [Arc UI 与组件依赖](../../../site/runtime/material-shell-LICENSE.txt)。
+
    TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
 
    1. Definitions.

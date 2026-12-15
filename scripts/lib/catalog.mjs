@@ -111,6 +111,9 @@ function embedRuntimeFiles(htmlPaths) {
   for (const p of htmlPaths) {
     if (!exists(p)) continue;
     const html = fs.readFileSync(checkedPath(ROOT, p), 'utf8');
+    if (html.includes('site/runtime/material-shell.css')) {
+      for (const suffix of ['.js', '.css', '-LICENSE.txt']) runtime.add('site/runtime/material-shell' + suffix);
+    }
     for (const file of ['kit/motion-kit.js', 'site/runtime/embed-theme.js', 'site/runtime/embed-demo.js', 'site/runtime/demo-scrollbars.css']) {
       if (html.includes(file)) runtime.add(file);
     }
@@ -289,6 +292,7 @@ function buildAtlas(entries, files) {
       const e = clean(raw);
       const demoDir = `demos/${kind}/${e.id}/`;
       const $ = {};
+      $.previewDark = previewFor(kind, `${e.id}-dark`) ?? undefined;
       if (kind === 'materials') $.preview = e.preview ?? e.gallery?.[0]?.path ?? previewFor(kind, e.id);
       else {
         $.preview = previewFor(kind, e.id);

@@ -59,6 +59,7 @@
         "note": "用 Remotion 4.0.484 编写的宣传片，可对照 remotion-markup 的写法"
       }
     ],
+    "preview": "previews/materials/remotion-skills/shape-to-words-transformation.jpg",
     "gallery": [
       {
         "path": "previews/materials/remotion-skills/news-article-headline-highlight.jpg",
@@ -259,7 +260,6 @@
       }
     ],
     "research": "docs/materials/remotion-skills.md",
-    "preview": "previews/materials/remotion-skills/news-article-headline-highlight.jpg",
     "snapshotFiles": [
       "demos/materials/remotion-skills/README.md",
       "demos/materials/remotion-skills/REMOTION-LICENSE.md",
@@ -2218,7 +2218,7 @@
     },
     {
       "path": "entries/materials/remotion-skills.json",
-      "bytes": 17433,
+      "bytes": 17518,
       "role": "entry"
     },
     {

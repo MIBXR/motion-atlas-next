@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-motion-loading="0">
+<html lang="zh-CN" data-motion-loading="0" data-accent="orange">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,11 +8,22 @@
   <link rel="icon" href="data:,">
   <script src="../../../site/runtime/embed-theme.js" data-color-scheme></script>
   <script src="../../../site/runtime/embed-demo.js"></script>
+  <link rel="stylesheet" href="../../../site/runtime/material-shell.css">
   <link rel="stylesheet" href="demo/demo.css">
   <link rel="stylesheet" href="../../../site/runtime/demo-scrollbars.css">
 </head>
-<body class="hf-independent">
-  <main class="hf-registry" aria-label="HyperFrames 模块与模板"></main>
+<body>
+  <main class="hf-registry" aria-label="HyperFrames 模块与模板">
+    <div class="hf-layout">
+      <aside class="hf-aside"></aside>
+      <div class="hf-main">
+        <div class="hf-heading"></div>
+        <div class="hf-stage"></div>
+        <div class="hf-transport"></div>
+        <section class="hf-info"></section>
+      </div>
+    </div>
+  </main>
   <script src="demo/initial.js"></script>
   <script>
     const registryHost = (() => {

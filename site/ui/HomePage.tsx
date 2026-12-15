@@ -1,3 +1,4 @@
+import { EntryPreview } from "./EntryPreview";
 import { LinkButton } from "@/ui/LinkButton";
 import { useMemo, useState } from "react";
 import { Badge } from "@/registry/components/badge/badge";
@@ -89,7 +90,7 @@ export function HomePage() {
                   <div className="kind-covers">
                     {covers.map(e => (
                       <a key={e.id} className="kind-cover-link" href={href(`/${k}/${e.id}`)} title={e.title} aria-label={`${e.title} — 查看详情`}>
-                        <img src={e.$.preview!} alt={e.title} loading="lazy" />
+                        <EntryPreview entry={e} alt={e.title} />
                       </a>
                     ))}
                   </div>

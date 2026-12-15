@@ -1,3 +1,4 @@
+import { StageNote } from "@/ui/StageToolbar";
 import { sampleOption } from "@/ui/search-results";
 import { LinkButton } from "@/ui/LinkButton";
 import { Button } from "@/registry/components/button/button";
@@ -122,8 +123,7 @@ export function CaseDetail({ e }: { e: Entry }) {
         <Bullets title="避用" items={e.avoid} />
         <Bullets title="约束" items={e.constraints} />
       </Section>
-      <Section id="patterns" title={`关联巧思（${e.patternIds?.length ?? 0}）`}>{has(e.patternIds) ? <EntryLinks kind="patterns" ids={e.patternIds} /> : null}</Section>
-      <Section id="related" title="关联素材与条目"><RelatedEntries items={e.relatedEntries} forEntry={{ kind: "cases", id: e.id }} /></Section>
+      <RelatedEntries kind="cases" entry={e} />
       <Section id="migration" title="迁移指南"><ParamTable rows={e.migration} cols={[["field", "位置"], ["how", "修改方法"]]} /></Section>
       <Section id="prompt" title="Prompt">
         <PromptBlock title="实现 Prompt" text={e.prompt} />
@@ -135,7 +135,7 @@ export function CaseDetail({ e }: { e: Entry }) {
         <KV data={{ ...e.upstream, type: ENUM[e.upstream?.type] ?? e.upstream?.type }} labels={{ url: "上游地址", title: "作品", author: "作者", type: "载体", repository: "仓库", commit: "固定提交", path: "子目录", version: "版本" }} />
         <KV data={e.license} labels={{ name: "许可", notes: "说明", url: "许可原文" }} />
       </Section>
-      <Section id="sources" title="来源证据"><Sources items={e.sources} /></Section>
+      <Section id="sources" title="来源"><Sources items={e.sources} /></Section>
       <Section id="docs" title="研究文档与资料">
         <DocLinks docs={[{ label: L.documentLinks.field.research, path: e.$.research }, { label: L.documentLinks.field.fidelity, path: e.$.fidelity }, { label: L.documentLinks.field.licenses, path: e.$.licenses }, { label: "Prompt 原文", path: e.$.prompt }]} />
         <FileList files={e.sourceFiles} />
@@ -182,7 +182,7 @@ export function PatternDetail({ e }: { e: Entry }) {
         {has(e.composition.pairsWellWith) ? <><h3 className="sub">适合搭配</h3><EntryLinks kind="patterns" ids={e.composition.pairsWellWith} /></> : null}
         {has(e.composition.conflicts) ? <><h3 className="sub">冲突</h3><EntryLinks kind="patterns" ids={e.composition.conflicts} /></> : null}
       </Section>
-      <Section id="sources" title="来源案例"><EntryLinks kind="cases" ids={e.sources.map((s: L) => s.caseId)} /></Section>
+      <RelatedEntries kind="patterns" entry={e} />
       <Section id="migration" title="迁移指南"><ParamTable rows={e.migration} cols={[["field", "位置"], ["how", "修改方法"]]} /></Section>
       <Section id="prompt" title="Prompt">
         <PromptBlock title="实现 Prompt" text={e.prompt} />
@@ -220,9 +220,9 @@ function MaterialStage({ e }: { e: Entry }) {
     </div>
   ) : null;
   const banner = unregistered ? (
-    <div className="locate-note"><div><strong>{unregistered.title}</strong><span className="mono">页内子页</span><span>当前位于素材内部子页面，可通过上方菜单返回已收录样例。</span></div></div>
+    <StageNote title={unregistered.title}>当前位于素材内部子页面，可通过上方菜单返回已收录样例。</StageNote>
   ) : cur?.summary ? (
-    <div className="locate-note"><div><strong>{cur.title}</strong>{cur.component ? <span className="mono">{cur.component}</span> : null}<span>{cur.summary}</span></div></div>
+    <StageNote title={list.length === 1 ? cur.title : undefined}>{cur.summary}</StageNote>
   ) : null;
   return (
     <MaterialFrame
@@ -357,8 +357,8 @@ export function MaterialDetail({ e }: { e: Entry }) {
         <KV data={e.license} labels={{ name: "许可", url: "许可原文", notes: "说明" }} />
         <ParamTable rows={e.attribution} cols={[["name", "名称"], ["author", "作者"], ["version", "版本"], ["license", "许可"], ["notes", "说明"]]} />
       </Section>
+      <RelatedEntries kind="materials" entry={e} />
       <Section id="sources" title="来源"><Sources items={e.sources} /></Section>
-      <Section id="related" title="关联条目"><RelatedEntries items={e.relatedEntries} forEntry={{ kind: "materials", id: e.id }} /></Section>
       <Section id="docs" title="文档与原文">
         <DocLinks docs={[{ label: L.documentLinks.field.research, path: e.$.research }, { label: "原文主文档", path: e.$.snapshot }, ...(e.$.references ?? []), { label: L.documentLinks.field.fidelity, path: e.$.fidelity }, { label: L.documentLinks.field.licenses, path: e.$.licenses }]} />
         <FileList files={e.sourceFiles} />

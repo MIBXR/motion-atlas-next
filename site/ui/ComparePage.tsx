@@ -1,3 +1,4 @@
+import { EntryPreview } from "./EntryPreview";
 import { caseOption } from "./search-results";
 import { Button } from "@/registry/components/button/button";
 import { useEffect } from "react";
@@ -47,7 +48,7 @@ export function ComparePage() {
                 {cases.map(c => (
                   <th key={c.id} scope="col">
                     <div className="compare-head">
-                      {c.$.preview ? <img src={c.$.preview} alt="" /> : null}
+                      <EntryPreview entry={c} />
                       <a href={href(`/cases/${c.id}`)}>{c.title}</a>
                       <Button variant="secondary" size="sm" aria-label={`移除 ${c.title}`} onClick={() => remove(c.id)}><X /></Button>
                     </div>
