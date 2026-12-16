@@ -28,17 +28,20 @@ export function StageCover() {
   useEffect(() => {
     const node = image.current;
     if (!node) return;
-    const fit = () => {
+    const update = () => {
+      node.style.visibility = node.complete && !node.naturalWidth ? "hidden" : "";
       if (node.naturalWidth && node.clientHeight) {
         node.toggleAttribute("data-fit", fitWholeCover(node.naturalWidth / node.naturalHeight, node.clientWidth / node.clientHeight));
       }
     };
-    const observer = new ResizeObserver(fit);
+    const observer = new ResizeObserver(update);
     observer.observe(node);
-    node.addEventListener("load", fit);
+    node.addEventListener("load", update);
+    node.addEventListener("error", update);
     return () => {
       observer.disconnect();
-      node.removeEventListener("load", fit);
+      node.removeEventListener("load", update);
+      node.removeEventListener("error", update);
     };
   }, [src]);
   if (!src || !entry || !canAnimate()) return null;
