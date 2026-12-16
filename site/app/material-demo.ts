@@ -1,6 +1,6 @@
 // 素材舞台的样例双向同步控制器：解耦“逻辑选中样例”与“iframe 物理重载”，支持热切换与无协议回退。
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { navigate, useRoute, withParams } from "@/core/router";
+import { isCurrentPage, navigate, useRoute, withParams } from "@/core/router";
 import type { Entry } from "@/core/types";
 
 const LIVENESS_TIMEOUT_MS = 400;
@@ -323,6 +323,7 @@ export function useMaterialDemoController(
 
   const syncParentRoute = useCallback((nextDemoId: string | null) => {
     const currentRoute = routeRef.current;
+    if (!isCurrentPage(currentRoute)) return;
     expectedRouteDemoRef.current = nextDemoId;
     if (currentRoute.params.get("demo") === nextDemoId) return;
     navigate(withParams(currentRoute, { demo: nextDemoId, find: null }), { replace: true });

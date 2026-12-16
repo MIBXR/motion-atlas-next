@@ -123,7 +123,7 @@ export function SiteSearch({ main }: { main: RefObject<HTMLElement | null> }) {
   } : undefined;
   return <>
     <div className="topbar-page">
-      <div id="detail-breadcrumb" />
+      <div id="detail-breadcrumb" inert={!entry} />
       <span>{page}</span>
     </div>
     <div className="topbar-search" data-locating={find ? "" : undefined} role="group" aria-label="搜索与定位">
@@ -137,7 +137,7 @@ export function SiteSearch({ main }: { main: RefObject<HTMLElement | null> }) {
       </Button>
       <div id="search-location" />
     </div>
-    <div id="detail-tools" />
+    <div id="detail-tools" inert={!entry} />
     {standalone && find && <SearchPosition root={main} content={route.path} />}
     <SearchPalette open={open} onOpenChange={setOpen} query={query} onQueryChange={setQuery} pageAvailable={reading} pageFind={pageFind}
       groups={groups} group={group} onGroupChange={setGroup} items={items} loading={loading} apply={apply}

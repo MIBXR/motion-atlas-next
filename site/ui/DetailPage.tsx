@@ -4,13 +4,14 @@ import { createPortal } from "react-dom";
 import { LinkButton } from "@/ui/LinkButton";
 import { Button } from "@/registry/components/button/button";
 import { ButtonGroup, type ButtonGroupItem, type ButtonGroupMenuItem } from "@/registry/components/button-group/button-group";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { EmptyState } from "@/registry/components/empty-state/empty-state";
 import { Breadcrumb } from "@/registry/components/breadcrumb/breadcrumb";
 import { ChevronLeft, ChevronRight, Download, Ellipsis, GitCompareArrows, Star } from "./icons";
 import { href, useRoute } from "../core/router";
 import { toggleCompare, toggleFavorite, useCompare, useFavorites } from "../core/store";
 import { KIND_NAME, type Entry, type Kind } from "../core/types";
+import { DetailPhase, DetailReady, StageEntry, useDetailReady } from "./StageCover";
 import { SectionNav } from "./blocks";
 import { byId, useAtlas } from "./context";
 import { useScrollFade } from "./use-scroll-fade";
@@ -37,10 +38,11 @@ function Neighbors({ kind, e }: { kind: Kind; e: Entry }) {
 
 /** 没有可运行样例、只有画廊的素材：画廊放在左栏，其余说明在右栏。左栏随页面滚动，不吸顶。 */
 export function GalleryStage({ e, children }: { e: Entry; children: ReactNode }) {
+  const ready = useContext(DetailReady);
   return (
     <section className="gallery-stage" aria-label="画廊">
       <header className="section-head"><h2>画廊 <span className="muted">{e.gallery.length}</span></h2></header>
-      {children}
+      {ready && children}
     </section>
   );
 }
@@ -160,15 +162,21 @@ export interface DetailLayoutProps {
   children: ReactNode;
 }
 
+function topbarSlots() {
+  if (!matchMedia("(min-width: 1024px)").matches) return null;
+  const breadcrumb = document.getElementById("detail-breadcrumb");
+  const tools = document.getElementById("detail-tools");
+  return breadcrumb && tools ? { breadcrumb, tools } : null;
+}
+
 export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children }: DetailLayoutProps) {
-  const [topbar, setTopbar] = useState<{ breadcrumb: HTMLElement; tools: HTMLElement } | null>(null);
+  const phase = useContext(DetailPhase);
+  const ready = useDetailReady(phase);
+  const [topbar, setTopbar] = useState(topbarSlots);
   useLayoutEffect(() => {
     const wide = matchMedia("(min-width: 1024px)");
-    const update = () => setTopbar(wide.matches ? {
-      breadcrumb: document.getElementById("detail-breadcrumb")!,
-      tools: document.getElementById("detail-tools")!,
-    } : null);
-    update();
+    const update = () => setTopbar(topbarSlots());
+    if (wide.matches && !topbar) update();
     wide.addEventListener("change", update);
     return () => wide.removeEventListener("change", update);
   }, []);
@@ -181,9 +189,10 @@ export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children
   useScrollFade(metaRef, [e, hasMeta]);
   const [sections, setSections] = useState<{ id: string; title: string }[]>([]);
   useLayoutEffect(() => {
+    if (!ready) return;
     const nodes = content.current?.querySelectorAll<HTMLElement>(":scope > .section");
     setSections([...(nodes ?? [])].filter(n => n.childElementCount > 1).map(n => ({ id: n.id.replace(/^sec-/, ""), title: n.dataset.section ?? "" })));
-  }, [e]);
+  }, [e, ready]);
   // 当前章节：最后一个顶部已越过吸顶章节条下沿的小节。
   const [active, setActive] = useState<string>();
   useEffect(() => {
@@ -209,7 +218,7 @@ export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children
     event.preventDefault();
     history.back();
   } }, { label: String(e.order).padStart(3, "0") }]} />;
-  const tools = <>
+  const tools = !ready ? <div className="detail-actions-slot" /> : <>
     <DetailActions kind={kind} e={e} actions={actions} inTopbar={!!topbar} />
     <Neighbors kind={kind} e={e} />
   </>;
@@ -224,12 +233,14 @@ export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children
           {meta ? <div ref={metaRef} className="detail-meta scroll-fade">{meta}</div> : null}
         </div>
       </header>
-      {query && <SearchPosition root={root} field={field} content={e} />}
+      {phase === "active" && ready && query && <SearchPosition root={root} field={field} content={e} />}
       <div className="detail-body">
-        {stage ? <div className="detail-stage">{stage}</div> : null}
+        {stage && <div className="detail-stage">
+          <StageEntry value={e}><DetailReady value={ready}>{stage}</DetailReady></StageEntry>
+        </div>}
         <div className="detail-content">
           <SectionNav sections={sections} active={active} />
-          <div ref={content} className="detail-sections">{children}</div>
+          <div ref={content} className="detail-sections">{ready && children}</div>
         </div>
       </div>
     </div>

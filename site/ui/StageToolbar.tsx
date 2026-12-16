@@ -1,11 +1,23 @@
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { DetailReady } from "./StageCover";
 import { ButtonGroup, type ButtonGroupItem } from "@/registry/components/button-group/button-group";
 
 export function StageNote({ title, children }: { title?: string; children: string }) {
   return <p className="locate-note">{title && <strong>{title}</strong>}{children}</p>;
 }
 
-export function StageToolbar({ viewport, content, items }: { viewport?: ReactNode | ((compact: boolean) => ReactNode); content?: ReactNode; items: ButtonGroupItem[] }) {
+interface ToolbarProps {
+  viewport?: ReactNode | ((compact: boolean) => ReactNode);
+  content?: ReactNode;
+  items: ButtonGroupItem[];
+}
+
+export function StageToolbar(props: ToolbarProps) {
+  const ready = useContext(DetailReady);
+  return <div className="stage-tools-slot">{ready && <ToolbarControls {...props} />}</div>;
+}
+
+function ToolbarControls({ viewport, content, items }: ToolbarProps) {
   const ref = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const fullViewportRef = useRef<HTMLDivElement>(null);

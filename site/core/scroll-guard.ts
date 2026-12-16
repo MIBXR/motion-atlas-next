@@ -2,14 +2,16 @@
 // 用户输入（滚轮、触摸、按键、指针）或工作台自己的跳转之后的短时间内，滚动照常生效。
 const WINDOW_MS = 1200;
 let allowUntil = 0;
+let guardedY = window.scrollY;
 
 export function allowScroll(ms = WINDOW_MS) { allowUntil = Math.max(allowUntil, performance.now() + ms); }
 
 /** 每条历史记录保存自己的滚动位置；后退、前进回到该记录时恢复，新页面从顶部开始。 */
-export function restoreOrTop() {
-  const y = (history.state as { atlasScroll?: number } | null)?.atlasScroll;
+export function restoreOrTop(y: number | undefined = history.state?.atlasScroll) {
   allowScroll();
   window.scrollTo({ top: typeof y === "number" ? y : 0, behavior: "instant" as ScrollBehavior });
+  // 滚动事件可能晚于下一次页面交接，先同步本次恢复的实际位置。
+  guardedY = window.scrollY;
 }
 
 export function installScrollGuard() {
@@ -21,6 +23,8 @@ export function installScrollGuard() {
     clearTimeout(save);
     const current = Math.round(window.scrollY);
     if (current === lastSavedY) return;
+    // 展开中的文档滚动量仍属于来源页。
+    if (document.querySelector(".page-overlay[data-floating]")) return;
     try {
       history.replaceState({ ...(history.state ?? {}), atlasScroll: current }, "");
       lastSavedY = current;
@@ -30,7 +34,6 @@ export function installScrollGuard() {
   // 点链接或按键离开前立刻记下当前位置，避免停止滚动后 150ms 内跳转时丢失。
   window.addEventListener("pointerdown", flush, { capture: true, passive: true });
   window.addEventListener("keydown", flush, { capture: true, passive: true });
-  let y = window.scrollY;
   let pressed = false;
   const capture = { capture: true, passive: true };
   const intent = () => allowScroll();
@@ -73,19 +76,19 @@ export function installScrollGuard() {
   window.addEventListener("scroll", () => {
     const current = window.scrollY;
     if (pressed || performance.now() < allowUntil) {
-      y = current;
+      guardedY = current;
       // 惯性滚动仍在进行时延长放行时间。
       allowScroll();
       return;
     }
     if (!document.querySelector("iframe")?.contentDocument) {
-      y = current;
+      guardedY = current;
       return;
     }
     const { scrollHeight, clientHeight } = document.documentElement;
     const max = Math.max(0, scrollHeight - clientHeight);
-    y = Math.max(0, Math.min(y, max));
+    guardedY = Math.max(0, Math.min(guardedY, max));
     const top = Math.max(0, Math.min(current, max));
-    if (Math.abs(top - y) > 1) window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
+    if (Math.abs(top - guardedY) > 1) window.scrollTo({ top: guardedY, behavior: "instant" as ScrollBehavior });
   }, { passive: true });
 }
