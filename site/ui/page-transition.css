@@ -1,0 +1,60 @@
+.page-stack { position: relative; min-width: 0; }
+.page-origin, .page-overlay { min-width: 0; }
+.page-overlay { position: relative; z-index: 8; min-height: calc(100dvh - var(--topbar)); }
+.page-surface { position: absolute; inset: 0; background: var(--background); z-index: -1; pointer-events: none; }
+.page-stack > :is([data-parked], [data-floating]) {
+  position: absolute; inset: 0 0 auto;
+  width: 100%; height: calc(100dvh - var(--topbar)); overflow: hidden;
+  overflow-anchor: none;
+}
+.page-stack > :not([data-parked], [data-floating]) { top: auto !important; }
+.page-overlay:focus { outline: none; }
+
+.stage-tools-slot { min-width: 0; }
+.stage-tools-slot:empty { height: var(--control-height-md); }
+.detail-actions-slot { height: var(--control-height-sm); }
+.page-origin[data-parked] :is(.toolbar, .list-page > .page-head) { top: 0; }
+.page-origin[data-parked] .facet-column { top: calc(var(--toolbar-h, 120px) + 8px); }
+.page-overlay:is([data-parked], [data-floating]) .section-nav { top: 0; }
+.page-overlay:is([data-parked], [data-floating]) .detail-stage { top: var(--space-4); }
+.page-stack > [data-parked]:not([data-revealed], [data-moving]) { opacity: 0; }
+.page-overlay[data-moving] { overflow-anchor: none; transform-origin: 0 0; border-radius: 12px; }
+.page-overlay[data-moving] .detail-page { transform-origin: 0 0; }
+.page-overlay[data-moving] .detail-head-main h1:focus { outline: none; }
+.page-overlay[data-moving] .detail-content { position: relative; }
+.page-overlay[data-moving] .detail-stage { z-index: 7; }
+.page-overlay[data-moving] .demo-frame iframe { background: var(--surface-muted); }
+.page-overlay[data-moving] :is(.demo-frame, .player-screen, .material-frame) {
+  transform-origin: 0 0; z-index: 8;
+}
+
+.stage-camera { position: absolute; inset: 0; }
+.page-overlay .stage-cover {
+  position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%;
+  display: block; pointer-events: none; object-fit: cover; opacity: 1;
+  transform-origin: 0 0;
+  mask-image: linear-gradient(to bottom, transparent 49.5%, black 50.5%);
+  mask-size: 100% 214%; mask-position: 0 100%; mask-repeat: no-repeat;
+}
+.page-overlay[data-moving] .stage-cover { object-fit: fill; }
+.page-overlay:not([data-moving]) .stage-cover[data-fit] {
+  object-fit: contain; object-position: 50% 12% !important; background: var(--surface-muted);
+}
+.page-overlay:not([data-parked]) :is(.player-screen, .material-frame):not([data-loading]) > .stage-cover,
+.page-overlay:not([data-parked]) .demo-frame:has(iframe:not([data-loading])) > .stage-cover {
+  mask-position: 0 0; opacity: 0;
+  transition: mask-position .145s cubic-bezier(.35,0,.33,1), opacity 0s .15s;
+}
+
+.page-overlay :is(.demo-frame, .player-screen, .material-frame):has(> .stage-cover) > :is(.demo-load-notice, .stage-load-overlay) {
+  background: transparent;
+}
+.page-overlay :is(.demo-frame, .player-screen, .material-frame):has(> .stage-cover) .stage-load-panel {
+  width: min(320px, 100%); padding: 16px; border-radius: 16px;
+  color: var(--foreground); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-raised);
+}
+.page-overlay[data-parked] :is(.stage-load-panel, .locate-box) { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .page-overlay .stage-cover { transition: none !important; }
+}

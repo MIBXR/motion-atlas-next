@@ -1,5 +1,5 @@
 // 基于 hash 的路由：#/<路径>?<参数>。静态部署无需服务端回退，前进后退由浏览器历史负责。
-import { useSyncExternalStore } from "react";
+import { createContext, useContext, useSyncExternalStore } from "react";
 
 export interface Route { path: string; segs: string[]; params: URLSearchParams }
 export type Params = Record<string, string | number | boolean | string[] | null | undefined>;
@@ -51,7 +51,18 @@ export function subscribeRoute(cb: () => void) {
   };
 }
 
-export function useRoute(): Route { return useSyncExternalStore(subscribeRoute, snapshot); }
+// 同时挂载的两层各自读取所属路由，外壳始终订阅浏览器地址。
+export const PageRoute = createContext<Route | null>(null);
+const noSubscription = () => () => {};
+
+export function useRoute(): Route {
+  const page = useContext(PageRoute);
+  return useSyncExternalStore(page ? noSubscription : subscribeRoute, page ? () => page : snapshot);
+}
+
+export function isCurrentPage(route: Route) {
+  return snapshot().path === route.path;
+}
 
 export function href(path: string, params?: Params): string {
   const q = new URLSearchParams();

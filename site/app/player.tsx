@@ -1,10 +1,11 @@
+import { DetailPhase, StageCover } from "@/ui/StageCover";
 import { StageToolbar } from "@/ui/StageToolbar";
 import { LinkButton } from "@/ui/LinkButton";
 import { Button } from "@/registry/components/button/button";
 // Motion Demo 播放器：通过同源 iframe 的 window.__motion、motion:* 消息与素材双向同步协议控制舞台。
-import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode, type RefObject } from "react";
+import { useCallback, useContext, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode, type RefObject } from "react";
 import { ExternalLink, Keyboard, Maximize, Minimize, Pause, Play, RectangleHorizontal, RectangleVertical, RotateCcw, SkipBack, SkipForward, Volume2, VolumeX } from "@/ui/icons";
-import { navigate, useRoute, withParams } from "@/core/router";
+import { isCurrentPage, navigate, useRoute, withParams } from "@/core/router";
 import { bindDemoScrollbars, syncDemoScrollbars } from "@/core/demo-scrollbars";
 import { effectiveTheme, safeStorageGet, safeStorageSet, useEffectiveTheme, useTheme, type ResolvedTheme, type ThemePref } from "@/core/store";
 import type { DemoIncomingPacket, DemoSelectPayload, DemoSyncBridge, MaterialFrameWatcher } from "./material-demo";
@@ -721,7 +722,7 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
     const defaultOrient = (effectiveOrients[0] as Orient) ?? (entryOrients?.[0] as Orient) ?? "landscape";
     const nextParam = nextOrient === defaultOrient ? null : nextOrient;
     appliedRoute.current.orient = nextParam;
-    if (routeRef.current.params.get("orient") !== nextParam) {
+    if (isCurrentPage(routeRef.current) && routeRef.current.params.get("orient") !== nextParam) {
       navigate(withParams(routeRef.current, { orient: nextParam }), { replace: true });
     }
   });
@@ -777,6 +778,20 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
     },
   });
   const ready = load.phase === "ready";
+
+  const phase = useContext(DetailPhase);
+  const resumeOnReturn = useRef(false);
+  useLayoutEffect(() => {
+    if (phase === "closing") {
+      if (playing && !resumeOnReturn.current) {
+        resumeOnReturn.current = true;
+        send("motion:pause");
+      }
+    } else if (resumeOnReturn.current) {
+      resumeOnReturn.current = false;
+      send("motion:play");
+    }
+  }, [phase, playing, send]);
 
   const beats = useMemo(() => {
     const own = normBeats(entryBeats, duration);
@@ -921,7 +936,10 @@ export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, en
   return (
     <div className="player" ref={box} tabIndex={0} data-full={full || undefined}>
       <div className="player-screen" data-orient={orient} data-loading={!ready && !load.interrupted || undefined}>
-        <iframe key={src + reload} ref={frame} title={title} allow="autoplay; fullscreen" inert={!ready} />
+        <StageCover />
+        <div className="stage-camera">
+          <iframe key={src + reload} ref={frame} title={title} allow="autoplay; fullscreen" inert={!ready} />
+        </div>
         <StageLoadOverlay state={load} src={openHref} onRetry={() => setReload(n => n + 1)} />
         {ready && buffering ? <span className="stage-buffering" role="status">缓冲中…</span> : null}
         {ready && (soundBlocked || playbackBlocked) ? (
@@ -1035,6 +1053,14 @@ export function MaterialFrame({ src, mountNonce = 0, reloadKey = 0, title, tools
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [attempt, setAttempt] = useState(0);
+  const phase = useContext(DetailPhase);
+  const mutedOnExit = useRef(false);
+  useLayoutEffect(() => {
+    const closing = phase === "closing";
+    if (closing === mutedOnExit.current) return;
+    mutedOnExit.current = closing;
+    frame.current?.contentWindow?.postMessage({ type: "motion:sound", on: !closing }, location.origin);
+  }, [phase]);
   const cleanSrc = standaloneMaterialUrl(src);
   const mountKey = `${cleanSrc}\0${mountNonce}\0${reloadKey}\0${attempt}`;
   const { state: load } = useStageLoad(frame, cleanSrc, reloadKey + attempt, "material", { demoSync, mountKey });
@@ -1055,7 +1081,10 @@ export function MaterialFrame({ src, mountNonce = 0, reloadKey = 0, title, tools
       ]} />
       {banner}
       <div className="material-frame" data-loading={!ready && !load.interrupted || undefined}>
-        <iframe key={mountKey} ref={frame} title={title} allow="autoplay; fullscreen" inert={!ready} />
+        <StageCover />
+        <div className="stage-camera">
+          <iframe key={mountKey} ref={frame} title={title} allow="autoplay; fullscreen" inert={!ready} />
+        </div>
         <StageLoadOverlay state={load} src={cleanSrc} onRetry={retry} />
       </div>
     </div>
