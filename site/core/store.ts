@@ -84,7 +84,7 @@ export const useSidebarCollapsed = sidebarStore.use;
 export function setSidebarCollapsed(v: boolean) { safeStorageSet(SIDEBAR_KEY, v ? "collapsed" : "expanded"); sidebarStore.emit(); }
 
 /* 列表浏览偏好：布局、排序方式与方向在案例 / 巧思 / 素材间共享，URL 显式传参时仍以 URL 为准 */
-export type ListSort = "order" | "title";
+export type ListSort = "order" | "title" | "random";
 export type ListDir = "asc" | "desc";
 export type ListView = "grid" | "list";
 export interface ListPrefs { sort: ListSort; dir: ListDir; view: ListView }
@@ -95,7 +95,7 @@ const listPrefsStore = makeStore<ListPrefs>(() => {
     const raw = JSON.parse(safeStorageGet(LIST_PREFS_KEY) || "null");
     if (!raw || typeof raw !== "object") return DEFAULT_LIST_PREFS;
     return {
-      sort: raw.sort === "title" ? "title" : "order",
+      sort: raw.sort === "title" || raw.sort === "random" ? raw.sort : "order",
       dir: raw.dir === "desc" ? "desc" : "asc",
       view: raw.view === "list" ? "list" : "grid",
     };
