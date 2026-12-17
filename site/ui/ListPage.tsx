@@ -1,6 +1,6 @@
 import { HighlightText, Snippet } from "./search-results";
 import { Button } from "@/registry/components/button/button";
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ScrollArea } from "@/registry/components/scroll-area/scroll-area";
 import { Checkbox } from "@/registry/components/checkbox/checkbox";
 import { FilterToolbar } from "@/registry/components/filter-toolbar/filter-toolbar";
@@ -8,7 +8,7 @@ import { SearchField } from "@/registry/components/search-field/search-field";
 import SegmentedControl from "@/registry/components/segmented-control/segmented-control";
 import { EmptyState } from "@/registry/components/empty-state/empty-state";
 import { Drawer, DrawerContent, DrawerTrigger } from "@/registry/components/drawer/drawer";
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, Filter, LayoutGrid, List, Star } from "./icons";
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, Filter, LayoutGrid, List, RefreshCw, Star } from "./icons";
 import { navigate, paramList, useRoute, withParams } from "../core/router";
 import { bestField, entryHref, entryIndex, matches, terms } from "../core/search";
 import { setListPrefs, useFavorites, useListPrefs, type ListDir, type ListSort, type ListView } from "../core/store";
@@ -19,6 +19,63 @@ import { useFitTop } from "./use-fit-top";
 
 const collator = new Intl.Collator("zh-CN");
 
+function nextSeed(): number {
+  return (Math.random() * 0x100000000) >>> 0;
+}
+
+/** 确定性伪随机（mulberry32），同一 seed 下顺序稳定，不因筛选或收藏抖动。 */
+function mulberry32(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 0x100000000;
+  };
+}
+
+function buildRandomRanks(entries: readonly Entry[], seed: number): Map<string, number> {
+  const ids = entries.map(e => e.id);
+  const rand = mulberry32(seed);
+  for (let i = ids.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [ids[i], ids[j]] = [ids[j]!, ids[i]!];
+  }
+  return new Map(ids.map((id, index) => [id, index]));
+}
+
+const randomSeeds: Record<Kind, number> = {
+  cases: nextSeed(),
+  patterns: nextSeed(),
+  materials: nextSeed(),
+};
+const randomListeners = new Set<() => void>();
+const subscribeRandom = (cb: () => void) => {
+  randomListeners.add(cb);
+  return () => { randomListeners.delete(cb); };
+};
+function useRandomSeed(kind: Kind): number {
+  return useSyncExternalStore(subscribeRandom, () => randomSeeds[kind]);
+}
+function reshuffleKind(kind: Kind, entries: readonly Entry[], visibleIds: readonly string[]) {
+  const prevSeed = randomSeeds[kind];
+  let candidate = nextSeed();
+  if (visibleIds.length > 1) {
+    for (let attempt = 0; attempt < 12; attempt++) {
+      if (candidate !== prevSeed) {
+        const ranks = buildRandomRanks(entries, candidate);
+        const nextOrder = visibleIds.slice().sort((a, b) => (ranks.get(a) ?? 0) - (ranks.get(b) ?? 0));
+        if (nextOrder.some((id, i) => id !== visibleIds[i])) break;
+      }
+      candidate = nextSeed();
+    }
+  } else if (candidate === prevSeed) {
+    candidate = (prevSeed + 1) >>> 0;
+  }
+  randomSeeds[kind] = candidate;
+  randomListeners.forEach(fn => fn());
+}
+
 /** 列表状态在 URL 中维护，布局与排序同时记住并在三类列表间共享（URL 显式传参时优先）。 */
 export function useListState(kind: Kind) {
   const { data, facets } = useAtlas();
@@ -28,20 +85,29 @@ export function useListState(kind: Kind) {
   const p = route.params;
   const q = p.get("q") ?? "";
   const urlSort = p.get("sort");
-  const sort: ListSort = urlSort === "title" || urlSort === "order" ? urlSort : prefs.sort;
+  const sort: ListSort = urlSort === "title" || urlSort === "order" || urlSort === "random" ? urlSort : prefs.sort;
   const urlDir = p.get("dir");
   const dir: ListDir = urlDir === "desc" || urlDir === "asc" ? urlDir : prefs.dir;
   const urlView = p.get("view");
   const view: ListView = urlView === "list" || urlView === "grid" ? urlView : prefs.view;
   const favOnly = p.get("fav") === "1";
   const selected = Object.fromEntries(facets[kind].map(f => [f.key, paramList(p, f.key)])) as Record<string, string[]>;
+  const randomSeed = useRandomSeed(kind);
+  const randomRanks = useMemo(
+    () => sort === "random" ? buildRandomRanks(data[kind], randomSeed) : null,
+    [data, kind, sort, randomSeed],
+  );
 
   const result = useMemo(() => {
     const ts = terms(q);
     const base = data[kind].filter(e => matches(e, ts) && (!favOnly || fav[kind].includes(e.id)));
     const pass = (e: Entry, skip?: string) => facets[kind].every(f => f.key === skip || !selected[f.key]!.length || f.values(e).some(v => selected[f.key]!.includes(v)));
     const items = base.filter(e => pass(e));
-    items.sort((a, b) => (sort === "title" ? collator.compare(a.title, b.title) : a.order - b.order) * (dir === "desc" ? -1 : 1));
+    if (sort === "random" && randomRanks) {
+      items.sort((a, b) => (randomRanks.get(a.id) ?? 0) - (randomRanks.get(b.id) ?? 0));
+    } else {
+      items.sort((a, b) => (sort === "title" ? collator.compare(a.title, b.title) : a.order - b.order) * (dir === "desc" ? -1 : 1));
+    }
     // 每个筛选字段的计数按“其余条件都满足”统计，选中后仍能看到同组其他取值的数量。
     const counts: Record<string, Map<string, number>> = {};
     for (const f of facets[kind]) {
@@ -51,7 +117,7 @@ export function useListState(kind: Kind) {
       counts[f.key] = m;
     }
     return { items, counts };
-  }, [data, kind, q, sort, dir, favOnly, fav, route.params.toString()]);
+  }, [data, kind, q, sort, dir, randomRanks, favOnly, fav, route.params.toString()]);
 
   return { route, q, sort, dir, view, favOnly, selected, ...result };
 }
@@ -116,13 +182,34 @@ export function ListPage({ kind }: { kind: Kind }) {
       onValueChange={v => set({ q: v }, true)}
     />
   );
+  const isRandom = s.sort === "random";
+  const reshuffle = () => reshuffleKind(kind, data[kind], s.items.map(e => e.id));
   const sortSwitch = (
-    <SegmentedControl label="排序" value={s.sort} onValueChange={v => { const next: ListSort = v === "title" ? "title" : "order"; setListPrefs({ sort: next }); set({ sort: next === "order" ? null : next }); }} options={[{ value: "order", label: "编号" }, { value: "title", label: "名称" }]} />
+    <SegmentedControl
+      label="排序"
+      value={s.sort}
+      onValueChange={v => {
+        const next: ListSort = v === "title" || v === "random" ? v : "order";
+        if (next === "random") {
+          reshuffle();
+          if (s.sort === "random" && !s.route.params.has("dir")) return;
+        }
+        setListPrefs({ sort: next });
+        set({ sort: next === "order" ? null : next, ...(next === "random" ? { dir: null } : {}) });
+      }}
+      options={[{ value: "order", label: "编号" }, { value: "title", label: "名称" }, { value: "random", label: "随机" }]}
+    />
   );
-  const directionButton = (size: "sm" | "md") => (
-    <Button variant="secondary" size={size} aria-label={s.dir === "asc" ? "正序，点按切换为反序" : "反序，点按切换为正序"} title={s.dir === "asc" ? "正序" : "反序"} onClick={() => { const next: ListDir = s.dir === "asc" ? "desc" : "asc"; setListPrefs({ dir: next }); set({ dir: next === "asc" ? null : next }); }}>
-      {s.dir === "asc" ? <ArrowUpNarrowWide /> : <ArrowDownWideNarrow />}
-      {size === "sm" ? <span>{s.dir === "asc" ? "正序" : "反序"}</span> : null}
+  const direction = s.dir === "asc" ? "正序" : "反序";
+  const directionButton = (size: "sm" | "md") => isRandom ? (
+    <Button variant="secondary" size={size} aria-label="刷新随机排序" title="重新随机" onClick={reshuffle}>
+      <RefreshCw aria-hidden="true" />
+      {size === "sm" ? <span>刷新</span> : null}
+    </Button>
+  ) : (
+    <Button variant="secondary" size={size} aria-label={s.dir === "asc" ? "正序，点按切换为反序" : "反序，点按切换为正序"} title={direction} onClick={() => { const next: ListDir = s.dir === "asc" ? "desc" : "asc"; setListPrefs({ dir: next }); set({ dir: next === "asc" ? null : next }); }}>
+      {s.dir === "asc" ? <ArrowUpNarrowWide aria-hidden="true" /> : <ArrowDownWideNarrow aria-hidden="true" />}
+      {size === "sm" ? <span>{direction}</span> : null}
     </Button>
   );
   const favoritesButton = (size: "sm" | "md") => (
