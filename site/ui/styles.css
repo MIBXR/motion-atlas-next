@@ -43,7 +43,6 @@ svg.lucide { width: 16px; height: 16px; flex: none; stroke-width: 1.75; }
 .topbar-page { font-size: var(--text-sm); color: var(--text-secondary); font-weight: 500; }
 #detail-breadcrumb li { line-height: inherit; }
 #detail-breadcrumb li:first-child a { padding-inline-start: 0; }
-#detail-breadcrumb:not(:empty) + span { display: none; }
 #detail-tools { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); min-width: 0; }
 #detail-tools .detail-actions { min-width: 0; flex: 1; display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2); }
 #detail-tools .detail-actions-group { --bg-pad-x: 8px; }
@@ -66,7 +65,6 @@ svg.lucide { width: 16px; height: 16px; flex: none; stroke-width: 1.75; }
   .topbar > .brand, .topbar > button:first-child { display: none; }
   .topbar-page { display: grid; align-items: center; }
   .topbar-page > * { grid-area: 1 / 1; }
-  #detail-breadcrumb[inert] + span { display: block; }
   :is(#detail-breadcrumb, #detail-tools)[inert] { opacity: 0; }
   .detail-page .detail-head { display: block; }
 }
@@ -245,7 +243,7 @@ html[data-theme-transition="split"]::view-transition-new(root) { animation: them
 .card-list .card-actions { align-self: center; padding-right: var(--space-3); flex: none; }
 
 /* 总览 */
-.home-hero { padding: var(--space-10) 0 var(--space-8); display: grid; gap: var(--space-3); }
+.home-hero { padding: var(--space-2) 0 var(--space-6); display: grid; gap: var(--space-3); }
 .home-hero > :not(.home-search) { max-width: 880px; }
 .home-hero h1 { font-size: clamp(32px, 4vw, 52px); }
 .home-lede { color: var(--text-secondary); font-size: 15px; }
@@ -554,7 +552,7 @@ html[data-theme-transition="split"]::view-transition-new(root) { animation: them
   .card-list > a.card .card-chips { margin-top: 2px; }
   .card-list > a.card .card-actions { flex-direction: column; padding-right: var(--space-2); gap: 4px; }
   .card-list > a.card .card-actions button { width: 32px; height: 32px; min-height: 32px; padding: 0; border-radius: 10px; }
-  .home-hero { padding: var(--space-6) 0; }
+  .home-hero { padding: var(--space-1) 0 var(--space-5); }
   .kv-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .section, .gallery-stage { padding: var(--space-4); border-radius: 16px; }
 }

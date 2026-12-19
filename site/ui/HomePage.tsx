@@ -31,7 +31,7 @@ function pickRandomCovers(pool: readonly Entry[], count: number, excludeIds: rea
 }
 
 export function HomePage() {
-  const { data, name, tagline, facets, tools } = useAtlas();
+  const { data, name, facets, tools } = useAtlas();
   const route = useRoute();
   const fav = useFavorites();
   const q = route.params.get("q") ?? "";
@@ -58,7 +58,6 @@ export function HomePage() {
   return (
     <div className="page home-page">
       <header className="home-hero">
-        <p className="eyebrow">{tagline}</p>
         <h1>{name}</h1>
         <p className="home-lede">
           {KINDS.map(k => `${data[k].length} 个${KIND_NAME[k]}`).join(" · ")}
