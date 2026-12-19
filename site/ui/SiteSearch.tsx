@@ -36,8 +36,6 @@ export function SiteSearch({ main }: { main: RefObject<HTMLElement | null> }) {
   const defaultGroup = reading ? "page" : first === "docs" ? "docs" : library ?? "all";
   const [group, setGroup] = useSearchScope(context, defaultGroup);
   const pageFind = usePageFind(main, query, open && reading, entry);
-  const page = first === "tools" ? tools.find(t => t.id === second)?.title :
-    KIND_NAME[first as Kind] ?? ({ docs: "文档", compare: "比较", favorites: "收藏" } as Record<string, string>)[first!] ?? "总览";
   useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
       if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== "k" || event.isComposing) return;
@@ -124,7 +122,6 @@ export function SiteSearch({ main }: { main: RefObject<HTMLElement | null> }) {
   return <>
     <div className="topbar-page">
       <div id="detail-breadcrumb" inert={!entry} />
-      <span>{page}</span>
     </div>
     <div className="topbar-search" data-locating={find ? "" : undefined} role="group" aria-label="搜索与定位">
       <Button key={find ? "find" : "search"} variant={find ? "ghost" : "secondary"} size="sm" className="global-search"

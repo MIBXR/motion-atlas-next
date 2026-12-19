@@ -39,16 +39,10 @@ export function measureCard(link: HTMLAnchorElement, zoom?: number): CardBounds 
 
 type Animate = (node: Element, at: (p: number) => Keyframe, steps?: number) => Animation;
 
-function animateTopbar(animate: Animate, opening: boolean) {
+function animateTopbar(animate: Animate) {
   for (const slot of document.querySelectorAll("#detail-breadcrumb, #detail-tools")) {
     animate(slot, p => ({ opacity: range(p, 0, .84), transform: `translateY(${(1 - p) * -4}px)` }), 5);
   }
-  if (opening) return;
-  const title = document.querySelector("#detail-breadcrumb + span");
-  const label = document.querySelector("#detail-breadcrumb a");
-  if (!title || !label) return;
-  if (label.textContent === title.textContent) animate(label, () => ({ opacity: 0 }));
-  else animate(title, p => ({ opacity: 1 - range(p, .02, .28) }), 10);
 }
 
 export function animateCard(
@@ -162,7 +156,7 @@ export function animateCard(
   for (const node of layer.querySelectorAll(".detail-content, .stage-tools-slot, .locate-note, .timeline, .player-bar, .gallery-stage")) {
     animate(node, p => ({ opacity: range(p, .18, .79), transform: `translateY(${(1 - p) * 10}px)` }), 9);
   }
-  animateTopbar(animate, opening);
+  animateTopbar(animate);
 
   // 所有轨道共用起点，后台标签恢复时文档时间可能还停在上一帧。
   const epoch = Math.max(Number(document.timeline.currentTime), performance.now() - 6);
