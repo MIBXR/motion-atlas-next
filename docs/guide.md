@@ -18,6 +18,8 @@ Motion Atlas 提供完整案例、独立巧思和制作素材。案例与巧思�
 
 总览和参考库标题旁会出现点阵猫和马。展开侧栏或手机导航，在沙丘里拖动或按方向键可以转动视角，点星图可以添一颗星球，在渐变流上移动指针或手指会带起流动的像素。画作下方的圆点用于切换作品。开启「减少动态效果」后，点阵动物静止，画作仍可操作。
 
+点阵猫和马取材于 vinish.dev 的 [Orange Tabby](https://vinish.dev/free-3d-models/cats) 和 [Arabian Horse](https://vinish.dev/free-3d-models/horses)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用。站点调整了骨骼动作、步态与灯光，将三维动画渲染为亮度帧表，再按明暗绘制点阵。
+
 星图使用 [0010 的 Vigil](https://0010.art/vigil/) 原生生成器，作品与源码归原作者所有，供个人学习与研究。日落金沙使用 [Tonny Espeset 的 Diamond Dust Mk II](https://www.shadertoy.com/view/7Xy3WW) 与 [Hankz 的 WebGL2 改编](https://shader02.hkz404.com/lessons/sand-glint/)，侧栏适配沿用 [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/)。
 
 从总览、列表或收藏打开条目时，可以在展开途中用浏览器后退，也可以在收回途中前进。返回时保留来源页的滚动位置和筛选条件。用键盘打开的卡片仍在原页时，焦点会回到这张卡片。开启系统的「减少动态效果」后，页面直接切换。
