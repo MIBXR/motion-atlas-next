@@ -1,3 +1,4 @@
+import { DotPets } from "./DotPets";
 import { EntryPreview } from "./EntryPreview";
 import { LinkButton } from "@/ui/LinkButton";
 import { useMemo, useState } from "react";
@@ -59,6 +60,7 @@ export function HomePage() {
     <div className="page home-page">
       <header className="home-hero">
         <h1>{name}</h1>
+        <DotPets />
         <p className="home-lede">
           {KINDS.map(k => `${data[k].length} 个${KIND_NAME[k]}`).join(" · ")}
         </p>

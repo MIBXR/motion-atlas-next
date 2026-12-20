@@ -1,0 +1,32 @@
+Creative Commons Attribution-NonCommercial-ShareAlike 3.0 Unported (CC BY-NC-SA 3.0)
+Reference URL: https://creativecommons.org/licenses/by-nc-sa/3.0/
+
+1. Original Shadertoy Work
+   - Title: Diamond Dust Mk II (and prequel Diamond Dust)
+   - Author: Tonny Espeset (@Espeset)
+   - URLs:
+     * https://www.shadertoy.com/view/7Xy3WW
+     * https://www.shadertoy.com/view/ffKXRw
+   - Terms: Public shaders published on Shadertoy are licensed under
+     Creative Commons Attribution-NonCommercial-ShareAlike 3.0 Unported
+     (CC BY-NC-SA 3.0) unless the author explicitly states otherwise.
+
+2. Native WebGL2 Educational Adaptation & Material Transfers
+   - Source: "网络热门 Shader 解析 · NO.005 流麻闪粉" by Hankz (@hkz404)
+   - URL: https://shader02.hkz404.com/lessons/sand-glint/
+   - Included GLSL ES 3.00 files (demo/shaders/):
+     * fullscreen.vert.glsl
+     * pigment-fluid.frag.glsl
+     * sand-scene.frag.glsl
+     * bokeh-dof.frag.glsl
+     * bokeh-refine.frag.glsl
+     * composite.frag.glsl
+   - Scope: Retained for personal, non-commercial study and technical reference
+     with full attribution to both Tonny Espeset and Hankz.
+
+3. Requirements Summary (CC BY-NC-SA 3.0)
+   - Attribution (BY): Credit the original author(s), provide a link to the
+     license, and indicate if changes were made.
+   - NonCommercial (NC): Do not use the material for commercial purposes.
+   - ShareAlike (SA): If you remix, transform, or build upon the material,
+     distribute your contributions under the same license as the original.

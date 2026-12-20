@@ -1,3 +1,4 @@
+import { DotPets } from "./DotPets";
 import { HighlightText, Snippet } from "./search-results";
 import { Button } from "@/registry/components/button/button";
 import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -236,6 +237,7 @@ export function ListPage({ kind }: { kind: Kind }) {
     <div ref={page} className="page list-page">
       <header className="page-head">
         <h1>{KIND_NAME[kind]} <span className="muted">{s.items.length} / {data[kind].length}</span></h1>
+        <DotPets kind={kind} />
         <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
           <DrawerTrigger asChild>
             <Button variant="secondary" size="md" className="only-narrow list-filter-trigger" aria-label={filterCount ? `筛选，已启用 ${filterCount} 项` : "筛选"}>
