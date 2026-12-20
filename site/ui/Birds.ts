@@ -27,7 +27,9 @@ export const scenes = [grooming, hover, landing, walnut, duet, meeting];
 type Scene = typeof scenes[number];
 
 const sample = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
-sample.canvas.width = 480;
+const maxRows = 76;
+sample.canvas.width = maxRows * 12;
+sample.canvas.height = maxRows * 3;
 sample.imageSmoothingQuality = "high";
 
 function ramp(ink: number[], accent: number[]) {
@@ -46,15 +48,21 @@ const amber = palette([246, 185, 99], [166, 99, 24]);
 const blue = palette([142, 188, 220], [65, 117, 157]);
 const jade = palette([115, 208, 183], [32, 126, 110]);
 
-function paint(ctx: CanvasRenderingContext2D, pet: Pet, film: Scene, frame: number, height: number, opacity: number, facing: number, paper: boolean, scale: number) {
+type Framing = { height: number; scale: number; facing: number; room: number; airborne: number };
+
+function paint(ctx: CanvasRenderingContext2D, pet: Pet, film: Scene, frame: number, opacity: number, paper: boolean, framing: Framing) {
+  const { height, scale, facing, room, airborne } = framing;
   if (!film.image.naturalWidth || opacity < .01) return;
   const tones = (film === hover ? jade : film === landing ? amber : coral)[paper ? 1 : 0];
   const companion = blue[paper ? 1 : 0];
-  const dot = film === meeting ? 2.85 : film === hover || film === landing ? 3.58 : 3.98;
-  const rows = min(42, max(film === meeting ? 28 : 21, round(height / dot)));
+  const dot = film === meeting ? 4.25 : film === landing || film === hover ? 4.1 : 3.98;
+  const rows = min(maxRows, max(22, round(height / dot)));
   const cols = round(rows * film.width / film.height);
   const launch = film === landing ? ease((frame - 185) / 6) : 0;
+
   const spacing = height * scale * (1 - .48 * launch) / rows;
+  const exit = min(.38 * height, .225 * room) * launch;
+  const approach = max(0, min(height * .245, room * .5 - height * (.066 + .89 * airborne) - 2));
   const index = floor(frame), f = frame - index;
   const w = cols * 3, h = rows * 3;
   const bias = film === meeting || film === duet ? .061 : film === walnut ? -.058 : .032;
@@ -69,9 +77,11 @@ function paint(ctx: CanvasRenderingContext2D, pet: Pet, film: Scene, frame: numb
   const pixels = sample.getImageData(0, 0, w * 2, h).data;
   ctx.save();
   ctx.translate(pet.x, pet.y);
-  ctx.lineWidth = min(spacing * .18, max(paper ? .64 : .56, spacing * (paper ? .147 : .131)));
+  let glyphSize = spacing;
+  const strokeWidth = (s: number) => min(s * .18, max(paper ? .64 : .56, s * (paper ? .147 : .131)));
+  ctx.lineWidth = strokeWidth(spacing);
   function solid(x: number, y: number, weight: number) {
-    const side = spacing * (.562 + .24 * weight);
+    const side = glyphSize * (.562 + .24 * weight);
     ctx.fillRect(x - side / 2, y - side / 2, side, side);
   }
 
@@ -102,19 +112,31 @@ function paint(ctx: CanvasRenderingContext2D, pet: Pet, film: Scene, frame: numb
       const u = (col + .5 + dx / (3 * mass)) / cols;
       const v = (row + .5 + dy / (3 * mass)) / rows;
       const lum = (.26 * r + .62 * g + .12 * b) / 255;
-      if (film === landing && v > .774 && v < .89 && (abs(u - .51) > .066 || frame < 77 || frame >= 185)) continue;
+      const onPerch = film === landing && v > .796 && v < .891;
+      if (onPerch && (abs(u - .51) > .066 || frame < 77 || frame >= 185 || (g > b + 22 && r > g + 19))) continue;
+      if (film === landing && v > .768 && v < .897 && abs(u - .51) > .16) continue;
       const nut = film === walnut && u < .382 && v > .636;
       const branch = film === walnut && v > .72 && lum < .42;
       if (film === walnut && ((v > .66 && u < .235) || (branch && u > .61))) continue;
       if (film === meeting && v > .74 && v < .82 && lum < .42 && abs(r - g) < 20) continue;
-      const prop = nut || branch || (film === landing && v > .774 && v < .89);
-      const px = ((u - .5) * cols * spacing + height * .42 * launch) * facing;
-      const py = (v - .5) * rows * spacing - height * .29 * launch;
+      const prop = nut || branch || onPerch;
+      // 同伴在高处时透视缩小，停在枝上的草雀始终保持原有大小。
+      const flight = airborne < 1 && (u > .54 || (v < .48 && frame < 162));
+      const pitch = flight ? spacing * airborne : spacing;
+      if (glyphSize !== pitch) {
+        glyphSize = pitch;
+        ctx.lineWidth = strokeWidth(pitch);
+      }
+      const offset = flight ? approach : 0;
+      const px = ((u - .5) * cols * pitch + offset + exit) * facing;
+      // 帧表里的横杆比页面上的细栖枝厚，合拢横杆遮住的尾羽间隙。
+      const tail = film === landing && v >= .891 ? .066 : 0;
+      const py = (v - .5 - tail) * rows * pitch + (spacing - pitch) * rows * .277 - height * .29 * launch;
       if (prop) {
-        const size = spacing * (nut ? .28 + .38 * lum : .36);
+        const square = spacing * (nut ? .28 + .38 * lum : .36);
         ctx.globalAlpha = opacity * (nut ? .6 : .37) * ease(cover * 1.95);
         ctx.fillStyle = paper ? "#555" : "#ddd";
-        ctx.fillRect(px - size / 2, py - size / 2, size, size);
+        ctx.fillRect(px - square / 2, py - square / 2, square, square);
         if (nut && ctx.globalAlpha > .12) pet.points.push(px, py);
         continue;
       }
@@ -129,7 +151,7 @@ function paint(ctx: CanvasRenderingContext2D, pet: Pet, film: Scene, frame: numb
       const alpha = opacity * strength * ease(cover * (beak ? 5.4 : 1.95));
       if (alpha > .12) pet.points.push(px, py);
       ctx.strokeStyle = ctx.fillStyle = (sky ? companion : tones)[round(11 * accent)];
-      drawMark(ctx, px, py, spacing * (.86 + .29 * ease(value * 1.64)), value, alpha, solid);
+      drawMark(ctx, px, py, pitch * (.86 + .29 * ease(value * 1.64)), value, alpha, solid);
     }
   }
   ctx.restore();
@@ -140,10 +162,12 @@ export function drawBird(ctx: CanvasRenderingContext2D, w: number, h: number, sc
   const facing = visit % 2 ? -1 : 1;
   const tap = pet.tapped < 0 ? 0 : time - pet.tapped;
   const start = age - tap;
-  const inset = min(w * .24, max(0, (2.65 * h - w) * .51));
-  const base = min(h, (w - inset) / (scene.width / scene.height));
+  const inset = min(w * .24, max(0, (2.15 * h - w) * .55));
+  const room = w - inset;
   const center = (w + inset) / 2;
-  const middle = h * .5 - inset * .22;
+  const middle = h * .5;
+  // 取景按每组帧中实际可见的鸟身和翼展计算。
+  let base = h, scale = 1, airborne = 1;
   const p = age / duration;
   const opacity = ease(age / .56) * ease((duration - age) / .66);
   const settle = ease(age / .32) * ease((duration - age) / .32);
@@ -152,10 +176,10 @@ export function drawBird(ctx: CanvasRenderingContext2D, w: number, h: number, sc
   let frame = p * frameCount;
   pet.x = center;
   pet.y = middle;
-  let scale = 1;
   if (scene === duet || scene === meeting) {
     const together = scene === duet;
-    const ground = middle + base * (together ? .244 : .253);
+    base = together ? min(1.07 * h, room / .97) : min(2.09 * h, w * .90);
+    const ground = middle + (together ? base * .228 : h * .173);
     if (tap > 0) {
       const origin = start * frameCount / duration;
       const cues = together ? [79, 151, 182] : [68, 121, 160];
@@ -167,44 +191,61 @@ export function drawBird(ctx: CanvasRenderingContext2D, w: number, h: number, sc
       pet.y = ground - base * .246;
       perch(ctx, center, ground, base * .70, paper, settle);
     } else {
-      const close = ease((frame - 57) / 32) - ease((frame - 136) / 21);
-      scale = 1 + min(.4, (w - inset) / (1.32 * base) - 1) * close;
-      pet.y = ground - base * scale * .277;
-      perch(ctx, center, ground, base * scale * .78, paper, settle);
+      const close = ease((frame - 58) / 15) - ease((frame - 137) / 13);
+      const far = min(1, h * .807 / base, w * .393 / base);
+      airborne = far + (1 - far) * close;
+      pet.x = w / 2 + inset * .13 + facing * base * .063;
+      pet.y = ground - base * .277;
+      perch(ctx, pet.x, ground, base * .737, paper, settle);
     }
   } else if (scene === hover) {
-    const approach = 1 - ease(p / .193);
-    const leave = ease((p - .924) / .076);
-    const depth = approach + leave;
-    scale = .97 - .36 * depth;
-    const lean = w < h * 2.6 ? facing * base * .035 : 0;
-    pet.x += lean;
-    pet.x += facing * min(h * .62, (w - inset - base * 1.77) / 2) * depth;
-    pet.y -= base * .134 * depth;
-    const x = center + lean - facing * base * .532;
-    const y = middle - base * (.041 - shake * .018);
-    flower(ctx, x, y, base * .115, facing, paper, settle, tap);
-    if (settle > .2) pet.points.push(x - pet.x, y - pet.y);
     if (tap > 0 && start < 7.6) {
       const extra = min(.96, duration - start - 1);
       frame += extra * ease(tap / .77) * (frameCount - frame) / (duration - start);
     }
+    const depth = 1 - ease(p / .193) + ease((p - .924) / .076);
+    const sip = ease((frame - 95) / 68) - ease((frame - 233) / 37);
+    base = min(1.26 * h, room / 1.285);
+    const near = min(base, .974 * h);
+    scale = (near + (base - near) * sip) / base * (1 - .28 * depth);
+    // 花心固定在喙尖落点，伸喙时围绕这个位置调整取景。
+    const x = center - facing * base * .424;
+    const y = middle - .034 * near;
+    const reach = .55 * base * scale;
+    const travel = min(.64 * h, max(0, room * .5 - base * .58));
+    const wing = .94 - .45 * ease((frame - 17) / 61);
+    pet.x = x + facing * min(reach + travel * depth, room * .5 + base * .424 - scale * base * wing - 2);
+    pet.y = y + .038 * base * scale;
+    const bloom = min(1, base / 163, room / 182);
+    flower(ctx, x, y, bloom, facing, paper, settle, tap, pet);
   } else if (scene === landing) {
-    perch(ctx, center, middle + base * .333, base * .46, paper, settle);
     const departure = 7;
     const lead = max(0, departure - start);
     const beat = age + lead * .84 * ease(tap / 1.56) * (duration - age) / (duration - start);
     frame = beat < departure ? beat * 24 : 168 + (beat - departure) * 23 / (duration - departure);
+    const folded = ease((frame - 91) / 28) - ease((frame - 154) / 24);
+    const glide = 1 - ease((frame - 30) / 29);
+    const spread = min(.944 * h, room / 1.49);
+    base = min(1.53 * h, room / .78);
+    const takeoff = ease((frame - 175) / 11);
+    const course = spread + (base - spread) * folded;
+    scale = (course + .37 * spread * glide - takeoff * max(0, spread - room * .532)) / base;
+    pet.y += .017 * h - .205 * base * folded;
+    const ground = pet.y + .316 * course;
+    perch(ctx, center, ground, min(.56 * h, course * .46), paper, settle);
   } else if (scene === walnut) {
+    base = min(h * 1.09, room / 1.29);
+    pet.x -= facing * .136 * base;
+    pet.y -= .048 * base;
     if (tap && start < 2.1) frame += 24 * ease(tap / .69) * (1 - p);
     if (tap && start >= 2.1) {
       const dip = ease(tap / .68) - ease((tap - .97) / .83);
       frame += (31 - frame) * dip;
     }
   } else {
-    scale = .87;
-    pet.y = middle - base * (.058 - shake * .016);
-    perch(ctx, pet.x, pet.y + base * .393, base * .49, paper, settle);
+    base = min(h * .972, room / .87);
+    pet.y = middle + base * shake * .016;
+    perch(ctx, pet.x, pet.y + base * .452, base * .56, paper, settle);
     if (tap > 0) {
       const atTap = start * frameCount / duration;
       const target = atTap < 34 ? 42 : atTap < 91 ? 99 : 121;
@@ -212,5 +253,7 @@ export function drawBird(ctx: CanvasRenderingContext2D, w: number, h: number, sc
       if (atTap > 122) frame = min(frameCount, 103 + tap * 27);
     }
   }
-  paint(ctx, pet, scene, frame, base, opacity, facing, paper, scale);
+  paint(ctx, pet, scene, frame, opacity, paper, {
+    height: base, scale, facing, airborne, room: scene === meeting ? w - inset * .26 : room,
+  });
 }
