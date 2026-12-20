@@ -5,6 +5,7 @@ import { effectiveTheme, useEffectiveTheme } from "@/core/store";
 import { animateMiniature } from "./miniature";
 import { drawBird, scenes } from "./Birds";
 import { Pet } from "./petMarks";
+import { blossom } from "./Sprig";
 
 export function DotPets({ kind }: { kind?: Kind }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -65,14 +66,15 @@ export function DotPets({ kind }: { kind?: Kind }) {
     header.addEventListener("pointerup", tap);
     header.addEventListener("pointercancel", cancel);
     header.addEventListener("pointermove", hover);
-    for (const { image } of scenes) image.addEventListener("load", animation.refresh);
+    const images = [...scenes.map(scene => scene.image), blossom];
+    for (const image of images) image.addEventListener("load", animation.refresh);
     return () => {
       header.removeEventListener("pointerdown", down);
       header.removeEventListener("pointerup", tap);
       header.removeEventListener("pointercancel", cancel);
       header.removeEventListener("pointermove", hover);
       header.style.cursor = "";
-      for (const { image } of scenes) image.removeEventListener("load", animation.refresh);
+      for (const image of images) image.removeEventListener("load", animation.refresh);
       repaint.current = null;
       animation.stop();
     };
