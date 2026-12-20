@@ -23,6 +23,7 @@ const landing = { ...clip(sun, 12, 192, 192, 108), id: "landing", duration: 8.5,
 const walnut = { ...clip(seed, 12, 144, 192, 108), id: "walnut", duration: 5.5, opening: [.62, 2.61] } as const;
 const duet = { ...clip(preeningPair, 16, 192, 144, 124), id: "duet", duration: 8, opening: [1.96, 4.18] } as const;
 const meeting = { ...clip(finches, 12, 192, 192, 108), id: "meet", duration: 8.2, opening: [.98, 2.16] } as const;
+const perchTop = .795, perchBottom = .887;
 export const scenes = [grooming, hover, landing, walnut, duet, meeting];
 
 type Scene = typeof scenes[number];
@@ -131,7 +132,7 @@ function paint(ctx: CanvasRenderingContext2D, pet: Pet, film: Scene, frame: numb
       const u = (col + .5 + dx / (3 * mass)) / cols;
       const v = (row + .5 + dy / (3 * mass)) / rows;
       const lum = (.26 * r + .62 * g + .12 * b) / 255;
-      const rod = film === landing && v > .795 && v < .887;
+      const rod = film === landing && v > perchTop && v < perchBottom;
       if (rod && (abs(u - .51) > .07 || frame < 77 || frame >= 185)) continue;
       if (film === landing && v > .77 && v < .896 && abs(u - .51) > .16) continue;
       const nut = film === walnut && u < .382 && v > .636;
@@ -140,7 +141,7 @@ function paint(ctx: CanvasRenderingContext2D, pet: Pet, film: Scene, frame: numb
       if (film === meeting && v > .736 && v < .835 && (u < .2 || u > .755 || (lum < .43 && abs(r - g) < 28))) continue;
       const prop = nut || branch || rod;
       const px = (u - .5) * cols * spacing * facing;
-      const tail = film === landing && v >= .887 ? .057 : 0;
+      const tail = film === landing && v >= perchBottom ? .057 : 0;
       const py = (v - .5 - tail) * rows * spacing;
       const rim = film === meeting ? ease((pet.y + py) / (height * .09)) : 1;
       if (prop) {
@@ -170,6 +171,23 @@ function paint(ctx: CanvasRenderingContext2D, pet: Pet, film: Scene, frame: numb
     }
   }
 
+  // 只在栖枝上下都有尾羽的列中补出细枝两侧露出的羽毛。
+  if (film === landing) {
+    const top = Math.ceil(perchTop * rows - .5) - 1;
+    const bottom = Math.ceil(perchBottom * rows - .5);
+    for (let col = 1; col <= cols; col++) {
+      const a = feathers[top * stride + col], b = feathers[bottom * stride + col];
+      if (!a || !b) continue;
+      const steps = round((b.py - a.py) / spacing);
+      for (let j = 1; j < steps; j++) {
+        const t = j / steps;
+        feathers[(top + j) * stride + col] = {
+          ...b, px: a.px + (b.px - a.px) * t, py: a.py + (b.py - a.py) * t,
+          opacity: min(a.opacity, b.opacity), fine: true,
+        };
+      }
+    }
+  }
   const shade = plumage[film.id](feathers);
   for (let k = 0; k < feathers.length; k++) {
     const p = feathers[k];
@@ -202,15 +220,16 @@ function paint(ctx: CanvasRenderingContext2D, pet: Pet, film: Scene, frame: numb
     const ink = p.fine ? undefined : shade?.(p, tone, luster, back, belly);
     const density = ink?.density ?? 1;
     glint = (ink?.light ?? 0) * p.mask;
-    const base = p.fine ? .44 : clamp((ink?.base ?? .15 + .7 * tone) * (.65 + .35 * cover));
+    // 疏处以小加号为下限，透明度随轮廓覆盖率和出入场变化。
+    const level = clamp(ink?.base ?? .15 + .7 * tone);
+    const inner = .22 + max(0, level - .22) * density;
+    const base = p.fine ? .44 : inner * (.65 + .35 * cover);
     const value = base + (1 - base) * glint * .9;
-    const inkCoverage = density * ease((density - .16) / .36);
-    const alpha = p.opacity * inkCoverage * clamp((paper ? .46 : .255) + 1.16 * value);
-    if (alpha < .015) continue;
+    const alpha = p.opacity * clamp((paper ? .55 : .405) + .965 * value);
     if (alpha > .12) pet.points.push(px, py);
     const tintStrength = paper ? max(accent, .74 * glint) : accent;
     ctx.strokeStyle = ctx.fillStyle = (sky ? companion : tones)[round(11 * tintStrength)];
-    const size = spacing * (.89 + .215 * ease(value * 1.64)) * (.74 + .26 * density);
+    const size = spacing * (.85 + .255 * ease(value * 1.64));
     drawMark(ctx, px, py, size, value, alpha, solid);
   }
   ctx.restore();
