@@ -281,9 +281,8 @@ html[data-theme-transition="split"]::view-transition-new(root) { animation: them
 [data-parked]:not([data-moving]) .dot-pets canvas { display: none; }
 @container workspace (max-width: 520px) {
   .list-page .dot-pets { display: none; }
-  .home-lede { grid-column: 1 / -1; }
-  .home-hero .dot-pets { grid-row: 1; }
-  .home-hero .dot-pets canvas { top: -8px; height: calc(100% + 20px); }
+  .home-lede { grid-area: 2 / 1 / 3 / -1; z-index: 1; text-shadow: 0 0 2px var(--background); }
+  .home-hero .dot-pets { min-width: 50cqw; margin-block: -4px -8px; }
 }
 .home-hero h1 { font-size: clamp(32px, 4vw, 52px); }
 .home-lede { color: var(--text-secondary); font-size: 15px; }
