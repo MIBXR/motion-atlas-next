@@ -57,8 +57,11 @@ halo.addColorStop(1, "rgba(240,235,220,0)");
 brush.fillStyle = halo;
 brush.fillRect(0, 0, 40, 40);
 
-// 固定在帧表上的有序网点让低密度处留白，相邻两帧不会重新布点。
-const ranks = [0, 11, 3, 9, 14, 5, 12, 7, 2, 8, 1, 10, 13, 6, 15, 4];
+type Feather = {
+  px: number; py: number; cover: number; opacity: number;
+  tone: number; luster: number; accent: number; sky: boolean;
+  fine: boolean; mask: number;
+};
 
 function paint(ctx: CanvasRenderingContext2D, pet: Pet, film: Scene, frame: number, height: number, opacity: number, facing: number, paper: boolean) {
   if (!film.image.naturalWidth || opacity < .01) return;
@@ -70,7 +73,10 @@ function paint(ctx: CanvasRenderingContext2D, pet: Pet, film: Scene, frame: numb
   const index = floor(frame), f = frame - index;
   const w = cols * 3, h = rows * 3;
   const bias = film === duet ? .08 : film === walnut ? -.024 : .055;
-  const previousRow = new Float32Array(cols);
+  const sheen = film === hover ? .045 : film === duet || film === grooming ? .024 : 0;
+  const stride = cols + 2;
+  const depth = round(rows * .15);
+  const feathers = new Array<Feather | undefined>(stride * rows);
   function read(i: number, x: number) {
     const sx = i % film.columns * film.width;
     const sy = floor(i / film.columns) * film.height;
@@ -124,8 +130,6 @@ function paint(ctx: CanvasRenderingContext2D, pet: Pet, film: Scene, frame: numb
         }
       }
       const cover = mass / (255 * 9);
-      const aboveLight = previousRow[col];
-      previousRow[col] = 0;
       if (cover < .055) continue;
       r /= mass;
       g /= mass;
@@ -159,27 +163,56 @@ function paint(ctx: CanvasRenderingContext2D, pet: Pet, film: Scene, frame: numb
       const sky = film === duet && b > r;
       const accent = beak ? 0 : ease(((sky ? b - r : tint) - 20) / (sky ? 66 : 78));
       const white = film === meeting && (u > .52 || v < .45);
-      const luster = lum + .13 * accent + (film === meeting && !white ? .19 : 0);
-      previousRow[col] = luster * cover;
+      const luster = lum + .13 * accent + (film === meeting && !white ? .146 : 0);
       const tone = clamp(.46 + 1.18 * (lum - .54) + .26 * accent + (white ? -.113 : bias));
-      const rank = (ranks[(row % 4) * 4 + col % 4] + .5) / 16;
-      const density = .32 + .645 * ease((tone - .04) / .75);
       const foot = v > .715 && cover < .68;
-      const ink = beak || foot ? 1 : ease((density - rank + .16) / .32);
-      if (!ink) continue;
-      // 沿羽片上缘的亮度落差取光，用覆盖率压低半透明轮廓上的零碎闪点。
-      const ridge = ease((luster - aboveLight) * 1.95);
-      const light = .86 * luster + .237 * ridge - .229 * rank;
-      const featherMask = ease((cover - .43) / .47) * (1 - ease((v - .68) / .105));
-      glint = beak || foot ? 0 : featherMask * ease((light - .594) / .26);
-      const base = beak ? .44 : clamp((.165 + .76 * tone + .247 * (.5 - rank)) * (.59 + .41 * cover));
-      const value = base + (1 - base) * glint * .8;
-      const alpha = opacity * ink * clamp(.7 + .6 * base) * ease(cover * (beak ? 6.8 : 2.17));
-      if (alpha * rim > .12) pet.points.push(px, py);
-      const tintStrength = paper ? max(accent, .74 * glint) : accent;
-      ctx.strokeStyle = ctx.fillStyle = (sky ? companion : tones)[round(11 * tintStrength)];
-      drawMark(ctx, px, py, spacing * (.86 + .28 * ease(value * 1.64)), value, alpha * rim, solid);
+      const mask = ease((cover - .36) / .48) * (1 - ease((v - .68) / .105));
+      feathers[row * stride + col + 1] = {
+        px, py, cover, luster, tone, accent, sky, mask, fine: beak || foot,
+        opacity: opacity * rim * ease(cover * (beak ? 6.8 : 2.17)),
+      };
     }
+  }
+
+  for (let k = 0; k < feathers.length; k++) {
+    const p = feathers[k];
+    if (!p) continue;
+    const { px, py, cover, accent, sky } = p;
+    // 按 3×3 邻域的覆盖率归并羽色明暗，保留喙尖和飞羽的原始轮廓。
+    let weight = 0, lusterSum = 0, toneSum = 0;
+    for (let r = -1; r <= 1; r++) {
+      for (let c = -1; c <= 1; c++) {
+        const q = feathers[k + r * stride + c];
+        if (!q) continue;
+        const factor = (r ? 1 : 2) * (c ? 1 : 2) * q.cover;
+        lusterSum += q.luster * factor;
+        toneSum += q.tone * factor;
+        weight += factor;
+      }
+    }
+    const tone = .24 * p.tone + .76 * toneSum / weight;
+    const luster = .4 * p.luster + .6 * lusterSum / weight;
+
+    // 沿同一片羽区向上下量厚度，遇到空隙即止。下方较厚处靠近背缘，反之靠近腹缘。
+    let up = 1, down = 1, slope = 0;
+    for (let j = 1; j <= depth; j++) {
+      up *= feathers[k - stride * j]?.cover ?? 0;
+      down *= feathers[k + stride * j]?.cover ?? 0;
+      slope += down - up;
+    }
+    const back = ease(slope / depth);
+    const belly = ease(-slope / depth);
+    const upper = feathers[k - stride];
+    const ridge = ease((luster - (upper ? upper.cover * upper.luster : 0)) * 1.95);
+    const light = .94 * luster + .16 * ridge + .036 * back - .057 * belly + sheen;
+    glint = p.fine ? 0 : p.mask * ease((light - .655) / .27);
+    const base = p.fine ? .44 : clamp((.155 + .7 * tone + .03 * back - .15 * belly) * (.64 + .36 * cover));
+    const value = base + (1 - base) * glint * .9;
+    const alpha = p.opacity * clamp((paper ? .46 : .255) + 1.16 * value);
+    if (alpha > .12) pet.points.push(px, py);
+    const tintStrength = paper ? max(accent, .74 * glint) : accent;
+    ctx.strokeStyle = ctx.fillStyle = (sky ? companion : tones)[round(11 * tintStrength)];
+    drawMark(ctx, px, py, spacing * (.89 + .215 * ease(value * 1.64)), value, alpha, solid);
   }
   ctx.restore();
 }
