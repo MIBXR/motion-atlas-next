@@ -23,7 +23,7 @@
   "license": {
     "name": "OST 版权所有；VexFlow MIT；Noto Serif JP SIL OFL 1.1",
     "url": "demos/materials/starlight-bceg-motif/LICENSES.md",
-    "notes": "OST 各曲名、片段文件与曲号对应见 demo/data/motif.json；音乐与封面版权归原权利人，个人学习研究收录。视频动机整理归栎社大木。VexFlow 固定 4.2.5，采用 MIT；Noto Serif JP 700、900 完整字库采用 SIL OFL 1.1。"
+    "notes": "OST 各曲名、片段文件与曲号对应见 demo/data/motif.json；音乐与封面版权归原权利人，个人学习研究收录。视频动机整理归栎社大木。VexFlow 固定 4.2.5，采用 MIT；Noto Serif JP 700、900 字集及原件采用 SIL OFL 1.1。"
   },
   "sources": [
     { "title": "PONY CANYON：原声带封面、发行信息与作曲署名", "url": "https://www.ponycanyon.co.jp/music/PCCG000001716" },
@@ -37,7 +37,7 @@
     { "scope": "音乐", "name": "「少女☆歌劇 レヴュースタァライト」オリジナルサウンドトラック", "author": "藤澤慶昌・加藤達也", "notes": "2018；各曲名与使用时间见 motif.json。版权归原权利人，个人学习研究收录。" },
     { "scope": "制作来源", "name": "BCEG（7135）动机整理", "author": "栎社大木", "url": "https://www.bilibili.com/video/BV1w5XfBYEPr/", "notes": "谱例与视频使用片段的来源。" },
     { "scope": "运行库", "name": "VexFlow", "version": "4.2.5", "license": "MIT", "notes": "VexFlow 4.2.5，MIT；运行库与许可原文来自 npm tarball。", "url": "https://registry.npmjs.org/vexflow/-/vexflow-4.2.5.tgz" },
-    { "scope": "字体", "name": "Noto Serif JP", "license": "SIL OFL 1.1", "notes": "700、900 完整字库；固定来源提交 8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5。", "url": "https://github.com/google/fonts/tree/8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5/ofl/notoserifjp" }
+    { "scope": "字体", "name": "Noto Serif JP", "license": "SIL OFL 1.1", "notes": "700、900 播放字集在 `fonts/`，同名完整字库在 `source/fonts/`。固定来源提交 8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5。", "url": "https://github.com/google/fonts/tree/8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5/ofl/notoserifjp" }
   ],
   "install": "页面直接运行；MIDI 在 `demo/midi/`，音频切片在 `demo/audio/`；重建数据运行 `source/build-data.py`",
   "relatedEntries": [{ "kind": "case", "id": "butterfly-garden-score", "note": "《蝶の舞う庭》总谱可视化复刻，同一配乐世界里的完整曲目案例" }],

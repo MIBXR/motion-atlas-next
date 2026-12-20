@@ -523,7 +523,7 @@
     },
     {
       "path": "demos/cases/mg-paperclip/fonts/Inter[opsz,wght].ttf",
-      "bytes": 876576,
+      "bytes": 201568,
       "role": "font"
     },
     {
@@ -544,6 +544,11 @@
     {
       "path": "demos/cases/mg-paperclip/source/cues.json",
       "bytes": 3076,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-paperclip/source/fonts/Inter[opsz,wght].ttf",
+      "bytes": 876576,
       "role": "process"
     },
     {

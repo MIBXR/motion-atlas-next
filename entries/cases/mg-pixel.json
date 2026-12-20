@@ -437,7 +437,7 @@
     },
     {
       "scope": "字体",
-      "notes": "| 名称 | 完整字体文件 | 官方来源 | 许可原文 |\n| --- | --- | --- | --- |\n| Fusion Pixel 12 | `fonts/fusion-pixel-12px-proportional-zh_hans.ttf` | [TakWolf/fusion-pixel-font，2026.10.25 发布](https://github.com/TakWolf/fusion-pixel-font/releases/download/2026.10.25/fusion-pixel-font-12px-proportional-ttf-v2026.10.25.zip) | SIL OFL 1.1，`fonts/FusionPixel-OFL.txt`；继承字形许可保存在 `fonts/LICENSES/` |\n| Press Start 2P | `fonts/PressStart2P-Regular.ttf` | [google/fonts，提交 e06fe11c39051bddaef73ec338a9d1c8175723f1](https://raw.githubusercontent.com/google/fonts/e06fe11c39051bddaef73ec338a9d1c8175723f1/ofl/pressstart2p/PressStart2P-Regular.ttf) | SIL OFL 1.1，`fonts/PressStart2P-OFL.txt` |\n\n字体为官方完整 TTF 文件，保持原文件名。"
+      "notes": "| 名称 | 完整字体文件 | 官方来源 | 许可原文 |\n| --- | --- | --- | --- |\n| Fusion Pixel 12 | `source/fonts/fusion-pixel-12px-proportional-zh_hans.ttf` | [TakWolf/fusion-pixel-font，2026.10.25 发布](https://github.com/TakWolf/fusion-pixel-font/releases/download/2026.10.25/fusion-pixel-font-12px-proportional-ttf-v2026.10.25.zip) | SIL OFL 1.1，`fonts/FusionPixel-OFL.txt`；继承字形许可保存在 `fonts/LICENSES/` |\n| Press Start 2P | `fonts/PressStart2P-Regular.ttf` | [google/fonts，提交 e06fe11c39051bddaef73ec338a9d1c8175723f1](https://raw.githubusercontent.com/google/fonts/e06fe11c39051bddaef73ec338a9d1c8175723f1/ofl/pressstart2p/PressStart2P-Regular.ttf) | SIL OFL 1.1，`fonts/PressStart2P-OFL.txt` |\n\n播放使用 Fusion Pixel 12 的同名字集和 Press Start 2P 原件。"
     },
     {
       "scope": "配乐",

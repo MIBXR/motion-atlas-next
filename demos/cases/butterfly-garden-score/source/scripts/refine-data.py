@@ -20,7 +20,7 @@ def frame(f):return cv2.cvtColor(cv2.imread(str(ANA/'frames'/f's{f:05d}.jpg')),c
 def spans(m):
     z=np.flatnonzero(np.diff(np.r_[False,m,False]));return list(zip(z[::2],z[1::2]))
 
-for sub in ['film/data','assets','fonts','audio','source/analysis/frames','source/scripts/extraction']:(CASE/sub).mkdir(parents=True,exist_ok=True)
+for sub in ['film/data','assets','fonts','audio','source/fonts','source/analysis/frames','source/scripts/extraction']:(CASE/sub).mkdir(parents=True,exist_ok=True)
 for p in ANA.glob('*.json'):shutil.copyfile(p,CASE/'source/analysis'/p.name)
 for name in ['render-rules.md','report.md']:shutil.copyfile(ANA/name,CASE/'source/analysis'/name)
 for p in (ANA/'frames').glob('*.json'):shutil.copyfile(p,CASE/'source/analysis/frames'/p.name)
@@ -32,7 +32,7 @@ assets=read(ANA/'assets/index.json')
 for a in assets:shutil.copyfile(ANA/'assets'/f'{a["name"]}.png',CASE/'assets'/f'{a["name"]}.png')
 write(CASE/'assets/index.json',assets,True)
 for family,name,target in [('shipporimincho','ShipporiMincho-Bold.ttf','ShipporiMincho-Bold.ttf'),('cormorantgaramond','CormorantGaramond-Italic[wght].ttf','CormorantGaramond-Italic.ttf'),('notoserifsc','NotoSerifSC[wght].ttf','NotoSerifSC.ttf')]:
-    shutil.copyfile(ANA/'fonts-candidates'/family/name,CASE/'fonts'/target)
+    shutil.copyfile(ANA/'fonts-candidates'/family/name,CASE/'source/fonts'/target)
     shutil.copyfile(ANA/'fonts-candidates'/family/'OFL.txt',CASE/'fonts'/f'OFL-{family}.txt')
 
 original=read(ANA/'notes.json');notes=original['notes'];extra=read(ANA/'frames/panorama-extra-rectangles.json')

@@ -1463,7 +1463,7 @@
     },
     {
       "path": "demos/cases/mg-3d-render/fidelity.md",
-      "bytes": 5281,
+      "bytes": 5239,
       "role": "doc"
     },
     {
@@ -1523,7 +1523,7 @@
     },
     {
       "path": "demos/cases/mg-3d-render/fonts/NotoSansSC-VF.ttf",
-      "bytes": 17773132,
+      "bytes": 259544,
       "role": "font"
     },
     {
@@ -1604,6 +1604,11 @@
     {
       "path": "demos/cases/mg-3d-render/source/cues.json",
       "bytes": 1125,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-3d-render/source/fonts/NotoSansSC-VF.ttf",
+      "bytes": 17773132,
       "role": "process"
     },
     {

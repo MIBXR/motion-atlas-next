@@ -10,7 +10,7 @@
 | `film/film.js` | 移除 `window.linkAt`、元素位置导出及其独占的卡片采样和投影辅助函数、数据。 | 开发工具 |
 | `index.html`、`film/film.js` | 字体样式改为 `fonts/fonts.css`，模块入口为 `./film/film.js`，`BASE` 为 `./`；入口调用 `MotionKit.mountFilm`。 | 路径改写 |
 | `film/film.js` | 原共享纸纹与颗粒改为 `assets/textures/paper/Paper001_4K_color.jpg`、`assets/textures/grain/grain_fine_2048.png`。 | 路径改写 |
-| `fonts/fonts.css` | 保留默认片的 Noto Sans SC、Poppins 900/600 声明，URL 指向本地完整字体文件。 | 路径改写 |
+| `fonts/fonts.css` | 保留默认片的 Noto Sans SC、Poppins 900/600 声明，Noto Sans SC 使用播放字集。 | 路径改写 |
 | `audio.py` → `source/audio.py` | 保存生成原作配乐的脚本，内容字节和内部路径保持不变。 | 移至 source |
 
 原作、字体、纹理与音轨的来源和许可见 [LICENSES.md](LICENSES.md)。

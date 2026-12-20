@@ -147,12 +147,12 @@
     },
     {
       "path": "demos/cases/lemo-pictogram-motion/fonts/InterTightwght.ttf",
-      "bytes": 581588,
+      "bytes": 96880,
       "role": "font"
     },
     {
       "path": "demos/cases/lemo-pictogram-motion/fonts/NotoSansSCwght.ttf",
-      "bytes": 17772300,
+      "bytes": 306440,
       "role": "font"
     },
     {
@@ -208,6 +208,16 @@
     {
       "path": "demos/cases/lemo-pictogram-motion/source/events.json",
       "bytes": 2162,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-pictogram-motion/source/fonts/InterTightwght.ttf",
+      "bytes": 581588,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-pictogram-motion/source/fonts/NotoSansSCwght.ttf",
+      "bytes": 17772300,
       "role": "process"
     },
     {

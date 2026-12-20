@@ -176,12 +176,12 @@
     },
     {
       "path": "demos/cases/mg-liquid/fonts/Inter[opsz,wght].ttf",
-      "bytes": 876576,
+      "bytes": 191572,
       "role": "font"
     },
     {
       "path": "demos/cases/mg-liquid/fonts/NotoSerifSC[wght].ttf",
-      "bytes": 25125512,
+      "bytes": 351444,
       "role": "font"
     },
     {
@@ -217,6 +217,16 @@
     {
       "path": "demos/cases/mg-liquid/source/cues.json",
       "bytes": 1702,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-liquid/source/fonts/Inter[opsz,wght].ttf",
+      "bytes": 876576,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-liquid/source/fonts/NotoSerifSC[wght].ttf",
+      "bytes": 25125512,
       "role": "process"
     },
     {

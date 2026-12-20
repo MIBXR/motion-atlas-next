@@ -362,7 +362,7 @@
     },
     {
       "path": "demos/cases/mg-aurora-glass/fonts/Inter[opsz,wght].ttf",
-      "bytes": 876576,
+      "bytes": 191572,
       "role": "font"
     },
     {
@@ -393,6 +393,11 @@
     {
       "path": "demos/cases/mg-aurora-glass/source/cues.json",
       "bytes": 881,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-aurora-glass/source/fonts/Inter[opsz,wght].ttf",
+      "bytes": 876576,
       "role": "process"
     },
     {

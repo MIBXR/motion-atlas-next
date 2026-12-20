@@ -113,7 +113,7 @@
     },
     {
       "path": "demos/cases/mg-pixel/fidelity.md",
-      "bytes": 4108,
+      "bytes": 4102,
       "role": "doc"
     },
     {
@@ -178,7 +178,7 @@
     },
     {
       "path": "demos/cases/mg-pixel/fonts/fusion-pixel-12px-proportional-zh_hans.ttf",
-      "bytes": 7295572,
+      "bytes": 69444,
       "role": "font"
     },
     {
@@ -197,13 +197,18 @@
       "role": "process"
     },
     {
+      "path": "demos/cases/mg-pixel/source/fonts/fusion-pixel-12px-proportional-zh_hans.ttf",
+      "bytes": 7295572,
+      "role": "process"
+    },
+    {
       "path": "demos/patterns/integer-pixel-parallax/index.html",
       "bytes": 1274,
       "role": "source"
     },
     {
       "path": "entries/cases/mg-pixel.json",
-      "bytes": 22301,
+      "bytes": 22324,
       "role": "entry"
     },
     {

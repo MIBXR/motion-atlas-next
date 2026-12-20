@@ -419,7 +419,7 @@
     },
     {
       "path": "demos/cases/lemo-living-screencast/fonts/Inter.ttf",
-      "bytes": 876576,
+      "bytes": 208700,
       "role": "font"
     },
     {
@@ -480,6 +480,11 @@
     {
       "path": "demos/cases/lemo-living-screencast/source/events.json",
       "bytes": 11957,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-living-screencast/source/fonts/Inter.ttf",
+      "bytes": 876576,
       "role": "process"
     },
     {

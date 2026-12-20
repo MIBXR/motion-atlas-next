@@ -410,7 +410,7 @@
     },
     {
       "path": "demos/cases/lemo-silkscreen-poster/fonts/NotoSansSCwght.ttf",
-      "bytes": 17772300,
+      "bytes": 266444,
       "role": "font"
     },
     {
@@ -479,6 +479,11 @@
       "role": "process"
     },
     {
+      "path": "demos/cases/lemo-silkscreen-poster/source/fonts/NotoSansSCwght.ttf",
+      "bytes": 17772300,
+      "role": "process"
+    },
+    {
       "path": "demos/cases/lemo-silkscreen-poster/source/mix.py",
       "bytes": 12188,
       "role": "process"
@@ -535,7 +540,7 @@
     },
     {
       "path": "demos/cases/mg-bauhaus/fidelity.md",
-      "bytes": 4011,
+      "bytes": 4008,
       "role": "doc"
     },
     {
@@ -570,7 +575,7 @@
     },
     {
       "path": "demos/cases/mg-bauhaus/fonts/NotoSansSC-VF.ttf",
-      "bytes": 17773132,
+      "bytes": 262284,
       "role": "font"
     },
     {
@@ -609,6 +614,11 @@
       "role": "process"
     },
     {
+      "path": "demos/cases/mg-bauhaus/source/fonts/NotoSansSC-VF.ttf",
+      "bytes": 17773132,
+      "role": "process"
+    },
+    {
       "path": "demos/patterns/misregistration-lock/index.html",
       "bytes": 1655,
       "role": "source"
@@ -625,7 +635,7 @@
     },
     {
       "path": "entries/cases/mg-bauhaus.json",
-      "bytes": 19633,
+      "bytes": 19590,
       "role": "entry"
     },
     {

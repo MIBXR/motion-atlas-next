@@ -368,7 +368,7 @@
     },
     {
       "path": "demos/cases/mg-collage/fonts/NotoSansSC-VF.ttf",
-      "bytes": 17773132,
+      "bytes": 322356,
       "role": "font"
     },
     {
@@ -378,7 +378,7 @@
     },
     {
       "path": "demos/cases/mg-collage/fonts/NotoSerifSC-VF.ttf",
-      "bytes": 25125232,
+      "bytes": 438184,
       "role": "font"
     },
     {
@@ -429,6 +429,16 @@
     {
       "path": "demos/cases/mg-collage/source/cues.json",
       "bytes": 1310,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-collage/source/fonts/NotoSansSC-VF.ttf",
+      "bytes": 17773132,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-collage/source/fonts/NotoSerifSC-VF.ttf",
+      "bytes": 25125232,
       "role": "process"
     },
     {
@@ -523,7 +533,7 @@
     },
     {
       "path": "demos/cases/mg-hanazi/fidelity.md",
-      "bytes": 4658,
+      "bytes": 4676,
       "role": "doc"
     },
     {
@@ -578,7 +588,7 @@
     },
     {
       "path": "demos/cases/mg-hanazi/fonts/LXGWMarkerGothic-Regular.ttf",
-      "bytes": 3190368,
+      "bytes": 87348,
       "role": "font"
     },
     {
@@ -598,7 +608,7 @@
     },
     {
       "path": "demos/cases/mg-hanazi/fonts/ResourceHanRoundedCN-Heavy.ttf",
-      "bytes": 13688972,
+      "bytes": 232252,
       "role": "font"
     },
     {
@@ -608,7 +618,7 @@
     },
     {
       "path": "demos/cases/mg-hanazi/fonts/ZCOOLKuaiLe-Regular.ttf",
-      "bytes": 1514968,
+      "bytes": 74608,
       "role": "font"
     },
     {
@@ -644,6 +654,21 @@
     {
       "path": "demos/cases/mg-hanazi/source/cues.json",
       "bytes": 1116,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-hanazi/source/fonts/LXGWMarkerGothic-Regular.ttf",
+      "bytes": 3190368,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-hanazi/source/fonts/ResourceHanRoundedCN-Heavy.ttf",
+      "bytes": 13688972,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-hanazi/source/fonts/ZCOOLKuaiLe-Regular.ttf",
+      "bytes": 1514968,
       "role": "process"
     },
     {

@@ -440,16 +440,17 @@ ffmpeg -y -framerate 30 -i renders/map-pilgrimage/frame-%05d.png -i renders/map-
 完整本地包（`npm run build:local`）包含全部运行文件和素材。线上发布包（`npm run build:site -- --commit <提交号>`）遵循最小发布面契约：不复制已被 Vite 内联的 `data/atlas.json`、`entries/` 与 `scripts/templates/`（`dist/data/` 仅保留 `asset-sources.js`），并彻底剔除所有 `demos/*/*/source/` 目录与纯快照素材归档目录。发布包的 `dist/data/asset-sources.js` 记录源提交、GitHub 基础地址及各素材路径对应的字节数，进入 `dist/` 的图像、音视频、字体、三维模型与二进制数据等媒体按大小分发：
 
 - 各目录中的媒体默认在至少 32 KiB（32,768 字节）时从固定源提交的 GitHub 地址加载，较小文件随站点部署。
-- **播放字体**：`site/playback-fonts/<类型>/<条目>/fonts/` 中的字集与播放用 `fonts.css` 只用于线上构建。构建将字集放在发布目录中对应的 Demo 原路径，并从远端媒体映射中移除该路径。校对页独立引用的完整字体仍按原路径取用。开发、本地包和 CLI 导出使用 `demos/` 下的原件。
 - **未提交媒体保护**：在存在未提交改动的工作区执行 `build:site` 时，新增或修改的本地媒体保留在 `dist/` 本地，不映射为尚未推送的远端 SHA URL。
 
 JS、CSS、HTML、JSON 等非媒体运行文件随站点部署。
 
 ### 播放字体的维护
 
-仅为文字范围固定、许可允许制作衍生字体的条目提供字集。字体原件、许可和制作资料随条目保存。字体试用、任意输入与图标检索使用完整字库。已有按 Unicode 区间分片的字体可通过 `MotionKit.load.prepare({ fontText, ... })` 指定实际文本，仍须等待画面所需字形就绪。
+开发、本地包、完整导出和线上站点都从条目的 `fonts/` 读取相同的播放字体与样式。字体文件遵循通用媒体分发规则。仅为文字范围固定、许可允许制作衍生字体的条目提供字集。字体试用、任意输入与图标检索使用完整字库。已有按 Unicode 区间分片的字体可通过 `MotionKit.load.prepare({ fontText, ... })` 指定实际文本，仍须等待画面所需字形就绪。
 
-修改条目文字、关联巧思或字体后，在安装了 `fonttools==4.69.1`、`Brotli==1.2.1` 和 `uharfbuzz==0.57.0` 的 Python 环境中运行 `python scripts/build-playback-fonts.py`。该命令按播放目录中的同名 TTF、WOFF2 重建字集，常规站点构建直接使用入库的文件。新增字集时先在对应目录放置原字体副本，再运行命令。核对动态文案、标点、连字、字号与可变轴，按相同时刻对照画面。无法确认覆盖时移除播放目录中的相应字集。播放用 `fonts.css` 仅列出正片需要的字体，随正片用字同步维护。
+1. 新增字集时，将 `fonts/` 中的完整 TTF 或 WOFF2 复制到本条目的 `source/fonts/`，保留相同文件名。许可原文留在 `fonts/` 或 `licenses/`。
+2. 在安装了 `fonttools==4.69.1`、`Brotli==1.2.1` 和 `uharfbuzz==0.57.0` 的 Python 环境中运行 `python scripts/build-playback-fonts.py`。脚本只处理两处同名的字体，从 `source/fonts/` 读取原件，将字集写回 `fonts/`。将生成的字集随条目提交。
+3. 修改正片、字幕、关联巧思或原字体时重新生成字集，核对动态文案、标点、连字、字号与可变轴，按相同时刻对照画面。需要恢复完整字库时，将原件从 `source/fonts/` 移回 `fonts/` 覆盖字集。
 
 ### 加载与缓存
 

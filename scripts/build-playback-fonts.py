@@ -84,15 +84,16 @@ def make_subset(source, destination, points):
 
 def main():
     root = Path(__file__).resolve().parents[1]
-    output = root / "site/playback-fonts"
+    demos = root / "demos"
     entries = defaultdict(list)
-    for path in sorted(output.glob("*/*/fonts/*")):
-        if path.suffix.lower() in {".ttf", ".woff2"}:
-            entries[path.parent.parent.relative_to(output).as_posix()].append(path)
-    for entry, paths in entries.items():
+    for dest in sorted(demos.glob("*/*/fonts/*")):
+        demo = dest.parent.parent
+        source = demo / "source" / "fonts" / dest.name
+        if dest.suffix.lower() in {".ttf", ".woff2"} and source.is_file():
+            entries[demo.relative_to(demos).as_posix()].append((source, dest))
+    for entry, pairs in entries.items():
         chars = characters(root, entry)
-        for dest in paths:
-            source = root / "demos" / dest.relative_to(output)
+        for source, dest in pairs:
             make_subset(source, dest, chars)
             print(f"{entry}/{dest.name} {source.stat().st_size} -> {dest.stat().st_size}")
 

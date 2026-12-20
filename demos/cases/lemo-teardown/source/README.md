@@ -28,7 +28,7 @@
 | `voice/out/dur.json` | 原旁白逐句实长。 |
 | `voice/out/words.json` | 原旁白词级时刻。 |
 
-在仓库外组装 `styles/teardown/demo/`：把本目录文件放回相同相对路径，把 `../film/` 中的作品文件放到demo根，`../fonts/` 放到demo/fonts，恢复 `film/` 入口内已记录的本库相对路径。共用的 `core/` 与制作依赖在[lemo-opuscar素材](../../../materials/lemo-opuscar/core/README.md)。
+在仓库外组装 `styles/teardown/demo/`：将 `../film/` 中的作品文件放到 demo 根，`../fonts/` 放到 `demo/fonts/`。再按相对路径合入本目录的制作文件，让 `fonts/Inter.ttf` 原件覆盖播放字集。恢复 `film/` 入口内已记录的本库相对路径。共用的 `core/` 与制作依赖在[lemo-opuscar素材](../../../materials/lemo-opuscar/core/README.md)。
 
 重建顺序：`tools/fetch_fonts.py` → `tools/fetch_cad.sh` → `core/tts/tts.py` → `tools/export.mjs` → `core/render/events.mjs` → `core/render/video.mjs`（24fps）→ `mix.py` → `core/render/mux.sh`（grain 1）。
 

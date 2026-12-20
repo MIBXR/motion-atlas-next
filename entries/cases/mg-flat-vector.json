@@ -400,7 +400,7 @@
     },
     {
       "scope": "字体",
-      "notes": "| 字体 | 完整文件 | 官方下载来源 | 许可原文 |\n| --- | --- | --- | --- |\n| Fredoka，600、700 字重 | `fonts/Fredoka[wdth,wght].ttf` | [Google Fonts](https://raw.githubusercontent.com/google/fonts/main/ofl/fredoka/Fredoka%5Bwdth%2Cwght%5D.ttf) | SIL OFL 1.1，[本地原文](fonts/Fredoka-OFL.txt)，[官方原文](https://raw.githubusercontent.com/google/fonts/main/ofl/fredoka/OFL.txt) |\n| Resource Han Rounded CN Bold，700 字重 | `fonts/ResourceHanRoundedCN-Bold.ttf` | [字体作者官方 v0.990 发布归档](https://github.com/CyanoHao/Resource-Han-Rounded/releases/download/v0.990/RHR-CN-0.990.7z)，取归档内同名文件 | SIL OFL 1.1，[本地原文](fonts/ResourceHanRounded-OFL.txt)，[官方原文](https://raw.githubusercontent.com/CyanoHao/Resource-Han-Rounded/v0.990/LICENSE.txt) |\n\n字体保留完整原文件及官方文件名；字体声明取自原作 `assets/fonts/fonts.css`。"
+      "notes": "| 字体 | 完整文件 | 官方下载来源 | 许可原文 |\n| --- | --- | --- | --- |\n| Fredoka，600、700 字重 | `fonts/Fredoka[wdth,wght].ttf` | [Google Fonts](https://raw.githubusercontent.com/google/fonts/main/ofl/fredoka/Fredoka%5Bwdth%2Cwght%5D.ttf) | SIL OFL 1.1，[本地原文](fonts/Fredoka-OFL.txt)，[官方原文](https://raw.githubusercontent.com/google/fonts/main/ofl/fredoka/OFL.txt) |\n| Resource Han Rounded CN Bold，700 字重 | `source/fonts/ResourceHanRoundedCN-Bold.ttf` | [字体作者官方 v0.990 发布归档](https://github.com/CyanoHao/Resource-Han-Rounded/releases/download/v0.990/RHR-CN-0.990.7z)，取归档内同名文件 | SIL OFL 1.1，[本地原文](fonts/ResourceHanRounded-OFL.txt)，[官方原文](https://raw.githubusercontent.com/CyanoHao/Resource-Han-Rounded/v0.990/LICENSE.txt) |\n\n播放使用同名的 Resource Han Rounded CN 字集和 Fredoka 原件。字体声明取自原作 `assets/fonts/fonts.css`。"
     },
     {
       "scope": "配乐",

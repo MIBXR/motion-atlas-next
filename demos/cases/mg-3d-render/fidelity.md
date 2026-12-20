@@ -12,7 +12,7 @@
 | `assets/frames/0000.webp`–`0239.webp`、`film/scene.js` | 使用指定本机 PNG 帧，转为同名 WebP q95；帧路径改为 `./assets/frames/<帧号>.webp`；颗粒和 cues 使用案例内相对路径。 | 路径改写 |
 | `assets/.gitignore` | 在本案例内纳入运行时读取的 `frames/*.webp`。 | 路径改写 |
 | `blender/*.py`、`assets/mesh/`、`audio.py`、`out/events.json`、`cues.json`、共享 HDRI → `source/` | 原样保存场景、模拟、字形生成、网格和配乐源文件，保持脚本相对位置；events 由配乐脚本读取，页面不读取。 | 移至 source |
-| `fonts/`、`fonts/fonts.css` | 下载完整 DM Sans、Noto Sans SC 与网格来源 Fredoka；只将页面使用的两个家族写入原声明，替换字体 URL。 | 路径改写 |
+| `fonts/`、`fonts/fonts.css` | 页面声明 DM Sans 和 Noto Sans SC，后者使用播放字集。网格使用 Fredoka。 | 路径改写 |
 
 ## 接入
 

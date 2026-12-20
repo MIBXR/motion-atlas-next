@@ -257,7 +257,7 @@
     },
     {
       "path": "demos/cases/mg-cel-boil/fidelity.md",
-      "bytes": 5403,
+      "bytes": 5423,
       "role": "doc"
     },
     {
@@ -307,12 +307,12 @@
     },
     {
       "path": "demos/cases/mg-cel-boil/fonts/LXGWMarkerGothic-Regular.ttf",
-      "bytes": 3190368,
+      "bytes": 74112,
       "role": "font"
     },
     {
       "path": "demos/cases/mg-cel-boil/fonts/LongCang-Regular.ttf",
-      "bytes": 5162508,
+      "bytes": 177512,
       "role": "font"
     },
     {
@@ -358,6 +358,16 @@
     {
       "path": "demos/cases/mg-cel-boil/source/cues.json",
       "bytes": 2188,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-cel-boil/source/fonts/LXGWMarkerGothic-Regular.ttf",
+      "bytes": 3190368,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-cel-boil/source/fonts/LongCang-Regular.ttf",
+      "bytes": 5162508,
       "role": "process"
     },
     {
@@ -452,7 +462,7 @@
     },
     {
       "path": "demos/cases/mg-flat-vector/fonts/ResourceHanRoundedCN-Bold.ttf",
-      "bytes": 13978508,
+      "bytes": 202724,
       "role": "font"
     },
     {
@@ -473,6 +483,11 @@
     {
       "path": "demos/cases/mg-flat-vector/source/cues.json",
       "bytes": 906,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-flat-vector/source/fonts/ResourceHanRoundedCN-Bold.ttf",
+      "bytes": 13978508,
       "role": "process"
     },
     {
@@ -557,12 +572,12 @@
     },
     {
       "path": "demos/cases/mg-liquid/fonts/Inter[opsz,wght].ttf",
-      "bytes": 876576,
+      "bytes": 191572,
       "role": "font"
     },
     {
       "path": "demos/cases/mg-liquid/fonts/NotoSerifSC[wght].ttf",
-      "bytes": 25125512,
+      "bytes": 351444,
       "role": "font"
     },
     {
@@ -601,6 +616,16 @@
       "role": "process"
     },
     {
+      "path": "demos/cases/mg-liquid/source/fonts/Inter[opsz,wght].ttf",
+      "bytes": 876576,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-liquid/source/fonts/NotoSerifSC[wght].ttf",
+      "bytes": 25125512,
+      "role": "process"
+    },
+    {
       "path": "demos/cases/mg-liquid/source/js/lookdev.js",
       "bytes": 2622,
       "role": "process"
@@ -627,12 +652,12 @@
     },
     {
       "path": "entries/cases/mg-cel-boil.json",
-      "bytes": 24679,
+      "bytes": 24724,
       "role": "entry"
     },
     {
       "path": "entries/cases/mg-flat-vector.json",
-      "bytes": 21215,
+      "bytes": 21247,
       "role": "entry"
     },
     {

@@ -136,7 +136,7 @@
     },
     {
       "path": "demos/cases/mg-synthwave/fonts/Archivo-Italic[wdth,wght].ttf",
-      "bytes": 741368,
+      "bytes": 187800,
       "role": "font"
     },
     {
@@ -192,6 +192,11 @@
     {
       "path": "demos/cases/mg-synthwave/source/cues.json",
       "bytes": 1312,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-synthwave/source/fonts/Archivo-Italic[wdth,wght].ttf",
+      "bytes": 741368,
       "role": "process"
     },
     {

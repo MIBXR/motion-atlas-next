@@ -12,7 +12,7 @@
 | `source/out/timing.json` | 保留配乐读取的路径速度与转角时序，成片播放使用 `audio/film.m4a`。 | 制作依赖 |
 | `index.html` | 字体表改为 `fonts/fonts.css`，原作模块改为 `./film/film.js`，加载 `motion-kit.js` 后调用 `MotionKit.mountFilm`。 | 路径改写 |
 | `film/film.js` | 时刻表改为 `./film/cues.json`，颗粒改为 `assets/textures/grain/grain_fine_2048.png`。 | 路径改写 |
-| `fonts/fonts.css` | 保留 Cormorant Garamond 与 Noto Serif SC 的原作声明，分别使用同目录官方完整文件 `CormorantGaramond[wght].ttf`、`NotoSerifSC-VF.ttf`。 | 路径改写 |
+| `fonts/fonts.css` | 保留 Cormorant Garamond 与 Noto Serif SC 的原作声明，分别使用同目录的播放字集 `CormorantGaramond[wght].ttf`、`NotoSerifSC-VF.ttf`。 | 路径改写 |
 | `audio.py` → `source/audio.py` | 配乐制作脚本原样保存，内部路径保持原文，播放使用原片无损抽取音轨。 | 移至 source |
 
 v5 分支属于另一版剪辑，已删除。
@@ -53,4 +53,4 @@ v5 分支属于另一版剪辑，已删除。
 
 在仓库外按[素材使用说明](../../../docs/materials/mg-styles-15.md)组装原目录后执行 `cd <复现根>/demos/02-line-art && PYTHONUTF8=1 <venv-python> audio.py`，输出 `out/audio.wav`。
 
-配乐直接读取 `source/out/timing.json`。重算时序使用 `source/tools/dump_timing.mjs`、`source/tools/retime.py` 与 `source/index.html`、`source/film.js`；把 `source/assets/` 合入复现根的 `assets/`，将案例 `fonts/` 中两份字体分别放到 `assets/fonts/latin/cormorantgaramond/CormorantGaramond-VF.ttf`、`assets/fonts/cjk/notoserifsc/NotoSerifSC-VF.ttf`。原时序导出器在 macOS Chrome 与 Metal 环境运行，依赖 `puppeteer-core`；本库渲染入口为 `scripts/render.mjs`。
+配乐直接读取 `source/out/timing.json`。重算时序使用 `source/tools/dump_timing.mjs`、`source/tools/retime.py` 与 `source/index.html`、`source/film.js`；把 `source/assets/` 合入复现根的 `assets/`，将案例 `source/fonts/` 中两份完整字体分别放到 `assets/fonts/latin/cormorantgaramond/CormorantGaramond-VF.ttf`、`assets/fonts/cjk/notoserifsc/NotoSerifSC-VF.ttf`。原时序导出器在 macOS Chrome 与 Metal 环境运行，依赖 `puppeteer-core`；本库渲染入口为 `scripts/render.mjs`。

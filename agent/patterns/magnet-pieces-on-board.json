@@ -259,7 +259,7 @@
     },
     {
       "path": "demos/cases/lemo-briefing-board/fonts/Archivo-VF.ttf",
-      "bytes": 658596,
+      "bytes": 167380,
       "role": "font"
     },
     {
@@ -339,7 +339,7 @@
     },
     {
       "path": "demos/cases/lemo-briefing-board/source/README.md",
-      "bytes": 4677,
+      "bytes": 4768,
       "role": "process"
     },
     {
@@ -375,6 +375,11 @@
     {
       "path": "demos/cases/lemo-briefing-board/source/events.json",
       "bytes": 4061,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-briefing-board/source/fonts/Archivo-VF.ttf",
+      "bytes": 658596,
       "role": "process"
     },
     {

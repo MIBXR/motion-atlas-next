@@ -225,7 +225,7 @@
       "#FFF5E2",
       "#8EC3E6"
     ],
-    "type": "Permanent Marker 400；Shantell Sans 800（可变字体完整收录）。",
+    "type": "Permanent Marker 400；Shantell Sans 800（可变字体字集）。",
     "motion": [
       {
         "name": "BPM",
@@ -349,7 +349,7 @@
     },
     {
       "scope": "字体",
-      "notes": "[google/fonts 固定提交 6c1dbe2](https://github.com/google/fonts/tree/6c1dbe27dcf7d817d4b62cec033ba77fa8e2a5ec)：Permanent Marker 400（Apache-2.0，fonts/PermanentMarker-LICENSE.txt）；Shantell Sans 800，可变字体完整收录（SIL OFL 1.1，fonts/ShantellSans-OFL.txt）。"
+      "notes": "[google/fonts 固定提交 6c1dbe2](https://github.com/google/fonts/tree/6c1dbe27dcf7d817d4b62cec033ba77fa8e2a5ec)：Permanent Marker 400（Apache-2.0，fonts/PermanentMarker-LICENSE.txt）；Shantell Sans 800，完整可变字体在 `source/fonts/`，同名播放字集在 `fonts/`（SIL OFL 1.1，fonts/ShantellSans-OFL.txt）。"
     },
     {
       "scope": "p5 与 p5.brush",

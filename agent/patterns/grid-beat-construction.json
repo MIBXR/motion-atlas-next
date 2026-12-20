@@ -212,7 +212,7 @@
     },
     {
       "path": "demos/cases/lemo-swiss-motion/fonts/Archivo-VF.ttf",
-      "bytes": 658596,
+      "bytes": 170380,
       "role": "font"
     },
     {
@@ -271,6 +271,11 @@
       "role": "process"
     },
     {
+      "path": "demos/cases/lemo-swiss-motion/source/fonts/Archivo-VF.ttf",
+      "bytes": 658596,
+      "role": "process"
+    },
+    {
       "path": "demos/cases/lemo-swiss-motion/source/mix.py",
       "bytes": 6334,
       "role": "process"
@@ -322,7 +327,7 @@
     },
     {
       "path": "demos/cases/mg-bauhaus/fidelity.md",
-      "bytes": 4011,
+      "bytes": 4008,
       "role": "doc"
     },
     {
@@ -357,7 +362,7 @@
     },
     {
       "path": "demos/cases/mg-bauhaus/fonts/NotoSansSC-VF.ttf",
-      "bytes": 17773132,
+      "bytes": 262284,
       "role": "font"
     },
     {
@@ -396,6 +401,11 @@
       "role": "process"
     },
     {
+      "path": "demos/cases/mg-bauhaus/source/fonts/NotoSansSC-VF.ttf",
+      "bytes": 17773132,
+      "role": "process"
+    },
+    {
       "path": "demos/patterns/grid-beat-construction/index.html",
       "bytes": 1700,
       "role": "source"
@@ -407,7 +417,7 @@
     },
     {
       "path": "entries/cases/mg-bauhaus.json",
-      "bytes": 19633,
+      "bytes": 19590,
       "role": "entry"
     },
     {

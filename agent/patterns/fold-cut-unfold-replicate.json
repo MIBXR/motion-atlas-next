@@ -215,7 +215,7 @@
     },
     {
       "path": "demos/cases/lemo-papercut-red/fonts/MaShanZheng-Regular.ttf",
-      "bytes": 5857936,
+      "bytes": 176788,
       "role": "font"
     },
     {
@@ -266,6 +266,11 @@
     {
       "path": "demos/cases/lemo-papercut-red/source/events.json",
       "bytes": 2340,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-papercut-red/source/fonts/MaShanZheng-Regular.ttf",
+      "bytes": 5857936,
       "role": "process"
     },
     {

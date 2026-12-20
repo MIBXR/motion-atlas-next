@@ -170,7 +170,7 @@
     },
     {
       "path": "demos/cases/mg-line-art/fidelity.md",
-      "bytes": 5828,
+      "bytes": 5838,
       "role": "doc"
     },
     {
@@ -205,7 +205,7 @@
     },
     {
       "path": "demos/cases/mg-line-art/fonts/CormorantGaramond[wght].ttf",
-      "bytes": 1195560,
+      "bytes": 126472,
       "role": "font"
     },
     {
@@ -215,7 +215,7 @@
     },
     {
       "path": "demos/cases/mg-line-art/fonts/NotoSerifSC-VF.ttf",
-      "bytes": 25125232,
+      "bytes": 372020,
       "role": "font"
     },
     {
@@ -254,6 +254,16 @@
       "role": "process"
     },
     {
+      "path": "demos/cases/mg-line-art/source/fonts/CormorantGaramond[wght].ttf",
+      "bytes": 1195560,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-line-art/source/fonts/NotoSerifSC-VF.ttf",
+      "bytes": 25125232,
+      "role": "process"
+    },
+    {
       "path": "demos/cases/mg-line-art/source/index.html",
       "bytes": 566,
       "role": "process"
@@ -280,7 +290,7 @@
     },
     {
       "path": "entries/cases/mg-line-art.json",
-      "bytes": 19614,
+      "bytes": 19597,
       "role": "entry"
     },
     {

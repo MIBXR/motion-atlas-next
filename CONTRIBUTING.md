@@ -73,7 +73,7 @@
 | --- | --- |
 | `index.html` | 可运行入口 |
 | `film/` | 作品代码、运行数据（如 `film/data/`）、样式及作品许可原文 |
-| `assets/`、`fonts/`、`audio/` | 运行素材、完整字体及音轨与各自许可 |
+| `assets/`、`fonts/`、`audio/` | 运行素材、播放字体及音轨与各自许可 |
 | `vendor/<库>@<版本>/` | 固定版本第三方库及许可原文 |
 | `licenses/` | 其余第三方许可与署名原文（如有） |
 | `source/` | 制作脚本、输入数据、上游源码与使用说明（零运行依赖，不随线上 `dist/` 分发） |
@@ -260,7 +260,7 @@ git ls-files --others --ignored --exclude-standard
 
 `npm run build:local` 输出本地可用的完整 `dist/`；`npm run build:site -- --commit <提交号>` 输出遵循最小发布面契约的线上 `dist/`（不包含已内联的 `data/atlas.json`、`entries/`、`scripts/templates/`、所有 `demos/*/*/source/` 与纯快照目录，`dist/data/` 仅保留 `asset-sources.js`），媒体按[渲染管线](docs/pipeline.md#十三发布素材地址)的规则（各目录统一采用 32 KiB 下限，工作区未提交或改动媒体自动保留本地防 404）从 `MIBXR/motion-atlas-next` 该提交的 GitHub 地址加载，并同步把同一完整提交注入 `dist/agent/catalog.json` 且执行 `dist-publish-contract` 硬断言（校验条目顶层 `source/` 与纯快照均已剔除、全部卸载资产均真实存在于目标 Git 提交树，核对目录中的 `source.repository`，以及目录与素材映射中的 `commit` 和 `baseUrl`）。`asset-sources.js` 保存 `{ commit, baseUrl, assets: { [path]: bytes } }`，路径相对仓库根目录，大小以字节计。v3 媒体缓存只在完整响应体字节数与 `assets[path]` 一致时写入。提交号为已推送的 40 位十六进制 Git 提交号。`dist/` 是纯静态文件，可放在任意静态主机的任意子路径（`base: ./`、hash 路由）。
 
-播放用字集和字体样式只进入线上发布包，维护步骤见[播放字体的维护](docs/pipeline.md#播放字体的维护)。更新正片、字幕或关联巧思时同步核对覆盖范围。本地与导出包保留完整字体。
+本地和线上播放使用同一份 `fonts/` 文件，发布时按通用媒体规则分发。使用字集的条目把同名完整字体保存在 `source/fonts/`，随资料包和 CLI 全量导出交付。修改正片、字幕或关联巧思时，按[播放字体的维护](docs/pipeline.md#播放字体的维护)更新字集。
 
 向发布 checkout 同步 `dist/` 时执行：
 

@@ -9,7 +9,7 @@
 | `index.html`、`film/film.js` | 删除 `?v5=1`、`nolink`、`linkAt` 及像素风标题、圆形水晶球、独占字形构造与布局数据；条件表达式直接保留公开成片 PIXEL QUEST 的默认分支。 | 另一版剪辑分支 |
 | `film/film.js` | 删除 `?sheet`、`?nocrt`、`?nolight`、精灵图板 `drawSheet()` 与调试接口 `window.__frame`；默认成片使用完整 CRT、光池、夜色波与缩放。 | 开发工具 |
 | `index.html` | 字体表改为 `fonts/fonts.css`，原作入口改为 `./film/film.js`；在 `window.__ready = true` 后调用 `MotionKit.mountFilm`，使用案例目录内资源并接入播放控制。 | 路径改写 |
-| `film/film.js`、`fonts/fonts.css` | 时刻表改为 `./film/cues.json`，只保留 Fusion Pixel 12、Press Start 2P 声明并使用同目录完整字体，资源随案例独立交付。 | 路径改写 |
+| `film/film.js`、`fonts/fonts.css` | 时刻表改为 `./film/cues.json`，播放使用同目录的 Fusion Pixel 12 字集和 Press Start 2P，资源随案例独立交付。 | 路径改写 |
 | `audio.py` → `source/audio.py` | 配乐制作脚本原样保存，内部路径保持原文；播放使用 `audio/film.m4a`。 | 移至 source |
 
 ## 适配层说明
@@ -24,7 +24,7 @@
 
 ## 已接受差异
 
-字体为 Fusion Pixel 2026.10.25 官方发布的完整文件；它与原片发布前的 2026.09.25 版字形完全相同。中文笔画比原片多出约 10% 像素（「欢迎来」133→157），来自系统文字栅格化：原片在 macOS 渲染，同一字体在 Windows 上笔画更粗。
+字集取自 `source/fonts/` 中的 Fusion Pixel 2026.10.25 官方完整文件，与原片发布前的 2026.09.25 版字形相同。中文笔画比原片多出约 10% 像素（「欢迎来」133→157），来自系统文字栅格化：原片在 macOS 渲染，同一字体在 Windows 上笔画更粗。
 
 ## 与原片对照结果
 

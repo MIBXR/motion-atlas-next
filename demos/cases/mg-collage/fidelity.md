@@ -9,7 +9,7 @@
 | 原 `index.html` → `film/scene.js`、`film/style.css`、`film/setup.js`、`index.html` | 拆出 Canvas 作品与样式，增加固定 #stage 容器；以 `MotionKit.mountFilm` 接入 1920×1080、30fps、10 秒舞台。 | 路径改写 |
 | `film/scene.js` | 删除 `V5`、`NOLINK`、查询参数、另一版拼贴剪贴标题、`V5E`、`ECH`、`bgOf`、`endTitleV5` 与 `window.linkAt` 投影支路；保留默认脑洞大开和 NOGGIN 刊名。 | 另一版剪辑分支 |
 | `film/scene.js` | 删除另一版专用预载字符、未绘制的 IBM Plex Mono 600 字重预载与 `window.__ready`。 | 开发工具 |
-| `film/scene.js`、`assets/gen/`、`assets/textures/`、`fonts/` | 运行时拼贴图、layout、五张共享贴图和完整字体放在案例内，以相对路径读取；`cues.json` 留在 `film/`。 | 路径改写 |
+| `film/scene.js`、`assets/gen/`、`assets/textures/`、`fonts/` | 运行时拼贴图、layout、五张共享贴图和播放字集放在案例内，以相对路径读取；`cues.json` 留在 `film/`。 | 路径改写 |
 | `audio.py`、`work/*.py`、`assets/sfx/*.wav`、`cues.json` → `source/` | 原样保存配乐与所有 work 素材生成脚本，音效源文件与 cues 保持相对位置。 | 移至 source |
 
 ## 接入
