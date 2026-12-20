@@ -7,10 +7,10 @@
 | 文件 | 删改内容 | 原因 |
 | --- | --- | --- |
 | `film/index.html` | 两个 `node_modules` 脚本改为 `../vendor/` 固定版本。 | 本地运行依赖接入。 |
-| `film/index.html` | Google Fonts link 改为 `../fonts/fonts.css`。 | 完整字体本地加载。 |
+| `film/index.html` | Google Fonts link 改为 `../fonts/fonts.css`。 | 按条目相对路径加载字体。 |
 | `film/index.html` | html/body 去边距与溢出，暖纸底；main 无内边距；#out 固定1920×1080；隐藏 .bar，保留 #scrub 与 #tt。 | 原作画布直接填满舞台。 |
 | `vendor/` | npm p5 2.3.3、p5.brush 2.2.3 的运行脚本与包内许可原文。 | 固定运行版本。 |
-| `fonts/` | Permanent Marker 与 Shantell Sans 完整字体、各自许可及本地 @font-face；font-display:block。 | 使用原作家族名与字重。 |
+| `fonts/` | Permanent Marker、Shantell Sans 播放字集、各自许可与 `@font-face` 声明，使用 `font-display:block`。 | 使用原作家族名与字重。 |
 | `audio/pdoom.mp3` | 从上游 assets/ 移至案例 audio/，原字节。 | 本库音轨接入。 |
 | `source/` | 原字节保留 README、分镜、动画指南、原始入口、渲染脚本和依赖锁。 | 保存制作资料与渲染入口。 |
 | `legacy/`、`.gitignore`、`node_modules/` | 不收录。 | 第一代版本与本地环境文件不参与当前影片。 |

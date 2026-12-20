@@ -204,17 +204,17 @@
     },
     {
       "path": "demos/cases/lemo-shadow-puppet/fonts/CormorantGaramond-Bold.ttf",
-      "bytes": 773164,
+      "bytes": 82652,
       "role": "font"
     },
     {
       "path": "demos/cases/lemo-shadow-puppet/fonts/CormorantGaramond-Medium.ttf",
-      "bytes": 774336,
+      "bytes": 82672,
       "role": "font"
     },
     {
       "path": "demos/cases/lemo-shadow-puppet/fonts/CormorantGaramond-SemiBold.ttf",
-      "bytes": 774032,
+      "bytes": 82664,
       "role": "font"
     },
     {
@@ -224,7 +224,7 @@
     },
     {
       "path": "demos/cases/lemo-shadow-puppet/fonts/MaShanZheng-Regular.ttf",
-      "bytes": 5857936,
+      "bytes": 189772,
       "role": "font"
     },
     {
@@ -265,6 +265,26 @@
     {
       "path": "demos/cases/lemo-shadow-puppet/source/events.json",
       "bytes": 3343,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-shadow-puppet/source/fonts/CormorantGaramond-Bold.ttf",
+      "bytes": 773164,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-shadow-puppet/source/fonts/CormorantGaramond-Medium.ttf",
+      "bytes": 774336,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-shadow-puppet/source/fonts/CormorantGaramond-SemiBold.ttf",
+      "bytes": 774032,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-shadow-puppet/source/fonts/MaShanZheng-Regular.ttf",
+      "bytes": 5857936,
       "role": "process"
     },
     {

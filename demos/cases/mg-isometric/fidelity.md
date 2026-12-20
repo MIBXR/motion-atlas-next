@@ -12,17 +12,17 @@
 | `index.html` | 字体样式改为 `fonts/fonts.css`；three、three/addons、opentype 导入映射改为固定版本 `vendor/`；原模块入口改为 `./film/main.js`，入口调用 `MotionKit.mountFilm`。 | 路径改写 |
 | `film/main.js` | 时间表从 `/demos/03-isometric/cues.json` 改为 `./film/cues.json`。 | 路径改写 |
 | `film/title.js` | 静态字重从 `/demos/03-isometric/assets/fonts/Unbounded-800-static.ttf` 改为 `./fonts/Unbounded-800-static.ttf`。 | 路径改写 |
-| `fonts/fonts.css` | 只声明默认画面的 HarmonyOS Sans SC 700/500、JetBrains Mono、Unbounded；URL 指向本地完整字体文件。 | 路径改写 |
+| `fonts/fonts.css` | 声明 HarmonyOS Sans SC 700/500、JetBrains Mono 和 Unbounded，Unbounded 使用播放字集。 | 路径改写 |
 | `audio.py` → `source/audio.py` | 保存生成原作配乐的脚本，内容字节和内部路径保持不变。 | 移至 source |
 
 原作、字体、固定版本库与音轨的来源和许可见 [LICENSES.md](LICENSES.md)。
 
 静态字重：
 
-`fonts/Unbounded[wght].ttf` 为官方完整可变字体，字体版本 1.701。`fonts/Unbounded-800-static.ttf` 使用 `fonttools==4.53.1` 在 `wght=800` 实例化，保持原作文件名与相对路径。实例化命令在本仓库目录执行：
+完整可变字体 `source/fonts/Unbounded[wght].ttf` 的版本为 1.701。`fonts/Unbounded-800-static.ttf` 使用 `fonttools==4.53.1` 在 `wght=800` 实例化，保持原作文件名与相对路径。实例化命令在本仓库目录执行：
 
 ```powershell
-& 'C:\Users\mibxr\AppData\Local\Temp\atlas-work\mg-batch2\.venv\Scripts\python.exe' -m fontTools.varLib.instancer 'demos/cases/mg-isometric/fonts/Unbounded[wght].ttf' wght=800 --output 'demos/cases/mg-isometric/fonts/Unbounded-800-static.ttf'
+python -m fontTools.varLib.instancer 'demos/cases/mg-isometric/source/fonts/Unbounded[wght].ttf' wght=800 --output 'demos/cases/mg-isometric/fonts/Unbounded-800-static.ttf'
 ```
 
 ## 适配层

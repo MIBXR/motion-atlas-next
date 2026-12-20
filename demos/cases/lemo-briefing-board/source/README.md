@@ -45,7 +45,7 @@
 
 ## 重建顺序
 
-在固定提交 `bebbbe1aa92a3cb4bb6f83500e61b23a17d1aa00` 的完整上游目录中，将本目录文件与 `../film/` 合为原 `demo/` 结构，入口使用固定上游的 `index.html`；字体放回 `kit/fonts/`。`<demo>` 指该目录，`<core>` 指上游共享运行与制作代码。
+在固定提交 `bebbbe1aa92a3cb4bb6f83500e61b23a17d1aa00` 的完整上游目录中，将本目录文件与 `../film/` 合为原 `demo/` 结构，入口使用固定上游的 `index.html`；将 `../fonts/` 中的字体放回 `kit/fonts/`，再用本目录的 `fonts/Archivo-VF.ttf` 原件覆盖同名字集。`<demo>` 指该目录，`<core>` 指上游共享运行与制作代码。
 
 ```sh
 python kit/tools/fetch_fonts.py

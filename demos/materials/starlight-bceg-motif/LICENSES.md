@@ -18,7 +18,7 @@
 ## Noto Serif JP
 
 - 来源：[Google Fonts 固定提交 8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5](https://github.com/google/fonts/tree/8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5/ofl/notoserifjp)。
-- 字体：`fonts/NotoSerifJP-700.woff2`、`fonts/NotoSerifJP-900.woff2`，完整字库，未做字符子集；从该提交的完整可变字体固定 wght 700、900 后保存为 WOFF2。
+- `fonts/NotoSerifJP-700.woff2` 和 `fonts/NotoSerifJP-900.woff2` 为播放字集。`source/fonts/` 保存同名完整 WOFF2，由该提交的可变字体固定 wght 700、900 后生成。
 - 许可原文：[SIL Open Font License 1.1](fonts/OFL.txt)。
 
 ## 数据与音频重建

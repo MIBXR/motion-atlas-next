@@ -5162,7 +5162,7 @@
     },
     {
       "path": "demos/cases/mg-hanazi/fidelity.md",
-      "bytes": 4658,
+      "bytes": 4676,
       "role": "doc"
     },
     {
@@ -5217,7 +5217,7 @@
     },
     {
       "path": "demos/cases/mg-hanazi/fonts/LXGWMarkerGothic-Regular.ttf",
-      "bytes": 3190368,
+      "bytes": 87348,
       "role": "font"
     },
     {
@@ -5237,7 +5237,7 @@
     },
     {
       "path": "demos/cases/mg-hanazi/fonts/ResourceHanRoundedCN-Heavy.ttf",
-      "bytes": 13688972,
+      "bytes": 232252,
       "role": "font"
     },
     {
@@ -5247,7 +5247,7 @@
     },
     {
       "path": "demos/cases/mg-hanazi/fonts/ZCOOLKuaiLe-Regular.ttf",
-      "bytes": 1514968,
+      "bytes": 74608,
       "role": "font"
     },
     {
@@ -5283,6 +5283,21 @@
     {
       "path": "demos/cases/mg-hanazi/source/cues.json",
       "bytes": 1116,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-hanazi/source/fonts/LXGWMarkerGothic-Regular.ttf",
+      "bytes": 3190368,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-hanazi/source/fonts/ResourceHanRoundedCN-Heavy.ttf",
+      "bytes": 13688972,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-hanazi/source/fonts/ZCOOLKuaiLe-Regular.ttf",
+      "bytes": 1514968,
       "role": "process"
     },
     {

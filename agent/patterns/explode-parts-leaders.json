@@ -457,7 +457,7 @@
     },
     {
       "path": "demos/cases/lemo-teardown/fonts/Inter.ttf",
-      "bytes": 876576,
+      "bytes": 192832,
       "role": "font"
     },
     {
@@ -522,7 +522,7 @@
     },
     {
       "path": "demos/cases/lemo-teardown/source/README.md",
-      "bytes": 2627,
+      "bytes": 2688,
       "role": "process"
     },
     {
@@ -558,6 +558,11 @@
     {
       "path": "demos/cases/lemo-teardown/source/events.json",
       "bytes": 3543,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-teardown/source/fonts/Inter.ttf",
+      "bytes": 876576,
       "role": "process"
     },
     {
@@ -847,7 +852,7 @@
     },
     {
       "path": "demos/cases/mg-paperclip/fonts/Inter[opsz,wght].ttf",
-      "bytes": 876576,
+      "bytes": 201568,
       "role": "font"
     },
     {
@@ -868,6 +873,11 @@
     {
       "path": "demos/cases/mg-paperclip/source/cues.json",
       "bytes": 3076,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-paperclip/source/fonts/Inter[opsz,wght].ttf",
+      "bytes": 876576,
       "role": "process"
     },
     {

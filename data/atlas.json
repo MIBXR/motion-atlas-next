@@ -1630,7 +1630,7 @@
           },
           {
             "scope": "字体",
-            "notes": "| 字体与版本 | 本地完整文件 | 官方来源 | 许可 |\n| --- | --- | --- | --- |\n| LXGW Marker Gothic 1.004，400 字重 | `fonts/LXGWMarkerGothic-Regular.ttf` | [作者官方 v1.004 发布归档](https://github.com/lxgw/LxgwMarkerGothic/releases/download/v1.004/LxgwMarkerGothic-v1.004.zip)，取 `fonts/ttf/LXGWMarkerGothic-Regular.ttf` | SIL OFL 1.1，[本地原文](fonts/LXGWMarkerGothic-OFL.txt) |\n| Caveat 2.000，500、600、700 字重 | `fonts/Caveat[wght].ttf` | [Google Fonts 官方完整可变字体](https://raw.githubusercontent.com/google/fonts/a85fc09e44c70c7159761adfdc9d5dd007792c15/ofl/caveat/Caveat%5Bwght%5D.ttf)，固定提交 `a85fc09e44c70c7159761adfdc9d5dd007792c15` | SIL OFL 1.1，[本地原文](fonts/Caveat-OFL.txt) |\n| Long Cang 2.001，400 字重 | `fonts/LongCang-Regular.ttf` | [Google Fonts 官方完整字体](https://raw.githubusercontent.com/google/fonts/20da2e7644bac5325abbc9f30848ae3162bfc974/ofl/longcang/LongCang-Regular.ttf)，固定提交 `20da2e7644bac5325abbc9f30848ae3162bfc974` | SIL OFL 1.1，[本地原文](fonts/Longcang-OFL.txt) |\n\n字体保留完整原文件与官方文件名；声明取自原作 `assets/fonts/fonts.css`。"
+            "notes": "| 字体与版本 | 本地完整文件 | 官方来源 | 许可 |\n| --- | --- | --- | --- |\n| LXGW Marker Gothic 1.004，400 字重 | `source/fonts/LXGWMarkerGothic-Regular.ttf` | [作者官方 v1.004 发布归档](https://github.com/lxgw/LxgwMarkerGothic/releases/download/v1.004/LxgwMarkerGothic-v1.004.zip)，取 `fonts/ttf/LXGWMarkerGothic-Regular.ttf` | SIL OFL 1.1，[本地原文](fonts/LXGWMarkerGothic-OFL.txt) |\n| Caveat 2.000，500、600、700 字重 | `fonts/Caveat[wght].ttf` | [Google Fonts 官方完整可变字体](https://raw.githubusercontent.com/google/fonts/a85fc09e44c70c7159761adfdc9d5dd007792c15/ofl/caveat/Caveat%5Bwght%5D.ttf)，固定提交 `a85fc09e44c70c7159761adfdc9d5dd007792c15` | SIL OFL 1.1，[本地原文](fonts/Caveat-OFL.txt) |\n| Long Cang 2.001，400 字重 | `source/fonts/LongCang-Regular.ttf` | [Google Fonts 官方完整字体](https://raw.githubusercontent.com/google/fonts/20da2e7644bac5325abbc9f30848ae3162bfc974/ofl/longcang/LongCang-Regular.ttf)，固定提交 `20da2e7644bac5325abbc9f30848ae3162bfc974` | SIL OFL 1.1，[本地原文](fonts/Longcang-OFL.txt) |\n\n播放使用 LXGW Marker Gothic、Long Cang 的同名字集和 Caveat 原件。声明取自原作 `assets/fonts/fonts.css`。"
           },
           {
             "scope": "固定版本库",
@@ -2191,7 +2191,7 @@
           },
           {
             "scope": "字体",
-            "notes": "本作品使用 HarmonyOS Sans SC 字体。\n\n| 字体与字重 | 官方完整文件与版本 | 许可原文 |\n| --- | --- | --- |\n| HarmonyOS Sans SC，500、700 | [华为官方 HarmonyOS-Sans.zip](https://developer.huawei.com/images/download/general/HarmonyOS-Sans.zip)，取 `HarmonyOS_Sans_SC_Medium.ttf`、`HarmonyOS_Sans_SC_Bold.ttf`，字体版本均为 1.0 | HarmonyOS Sans Fonts License Agreement，[HarmonyOS-Sans-LICENSE.txt](fonts/HarmonyOS-Sans-LICENSE.txt) |\n| JetBrains Mono，可变字重，画面用 500 | [Google Fonts：JetBrainsMono[wght].ttf](https://raw.githubusercontent.com/google/fonts/6e4b84c976cadb3c49a40fd9a1c203e4f7fcf2da/ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf)，字体版本 2.211，提交 `6e4b84c976cadb3c49a40fd9a1c203e4f7fcf2da` | SIL OFL 1.1，[JetBrainsMono-OFL.txt](fonts/JetBrainsMono-OFL.txt) |\n| Unbounded，可变字重，画面用 800 | [Google Fonts：Unbounded[wght].ttf](https://raw.githubusercontent.com/google/fonts/8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5/ofl/unbounded/Unbounded%5Bwght%5D.ttf)，字体版本 1.701，提交 `8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5` | SIL OFL 1.1，[Unbounded-OFL.txt](fonts/Unbounded-OFL.txt) |\n\n完整原始可变字体保存在 `fonts/`，`fonts/Unbounded-800-static.ttf` 由 Unbounded 在 `wght=800` 实例化，命令见 [fidelity.md](fidelity.md)。"
+            "notes": "本作品使用 HarmonyOS Sans SC 字体。\n\n| 字体与字重 | 官方完整文件与版本 | 许可原文 |\n| --- | --- | --- |\n| HarmonyOS Sans SC，500、700 | [华为官方 HarmonyOS-Sans.zip](https://developer.huawei.com/images/download/general/HarmonyOS-Sans.zip)，取 `HarmonyOS_Sans_SC_Medium.ttf`、`HarmonyOS_Sans_SC_Bold.ttf`，字体版本均为 1.0 | HarmonyOS Sans Fonts License Agreement，[HarmonyOS-Sans-LICENSE.txt](fonts/HarmonyOS-Sans-LICENSE.txt) |\n| JetBrains Mono，可变字重，画面用 500 | [Google Fonts：JetBrainsMono[wght].ttf](https://raw.githubusercontent.com/google/fonts/6e4b84c976cadb3c49a40fd9a1c203e4f7fcf2da/ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf)，字体版本 2.211，提交 `6e4b84c976cadb3c49a40fd9a1c203e4f7fcf2da` | SIL OFL 1.1，[JetBrainsMono-OFL.txt](fonts/JetBrainsMono-OFL.txt) |\n| Unbounded，可变字重，画面用 800 | [Google Fonts：Unbounded[wght].ttf](https://raw.githubusercontent.com/google/fonts/8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5/ofl/unbounded/Unbounded%5Bwght%5D.ttf)，字体版本 1.701，提交 `8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5` | SIL OFL 1.1，[Unbounded-OFL.txt](fonts/Unbounded-OFL.txt) |\n\nUnbounded 原件保存在 `source/fonts/`，播放字集保存在 `fonts/`。`fonts/Unbounded-800-static.ttf` 由原件在 `wght=800` 实例化，命令见 [fidelity.md](fidelity.md)。"
           },
           {
             "scope": "固定版本库",
@@ -2663,7 +2663,7 @@
           },
           {
             "scope": "字体",
-            "notes": "| 字体 | 完整文件 | 官方下载来源 | 许可原文 |\n| --- | --- | --- | --- |\n| Fredoka，600、700 字重 | `fonts/Fredoka[wdth,wght].ttf` | [Google Fonts](https://raw.githubusercontent.com/google/fonts/main/ofl/fredoka/Fredoka%5Bwdth%2Cwght%5D.ttf) | SIL OFL 1.1，[本地原文](fonts/Fredoka-OFL.txt)，[官方原文](https://raw.githubusercontent.com/google/fonts/main/ofl/fredoka/OFL.txt) |\n| Resource Han Rounded CN Bold，700 字重 | `fonts/ResourceHanRoundedCN-Bold.ttf` | [字体作者官方 v0.990 发布归档](https://github.com/CyanoHao/Resource-Han-Rounded/releases/download/v0.990/RHR-CN-0.990.7z)，取归档内同名文件 | SIL OFL 1.1，[本地原文](fonts/ResourceHanRounded-OFL.txt)，[官方原文](https://raw.githubusercontent.com/CyanoHao/Resource-Han-Rounded/v0.990/LICENSE.txt) |\n\n字体保留完整原文件及官方文件名；字体声明取自原作 `assets/fonts/fonts.css`。"
+            "notes": "| 字体 | 完整文件 | 官方下载来源 | 许可原文 |\n| --- | --- | --- | --- |\n| Fredoka，600、700 字重 | `fonts/Fredoka[wdth,wght].ttf` | [Google Fonts](https://raw.githubusercontent.com/google/fonts/main/ofl/fredoka/Fredoka%5Bwdth%2Cwght%5D.ttf) | SIL OFL 1.1，[本地原文](fonts/Fredoka-OFL.txt)，[官方原文](https://raw.githubusercontent.com/google/fonts/main/ofl/fredoka/OFL.txt) |\n| Resource Han Rounded CN Bold，700 字重 | `source/fonts/ResourceHanRoundedCN-Bold.ttf` | [字体作者官方 v0.990 发布归档](https://github.com/CyanoHao/Resource-Han-Rounded/releases/download/v0.990/RHR-CN-0.990.7z)，取归档内同名文件 | SIL OFL 1.1，[本地原文](fonts/ResourceHanRounded-OFL.txt)，[官方原文](https://raw.githubusercontent.com/CyanoHao/Resource-Han-Rounded/v0.990/LICENSE.txt) |\n\n播放使用同名的 Resource Han Rounded CN 字集和 Fredoka 原件。字体声明取自原作 `assets/fonts/fonts.css`。"
           },
           {
             "scope": "配乐",
@@ -3051,7 +3051,7 @@
           },
           {
             "scope": "字体",
-            "notes": "| 字体与字重 | 官方完整文件与版本 | 许可原文 |\n| --- | --- | --- |\n| Cormorant Garamond，可变字重 300–700，画面使用 500 | [Google Fonts：CormorantGaramond[wght].ttf](https://raw.githubusercontent.com/google/fonts/3dd78844021e948ceb633d1dcee3f7885561b5d9/ofl/cormorantgaramond/CormorantGaramond%5Bwght%5D.ttf)，来源提交 `3dd78844021e948ceb633d1dcee3f7885561b5d9`，保存为 `fonts/CormorantGaramond[wght].ttf` | SIL OFL 1.1，[CormorantGaramond-OFL.txt](fonts/CormorantGaramond-OFL.txt) |\n| Noto Serif SC，可变字重 200–900，画面使用 300 | [Noto CJK 官方仓库：NotoSerifSC-VF.ttf](https://raw.githubusercontent.com/notofonts/noto-cjk/9b0f1436e455d902de067a2501422e5dc71ad16b/Serif/Variable/TTF/Subset/NotoSerifSC-VF.ttf)，来源提交 `9b0f1436e455d902de067a2501422e5dc71ad16b` | SIL OFL 1.1，[NotoSerifSC-OFL.txt](fonts/NotoSerifSC-OFL.txt) |\n\n字体保留官方完整原文件，`fonts/fonts.css` 取自原作对应家族的声明，仅改资源 URL。"
+            "notes": "| 字体与字重 | 官方完整文件与版本 | 许可原文 |\n| --- | --- | --- |\n| Cormorant Garamond，可变字重 300–700，画面使用 500 | [Google Fonts：CormorantGaramond[wght].ttf](https://raw.githubusercontent.com/google/fonts/3dd78844021e948ceb633d1dcee3f7885561b5d9/ofl/cormorantgaramond/CormorantGaramond%5Bwght%5D.ttf)，来源提交 `3dd78844021e948ceb633d1dcee3f7885561b5d9`，保存为 `source/fonts/CormorantGaramond[wght].ttf` | SIL OFL 1.1，[CormorantGaramond-OFL.txt](fonts/CormorantGaramond-OFL.txt) |\n| Noto Serif SC，可变字重 200–900，画面使用 300 | [Noto CJK 官方仓库：NotoSerifSC-VF.ttf](https://raw.githubusercontent.com/notofonts/noto-cjk/9b0f1436e455d902de067a2501422e5dc71ad16b/Serif/Variable/TTF/Subset/NotoSerifSC-VF.ttf)，来源提交 `9b0f1436e455d902de067a2501422e5dc71ad16b` | SIL OFL 1.1，[NotoSerifSC-OFL.txt](fonts/NotoSerifSC-OFL.txt) |\n\n两份原件保存在 `source/fonts/`，`fonts/fonts.css` 使用同名播放字集。"
           },
           {
             "scope": "共享纹理",
@@ -4757,7 +4757,7 @@
           },
           {
             "scope": "字体",
-            "notes": "| 字体与字重 | 官方完整文件 | 许可原文 |\n| --- | --- | --- |\n| Poppins Black，900 | [Google Fonts：Poppins-Black.ttf](https://raw.githubusercontent.com/google/fonts/main/ofl/poppins/Poppins-Black.ttf) | SIL OFL 1.1，[Poppins-OFL.txt](fonts/Poppins-OFL.txt) |\n| Poppins SemiBold，600 | [Google Fonts：Poppins-SemiBold.ttf](https://raw.githubusercontent.com/google/fonts/main/ofl/poppins/Poppins-SemiBold.ttf) | SIL OFL 1.1，[Poppins-OFL.txt](fonts/Poppins-OFL.txt) |\n| Noto Sans SC，可变字重 100–900，画面使用 700 | [Noto CJK 官方仓库：NotoSansSC-VF.ttf](https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/Variable/TTF/Subset/NotoSansSC-VF.ttf) | SIL OFL 1.1，[NotoSansSC-OFL.txt](fonts/NotoSansSC-OFL.txt) |\n\n字体以官方完整原始文件保存，未转换格式。`fonts/fonts.css` 保留原作对应家族的 `@font-face` 声明，仅修改资源 URL。"
+            "notes": "| 字体与字重 | 官方完整文件 | 许可原文 |\n| --- | --- | --- |\n| Poppins Black，900 | [Google Fonts：Poppins-Black.ttf](https://raw.githubusercontent.com/google/fonts/main/ofl/poppins/Poppins-Black.ttf) | SIL OFL 1.1，[Poppins-OFL.txt](fonts/Poppins-OFL.txt) |\n| Poppins SemiBold，600 | [Google Fonts：Poppins-SemiBold.ttf](https://raw.githubusercontent.com/google/fonts/main/ofl/poppins/Poppins-SemiBold.ttf) | SIL OFL 1.1，[Poppins-OFL.txt](fonts/Poppins-OFL.txt) |\n| Noto Sans SC，可变字重 100–900，画面使用 700 | [Noto CJK 官方仓库：NotoSansSC-VF.ttf](https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/Variable/TTF/Subset/NotoSansSC-VF.ttf) | SIL OFL 1.1，[NotoSansSC-OFL.txt](fonts/NotoSansSC-OFL.txt) |\n\nNoto Sans SC 原件位于 `source/fonts/`，`fonts/fonts.css` 使用同名播放字集和 Poppins 原件。"
           },
           {
             "scope": "共享纹理",
@@ -5530,7 +5530,7 @@
           },
           {
             "scope": "字体",
-            "notes": "| 名称 | 完整字体文件 | 官方来源 | 许可原文 |\n| --- | --- | --- | --- |\n| Fusion Pixel 12 | `fonts/fusion-pixel-12px-proportional-zh_hans.ttf` | [TakWolf/fusion-pixel-font，2026.10.25 发布](https://github.com/TakWolf/fusion-pixel-font/releases/download/2026.10.25/fusion-pixel-font-12px-proportional-ttf-v2026.10.25.zip) | SIL OFL 1.1，`fonts/FusionPixel-OFL.txt`；继承字形许可保存在 `fonts/LICENSES/` |\n| Press Start 2P | `fonts/PressStart2P-Regular.ttf` | [google/fonts，提交 e06fe11c39051bddaef73ec338a9d1c8175723f1](https://raw.githubusercontent.com/google/fonts/e06fe11c39051bddaef73ec338a9d1c8175723f1/ofl/pressstart2p/PressStart2P-Regular.ttf) | SIL OFL 1.1，`fonts/PressStart2P-OFL.txt` |\n\n字体为官方完整 TTF 文件，保持原文件名。"
+            "notes": "| 名称 | 完整字体文件 | 官方来源 | 许可原文 |\n| --- | --- | --- | --- |\n| Fusion Pixel 12 | `source/fonts/fusion-pixel-12px-proportional-zh_hans.ttf` | [TakWolf/fusion-pixel-font，2026.10.25 发布](https://github.com/TakWolf/fusion-pixel-font/releases/download/2026.10.25/fusion-pixel-font-12px-proportional-ttf-v2026.10.25.zip) | SIL OFL 1.1，`fonts/FusionPixel-OFL.txt`；继承字形许可保存在 `fonts/LICENSES/` |\n| Press Start 2P | `fonts/PressStart2P-Regular.ttf` | [google/fonts，提交 e06fe11c39051bddaef73ec338a9d1c8175723f1](https://raw.githubusercontent.com/google/fonts/e06fe11c39051bddaef73ec338a9d1c8175723f1/ofl/pressstart2p/PressStart2P-Regular.ttf) | SIL OFL 1.1，`fonts/PressStart2P-OFL.txt` |\n\n播放使用 Fusion Pixel 12 的同名字集和 Press Start 2P 原件。"
           },
           {
             "scope": "配乐",
@@ -22390,7 +22390,7 @@
             "#FFF5E2",
             "#8EC3E6"
           ],
-          "type": "Permanent Marker 400；Shantell Sans 800（可变字体完整收录）。",
+          "type": "Permanent Marker 400；Shantell Sans 800（可变字体字集）。",
           "motion": [
             {
               "name": "BPM",
@@ -22514,7 +22514,7 @@
           },
           {
             "scope": "字体",
-            "notes": "[google/fonts 固定提交 6c1dbe2](https://github.com/google/fonts/tree/6c1dbe27dcf7d817d4b62cec033ba77fa8e2a5ec)：Permanent Marker 400（Apache-2.0，fonts/PermanentMarker-LICENSE.txt）；Shantell Sans 800，可变字体完整收录（SIL OFL 1.1，fonts/ShantellSans-OFL.txt）。"
+            "notes": "[google/fonts 固定提交 6c1dbe2](https://github.com/google/fonts/tree/6c1dbe27dcf7d817d4b62cec033ba77fa8e2a5ec)：Permanent Marker 400（Apache-2.0，fonts/PermanentMarker-LICENSE.txt）；Shantell Sans 800，完整可变字体在 `source/fonts/`，同名播放字集在 `fonts/`（SIL OFL 1.1，fonts/ShantellSans-OFL.txt）。"
           },
           {
             "scope": "p5 与 p5.brush",
@@ -39992,7 +39992,7 @@
           ],
           "conflicts": []
         },
-        "prompt": "复用 pdoom-video 原作的异步 renderAt(t)，按 index.html 内联 segments 重放“笔刷横扫换章”，总时长2.6秒。WIPES 只列 1.5、38.5、73.0、109.4 秒。drawWorld 在边界两侧各 WIPE_TR=.3 秒调用 wipe；五道有毛边与木炭排线的笔刷带略倾斜，先以 easeOut 从左盖满，再以 ease 向右拖出。两章在全盖住的中点切换。 film/src/timeline.js:74–78：n=5，bh=(H+420)/5+40；rotate(-.1)；错峰 d=[0,.14,.06,.18,.1]。 film/src/timeline.js:79–87：横向 -300→W+400；washOp=255，fillOp=70，bleed=.05，tex=.8，border=.6；charcoal hatch d=44、w=.8。 film/src/timeline.js:72：clayDk/clay、indigo/violet、teal/sap、violet/rose，依次对应四个章界。 保留原画面、固定版本 p5 与 p5.brush、完整字体和同区间 MP3，使用1920×1080、24fps。声音默认关闭，减少动态时暂停在预览帧。",
+        "prompt": "复用 pdoom-video 原作的异步 renderAt(t)，按 index.html 内联 segments 重放“笔刷横扫换章”，总时长2.6秒。WIPES 只列 1.5、38.5、73.0、109.4 秒。drawWorld 在边界两侧各 WIPE_TR=.3 秒调用 wipe；五道有毛边与木炭排线的笔刷带略倾斜，先以 easeOut 从左盖满，再以 ease 向右拖出。两章在全盖住的中点切换。 film/src/timeline.js:74–78：n=5，bh=(H+420)/5+40；rotate(-.1)；错峰 d=[0,.14,.06,.18,.1]。 film/src/timeline.js:79–87：横向 -300→W+400；washOp=255，fillOp=70，bleed=.05，tex=.8，border=.6；charcoal hatch d=44、w=.8。 film/src/timeline.js:72：clayDk/clay、indigo/violet、teal/sap、violet/rose，依次对应四个章界。 保留原画面、固定版本 p5 与 p5.brush、播放字体和同区间 MP3，使用1920×1080、24fps。声音默认关闭，减少动态时暂停在预览帧。",
         "demo": "demos/patterns/brush-wipe-chapter-break/index.html",
         "kit": true,
         "timeline": true,
@@ -40114,7 +40114,7 @@
           ],
           "conflicts": []
         },
-        "prompt": "复用 pdoom-video 原作的异步 renderAt(t)，按 index.html 内联 segments 重放“逐词卡拉 OK 歌词”，总时长7秒。lyrics.js 的 LY 保存逐句起止与文字；karaoke 用整句实测宽度加 110px 生成居中的笔刷底。drawKaraokeText 把句子拆词，以非空格字符总数计算 sung，再按每个词已唱比例裁切填色；逐词高亮由句内字符长度推导。 film/src/timeline.js:96/98/107/111：800 50px Shantell Sans；中心 x=960，底板 y0=978，高约92px；文字基线 y=1022。 film/src/timeline.js:100/113–114：PAL.ink washOp=225、PAL.violet fillOp=60；字底 PAL.cream #FFF5E2，高亮 PAL.ochre #E8AA38；裁切宽 ws[i]*f+2。 film/src/lyrics.js:2–7：LY=[start,end,text]；23–24.4、24.5–26.4、26.5–27.9、28–29.4、29.5–33.4 秒。 保留原画面、固定版本 p5 与 p5.brush、完整字体和同区间 MP3，使用1920×1080、24fps。声音默认关闭，减少动态时暂停在预览帧。",
+        "prompt": "复用 pdoom-video 原作的异步 renderAt(t)，按 index.html 内联 segments 重放“逐词卡拉 OK 歌词”，总时长7秒。lyrics.js 的 LY 保存逐句起止与文字；karaoke 用整句实测宽度加 110px 生成居中的笔刷底。drawKaraokeText 把句子拆词，以非空格字符总数计算 sung，再按每个词已唱比例裁切填色；逐词高亮由句内字符长度推导。 film/src/timeline.js:96/98/107/111：800 50px Shantell Sans；中心 x=960，底板 y0=978，高约92px；文字基线 y=1022。 film/src/timeline.js:100/113–114：PAL.ink washOp=225、PAL.violet fillOp=60；字底 PAL.cream #FFF5E2，高亮 PAL.ochre #E8AA38；裁切宽 ws[i]*f+2。 film/src/lyrics.js:2–7：LY=[start,end,text]；23–24.4、24.5–26.4、26.5–27.9、28–29.4、29.5–33.4 秒。 保留原画面、固定版本 p5 与 p5.brush、播放字体和同区间 MP3，使用1920×1080、24fps。声音默认关闭，减少动态时暂停在预览帧。",
         "demo": "demos/patterns/karaoke-word-fill/index.html",
         "kit": true,
         "timeline": true,
@@ -40235,7 +40235,7 @@
           ],
           "conflicts": []
         },
-        "prompt": "复用 pdoom-video 原作的异步 renderAt(t)，按 index.html 内联 segments 重放“副歌计量表逐拍递增”，总时长12.5秒。METER 为四个窗口保存起止时刻和数值，pdoomAt 将窗口长度除以 BEAT 后取 round 得步数，每一步用 easeOut(clamp(frac(p)*4)) 在前四分之一步迅速抬升，之后保持；窗口外保持上一终值，首段前返回5。meterProp 标记 METER_SHOWN，避免角落表重复出现。 film/src/timeline.js:21：lerp(v0,v1,(floor(p)+easeOut(clamp(frac(p)*4)))/n)。 film/src/core.js:193、timeline.js:39、props.js:75–76：每帧重置 METER_SHOWN，meterProp 设置 true，drawWorld 仅在 false 时画角落表。 film/src/timeline.js:56–66：x=1760、y=110，scale=k*.85；props.js:74：v<40 为 sap，v<75 为 ochre，其余 #D8394E。 保留原画面、固定版本 p5 与 p5.brush、完整字体和同区间 MP3，使用1920×1080、24fps。声音默认关闭，减少动态时暂停在预览帧。",
+        "prompt": "复用 pdoom-video 原作的异步 renderAt(t)，按 index.html 内联 segments 重放“副歌计量表逐拍递增”，总时长12.5秒。METER 为四个窗口保存起止时刻和数值，pdoomAt 将窗口长度除以 BEAT 后取 round 得步数，每一步用 easeOut(clamp(frac(p)*4)) 在前四分之一步迅速抬升，之后保持；窗口外保持上一终值，首段前返回5。meterProp 标记 METER_SHOWN，避免角落表重复出现。 film/src/timeline.js:21：lerp(v0,v1,(floor(p)+easeOut(clamp(frac(p)*4)))/n)。 film/src/core.js:193、timeline.js:39、props.js:75–76：每帧重置 METER_SHOWN，meterProp 设置 true，drawWorld 仅在 false 时画角落表。 film/src/timeline.js:56–66：x=1760、y=110，scale=k*.85；props.js:74：v<40 为 sap，v<75 为 ochre，其余 #D8394E。 保留原画面、固定版本 p5 与 p5.brush、播放字体和同区间 MP3，使用1920×1080、24fps。声音默认关闭，减少动态时暂停在预览帧。",
         "demo": "demos/patterns/escalating-chorus-meter/index.html",
         "kit": true,
         "timeline": true,
@@ -40363,7 +40363,7 @@
           ],
           "conflicts": []
         },
-        "prompt": "复用 pdoom-video 原作的异步 renderAt(t)，按 index.html 内联 segments 重放“表情过渡：闭眼、挤压、冒符号再睁眼”，总时长5.25秒。mood(t,keys) 根据当前表情键和下一次切换的距离返回 eyes、squint、take、emote、emoteK；提前 .08 秒挤眼，在新眼型的前 .16 秒睁开并做负 take 拉伸，随后 .24 秒做衰减正 take 挤压。eyes 用 squint 压缩眼型，clawd 把 take 加到 sq；emote 用 backOut 弹出符号。 film/src/clawd.js:11/22：sq=(o.sq||0)+(o.take||0)，横向 1+sq*.6，纵向 1-sq。 film/src/clawd.js:90–93：squint>.8 时画闭眼线；否则横向 1+squint*.15、纵向 1-squint。 film/src/clawd.js:75/180–204：头边 (x±5.4u,y+dy-8.6u)，s=.9u；sweat/spark/heart 等以 backOut(k) 缩放，!/? 由 letter 的 pop 绘制。 film/src/ch/c01_lab.js:164/206/240：3.92秒 normal→spark 并冒星，6秒 Researcher star→wide 并冒汗；8秒段含 normal→wink→look。 保留原画面、固定版本 p5 与 p5.brush、完整字体和同区间 MP3，使用1920×1080、24fps。声音默认关闭，减少动态时暂停在预览帧。",
+        "prompt": "复用 pdoom-video 原作的异步 renderAt(t)，按 index.html 内联 segments 重放“表情过渡：闭眼、挤压、冒符号再睁眼”，总时长5.25秒。mood(t,keys) 根据当前表情键和下一次切换的距离返回 eyes、squint、take、emote、emoteK；提前 .08 秒挤眼，在新眼型的前 .16 秒睁开并做负 take 拉伸，随后 .24 秒做衰减正 take 挤压。eyes 用 squint 压缩眼型，clawd 把 take 加到 sq；emote 用 backOut 弹出符号。 film/src/clawd.js:11/22：sq=(o.sq||0)+(o.take||0)，横向 1+sq*.6，纵向 1-sq。 film/src/clawd.js:90–93：squint>.8 时画闭眼线；否则横向 1+squint*.15、纵向 1-squint。 film/src/clawd.js:75/180–204：头边 (x±5.4u,y+dy-8.6u)，s=.9u；sweat/spark/heart 等以 backOut(k) 缩放，!/? 由 letter 的 pop 绘制。 film/src/ch/c01_lab.js:164/206/240：3.92秒 normal→spark 并冒星，6秒 Researcher star→wide 并冒汗；8秒段含 normal→wink→look。 保留原画面、固定版本 p5 与 p5.brush、播放字体和同区间 MP3，使用1920×1080、24fps。声音默认关闭，减少动态时暂停在预览帧。",
         "demo": "demos/patterns/emotion-take-morph/index.html",
         "kit": true,
         "timeline": true,
@@ -44278,7 +44278,7 @@
         "license": {
           "name": "OST 版权所有；VexFlow MIT；Noto Serif JP SIL OFL 1.1",
           "url": "demos/materials/starlight-bceg-motif/LICENSES.md",
-          "notes": "OST 各曲名、片段文件与曲号对应见 demo/data/motif.json；音乐与封面版权归原权利人，个人学习研究收录。视频动机整理归栎社大木。VexFlow 固定 4.2.5，采用 MIT；Noto Serif JP 700、900 完整字库采用 SIL OFL 1.1。"
+          "notes": "OST 各曲名、片段文件与曲号对应见 demo/data/motif.json；音乐与封面版权归原权利人，个人学习研究收录。视频动机整理归栎社大木。VexFlow 固定 4.2.5，采用 MIT；Noto Serif JP 700、900 字集及原件采用 SIL OFL 1.1。"
         },
         "sources": [
           {
@@ -44332,7 +44332,7 @@
             "scope": "字体",
             "name": "Noto Serif JP",
             "license": "SIL OFL 1.1",
-            "notes": "700、900 完整字库；固定来源提交 8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5。",
+            "notes": "700、900 播放字集在 `fonts/`，同名完整字库在 `source/fonts/`。固定来源提交 8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5。",
             "url": "https://github.com/google/fonts/tree/8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5/ofl/notoserifjp"
           }
         ],

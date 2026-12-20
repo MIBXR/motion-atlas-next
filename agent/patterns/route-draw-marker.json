@@ -292,7 +292,7 @@
     },
     {
       "path": "demos/cases/lemo-transit-map/fonts/Inter.ttf",
-      "bytes": 876576,
+      "bytes": 192660,
       "role": "font"
     },
     {
@@ -332,7 +332,7 @@
     },
     {
       "path": "demos/cases/lemo-transit-map/source/README.md",
-      "bytes": 1636,
+      "bytes": 1697,
       "role": "process"
     },
     {
@@ -348,6 +348,11 @@
     {
       "path": "demos/cases/lemo-transit-map/source/events.json",
       "bytes": 44929,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-transit-map/source/fonts/Inter.ttf",
+      "bytes": 876576,
       "role": "process"
     },
     {
@@ -432,7 +437,7 @@
     },
     {
       "path": "demos/cases/mg-isometric/fidelity.md",
-      "bytes": 6117,
+      "bytes": 6021,
       "role": "doc"
     },
     {
@@ -522,7 +527,7 @@
     },
     {
       "path": "demos/cases/mg-isometric/fonts/Unbounded[wght].ttf",
-      "bytes": 778272,
+      "bytes": 103860,
       "role": "font"
     },
     {
@@ -543,6 +548,11 @@
     {
       "path": "demos/cases/mg-isometric/source/cues.json",
       "bytes": 1240,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-isometric/source/fonts/Unbounded[wght].ttf",
+      "bytes": 778272,
       "role": "process"
     },
     {
@@ -717,7 +727,7 @@
     },
     {
       "path": "demos/cases/mg-paperclip/fonts/Inter[opsz,wght].ttf",
-      "bytes": 876576,
+      "bytes": 201568,
       "role": "font"
     },
     {
@@ -738,6 +748,11 @@
     {
       "path": "demos/cases/mg-paperclip/source/cues.json",
       "bytes": 3076,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-paperclip/source/fonts/Inter[opsz,wght].ttf",
+      "bytes": 876576,
       "role": "process"
     },
     {
@@ -817,7 +832,7 @@
     },
     {
       "path": "entries/cases/mg-isometric.json",
-      "bytes": 24989,
+      "bytes": 25016,
       "role": "entry"
     },
     {

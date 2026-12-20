@@ -216,7 +216,7 @@
     },
     {
       "path": "demos/cases/mg-flat-vector/fonts/ResourceHanRoundedCN-Bold.ttf",
-      "bytes": 13978508,
+      "bytes": 202724,
       "role": "font"
     },
     {
@@ -240,13 +240,18 @@
       "role": "process"
     },
     {
+      "path": "demos/cases/mg-flat-vector/source/fonts/ResourceHanRoundedCN-Bold.ttf",
+      "bytes": 13978508,
+      "role": "process"
+    },
+    {
       "path": "demos/patterns/dot-drop-wordmark/index.html",
       "bytes": 1848,
       "role": "source"
     },
     {
       "path": "entries/cases/mg-flat-vector.json",
-      "bytes": 21215,
+      "bytes": 21247,
       "role": "entry"
     },
     {

@@ -201,12 +201,12 @@
     },
     {
       "path": "demos/cases/lemo-crayon-book/fonts/gaegu_Gaegu-Bold.ttf",
-      "bytes": 2962664,
+      "bytes": 74480,
       "role": "font"
     },
     {
       "path": "demos/cases/lemo-crayon-book/fonts/gaegu_Gaegu-Regular.ttf",
-      "bytes": 3165816,
+      "bytes": 41940,
       "role": "font"
     },
     {
@@ -277,6 +277,16 @@
     {
       "path": "demos/cases/lemo-crayon-book/source/events.json",
       "bytes": 8635,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-crayon-book/source/fonts/gaegu_Gaegu-Bold.ttf",
+      "bytes": 2962664,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-crayon-book/source/fonts/gaegu_Gaegu-Regular.ttf",
+      "bytes": 3165816,
       "role": "process"
     },
     {

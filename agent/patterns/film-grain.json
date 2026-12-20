@@ -1604,7 +1604,7 @@
     },
     {
       "path": "demos/cases/mg-3d-render/fidelity.md",
-      "bytes": 5281,
+      "bytes": 5239,
       "role": "doc"
     },
     {
@@ -1664,7 +1664,7 @@
     },
     {
       "path": "demos/cases/mg-3d-render/fonts/NotoSansSC-VF.ttf",
-      "bytes": 17773132,
+      "bytes": 259544,
       "role": "font"
     },
     {
@@ -1745,6 +1745,11 @@
     {
       "path": "demos/cases/mg-3d-render/source/cues.json",
       "bytes": 1125,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-3d-render/source/fonts/NotoSansSC-VF.ttf",
+      "bytes": 17773132,
       "role": "process"
     },
     {
@@ -1829,7 +1834,7 @@
     },
     {
       "path": "demos/cases/mg-aurora-glass/fonts/Inter[opsz,wght].ttf",
-      "bytes": 876576,
+      "bytes": 191572,
       "role": "font"
     },
     {
@@ -1863,6 +1868,11 @@
       "role": "process"
     },
     {
+      "path": "demos/cases/mg-aurora-glass/source/fonts/Inter[opsz,wght].ttf",
+      "bytes": 876576,
+      "role": "process"
+    },
+    {
       "path": "demos/cases/mg-bauhaus/LICENSES.md",
       "bytes": 765,
       "role": "license"
@@ -1884,7 +1894,7 @@
     },
     {
       "path": "demos/cases/mg-bauhaus/fidelity.md",
-      "bytes": 4011,
+      "bytes": 4008,
       "role": "doc"
     },
     {
@@ -1919,7 +1929,7 @@
     },
     {
       "path": "demos/cases/mg-bauhaus/fonts/NotoSansSC-VF.ttf",
-      "bytes": 17773132,
+      "bytes": 262284,
       "role": "font"
     },
     {
@@ -1955,6 +1965,11 @@
     {
       "path": "demos/cases/mg-bauhaus/source/cues.json",
       "bytes": 3719,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-bauhaus/source/fonts/NotoSansSC-VF.ttf",
+      "bytes": 17773132,
       "role": "process"
     },
     {
@@ -2164,7 +2179,7 @@
     },
     {
       "path": "demos/cases/mg-collage/fonts/NotoSansSC-VF.ttf",
-      "bytes": 17773132,
+      "bytes": 322356,
       "role": "font"
     },
     {
@@ -2174,7 +2189,7 @@
     },
     {
       "path": "demos/cases/mg-collage/fonts/NotoSerifSC-VF.ttf",
-      "bytes": 25125232,
+      "bytes": 438184,
       "role": "font"
     },
     {
@@ -2228,6 +2243,16 @@
       "role": "process"
     },
     {
+      "path": "demos/cases/mg-collage/source/fonts/NotoSansSC-VF.ttf",
+      "bytes": 17773132,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-collage/source/fonts/NotoSerifSC-VF.ttf",
+      "bytes": 25125232,
+      "role": "process"
+    },
+    {
       "path": "demos/cases/mg-collage/source/work/prep.py",
       "bytes": 16663,
       "role": "process"
@@ -2259,7 +2284,7 @@
     },
     {
       "path": "demos/cases/mg-line-art/fidelity.md",
-      "bytes": 5828,
+      "bytes": 5838,
       "role": "doc"
     },
     {
@@ -2294,7 +2319,7 @@
     },
     {
       "path": "demos/cases/mg-line-art/fonts/CormorantGaramond[wght].ttf",
-      "bytes": 1195560,
+      "bytes": 126472,
       "role": "font"
     },
     {
@@ -2304,7 +2329,7 @@
     },
     {
       "path": "demos/cases/mg-line-art/fonts/NotoSerifSC-VF.ttf",
-      "bytes": 25125232,
+      "bytes": 372020,
       "role": "font"
     },
     {
@@ -2340,6 +2365,16 @@
     {
       "path": "demos/cases/mg-line-art/source/film.js",
       "bytes": 46982,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-line-art/source/fonts/CormorantGaramond[wght].ttf",
+      "bytes": 1195560,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-line-art/source/fonts/NotoSerifSC-VF.ttf",
+      "bytes": 25125232,
       "role": "process"
     },
     {
@@ -2549,7 +2584,7 @@
     },
     {
       "path": "entries/cases/mg-bauhaus.json",
-      "bytes": 19633,
+      "bytes": 19590,
       "role": "entry"
     },
     {
@@ -2559,7 +2594,7 @@
     },
     {
       "path": "entries/cases/mg-line-art.json",
-      "bytes": 19614,
+      "bytes": 19597,
       "role": "entry"
     },
     {

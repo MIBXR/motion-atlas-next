@@ -178,7 +178,7 @@
     },
     {
       "path": "demos/cases/lemo-swiss-motion/fonts/Archivo-VF.ttf",
-      "bytes": 658596,
+      "bytes": 170380,
       "role": "font"
     },
     {
@@ -234,6 +234,11 @@
     {
       "path": "demos/cases/lemo-swiss-motion/source/events.json",
       "bytes": 5043,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-swiss-motion/source/fonts/Archivo-VF.ttf",
+      "bytes": 658596,
       "role": "process"
     },
     {

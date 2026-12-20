@@ -302,7 +302,7 @@
     },
     {
       "scope": "字体",
-      "notes": "| 字体与字重 | 官方完整文件 | 许可原文 |\n| --- | --- | --- |\n| Poppins Black，900 | [Google Fonts：Poppins-Black.ttf](https://raw.githubusercontent.com/google/fonts/main/ofl/poppins/Poppins-Black.ttf) | SIL OFL 1.1，[Poppins-OFL.txt](fonts/Poppins-OFL.txt) |\n| Poppins SemiBold，600 | [Google Fonts：Poppins-SemiBold.ttf](https://raw.githubusercontent.com/google/fonts/main/ofl/poppins/Poppins-SemiBold.ttf) | SIL OFL 1.1，[Poppins-OFL.txt](fonts/Poppins-OFL.txt) |\n| Noto Sans SC，可变字重 100–900，画面使用 700 | [Noto CJK 官方仓库：NotoSansSC-VF.ttf](https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/Variable/TTF/Subset/NotoSansSC-VF.ttf) | SIL OFL 1.1，[NotoSansSC-OFL.txt](fonts/NotoSansSC-OFL.txt) |\n\n字体以官方完整原始文件保存，未转换格式。`fonts/fonts.css` 保留原作对应家族的 `@font-face` 声明，仅修改资源 URL。"
+      "notes": "| 字体与字重 | 官方完整文件 | 许可原文 |\n| --- | --- | --- |\n| Poppins Black，900 | [Google Fonts：Poppins-Black.ttf](https://raw.githubusercontent.com/google/fonts/main/ofl/poppins/Poppins-Black.ttf) | SIL OFL 1.1，[Poppins-OFL.txt](fonts/Poppins-OFL.txt) |\n| Poppins SemiBold，600 | [Google Fonts：Poppins-SemiBold.ttf](https://raw.githubusercontent.com/google/fonts/main/ofl/poppins/Poppins-SemiBold.ttf) | SIL OFL 1.1，[Poppins-OFL.txt](fonts/Poppins-OFL.txt) |\n| Noto Sans SC，可变字重 100–900，画面使用 700 | [Noto CJK 官方仓库：NotoSansSC-VF.ttf](https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/Variable/TTF/Subset/NotoSansSC-VF.ttf) | SIL OFL 1.1，[NotoSansSC-OFL.txt](fonts/NotoSansSC-OFL.txt) |\n\nNoto Sans SC 原件位于 `source/fonts/`，`fonts/fonts.css` 使用同名播放字集和 Poppins 原件。"
     },
     {
       "scope": "共享纹理",

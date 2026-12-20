@@ -9,7 +9,7 @@
 | `index.html`、`film/scene.js` | 删除 `V5`、`nolink`、`linkAt`、外部汉字数据载入、逐帧手绘／FRAME BY FRAME 字形及独占火种、链接边界计算；各条件保留默认值与调用顺序。 | 另一版剪辑分支 |
 | `index.html` | 字体表改为 `fonts/fonts.css`；import map 使用 `vendor/simplex-noise@4.0.3/dist/esm/simplex-noise.js` 与 `vendor/opentype.js@2.0.0/dist/opentype.mjs`；入口加载 `motion-kit.js` 后调用 `MotionKit.mountFilm`，依赖固定版本并接入播放控制。 | 路径改写 |
 | `film/scene.js` | 纸面、纸齿、四张尘点、时刻表和字形解析字体使用 `./assets/`、`./film/cues.json` 与 `./fonts/`，资源位于案例目录内。 | 路径改写 |
-| `fonts/fonts.css` | 保留原作三个字体声明，URL 指向同目录完整字体，Caveat 使用官方文件名 `Caveat[wght].ttf`，字体随案例独立交付。 | 路径改写 |
+| `fonts/fonts.css` | 保留原作三个字体声明，LXGW Marker Gothic 和 Long Cang 使用播放字集，Caveat 使用官方文件名 `Caveat[wght].ttf`，字体随案例独立交付。 | 路径改写 |
 | `audio.py`、`tools/gen_paper.py`、`tools/gen_dust.py` | 原样移动为 `source/audio.py`、`source/tools/gen_paper.py`、`source/tools/gen_dust.py`，脚本内部路径保持原文，独立保存配乐与现有素材的制作资料。 | 移至 source |
 | `tools/hitmax.py` | 原样移动为 `source/tools/hitmax.py`，保持与 `source/audio.py` 的相对位置。 | 移至 source |
 

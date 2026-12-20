@@ -331,12 +331,12 @@
     },
     {
       "path": "demos/cases/butterfly-garden-score/fonts/CormorantGaramond-Italic.ttf",
-      "bytes": 715644,
+      "bytes": 98516,
       "role": "font"
     },
     {
       "path": "demos/cases/butterfly-garden-score/fonts/NotoSerifSC.ttf",
-      "bytes": 25125512,
+      "bytes": 496404,
       "role": "font"
     },
     {
@@ -361,7 +361,7 @@
     },
     {
       "path": "demos/cases/butterfly-garden-score/fonts/ShipporiMincho-Bold.ttf",
-      "bytes": 8563788,
+      "bytes": 238128,
       "role": "font"
     },
     {
@@ -400,14 +400,29 @@
       "role": "process"
     },
     {
+      "path": "demos/cases/butterfly-garden-score/source/fonts/CormorantGaramond-Italic.ttf",
+      "bytes": 715644,
+      "role": "process"
+    },
+    {
       "path": "demos/cases/butterfly-garden-score/source/fonts/NotoSansJP[wght].ttf",
       "bytes": 9589900,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/butterfly-garden-score/source/fonts/NotoSerifSC.ttf",
+      "bytes": 25125512,
       "role": "process"
     },
     {
       "path": "demos/cases/butterfly-garden-score/source/fonts/OFL-notosansjp.txt",
       "bytes": 4388,
       "role": "license"
+    },
+    {
+      "path": "demos/cases/butterfly-garden-score/source/fonts/ShipporiMincho-Bold.ttf",
+      "bytes": 8563788,
+      "role": "process"
     },
     {
       "path": "demos/cases/butterfly-garden-score/source/scripts/build-audio.sh",
@@ -506,7 +521,7 @@
     },
     {
       "path": "demos/cases/butterfly-garden-score/source/scripts/refine-data.py",
-      "bytes": 8644,
+      "bytes": 8666,
       "role": "process"
     },
     {

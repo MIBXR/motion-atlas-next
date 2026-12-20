@@ -334,12 +334,12 @@
     },
     {
       "path": "demos/cases/lemo-crayon-book/fonts/gaegu_Gaegu-Bold.ttf",
-      "bytes": 2962664,
+      "bytes": 74480,
       "role": "font"
     },
     {
       "path": "demos/cases/lemo-crayon-book/fonts/gaegu_Gaegu-Regular.ttf",
-      "bytes": 3165816,
+      "bytes": 41940,
       "role": "font"
     },
     {
@@ -410,6 +410,16 @@
     {
       "path": "demos/cases/lemo-crayon-book/source/events.json",
       "bytes": 8635,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-crayon-book/source/fonts/gaegu_Gaegu-Bold.ttf",
+      "bytes": 2962664,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-crayon-book/source/fonts/gaegu_Gaegu-Regular.ttf",
+      "bytes": 3165816,
       "role": "process"
     },
     {
@@ -509,7 +519,7 @@
     },
     {
       "path": "demos/cases/mg-cel-boil/fidelity.md",
-      "bytes": 5403,
+      "bytes": 5423,
       "role": "doc"
     },
     {
@@ -559,12 +569,12 @@
     },
     {
       "path": "demos/cases/mg-cel-boil/fonts/LXGWMarkerGothic-Regular.ttf",
-      "bytes": 3190368,
+      "bytes": 74112,
       "role": "font"
     },
     {
       "path": "demos/cases/mg-cel-boil/fonts/LongCang-Regular.ttf",
-      "bytes": 5162508,
+      "bytes": 177512,
       "role": "font"
     },
     {
@@ -610,6 +620,16 @@
     {
       "path": "demos/cases/mg-cel-boil/source/cues.json",
       "bytes": 2188,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-cel-boil/source/fonts/LXGWMarkerGothic-Regular.ttf",
+      "bytes": 3190368,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-cel-boil/source/fonts/LongCang-Regular.ttf",
+      "bytes": 5162508,
       "role": "process"
     },
     {
@@ -724,7 +744,7 @@
     },
     {
       "path": "demos/cases/mg-hanazi/fidelity.md",
-      "bytes": 4658,
+      "bytes": 4676,
       "role": "doc"
     },
     {
@@ -779,7 +799,7 @@
     },
     {
       "path": "demos/cases/mg-hanazi/fonts/LXGWMarkerGothic-Regular.ttf",
-      "bytes": 3190368,
+      "bytes": 87348,
       "role": "font"
     },
     {
@@ -799,7 +819,7 @@
     },
     {
       "path": "demos/cases/mg-hanazi/fonts/ResourceHanRoundedCN-Heavy.ttf",
-      "bytes": 13688972,
+      "bytes": 232252,
       "role": "font"
     },
     {
@@ -809,7 +829,7 @@
     },
     {
       "path": "demos/cases/mg-hanazi/fonts/ZCOOLKuaiLe-Regular.ttf",
-      "bytes": 1514968,
+      "bytes": 74608,
       "role": "font"
     },
     {
@@ -848,8 +868,23 @@
       "role": "process"
     },
     {
+      "path": "demos/cases/mg-hanazi/source/fonts/LXGWMarkerGothic-Regular.ttf",
+      "bytes": 3190368,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-hanazi/source/fonts/ResourceHanRoundedCN-Heavy.ttf",
+      "bytes": 13688972,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-hanazi/source/fonts/ZCOOLKuaiLe-Regular.ttf",
+      "bytes": 1514968,
+      "role": "process"
+    },
+    {
       "path": "demos/cases/pdoom-video/LICENSES.md",
-      "bytes": 1827,
+      "bytes": 1876,
       "role": "license"
     },
     {
@@ -859,7 +894,7 @@
     },
     {
       "path": "demos/cases/pdoom-video/fidelity.md",
-      "bytes": 5409,
+      "bytes": 5428,
       "role": "doc"
     },
     {
@@ -964,7 +999,7 @@
     },
     {
       "path": "demos/cases/pdoom-video/fonts/ShantellSans[BNCE,INFM,SPAC,wght].ttf",
-      "bytes": 1284736,
+      "bytes": 375888,
       "role": "font"
     },
     {
@@ -990,6 +1025,11 @@
     {
       "path": "demos/cases/pdoom-video/source/STORYBOARD.md",
       "bytes": 16064,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/pdoom-video/source/fonts/ShantellSans[BNCE,INFM,SPAC,wght].ttf",
+      "bytes": 1284736,
       "role": "process"
     },
     {
@@ -1054,7 +1094,7 @@
     },
     {
       "path": "entries/cases/mg-cel-boil.json",
-      "bytes": 24679,
+      "bytes": 24724,
       "role": "entry"
     },
     {
@@ -1064,7 +1104,7 @@
     },
     {
       "path": "entries/cases/pdoom-video.json",
-      "bytes": 13469,
+      "bytes": 13509,
       "role": "entry"
     },
     {

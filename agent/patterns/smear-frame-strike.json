@@ -178,7 +178,7 @@
     },
     {
       "path": "demos/cases/mg-cel-boil/fidelity.md",
-      "bytes": 5403,
+      "bytes": 5423,
       "role": "doc"
     },
     {
@@ -228,12 +228,12 @@
     },
     {
       "path": "demos/cases/mg-cel-boil/fonts/LXGWMarkerGothic-Regular.ttf",
-      "bytes": 3190368,
+      "bytes": 74112,
       "role": "font"
     },
     {
       "path": "demos/cases/mg-cel-boil/fonts/LongCang-Regular.ttf",
-      "bytes": 5162508,
+      "bytes": 177512,
       "role": "font"
     },
     {
@@ -282,6 +282,16 @@
       "role": "process"
     },
     {
+      "path": "demos/cases/mg-cel-boil/source/fonts/LXGWMarkerGothic-Regular.ttf",
+      "bytes": 3190368,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-cel-boil/source/fonts/LongCang-Regular.ttf",
+      "bytes": 5162508,
+      "role": "process"
+    },
+    {
       "path": "demos/cases/mg-cel-boil/source/tools/gen_dust.py",
       "bytes": 707,
       "role": "process"
@@ -323,7 +333,7 @@
     },
     {
       "path": "entries/cases/mg-cel-boil.json",
-      "bytes": 24679,
+      "bytes": 24724,
       "role": "entry"
     },
     {

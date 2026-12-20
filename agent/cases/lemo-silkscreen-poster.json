@@ -377,7 +377,7 @@
     },
     {
       "path": "demos/cases/lemo-silkscreen-poster/fonts/NotoSansSCwght.ttf",
-      "bytes": 17772300,
+      "bytes": 266444,
       "role": "font"
     },
     {
@@ -443,6 +443,11 @@
     {
       "path": "demos/cases/lemo-silkscreen-poster/source/events.json",
       "bytes": 4207,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-silkscreen-poster/source/fonts/NotoSansSCwght.ttf",
+      "bytes": 17772300,
       "role": "process"
     },
     {

@@ -213,7 +213,7 @@
     },
     {
       "path": "demos/cases/lemo-dark-keynote/fonts/Inter.ttf",
-      "bytes": 876576,
+      "bytes": 191572,
       "role": "font"
     },
     {
@@ -269,6 +269,11 @@
     {
       "path": "demos/cases/lemo-dark-keynote/source/events.json",
       "bytes": 44748,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-dark-keynote/source/fonts/Inter.ttf",
+      "bytes": 876576,
       "role": "process"
     },
     {
@@ -413,12 +418,12 @@
     },
     {
       "path": "demos/cases/mg-liquid/fonts/Inter[opsz,wght].ttf",
-      "bytes": 876576,
+      "bytes": 191572,
       "role": "font"
     },
     {
       "path": "demos/cases/mg-liquid/fonts/NotoSerifSC[wght].ttf",
-      "bytes": 25125512,
+      "bytes": 351444,
       "role": "font"
     },
     {
@@ -454,6 +459,16 @@
     {
       "path": "demos/cases/mg-liquid/source/cues.json",
       "bytes": 1702,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-liquid/source/fonts/Inter[opsz,wght].ttf",
+      "bytes": 876576,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-liquid/source/fonts/NotoSerifSC[wght].ttf",
+      "bytes": 25125512,
       "role": "process"
     },
     {
@@ -518,7 +533,7 @@
     },
     {
       "path": "demos/cases/mg-synthwave/fonts/Archivo-Italic[wdth,wght].ttf",
-      "bytes": 741368,
+      "bytes": 187800,
       "role": "font"
     },
     {
@@ -574,6 +589,11 @@
     {
       "path": "demos/cases/mg-synthwave/source/cues.json",
       "bytes": 1312,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-synthwave/source/fonts/Archivo-Italic[wdth,wght].ttf",
+      "bytes": 741368,
       "role": "process"
     },
     {

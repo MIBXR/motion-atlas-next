@@ -13,7 +13,7 @@
 | `tools/sheet.sh` | 上游联系表工具。 |
 | `tools/subset.py` | 按原作字符集合裁切Noto Sans SC。 |
 
-在仓库外组装 `styles/transit-map/demo/`：把本目录文件放回相同相对路径，把 `../film/` 中的作品文件放到demo根，`../fonts/` 放到demo/fonts，恢复 `film/` 入口内已记录的本库相对路径。共用的 `core/` 与制作依赖在[lemo-opuscar素材](../../../materials/lemo-opuscar/core/README.md)。
+在仓库外组装 `styles/transit-map/demo/`：将 `../film/` 中的作品文件放到 demo 根，`../fonts/` 放到 `demo/fonts/`。再按相对路径合入本目录的制作文件，让 `fonts/Inter.ttf` 原件覆盖播放字集。恢复 `film/` 入口内已记录的本库相对路径。共用的 `core/` 与制作依赖在[lemo-opuscar素材](../../../materials/lemo-opuscar/core/README.md)。
 
 重建顺序：下载Inter与Noto Sans SC → `tools/subset.py` → `core/render/events.mjs` → `audio.py` → `core/render/video.mjs`（30fps）→ `core/render/mux.sh`（grain 1）。
 

@@ -455,27 +455,27 @@
     },
     {
       "path": "demos/cases/lemo-ink-wash/fonts/CormorantGaramond-Italic-VF.ttf",
-      "bytes": 715644,
+      "bytes": 108944,
       "role": "font"
     },
     {
       "path": "demos/cases/lemo-ink-wash/fonts/CormorantGaramond-VF.ttf",
-      "bytes": 1195560,
+      "bytes": 146156,
       "role": "font"
     },
     {
       "path": "demos/cases/lemo-ink-wash/fonts/CormorantSC-Medium.ttf",
-      "bytes": 762320,
+      "bytes": 67032,
       "role": "font"
     },
     {
       "path": "demos/cases/lemo-ink-wash/fonts/CormorantSC-SemiBold.ttf",
-      "bytes": 762872,
+      "bytes": 66848,
       "role": "font"
     },
     {
       "path": "demos/cases/lemo-ink-wash/fonts/MaShanZheng-Regular.ttf",
-      "bytes": 5857936,
+      "bytes": 198352,
       "role": "font"
     },
     {
@@ -500,7 +500,7 @@
     },
     {
       "path": "demos/cases/lemo-ink-wash/fonts/fonts.css",
-      "bytes": 539,
+      "bytes": 468,
       "role": "font"
     },
     {
@@ -515,7 +515,7 @@
     },
     {
       "path": "demos/cases/lemo-ink-wash/source/README.md",
-      "bytes": 3092,
+      "bytes": 3211,
       "role": "process"
     },
     {
@@ -536,6 +536,31 @@
     {
       "path": "demos/cases/lemo-ink-wash/source/events.json",
       "bytes": 2119,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-ink-wash/source/fonts/CormorantGaramond-Italic-VF.ttf",
+      "bytes": 715644,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-ink-wash/source/fonts/CormorantGaramond-VF.ttf",
+      "bytes": 1195560,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-ink-wash/source/fonts/CormorantSC-Medium.ttf",
+      "bytes": 762320,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-ink-wash/source/fonts/CormorantSC-SemiBold.ttf",
+      "bytes": 762872,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-ink-wash/source/fonts/MaShanZheng-Regular.ttf",
+      "bytes": 5857936,
       "role": "process"
     },
     {

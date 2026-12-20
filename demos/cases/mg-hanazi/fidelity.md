@@ -10,7 +10,7 @@
 | `film/style.css`、`film/setup.js`、`film/scene.js`、`assets/` | 照片、耳朵与炸毛贴图、共享颗粒、cues 和字体全部改为案例内相对路径；SVG 定位样式限定于 #stage 内。 | 路径改写 |
 | `film/scene.js` | 删除原作 harness 的 `window.__ready` 导出，资源就绪由模块导入和 Motion Kit 的 ready 负责。 | 开发工具 |
 | `audio.py`、`assets/prep.py`、`prep_r2.py`、`prep_r2b.py`、`cues.json` → `source/` | 原样保存配乐、抠图、景深和炸毛贴图生成脚本，保持相对位置。 | 移至 source |
-| `fonts/`、`fonts/fonts.css` | 从官方来源保存完整字体和许可，只保留使用的原 @font-face 并替换 URL。 | 路径改写 |
+| `fonts/`、`fonts/fonts.css` | 原作的字体声明引用播放字集，完整字体保存在 `source/fonts/`，许可随播放字体保留。 | 路径改写 |
 
 ## 接入
 

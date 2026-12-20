@@ -194,7 +194,7 @@
     },
     {
       "path": "demos/cases/lemo-paper-lantern/fonts/CormorantGaramond-VF.ttf",
-      "bytes": 1195560,
+      "bytes": 127428,
       "role": "font"
     },
     {
@@ -240,6 +240,11 @@
     {
       "path": "demos/cases/lemo-paper-lantern/source/build.sh",
       "bytes": 2492,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-paper-lantern/source/fonts/CormorantGaramond-VF.ttf",
+      "bytes": 1195560,
       "role": "process"
     },
     {

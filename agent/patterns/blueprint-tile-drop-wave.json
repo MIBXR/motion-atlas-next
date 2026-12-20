@@ -147,7 +147,7 @@
     },
     {
       "path": "demos/cases/mg-isometric/fidelity.md",
-      "bytes": 6117,
+      "bytes": 6021,
       "role": "doc"
     },
     {
@@ -237,7 +237,7 @@
     },
     {
       "path": "demos/cases/mg-isometric/fonts/Unbounded[wght].ttf",
-      "bytes": 778272,
+      "bytes": 103860,
       "role": "font"
     },
     {
@@ -258,6 +258,11 @@
     {
       "path": "demos/cases/mg-isometric/source/cues.json",
       "bytes": 1240,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/mg-isometric/source/fonts/Unbounded[wght].ttf",
+      "bytes": 778272,
       "role": "process"
     },
     {
@@ -327,7 +332,7 @@
     },
     {
       "path": "entries/cases/mg-isometric.json",
-      "bytes": 24989,
+      "bytes": 25016,
       "role": "entry"
     },
     {

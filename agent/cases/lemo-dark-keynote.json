@@ -381,7 +381,7 @@
     },
     {
       "path": "demos/cases/lemo-dark-keynote/fonts/Inter.ttf",
-      "bytes": 876576,
+      "bytes": 191572,
       "role": "font"
     },
     {
@@ -437,6 +437,11 @@
     {
       "path": "demos/cases/lemo-dark-keynote/source/events.json",
       "bytes": 44748,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-dark-keynote/source/fonts/Inter.ttf",
+      "bytes": 876576,
       "role": "process"
     },
     {

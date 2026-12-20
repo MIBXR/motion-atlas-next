@@ -151,7 +151,7 @@
     },
     {
       "path": "demos/cases/lemo-transit-map/fonts/Inter.ttf",
-      "bytes": 876576,
+      "bytes": 192660,
       "role": "font"
     },
     {
@@ -191,7 +191,7 @@
     },
     {
       "path": "demos/cases/lemo-transit-map/source/README.md",
-      "bytes": 1636,
+      "bytes": 1697,
       "role": "process"
     },
     {
@@ -207,6 +207,11 @@
     {
       "path": "demos/cases/lemo-transit-map/source/events.json",
       "bytes": 44929,
+      "role": "process"
+    },
+    {
+      "path": "demos/cases/lemo-transit-map/source/fonts/Inter.ttf",
+      "bytes": 876576,
       "role": "process"
     },
     {

@@ -8,4 +8,4 @@
 - p5 2.3.3：GNU LGPL 2.1，npm 包内许可原文 [vendor/p5@2.3.3/license.txt](vendor/p5@2.3.3/license.txt)，运行文件 `lib/p5.min.js`。
 - p5.brush 2.2.3：MIT，Alejandro Campos Uribe，npm 包内许可原文 [vendor/p5.brush@2.2.3/LICENSE.md](vendor/p5.brush@2.2.3/LICENSE.md)，运行文件 `dist/p5.brush.js`。
 - Permanent Marker 400：Apache-2.0，原文 [fonts/PermanentMarker-LICENSE.txt](fonts/PermanentMarker-LICENSE.txt)，字体与许可取自 [google/fonts 的 apache/permanentmarker](https://github.com/google/fonts/tree/6c1dbe27dcf7d817d4b62cec033ba77fa8e2a5ec/apache/permanentmarker)。
-- Shantell Sans 800：SIL OFL 1.1，原文 [fonts/ShantellSans-OFL.txt](fonts/ShantellSans-OFL.txt)，完整可变字体与许可取自 [google/fonts 的 ofl/shantellsans](https://github.com/google/fonts/tree/6c1dbe27dcf7d817d4b62cec033ba77fa8e2a5ec/ofl/shantellsans)。
+- Shantell Sans 800：SIL OFL 1.1，原文 [fonts/ShantellSans-OFL.txt](fonts/ShantellSans-OFL.txt)，播放字集的完整可变字体保存在 `source/fonts/`，字体与许可取自 [google/fonts 的 ofl/shantellsans](https://github.com/google/fonts/tree/6c1dbe27dcf7d817d4b62cec033ba77fa8e2a5ec/ofl/shantellsans)。
