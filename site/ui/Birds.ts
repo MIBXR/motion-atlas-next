@@ -156,10 +156,9 @@ function eyes(ctx: CanvasRenderingContext2D, frame: number, size: number, facing
   }
 }
 
-
 const scenes = [
   { film: flight, duration: 7.1, delay: 1.82, room: 3.69, spans: [5.56, 5.28] },
-  { film: grooming, duration: 8.6, delay: .98, room: 1.68, spans: [8.6, 6.88] },
+  { film: grooming, duration: 8.6, delay: .98, room: 2.7, spans: [8.6, 6.88] },
   { film: hover, duration: 4.9, delay: 1.16, room: 2.66, spans: [3.86, 3.74] },
 ];
 const cycle = scenes.reduce((sum, scene) => sum + scene.duration, 0);
@@ -199,7 +198,7 @@ export function drawBirds(ctx: CanvasRenderingContext2D, w: number, h: number, t
     const p = clamp((t + rush * 1.58) / span);
     const retreat = ease(rush / 1.1);
     const opacity = ease(t / .69) * ease((1 - p) * span / .78);
-    const size = min(w * .74, h * (i ? .8 : 1));
+    const size = min(w * (film === grooming && !pair ? .5 : .74), h * (i ? .8 : 1));
     let frame = p * (film.frames - 1);
     let facing = direction;
     if (film === flight) {
@@ -207,7 +206,7 @@ export function drawBirds(ctx: CanvasRenderingContext2D, w: number, h: number, t
       pet.y = h * (i ? .56 + .13 * retreat : .5 - .14 * retreat);
     } else if (film === grooming) {
       if (i) facing = -direction;
-      pet.x = w / 2 - (pair ? facing * min(h * .55, w * .25) : 0);
+      pet.x = pair ? w / 2 - facing * h * .55 : w - size * .54;
       pet.y = h * .96 - size * .47;
       frame = groom(p, i === 1, reaction, span);
     } else {
