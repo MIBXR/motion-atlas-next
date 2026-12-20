@@ -16,9 +16,9 @@ Motion Atlas 提供完整案例、独立巧思和制作素材。案例与巧思�
 | [节奏实验室](https://motion-atlas-library.mibxranime.chatgpt.site/#/tools/rhythm-lab) | 节拍器、A/B 吸附对比、打拍录入、曲线、时长与错峰。 |
 | [Agent 工作流](https://motion-atlas-library.mibxranime.chatgpt.site/#/tools/workflow) | 选条目、生成任务说明、获取结构化资料。 |
 
-总览和参考库标题旁会出现点阵猫和马。展开侧栏或手机导航，在沙丘里拖动或按方向键可以转动视角，点星图可以添一颗星球，在渐变流上移动指针或手指会带起流动的像素。画作下方的圆点用于切换作品。开启「减少动态效果」后，点阵动物静止，画作仍可操作。
+总览和参考库标题旁会出现点阵鸟。点击或轻触飞行中的金刚鹦鹉和蜂鸟，它们会加速飞远。轻触桃脸牡丹鹦鹉，可以看到它转头或抖羽。展开侧栏或手机导航，在沙丘里拖动或按方向键可以转动视角，点星图可以添一颗星球，在渐变流上移动指针或手指会带起流动的像素。画作下方的圆点用于切换作品。开启「减少动态效果」后，点阵动物静止，画作仍可操作。
 
-点阵猫和马取材于 vinish.dev 的 [Orange Tabby](https://vinish.dev/free-3d-models/cats) 和 [Arabian Horse](https://vinish.dev/free-3d-models/horses)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用。站点调整了骨骼动作、步态与灯光，将三维动画渲染为亮度帧表，再按明暗绘制点阵。
+绯红金刚鹦鹉与桃脸牡丹鹦鹉的动作取自百炼生成的视频。蜂鸟取自 HopefullyUsefulContribution 的 [Rufous hummingbird feeding in slow motion](https://commons.wikimedia.org/wiki/File:Rufous_hummingbird_feeding_in_slow_motion.webm)，经片段选取、背景分离、裁切和缩放制成彩色帧表，蜂鸟改编素材沿用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。
 
 星图使用 [0010 的 Vigil](https://0010.art/vigil/) 原生生成器，作品与源码归原作者所有，供个人学习与研究。日落金沙使用 [Tonny Espeset 的 Diamond Dust Mk II](https://www.shadertoy.com/view/7Xy3WW) 与 [Hankz 的 WebGL2 改编](https://shader02.hkz404.com/lessons/sand-glint/)，侧栏适配沿用 [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/)。
 
