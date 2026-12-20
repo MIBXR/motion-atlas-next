@@ -141,8 +141,10 @@ export function drawBird(ctx: CanvasRenderingContext2D, w: number, h: number, sc
   const facing = visit % 2 ? -1 : 1;
   const tap = pet.tapped < 0 ? 0 : time - pet.tapped;
   const start = age - tap;
-  const base = min(h, w / (scene === hover ? 2.3 : 1.98));
-  const center = w / 2;
+  const inset = min(w * .24, max(0, (2.65 * h - w) * .51));
+  const base = min(h, (w - inset) / (scene === hover ? 2.32 : 1.98));
+  const center = (w + inset) / 2;
+  const middle = h * .5 - inset * .22;
   const p = age / duration;
   const opacity = ease(age / .56) * ease((duration - age) / .66);
   const settle = ease(age / .32) * ease((duration - age) / .32);
@@ -150,7 +152,7 @@ export function drawBird(ctx: CanvasRenderingContext2D, w: number, h: number, sc
   const frameCount = scene.frames - 1;
   let frame = p * frameCount;
   pet.x = center;
-  pet.y = h * .5;
+  pet.y = middle;
   let scale = 1;
   if (scene === hover) {
     const approach = 1 - ease(p / .193);
@@ -159,18 +161,18 @@ export function drawBird(ctx: CanvasRenderingContext2D, w: number, h: number, sc
     scale = .97 - .36 * depth;
     const lean = w < h * 2.6 ? facing * base * .035 : 0;
     pet.x += lean;
-    pet.x += facing * min(h * .62, (w - base * 1.77) / 2) * depth;
+    pet.x += facing * min(h * .62, (w - inset - base * 1.77) / 2) * depth;
     pet.y -= base * .134 * depth;
     ctx.globalAlpha = settle;
-    sprig(ctx, center + lean - facing * base * .218, h * .5 + base * (.09 + shake * .016), base * .0097, facing, paper, time, "nectar", tap);
-    pet.points.push(center + lean - facing * base * .534 - pet.x, h * .5 - base * .049 - pet.y);
+    sprig(ctx, center + lean - facing * base * .218, middle + base * (.09 + shake * .016), base * .0097, facing, paper, time, "nectar", tap);
+    pet.points.push(center + lean - facing * base * .534 - pet.x, middle - base * .049 - pet.y);
     if (tap > 0 && start < 7.6) {
       const extra = min(.96, duration - start - 1);
       frame += extra * ease(tap / .77) * (frameCount - frame) / (duration - start);
     }
   } else if (scene === landing) {
     ctx.globalAlpha = settle;
-    sprig(ctx, center, h * .5 + base * .335, base / 100, facing, paper, time, "landing");
+    sprig(ctx, center, middle + base * .335, base / 100, facing, paper, time, "landing");
     const departure = 7;
     const lead = max(0, departure - start);
     const beat = age + lead * .84 * ease(tap / 1.56) * (duration - age) / (duration - start);
@@ -183,7 +185,7 @@ export function drawBird(ctx: CanvasRenderingContext2D, w: number, h: number, sc
     }
   } else {
     scale = .87;
-    pet.y = h * .442 + base * shake * .016;
+    pet.y = middle - base * (.058 - shake * .016);
     ctx.globalAlpha = settle;
     sprig(ctx, pet.x, pet.y + base * .393, base / 100, facing, paper, time, "preen");
     if (tap > 0) {
