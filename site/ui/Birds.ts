@@ -5,7 +5,7 @@ import sun from "./landing.webp";
 import seed from "./walnut.webp";
 import nectar from "./nectar.webp";
 import { drawMark, ease, type Pet } from "./petMarks";
-import { cockatiel, type Feather } from "./plumage";
+import { plumage, type Feather } from "./plumage";
 import { flower, perch } from "./Sprig";
 
 const { min, max, round, floor, abs } = Math;
@@ -68,7 +68,6 @@ function paint(ctx: CanvasRenderingContext2D, pet: Pet, film: Scene, frame: numb
   const index = floor(frame), f = frame - index;
   const w = cols * 3, h = rows * 3;
   const bias = film === duet ? .08 : film === walnut ? -.024 : .055;
-  const sheen = film === hover ? .045 : film === duet || film === grooming ? .024 : 0;
   const stride = cols + 2;
   const depth = round(rows * .15);
   const feathers = new Array<Feather | undefined>(stride * rows);
@@ -158,19 +157,20 @@ function paint(ctx: CanvasRenderingContext2D, pet: Pet, film: Scene, frame: numb
       const sky = film === duet && b > r;
       const accent = beak ? 0 : ease(((sky ? b - r : tint) - 20) / (sky ? 66 : 78));
       const white = film === meeting && (u > .52 || v < .45);
+      const cool = film === grooming ? ease((b - r + 6) / 45) : 0;
       const luster = lum + .13 * accent + (film === meeting && !white ? .146 : 0);
       const tone = clamp(.46 + 1.18 * (lum - .54) + .26 * accent + (white ? -.113 : bias));
       const foot = v > .715 && cover < .68;
       const mask = ease((cover - .36) / .48) * (1 - ease((v - .68) / .105));
       feathers[row * stride + col + 1] = {
         px, py, x: u * film.width, y: v * film.height,
-        cover, luster, tone, accent, sky, mask, fine: beak || foot,
+        cover, luster, tone, accent, sky, mask, cool, pale: white, fine: beak || foot,
         opacity: opacity * rim * ease(cover * (beak ? 6.8 : 2.17)),
       };
     }
   }
 
-  const shade = film === walnut ? cockatiel(feathers) : undefined;
+  const shade = plumage[film.id](feathers);
   for (let k = 0; k < feathers.length; k++) {
     const p = feathers[k];
     if (!p) continue;
@@ -199,22 +199,13 @@ function paint(ctx: CanvasRenderingContext2D, pet: Pet, film: Scene, frame: numb
     }
     const back = ease(slope / depth);
     const belly = ease(-slope / depth);
-    let base = .44, density = 1;
-    glint = 0;
-    if (shade && !p.fine) {
-      const ink = shade(p, tone, luster, back, belly);
-      glint = ink.light * p.mask;
-      base = clamp(ink.base * (.65 + .35 * cover));
-      density = ink.density;
-    } else if (!p.fine) {
-      const upper = feathers[k - stride];
-      const ridge = ease((luster - (upper ? upper.cover * upper.luster : 0)) * 1.95);
-      const light = .94 * luster + .16 * ridge + .036 * back - .057 * belly + sheen;
-      glint = p.mask * ease((light - .655) / .27);
-      base = clamp((.155 + .7 * tone + .03 * back - .15 * belly) * (.64 + .36 * cover));
-    }
+    const ink = p.fine ? undefined : shade?.(p, tone, luster, back, belly);
+    const density = ink?.density ?? 1;
+    glint = (ink?.light ?? 0) * p.mask;
+    const base = p.fine ? .44 : clamp((ink?.base ?? .15 + .7 * tone) * (.65 + .35 * cover));
     const value = base + (1 - base) * glint * .9;
-    const alpha = p.opacity * density * clamp((paper ? .46 : .255) + 1.16 * value);
+    const inkCoverage = density * ease((density - .16) / .36);
+    const alpha = p.opacity * inkCoverage * clamp((paper ? .46 : .255) + 1.16 * value);
     if (alpha < .015) continue;
     if (alpha > .12) pet.points.push(px, py);
     const tintStrength = paper ? max(accent, .74 * glint) : accent;
