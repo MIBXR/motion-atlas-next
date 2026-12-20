@@ -62,7 +62,7 @@ function paint(ctx: CanvasRenderingContext2D, pet: Pet, film: Scene, frame: numb
 
   const spacing = height * scale * (1 - .48 * launch) / rows;
   const exit = min(.38 * height, .225 * room) * launch;
-  const approach = max(0, min(height * .245, room * .5 - height * (.066 + .89 * airborne) - 2));
+  const approach = (1 - airborne) * max(0, min(.26 * height, (room - height * 1.16) * .44));
   const index = floor(frame), f = frame - index;
   const w = cols * 3, h = rows * 3;
   const bias = film === meeting || film === duet ? .061 : film === walnut ? -.058 : .032;
@@ -118,10 +118,10 @@ function paint(ctx: CanvasRenderingContext2D, pet: Pet, film: Scene, frame: numb
       const nut = film === walnut && u < .382 && v > .636;
       const branch = film === walnut && v > .72 && lum < .42;
       if (film === walnut && ((v > .66 && u < .235) || (branch && u > .61))) continue;
-      if (film === meeting && v > .74 && v < .82 && lum < .42 && abs(r - g) < 20) continue;
+      if (film === meeting && v > .74 && v < .83 && (u < .19 || u > .77 || (lum < .42 && abs(r - g) < 20))) continue;
       const prop = nut || branch || onPerch;
       // 同伴在高处时透视缩小，停在枝上的草雀始终保持原有大小。
-      const flight = airborne < 1 && (u > .54 || (v < .48 && frame < 162));
+      const flight = airborne < 1 && (u > (frame < 46 ? .54 : .513) || (v < .48 && frame < 162));
       const pitch = flight ? spacing * airborne : spacing;
       if (glyphSize !== pitch) {
         glyphSize = pitch;
@@ -191,7 +191,7 @@ export function drawBird(ctx: CanvasRenderingContext2D, w: number, h: number, sc
       pet.y = ground - base * .246;
       perch(ctx, center, ground, base * .70, paper, settle);
     } else {
-      const close = ease((frame - 58) / 15) - ease((frame - 137) / 13);
+      const close = ease((frame - 57) / 13) - ease((frame - 144) / 8);
       const far = min(1, h * .807 / base, w * .393 / base);
       airborne = far + (1 - far) * close;
       pet.x = w / 2 + inset * .13 + facing * base * .063;
