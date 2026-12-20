@@ -34,10 +34,10 @@
     }
   ],
   "sourceFiles": [
-    "demos\\cases\\lemo-lowpoly-island\\film\\story.js",
-    "demos\\cases\\lemo-lowpoly-island\\film\\world.js",
-    "demos\\cases\\lemo-lowpoly-island\\film\\main.js",
-    "demos\\cases\\lemo-lowpoly-island\\source\\music\\score.py"
+    "demos/cases/lemo-lowpoly-island/film/story.js",
+    "demos/cases/lemo-lowpoly-island/film/world.js",
+    "demos/cases/lemo-lowpoly-island/film/main.js",
+    "demos/cases/lemo-lowpoly-island/source/music/score.py"
   ],
   "locator": "film/story.js / film/world.js / film/main.js / source/music/score.py",
   "useCases": [

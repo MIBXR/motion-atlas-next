@@ -140,7 +140,7 @@
     },
     {
       "path": "demos/cases/lemo-engraving/fidelity.md",
-      "bytes": 3759,
+      "bytes": 3965,
       "role": "doc"
     },
     {
@@ -185,7 +185,7 @@
     },
     {
       "path": "demos/cases/lemo-engraving/film/film.js",
-      "bytes": 27561,
+      "bytes": 27818,
       "role": "source"
     },
     {
@@ -615,7 +615,7 @@
     },
     {
       "path": "entries/cases/lemo-engraving.json",
-      "bytes": 10603,
+      "bytes": 10621,
       "role": "entry"
     },
     {
@@ -630,7 +630,7 @@
     },
     {
       "path": "kit/motion-kit.js",
-      "bytes": 172040,
+      "bytes": 172562,
       "role": "source"
     },
     {

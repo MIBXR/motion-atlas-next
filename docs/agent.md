@@ -22,6 +22,8 @@ node scripts/atlas.mjs search "<关键词>" --json
 
 在线部署包（`dist/`）仅包含运行所需文件，不复制 `demos/*/*/source/`、纯快照素材归档目录以及已内联的 `data/atlas.json`、`entries/` 与 `scripts/templates/`。线上 `agent/catalog.json` 注入了与 `data/asset-sources.js` 严格一致的 `source.commit` 与 `source.baseUrl`（固定提交的 GitHub Raw 基址），无需克隆的 Agent 与在线文档阅读器将 `source/` 和纯快照相对路径拼接在该基址后读取原始文件；文档页“原文”按钮同样直接链接至对应固定提交的 GitHub 文件。线上部署包为避免重复打包，已从 `agent/patterns/<id>.json` 的文件清单中裁剪来源案例的重复运行文件；按需获取完整运行依赖时，请通过包内 `sourceCases` 指针回读对应 `agent/cases/<caseId>.json`。
 
+发布站的 Demo 可使用播放用字体子集。迁移或扩展时，按 `files[].path` 从仓库或 `source.baseUrl` 读取字体和样式原件。CLI 全量导出包含完整字库。
+
 ## 组合与导出
 
 依据巧思的职责、搭配与冲突选择组合，数值和机制以条目为准，组织整体时间结构的方法见[Prompt 写法](prompting.md#五组合巧思)。

@@ -33,9 +33,9 @@
     }
   ],
   "sourceFiles": [
-    "demos\\cases\\lemo-briefing-board\\film\\scenes\\film.json",
-    "demos\\cases\\lemo-briefing-board\\film\\kit\\board.js",
-    "demos\\cases\\lemo-briefing-board\\source\\scenes\\_gen_film.py"
+    "demos/cases/lemo-briefing-board/film/scenes/film.json",
+    "demos/cases/lemo-briefing-board/film/kit/board.js",
+    "demos/cases/lemo-briefing-board/source/scenes/_gen_film.py"
   ],
   "locator": "film/scenes/film.json / film/kit/board.js / source/scenes/_gen_film.py",
   "useCases": [

@@ -319,7 +319,7 @@
     },
     {
       "path": "demos/cases/ink-press/fidelity.md",
-      "bytes": 4968,
+      "bytes": 5113,
       "role": "doc"
     },
     {
@@ -329,12 +329,12 @@
     },
     {
       "path": "demos/cases/ink-press/film/entry.tsx",
-      "bytes": 2399,
+      "bytes": 2503,
       "role": "source"
     },
     {
       "path": "demos/cases/ink-press/film/film.js",
-      "bytes": 1357661,
+      "bytes": 1357679,
       "role": "source"
     },
     {
@@ -509,7 +509,7 @@
     },
     {
       "path": "entries/cases/ink-press.json",
-      "bytes": 12883,
+      "bytes": 12917,
       "role": "entry"
     },
     {
@@ -519,7 +519,7 @@
     },
     {
       "path": "kit/motion-kit.js",
-      "bytes": 172040,
+      "bytes": 172562,
       "role": "source"
     },
     {

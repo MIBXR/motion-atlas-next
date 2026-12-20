@@ -257,8 +257,10 @@
     const mirror = (qs.get('tilemirror') || '').replace(/\/$/, ''), demMirror = (qs.get('demmirror') || mirror).replace(/\/$/, '');
     const rewrite = (url) => url.replace('https://tiles.openfreemap.org/', mirror ? mirror + '/ofm/' : '$&').replace('https://s3.amazonaws.com/elevation-tiles-prod/', demMirror ? demMirror + '/dem/' : '$&');
     MAP.rewrite = rewrite;
-    const styleP = MK.load.fetch(rewrite(C.map.style)).then((r) => r.json());
-    await loadScript(C.map.lib, 30000);
+    const [mapStyle] = await Promise.all([
+      MK.load.fetch(rewrite(C.map.style)).then(r => r.json()),
+      loadScript(C.map.lib),
+    ]);
     // MapLibre 5 默认只用 1 个 worker 解析瓦片；预取时要并行解析几百块瓦片，开到 2–4 个
     window.maplibregl.setWorkerCount(clamp(Math.floor((navigator.hardwareConcurrency || 4) / 2), 2, 4));
     window.maplibregl.addProtocol('motion', async request => {
@@ -271,7 +273,7 @@
     MAP.softGL = softwareGL();
     const softwarePreview = MAP.softGL && (!P.render || stage.scale < 1);
     const map = new window.maplibregl.Map({
-      container: 'map', style: await styleP, center: cam.center,
+      container: 'map', style: mapStyle, center: cam.center,
       transformRequest: url => ({ url: url.startsWith('blob:') || url.startsWith('data:') ? url : 'motion://' + rewrite(url) }), zoom: cam.zoom, pitch: cam.pitch, bearing: cam.bearing,
       interactive: false, attributionControl: false, fadeDuration: 0, maxPitch: 75, renderWorldCopies: false,
       // 预取的瓦片要整段留在缓存里：默认缓存只有“视口瓦片数 × 5”（1920×1080 约 100 块），这里放大
@@ -421,11 +423,15 @@
   }
   function waitIdle(map, timeout = 15000) {
     return new Promise((res) => {
-      let done = false;
-      const fin = () => { if (!done) { done = true; res(); } };
-      map.once('idle', fin);
+      const finish = idle => {
+        clearTimeout(timer);
+        map.off('idle', onIdle);
+        res(idle);
+      };
+      const onIdle = () => finish(true);
+      const timer = setTimeout(() => finish(false), timeout);
+      map.once('idle', onIdle);
       map.triggerRepaint();
-      setTimeout(fin, timeout);
     });
   }
 
@@ -638,7 +644,7 @@
   }
   /** 瓦片地址（与 MapLibre 请求的地址一致，才能命中同一条 HTTP 缓存） */
   function tileUrl(e) {
-    const tpl = e.src === 'dem' ? MAP.rewrite(C.map.dem) : MAP.map.getSource(e.src).tiles[0];
+    const tpl = MAP.rewrite(e.src === 'dem' ? C.map.dem : MAP.map.getSource(e.src).tiles[0]);
     const c = e.tid.canonical;
     return tpl.replace('{z}', c.z).replace('{x}', c.x).replace('{y}', c.y);
   }
@@ -2309,11 +2315,7 @@
       const map = MAP.map;
       await nextRender(map);
       const loaded = await tilesSettled(map, 20000);
-      let idle = false;
-      const markIdle = () => { idle = true; };
-      map.once('idle', markIdle);
-      await waitIdle(map, 4000);
-      map.off('idle', markIdle);
+      const idle = await waitIdle(map);
       if (!loaded || !idle || !map.areTilesLoaded() || !map.loaded()) throw new Error('Fixed map did not reach idle with visible tiles loaded');
     })().finally(() => { liveWait = null; });
     return liveWait;

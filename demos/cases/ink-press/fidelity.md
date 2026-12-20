@@ -18,7 +18,7 @@
 
 `film/entry.tsx` 导出 `mountInk(el)`，以 React `createRoot`、`flushSync` 和 Remotion `Thumbnail` 按帧渲染 `ThemedFilm` 的 `ink-press` 主题；时长 1085 帧、30fps、1920×1080。挂载时通过 MotionKit 预加载任务等待 27 张 PNG 解码，并将 Image 对象保存在模块作用域数组。定位按 `Math.round(t * 30)` 取整，限制在 0–1084 帧；同帧且上次渲染已完成时直接返回，否则等待舞台内全部图片 `decode()` 与两次 `requestAnimationFrame` 后完成。
 
-`staticFile` 读取 `window.remotion_staticBase`；挂载前用 `new URL('../assets', import.meta.url).pathname` 设置本条目素材基址并去掉末尾斜线。带 `render` 参数时，适配层设置 `window.process.env.NODE_ENV = 'production'` 与 `window.remotion_puppeteerTimeout = 30000`，使 `getRemotionEnvironment` 返回 `isRendering: true`，发牌场景开头画正式渲染的拉丝金属背景；不带时沿用上游实时预览的纯色替身，与上游 Player / Studio 一致。Thumbnail 内部 `audioEnabled: false`、`initiallyMuted: true`，声音由 MotionKit 音轨播放。
+`staticFile` 读取 `window.remotion_staticBase`；挂载前用 `new URL('../assets', import.meta.url).pathname` 设置本条目素材基址并去掉末尾斜线。带 `render` 参数时，适配层设置 `window.process.env.NODE_ENV = 'production'` 与 `window.remotion_puppeteerTimeout = 30000`，使 `getRemotionEnvironment` 返回 `isRendering: true`，发牌场景开头画正式渲染的拉丝金属背景；不带时沿用上游实时预览的纯色替身，与上游 Player / Studio 一致。网站播放器只用 Thumbnail 呈现画面。`mountInk` 在浏览器包内清空模板的 `SFX` 序列，配乐与音效由 MotionKit 播放成片混音。独立 Remotion 工程直接使用 `film/src/`，保留 32 条钉帧音效及源文件。
 
 `index.html` 使用 `MotionKit.load.prepare` 预载样式、打包模块、27 张 PNG 与音轨，再以 `MotionKit.mountFilm` 接入横屏舞台、逐帧步进、11 个镜头标记、纸底 `#f2eee6` 与琥珀强调色 `#955905`。音轨来自作者发布的公开成片，配乐与钉帧音效沿成片混音播放。
 

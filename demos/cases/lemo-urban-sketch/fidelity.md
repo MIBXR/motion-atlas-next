@@ -14,6 +14,8 @@
 
 ## 适配层
 
+着色时间场使用 640×360 网格。天空与地面色源按网格中心共享静态建筑轮廓的遮挡判定。逐栋建筑的着色范围独立计算。
+
 `MotionKit.load.prepare`预载，同源iframe等待`load`与`window.READY === true`，`MotionKit.mountFilm`以1920×1080、24fps、32.375000秒接入。`renderAt(t)`等待`upstream.render(Math.round(t×24)/24)`；画面直接来自上游绘制函数。
 
 `?embed`隐藏控制条，`?render`暂停自动播放与声音，`?t=秒`定位；减少动态时停在条目的`previewAt`，声音默认关闭。镜头标记取DEMO.md的Shots与源码场景时间表。
@@ -51,7 +53,7 @@ DEMO.md的Shots为镜头语法说明；取样段落按同文故事结构和film�
 
 ### 0.95以下帧与代码位置
 
-film/engine.js:225–247的sin哈希、fbm、纸纤维与颜料颗粒，以及film/film.js:338–341的叠乘纸齿构成高频纹理；Release连续视频的JPEG95、颗粒与CRF19量化和测量单张I帧产生细节差异。
+film/engine.js:225–247的sin哈希、fbm、纸纤维与颜料颗粒，以及film/film.js:347–350的叠乘纸齿构成高频纹理；Release连续视频的JPEG95、颗粒与CRF19量化和测量单张I帧产生细节差异。
 
 | 帧号 / 秒 | 原始 | 编码链 |
 | --- | --- | --- |

@@ -4,8 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>地图巡礼 · 游戏过场式旅行影像 — Motion Atlas Demo</title>
-  <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
-  <link rel="preconnect" href="https://s3.amazonaws.com" crossorigin>
+  <script>
+    const mapQuery = new URLSearchParams(location.search);
+    if (!mapQuery.has('nomap') && !mapQuery.get('tilemirror')) {
+      const origins = ['https://tiles.openfreemap.org'];
+      if (!mapQuery.get('demmirror')) origins.push('https://s3.amazonaws.com');
+      for (const href of origins) {
+        const link = document.createElement('link');
+        link.rel = 'preconnect';
+        link.href = href;
+        link.crossOrigin = 'anonymous';
+        document.head.append(link);
+      }
+    }
+  </script>
 </head>
 <body>
   <!--

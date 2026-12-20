@@ -68,4 +68,12 @@ const config = {
       "root": "#stage",
       "fps": 30
     };
-    await MotionKit.replay(config);
+
+const query = new URLSearchParams(location.search);
+const mapScene = config.segments.find(segment => segment.caseId === 'map-pilgrimage');
+const sceneURL = new URL(mapScene.source, location.href);
+for (const key of ['tilemirror', 'demmirror']) {
+  if (query.has(key)) sceneURL.searchParams.set(key, query.get(key));
+}
+mapScene.source = sceneURL.href;
+await MotionKit.replay(config);

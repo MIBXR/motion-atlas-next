@@ -39,7 +39,7 @@
 - **方法与决策记录**：有研究价值时，在 `docs/cases/<id>.md` 记录参考与来源、采用的工作流／skill／提示词、关键决定与理由、怎么改；验证结论链接到本体的 `fidelity.md`。不强制每个案例都写，避免用固定格式限制范本。
 - **语言**：站点说明使用中文，装饰性的英文眉题除外；被复刻作品自身的原文、作为素材收录的 skill 与 prompt 原文保留原语言。
 - **声音**：原创作品采用非 AI 合成的连续公开音乐打底，在 3–4 个关键节点加入低于音乐音量的短音效，例如 Kevin MacLeod 的 CC BY 4.0 音乐、Kenney 的 CC0 音效；复刻作品沿用原作声音。
-- **第三方资源**：画面、字体、音乐、贴图与库保留完整素材、原字节、许可原文与署名，许可入口列在条目本体的 `LICENSES.md`。文字素材快照仅含上游原文文件与许可原文，保留原语言与原字节。第三方库按固定版本保存于 `vendor/<库>@<版本>/`；地图案例的 MapLibre 使用固定版本 CDN。
+- **第三方资源**：画面、字体、音乐、贴图与库保留完整素材、原字节、许可原文与署名，许可入口列在条目本体的 `LICENSES.md`。文字素材快照仅含上游原文文件与许可原文，保留原语言与原字节。第三方库按固定版本保存于 `vendor/<库>@<版本>/`。
 - **作者效果图**：逐图在条目 JSON 中记录原 URL、许可与静态／动态属性。
 - **界面**：站点正文、导航、标签、辅助信息和控件的最终字号至少 12px；案例、巧思、嵌入 Demo 及画面内文字按设计需要确定。网站功能图标来自 lucide-react；Demo 内的图标按 Demo 自身。站点控件支持键盘与指针操作，声音由用户启用。
 
@@ -259,6 +259,8 @@ git ls-files --others --ignored --exclude-standard
 ```
 
 `npm run build:local` 输出本地可用的完整 `dist/`；`npm run build:site -- --commit <提交号>` 输出遵循最小发布面契约的线上 `dist/`（不包含已内联的 `data/atlas.json`、`entries/`、`scripts/templates/`、所有 `demos/*/*/source/` 与纯快照目录，`dist/data/` 仅保留 `asset-sources.js`），媒体按[渲染管线](docs/pipeline.md#十三发布素材地址)的规则（各目录统一采用 32 KiB 下限，工作区未提交或改动媒体自动保留本地防 404）从 `MIBXR/motion-atlas-next` 该提交的 GitHub 地址加载，并同步把同一完整提交注入 `dist/agent/catalog.json` 且执行 `dist-publish-contract` 硬断言（校验条目顶层 `source/` 与纯快照均已剔除、全部卸载资产均真实存在于目标 Git 提交树，核对目录中的 `source.repository`，以及目录与素材映射中的 `commit` 和 `baseUrl`）。`asset-sources.js` 保存 `{ commit, baseUrl, assets: { [path]: bytes } }`，路径相对仓库根目录，大小以字节计。v3 媒体缓存只在完整响应体字节数与 `assets[path]` 一致时写入。提交号为已推送的 40 位十六进制 Git 提交号。`dist/` 是纯静态文件，可放在任意静态主机的任意子路径（`base: ./`、hash 路由）。
+
+播放用字集和字体样式只进入线上发布包，维护步骤见[播放字体的维护](docs/pipeline.md#播放字体的维护)。更新正片、字幕或关联巧思时同步核对覆盖范围。本地与导出包保留完整字体。
 
 向发布 checkout 同步 `dist/` 时执行：
 

@@ -14,6 +14,8 @@
 
 ## 适配层
 
+复眼等局部放大图的引线优先直连。需要绕行时，按总长度从短到长检查候选折点，等长时按网格顺序选择。网格、边缘间距与碰撞采样均沿用作品参数。
+
 `MotionKit.load.prepare`预载，同源iframe等待`load`与`window.READY === true`，`MotionKit.mountFilm`以1920×1080、24fps、40.000000秒接入。`renderAt(t)`等待`upstream.render(Math.round(t×24)/24)`；画面直接来自上游绘制函数。
 
 `?embed`隐藏控制条，`?render`暂停自动播放与声音，`?t=秒`定位；减少动态时停在条目的`previewAt`，声音默认关闭。镜头标记取DEMO.md的Shots与源码场景时间表。

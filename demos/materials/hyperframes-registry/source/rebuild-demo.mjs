@@ -14,6 +14,7 @@ const downloaded = new Map();
 const walk = dir => fs.readdirSync(dir, {withFileTypes:true}).flatMap(x => x.isDirectory() ? walk(path.join(dir, x.name)) : [path.join(dir, x.name)]);
 
 function rewrite(html, base) {
+  html = html.replace(/^[\t ]*<link rel="preconnect" href="https:\/\/fonts\.(?:googleapis|gstatic)\.com"[^>]*>\r?\n/gm, '');
   return html.replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|\burl\([^)]*\)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\/\/[^\r\n]*/g, token => {
     if (token.startsWith('<!--') || token.startsWith('/*') || token.startsWith('//')) return token;
     for (const [url, local] of Object.entries(cdn)) {

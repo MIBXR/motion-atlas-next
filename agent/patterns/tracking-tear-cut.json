@@ -37,10 +37,10 @@
       }
     ],
     "sourceFiles": [
-      "demos\\cases\\lemo-backrooms\\film\\story.js",
-      "demos\\cases\\lemo-backrooms\\film\\main.js",
-      "demos\\cases\\lemo-backrooms\\film\\vhs.js",
-      "demos\\cases\\lemo-backrooms\\film\\osd.js"
+      "demos/cases/lemo-backrooms/film/story.js",
+      "demos/cases/lemo-backrooms/film/main.js",
+      "demos/cases/lemo-backrooms/film/vhs.js",
+      "demos/cases/lemo-backrooms/film/osd.js"
     ],
     "locator": "film/story.js / film/main.js / film/vhs.js / film/osd.js",
     "useCases": [
@@ -388,38 +388,18 @@
       "role": "source"
     },
     {
-      "path": "demos\\cases\\lemo-backrooms\\film\\main.js",
-      "bytes": 11738,
-      "role": "source"
-    },
-    {
-      "path": "demos\\cases\\lemo-backrooms\\film\\osd.js",
-      "bytes": 5046,
-      "role": "source"
-    },
-    {
-      "path": "demos\\cases\\lemo-backrooms\\film\\story.js",
-      "bytes": 5998,
-      "role": "source"
-    },
-    {
-      "path": "demos\\cases\\lemo-backrooms\\film\\vhs.js",
-      "bytes": 6601,
-      "role": "source"
-    },
-    {
       "path": "entries/cases/lemo-backrooms.json",
       "bytes": 10335,
       "role": "entry"
     },
     {
       "path": "entries/patterns/tracking-tear-cut.json",
-      "bytes": 2792,
+      "bytes": 2776,
       "role": "entry"
     },
     {
       "path": "kit/motion-kit.js",
-      "bytes": 172040,
+      "bytes": 172562,
       "role": "source"
     },
     {

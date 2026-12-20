@@ -285,6 +285,12 @@
       listeners.forEach((fn) => fn(t, playing));
       return r;
     };
+    const drawPlayback = reason => {
+      try {
+        const result = draw(reason);
+        if (result?.then) Promise.resolve(result).catch(renderError);
+      } catch (err) { renderError(err); }
+    };
     const frame = (now) => {
       if (!playing) return;
       sample(now);
@@ -294,10 +300,7 @@
         else { t = api.duration; playing = false; ended = true; }
       }
       if (looped) bus.emit('loop', t);
-      try {
-        const result = draw(looped ? 'loop' : ended ? 'end' : undefined);
-        if (result?.then) Promise.resolve(result).catch(renderError);
-      } catch (err) { renderError(err); }
+      drawPlayback(looped ? 'loop' : ended ? 'end' : undefined);
       if (ended) bus.emit('end', t);
       if (playing) raf = requestAnimationFrame(frame);
     };
@@ -332,7 +335,7 @@
         playing = false;
         cancelAnimationFrame(raf);
         if (was) bus.emit('pause', t);
-        draw();
+        drawPlayback();
       },
       hold() {
         playing = false;
@@ -355,7 +358,7 @@
           });
         } catch (error) { return Promise.reject(error); }
       },
-      redraw() { return Promise.resolve(draw('redraw')); },
+      async redraw() { return draw('redraw'); },
       on(a, b) {
         if (typeof a === 'function') { listeners.add(a); return () => listeners.delete(a); }
         return bus.on(a, b);
@@ -560,8 +563,9 @@
       global.dispatchEvent(new CustomEvent('motion:orient', { detail: { orient: o } }));
       const tl = KIT.timeline;
       if (!tl) return Promise.resolve(true);
-      if (KIT.readyState && tl.redraw) return tl.redraw().then(() => true);
-      return tl.seek(tl.time).then(() => true);
+      const applied = (KIT.readyState && tl.redraw ? tl.redraw() : tl.seek(tl.time)).then(() => true);
+      applied.catch(failLoading);
+      return applied;
     }
 
     apply();
@@ -765,11 +769,18 @@
   function anySignal(signals) {
     if (AbortSignal.any) return AbortSignal.any(signals);
     const controller = new AbortController();
+    forwardAbort(signals, controller);
+    return controller.signal;
+  }
+  function forwardAbort(signals, controller) {
+    const abort = event => controller.abort(event.target.reason);
     for (const signal of signals) {
       if (signal.aborted) { controller.abort(signal.reason); break; }
-      signal.addEventListener('abort', () => controller.abort(signal.reason), { once: true, signal: controller.signal });
+      signal.addEventListener('abort', abort, { once: true, signal: controller.signal });
     }
-    return controller.signal;
+    return () => {
+      for (const signal of signals) signal.removeEventListener('abort', abort);
+    };
   }
   function mergeChunks(chunks, total) {
     const bytes = new Uint8Array(total);
@@ -804,25 +815,29 @@
     const [r] = register([url]);
     if (!r.promise) r.promise = (async () => {
       r.loaded = 0;
-      const controller = new AbortController();
       const generation = sharedStore.generation;
+      await assetCacheReady;
+      await r.eviction;
+      const controller = new AbortController();
+      const signals = [lifetime.signal];
+      if (options.signal) signals.push(options.signal);
+      if (AbortSignal.timeout) signals.push(AbortSignal.timeout(3600000));
+      const unlink = forwardAbort(signals, controller);
       let timer;
       const reset = () => {
         clearTimeout(timer);
         timer = setTimeout(() => controller.abort(new DOMException('下载超时 ' + r.src, 'TimeoutError')), 90000);
       };
       try {
-        await assetCacheReady;
-        await r.eviction;
         reset();
-        const signals = [lifetime.signal, controller.signal];
-        if (options.signal) signals.push(options.signal);
-        if (AbortSignal.timeout) signals.push(AbortSignal.timeout(3600000));
         const response = await fetchResource(r.src, {
           ...options, cache: r.reload ? 'reload' : options.cache,
-          signal: anySignal(signals),
+          signal: controller.signal,
         });
-        if (!response.ok) throw new Error(`${response.status} ${r.src}`);
+        if (!response.ok) {
+          controller.abort();
+          throw new Error(`${response.status} ${r.src}`);
+        }
         reset();
         if (!r.known && !response.headers.get('Content-Encoding')) {
           r.total = Number(response.headers.get('Content-Length')) || 0;
@@ -852,7 +867,7 @@
         delete r.reload;
         delete r.eviction;
         reportLoading();
-      } finally { clearTimeout(timer); controller.abort(); }
+      } finally { clearTimeout(timer); unlink(); }
     })().catch(error => {
       delete r.promise;
       throw error;
@@ -1028,7 +1043,14 @@
       try { return await decode(run); } finally { target.fetch = original; }
     },
     module: loadModule, moduleURL,
-    script: async (url, options = {}) => { const doc = options.document || document; const text = await (await countedFetch(url)).text(); const script = doc.createElement('script'); script.textContent = text; doc.head.appendChild(script); },
+    async script(url, options = {}) {
+      const doc = options.document || document;
+      const response = await countedFetch(url);
+      const script = doc.createElement('script');
+      script.dataset.motionSrc = response.url;
+      script.textContent = await response.text();
+      doc.head.appendChild(script);
+    },
     url: url => { const r = KIT.resources.get(assetKey(absolute(url))); if (!r?.blobURL) throw new Error('资源未准备 ' + url); return r.blobURL; },
     decode,
     fail: failLoading,
@@ -3113,6 +3135,7 @@
     let orientReady = Promise.resolve();
     st.on('orient', orient => {
       orientReady = prepared.then(() => Promise.all([...records.values()].map(record => record.motion?.setOrient(orient))));
+      orientReady.catch(failLoading);
     });
     listen(global, 'message', event => {
       const record = [...records.values()].find(item => item.frame?.contentWindow === event.source);

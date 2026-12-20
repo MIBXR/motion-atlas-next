@@ -33,10 +33,10 @@
     }
   ],
   "sourceFiles": [
-    "demos\\cases\\lemo-backrooms\\film\\story.js",
-    "demos\\cases\\lemo-backrooms\\film\\main.js",
-    "demos\\cases\\lemo-backrooms\\film\\vhs.js",
-    "demos\\cases\\lemo-backrooms\\film\\osd.js"
+    "demos/cases/lemo-backrooms/film/story.js",
+    "demos/cases/lemo-backrooms/film/main.js",
+    "demos/cases/lemo-backrooms/film/vhs.js",
+    "demos/cases/lemo-backrooms/film/osd.js"
   ],
   "locator": "film/story.js / film/main.js / film/vhs.js / film/osd.js",
   "useCases": [

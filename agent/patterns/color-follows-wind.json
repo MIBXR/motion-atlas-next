@@ -29,11 +29,11 @@
     "parameters": [
       {
         "name": "沿帽采样",
-        "value": "film/film.js:143–159：t=6…24、步长.04，源延迟.12秒、速度900，R=360/520/760/400，GW/GH=640/360。"
+        "value": "film/film.js:143–168：t=6…24、步长.04，源延迟.12秒、速度900，R=360/520/760/400，GW/GH=640/360。"
       },
       {
         "name": "湿前沿与人物",
-        "value": "film/engine.js:arrivalField / sampleField / compositor；film.js:315–326从人物起点读取颜色，防止跑到未着色区失色。"
+        "value": "film/engine.js:arrivalField / sampleField / compositor；film.js:324–335从人物起点读取颜色，防止跑到未着色区失色。"
       }
     ],
     "sourceFiles": [
@@ -53,7 +53,7 @@
       "pairsWellWith": [],
       "conflicts": []
     },
-    "prompt": "复用来源案例lemo-urban-sketch的原作render(t)，重放“风过处上色”。草帽沿风的路径飞过无彩钢笔公园，每隔0.04秒留下颜色扩散源；每个像素读取最早到达时刻，湿前沿铺上淡彩，树冠与天空源补足大色区。参数与源码：film/film.js:143–159：t=6…24、步长.04，源延迟.12秒、速度900，R=360/520/760/400，GW/GH=640/360。；film/engine.js:arrivalField / sampleField / compositor；film.js:315–326从人物起点读取颜色，防止跑到未着色区失色。按入口segments映射原片时刻，保留原作字体、画面与同区间音轨，声音默认关闭。",
+    "prompt": "复用来源案例lemo-urban-sketch的原作render(t)，重放“风过处上色”。草帽沿风的路径飞过无彩钢笔公园，每隔0.04秒留下颜色扩散源；每个像素读取最早到达时刻，湿前沿铺上淡彩，树冠与天空源补足大色区。参数与源码：film/film.js:143–168：t=6…24、步长.04，源延迟.12秒、速度900，R=360/520/760/400，GW/GH=640/360。；film/engine.js:arrivalField / sampleField / compositor；film.js:324–335从人物起点读取颜色，防止跑到未着色区失色。按入口segments映射原片时刻，保留原作字体、画面与同区间音轨，声音默认关闭。",
     "demo": "demos/patterns/color-follows-wind/index.html",
     "kit": true,
     "timeline": true,
@@ -80,7 +80,7 @@
     }
   ],
   "documents": {
-    "prompt": "# 风过处上色\n\n## 实现 Prompt\n\n复用来源案例lemo-urban-sketch的原作render(t)，重放“风过处上色”。草帽沿风的路径飞过无彩钢笔公园，每隔0.04秒留下颜色扩散源；每个像素读取最早到达时刻，湿前沿铺上淡彩，树冠与天空源补足大色区。参数与源码：film/film.js:143–159：t=6…24、步长.04，源延迟.12秒、速度900，R=360/520/760/400，GW/GH=640/360。；film/engine.js:arrivalField / sampleField / compositor；film.js:315–326从人物起点读取颜色，防止跑到未着色区失色。按入口segments映射原片时刻，保留原作字体、画面与同区间音轨，声音默认关闭。\n\n## 参数\n\n- **原片重放区间**：4.4–19.2秒；1倍速，总时长14.800000秒。\n\n[打开 Demo](../../demos/patterns/color-follows-wind/index.html) · [在库中查看](https://motion-atlas-library.mibxranime.chatgpt.site/#/patterns/color-follows-wind)\n"
+    "prompt": "# 风过处上色\n\n## 实现 Prompt\n\n复用来源案例lemo-urban-sketch的原作render(t)，重放“风过处上色”。草帽沿风的路径飞过无彩钢笔公园，每隔0.04秒留下颜色扩散源；每个像素读取最早到达时刻，湿前沿铺上淡彩，树冠与天空源补足大色区。参数与源码：film/film.js:143–168：t=6…24、步长.04，源延迟.12秒、速度900，R=360/520/760/400，GW/GH=640/360。；film/engine.js:arrivalField / sampleField / compositor；film.js:324–335从人物起点读取颜色，防止跑到未着色区失色。按入口segments映射原片时刻，保留原作字体、画面与同区间音轨，声音默认关闭。\n\n## 参数\n\n- **原片重放区间**：4.4–19.2秒；1倍速，总时长14.800000秒。\n\n[打开 Demo](../../demos/patterns/color-follows-wind/index.html) · [在库中查看](https://motion-atlas-library.mibxranime.chatgpt.site/#/patterns/color-follows-wind)\n"
   },
   "entrypoint": "demos/patterns/color-follows-wind/index.html",
   "files": [
@@ -111,7 +111,7 @@
     },
     {
       "path": "demos/cases/lemo-urban-sketch/fidelity.md",
-      "bytes": 5206,
+      "bytes": 5368,
       "role": "doc"
     },
     {
@@ -126,7 +126,7 @@
     },
     {
       "path": "demos/cases/lemo-urban-sketch/film/film.js",
-      "bytes": 28063,
+      "bytes": 28364,
       "role": "source"
     },
     {
@@ -266,7 +266,7 @@
     },
     {
       "path": "kit/motion-kit.js",
-      "bytes": 172040,
+      "bytes": 172562,
       "role": "source"
     },
     {

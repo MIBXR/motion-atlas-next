@@ -37,10 +37,10 @@
       }
     ],
     "sourceFiles": [
-      "demos\\cases\\lemo-satellite-briefing\\film\\film.js",
-      "demos\\cases\\lemo-satellite-briefing\\film\\timeline.js",
-      "demos\\cases\\lemo-satellite-briefing\\film\\engine.js",
-      "demos\\cases\\lemo-satellite-briefing\\film\\assets\\plates\\plates.json"
+      "demos/cases/lemo-satellite-briefing/film/film.js",
+      "demos/cases/lemo-satellite-briefing/film/timeline.js",
+      "demos/cases/lemo-satellite-briefing/film/engine.js",
+      "demos/cases/lemo-satellite-briefing/film/assets/plates/plates.json"
     ],
     "locator": "film/film.js / film/timeline.js / film/engine.js / film/assets/plates/plates.json",
     "useCases": [
@@ -488,38 +488,18 @@
       "role": "source"
     },
     {
-      "path": "demos\\cases\\lemo-satellite-briefing\\film\\assets\\plates\\plates.json",
-      "bytes": 28959,
-      "role": "asset"
-    },
-    {
-      "path": "demos\\cases\\lemo-satellite-briefing\\film\\engine.js",
-      "bytes": 18263,
-      "role": "source"
-    },
-    {
-      "path": "demos\\cases\\lemo-satellite-briefing\\film\\film.js",
-      "bytes": 42127,
-      "role": "source"
-    },
-    {
-      "path": "demos\\cases\\lemo-satellite-briefing\\film\\timeline.js",
-      "bytes": 4818,
-      "role": "source"
-    },
-    {
       "path": "entries/cases/lemo-satellite-briefing.json",
       "bytes": 12179,
       "role": "entry"
     },
     {
       "path": "entries/patterns/time-rings-locked-frame.json",
-      "bytes": 2987,
+      "bytes": 2969,
       "role": "entry"
     },
     {
       "path": "kit/motion-kit.js",
-      "bytes": 172040,
+      "bytes": 172562,
       "role": "source"
     },
     {
