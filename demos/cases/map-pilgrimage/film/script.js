@@ -423,11 +423,15 @@
   }
   function waitIdle(map, timeout = 15000) {
     return new Promise((res) => {
-      let done = false;
-      const fin = () => { if (!done) { done = true; res(); } };
-      map.once('idle', fin);
+      const finish = idle => {
+        clearTimeout(timer);
+        map.off('idle', onIdle);
+        res(idle);
+      };
+      const onIdle = () => finish(true);
+      const timer = setTimeout(() => finish(false), timeout);
+      map.once('idle', onIdle);
       map.triggerRepaint();
-      setTimeout(fin, timeout);
     });
   }
 
@@ -2311,11 +2315,7 @@
       const map = MAP.map;
       await nextRender(map);
       const loaded = await tilesSettled(map, 20000);
-      let idle = false;
-      const markIdle = () => { idle = true; };
-      map.once('idle', markIdle);
-      await waitIdle(map, 4000);
-      map.off('idle', markIdle);
+      const idle = await waitIdle(map);
       if (!loaded || !idle || !map.areTilesLoaded() || !map.loaded()) throw new Error('Fixed map did not reach idle with visible tiles loaded');
     })().finally(() => { liveWait = null; });
     return liveWait;
