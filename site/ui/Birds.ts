@@ -47,6 +47,16 @@ const amber = palette([246, 185, 99], [166, 99, 24]);
 const blue = palette([142, 188, 220], [65, 117, 157]);
 const jade = palette([115, 208, 183], [32, 126, 110]);
 
+const glow = document.createElement("canvas");
+glow.width = glow.height = 40;
+const brush = glow.getContext("2d")!;
+const halo = brush.createRadialGradient(20, 20, 0, 20, 20, 20);
+halo.addColorStop(0, "rgba(255,255,250,.52)");
+halo.addColorStop(.34, "rgba(249,243,226,.094)");
+halo.addColorStop(1, "rgba(240,235,220,0)");
+brush.fillStyle = halo;
+brush.fillRect(0, 0, 40, 40);
+
 // 固定在帧表上的有序网点让低密度处留白，相邻两帧不会重新布点。
 const ranks = [0, 11, 3, 9, 14, 5, 12, 7, 2, 8, 1, 10, 13, 6, 15, 4];
 
@@ -60,6 +70,7 @@ function paint(ctx: CanvasRenderingContext2D, pet: Pet, film: Scene, frame: numb
   const index = floor(frame), f = frame - index;
   const w = cols * 3, h = rows * 3;
   const bias = film === duet ? .08 : film === walnut ? -.024 : .055;
+  const previousRow = new Float32Array(cols);
   function read(i: number, x: number) {
     const sx = i % film.columns * film.width;
     const sy = floor(i / film.columns) * film.height;
@@ -72,9 +83,25 @@ function paint(ctx: CanvasRenderingContext2D, pet: Pet, film: Scene, frame: numb
   ctx.save();
   ctx.translate(pet.x, pet.y);
   ctx.lineWidth = min(spacing * .18, max(paper ? .64 : .56, spacing * (paper ? .147 : .131)));
+  let glint = 0;
   function solid(x: number, y: number, weight: number) {
-    const side = spacing * (.52 + .177 * weight);
+    const shine = weight * (.22 + .78 * glint);
+    const side = spacing * (.52 + .177 * weight + .066 * shine);
+    const alpha = ctx.globalAlpha;
+    if (!paper && shine > 0) {
+      const radius = spacing * (1.26 + .43 * shine);
+      ctx.globalAlpha = alpha * shine;
+      ctx.drawImage(glow, x - radius, y - radius, radius * 2, radius * 2);
+      ctx.globalAlpha = alpha;
+    }
     ctx.fillRect(x - side / 2, y - side / 2, side, side);
+    if (shine > 0) {
+      const core = side * (paper ? .39 : .85);
+      const offset = core * (paper ? .74 : .5);
+      ctx.fillStyle = "#fffdf7";
+      ctx.globalAlpha = alpha * shine;
+      ctx.fillRect(x - offset, y - offset, core, core);
+    }
   }
 
   // 九个子采样点同时决定覆盖率和重心，让喙尖和飞羽在格点之间连续移动。
@@ -97,6 +124,8 @@ function paint(ctx: CanvasRenderingContext2D, pet: Pet, film: Scene, frame: numb
         }
       }
       const cover = mass / (255 * 9);
+      const aboveLight = previousRow[col];
+      previousRow[col] = 0;
       if (cover < .055) continue;
       r /= mass;
       g /= mass;
@@ -130,16 +159,25 @@ function paint(ctx: CanvasRenderingContext2D, pet: Pet, film: Scene, frame: numb
       const sky = film === duet && b > r;
       const accent = beak ? 0 : ease(((sky ? b - r : tint) - 20) / (sky ? 66 : 78));
       const white = film === meeting && (u > .52 || v < .45);
+      const luster = lum + .13 * accent + (film === meeting && !white ? .19 : 0);
+      previousRow[col] = luster * cover;
       const tone = clamp(.46 + 1.18 * (lum - .54) + .26 * accent + (white ? -.113 : bias));
       const rank = (ranks[(row % 4) * 4 + col % 4] + .5) / 16;
       const density = .32 + .645 * ease((tone - .04) / .75);
       const foot = v > .715 && cover < .68;
       const ink = beak || foot ? 1 : ease((density - rank + .16) / .32);
       if (!ink) continue;
-      const value = beak ? .44 : clamp((.165 + .76 * tone + .247 * (.5 - rank)) * (.59 + .41 * cover));
-      const alpha = opacity * ink * clamp(.7 + .6 * value) * ease(cover * (beak ? 6.8 : 2.17));
+      // 沿羽片上缘的亮度落差取光，用覆盖率压低半透明轮廓上的零碎闪点。
+      const ridge = ease((luster - aboveLight) * 1.95);
+      const light = .86 * luster + .237 * ridge - .229 * rank;
+      const featherMask = ease((cover - .43) / .47) * (1 - ease((v - .68) / .105));
+      glint = beak || foot ? 0 : featherMask * ease((light - .594) / .26);
+      const base = beak ? .44 : clamp((.165 + .76 * tone + .247 * (.5 - rank)) * (.59 + .41 * cover));
+      const value = base + (1 - base) * glint * .8;
+      const alpha = opacity * ink * clamp(.7 + .6 * base) * ease(cover * (beak ? 6.8 : 2.17));
       if (alpha * rim > .12) pet.points.push(px, py);
-      ctx.strokeStyle = ctx.fillStyle = (sky ? companion : tones)[round(11 * accent)];
+      const tintStrength = paper ? max(accent, .74 * glint) : accent;
+      ctx.strokeStyle = ctx.fillStyle = (sky ? companion : tones)[round(11 * tintStrength)];
       drawMark(ctx, px, py, spacing * (.86 + .28 * ease(value * 1.64)), value, alpha * rim, solid);
     }
   }
