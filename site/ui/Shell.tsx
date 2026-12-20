@@ -1,3 +1,4 @@
+import { SidebarArt } from "./SidebarArt";
 import { SiteSearch } from "./SiteSearch";
 import { Button } from "@/registry/components/button/button";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -93,6 +94,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <ScrollArea className="sidebar-scroll" orientation="vertical" label="主导航">
           <Nav collapsed={collapsed} />
         </ScrollArea>
+        {!collapsed && <SidebarArt />}
         <div className="sidebar-foot">
           <ThemeControl compact={collapsed} />
           {collapsed ? <Tooltip side="right" content="展开侧栏">{toggle}</Tooltip> : toggle}
@@ -105,7 +107,10 @@ export function Shell({ children }: { children: ReactNode }) {
       </header>
       <Drawer open={open} onOpenChange={setOpen}>
         <DrawerContent title="导航" side="left" className="nav-drawer" aria-describedby={undefined}>
-          <Nav collapsed={false} />
+          <ScrollArea className="sidebar-scroll" orientation="vertical" label="主导航">
+            <Nav collapsed={false} />
+          </ScrollArea>
+          <SidebarArt />
           <div className="sidebar-foot"><ThemeControl compact={false} /></div>
         </DrawerContent>
       </Drawer>

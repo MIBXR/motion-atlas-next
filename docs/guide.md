@@ -16,6 +16,10 @@ Motion Atlas 提供完整案例、独立巧思和制作素材。案例与巧思�
 | [节奏实验室](https://motion-atlas-library.mibxranime.chatgpt.site/#/tools/rhythm-lab) | 节拍器、A/B 吸附对比、打拍录入、曲线、时长与错峰。 |
 | [Agent 工作流](https://motion-atlas-library.mibxranime.chatgpt.site/#/tools/workflow) | 选条目、生成任务说明、获取结构化资料。 |
 
+总览和参考库标题旁会出现点阵猫和马。展开侧栏或手机导航，在沙丘里拖动或按方向键可以转动视角，点星图可以添一颗星球，在渐变流上移动指针或手指会带起流动的像素。画作下方的圆点用于切换作品。开启「减少动态效果」后，点阵动物静止，画作仍可操作。
+
+星图使用 [0010 的 Vigil](https://0010.art/vigil/) 原生生成器，作品与源码归原作者所有，供个人学习与研究。日落金沙使用 [Tonny Espeset 的 Diamond Dust Mk II](https://www.shadertoy.com/view/7Xy3WW) 与 [Hankz 的 WebGL2 改编](https://shader02.hkz404.com/lessons/sand-glint/)，侧栏适配沿用 [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/)。
+
 从总览、列表或收藏打开条目时，可以在展开途中用浏览器后退，也可以在收回途中前进。返回时保留来源页的滚动位置和筛选条件。用键盘打开的卡片仍在原页时，焦点会回到这张卡片。开启系统的「减少动态效果」后，页面直接切换。
 
 顶栏的「全站搜索」也可用 Ctrl / ⌘ K 打开。总览默认搜索「全部」，案例、巧思、素材列表和文档目录默认选中对应分类。同一页收起再打开时保留关键词和手选范围，换页后按所在位置选择范围。分类放不下时可左右滑动或用滚轮横移，边缘渐隐的一侧还有更多分类。面板高度随可用屏幕空间调整，结果在面板内滚动。左右键切换分类，上下键选择结果，回车打开，Esc 收起。选择「在…筛选」才把关键词写入对应列表，页面上的分类、排序和收藏条件仍然有效。
