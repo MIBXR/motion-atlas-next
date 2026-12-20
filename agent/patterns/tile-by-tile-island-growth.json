@@ -38,10 +38,10 @@
       }
     ],
     "sourceFiles": [
-      "demos\\cases\\lemo-lowpoly-island\\film\\story.js",
-      "demos\\cases\\lemo-lowpoly-island\\film\\world.js",
-      "demos\\cases\\lemo-lowpoly-island\\film\\main.js",
-      "demos\\cases\\lemo-lowpoly-island\\source\\music\\score.py"
+      "demos/cases/lemo-lowpoly-island/film/story.js",
+      "demos/cases/lemo-lowpoly-island/film/world.js",
+      "demos/cases/lemo-lowpoly-island/film/main.js",
+      "demos/cases/lemo-lowpoly-island/source/music/score.py"
     ],
     "locator": "film/story.js / film/world.js / film/main.js / source/music/score.py",
     "useCases": [
@@ -339,38 +339,18 @@
       "role": "source"
     },
     {
-      "path": "demos\\cases\\lemo-lowpoly-island\\film\\main.js",
-      "bytes": 15223,
-      "role": "source"
-    },
-    {
-      "path": "demos\\cases\\lemo-lowpoly-island\\film\\story.js",
-      "bytes": 5162,
-      "role": "source"
-    },
-    {
-      "path": "demos\\cases\\lemo-lowpoly-island\\film\\world.js",
-      "bytes": 39012,
-      "role": "source"
-    },
-    {
-      "path": "demos\\cases\\lemo-lowpoly-island\\source\\music\\score.py",
-      "bytes": 28230,
-      "role": "asset"
-    },
-    {
       "path": "entries/cases/lemo-lowpoly-island.json",
       "bytes": 10104,
       "role": "entry"
     },
     {
       "path": "entries/patterns/tile-by-tile-island-growth.json",
-      "bytes": 3055,
+      "bytes": 3038,
       "role": "entry"
     },
     {
       "path": "kit/motion-kit.js",
-      "bytes": 172040,
+      "bytes": 172562,
       "role": "source"
     },
     {

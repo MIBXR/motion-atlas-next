@@ -80,12 +80,20 @@ export function makeFilm(C, voiceDur = {}) {
     const rim = (px, py) => { const dx = px - d.slot[0], dy = py - d.slot[1], L = Math.hypot(dx, dy); return [d.slot[0] + dx / L * RR, d.slot[1] + dy / L * RR]; };
     const clear = (a0, b0) => { const L = Math.hypot(b0[0] - a0[0], b0[1] - a0[1]); for (let q = 14; q < L; q += 4) { const x = a0[0] + (b0[0] - a0[0]) * q / L, y = a0[1] + (b0[1] - a0[1]) * q / L; for (let k = 0; k < 9; k++) { const rr = k ? 34 : 0, an = k * Math.PI / 4; if (B.inAny(obs, x + Math.cos(an) * rr, y + Math.sin(an) * rr)) return false; } } return true; };
     const len = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
-    let best = null; const r0 = rim(d.f.x, d.f.y);
-    if (clear([d.f.x, d.f.y], r0)) best = { wp: null, L: len([d.f.x, d.f.y], r0) };
-    else for (let gx = 140; gx <= 1780; gx += 20) for (let gy = 90; gy <= 990; gy += 20) {
-      const wp = [gx, gy], r1 = rim(gx, gy); if (Math.hypot(gx - d.slot[0], gy - d.slot[1]) < RR + 20) continue;
-      if (!clear([d.f.x, d.f.y], wp) || !clear(wp, r1)) continue; const L = len([d.f.x, d.f.y], wp) + len(wp, r1);
-      if (!best || L < best.L) best = { wp, L };
+    const start = [d.f.x, d.f.y], direct = rim(...start);
+    let best = null;
+    if (clear(start, direct)) best = { wp: null, L: len(start, direct) };
+    else {
+      const candidates = [];
+      for (let gx = 140; gx <= 1780; gx += 20) for (let gy = 90; gy <= 990; gy += 20) {
+        if (Math.hypot(gx - d.slot[0], gy - d.slot[1]) < RR + 20) continue;
+        const wp = [gx, gy], end = rim(gx, gy);
+        candidates.push({ wp, end, length: len(start, wp) + len(wp, end) });
+      }
+      // Stable sorting keeps grid order for equally short routes.
+      candidates.sort((a, b) => a.length - b.length);
+      const route = candidates.find(({ wp, end }) => clear(start, wp) && clear(wp, end));
+      if (route) best = { wp: route.wp, L: route.length };
     }
     d.wp = best ? best.wp : null;
     if (typeof location !== 'undefined' && location.search.includes('dbg')) console.warn('leader', d.focus, JSON.stringify(d.f), JSON.stringify(best), obs.length, obs.map(p => p.length).join(','));

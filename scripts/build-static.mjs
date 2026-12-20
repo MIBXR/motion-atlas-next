@@ -15,6 +15,18 @@ const directories = ['agent', 'demos', 'docs', 'kit', 'previews', 'prompts', 'si
 const output = path.join(ROOT, 'dist');
 const repoPath = (root, file) => path.relative(root, file).split(path.sep).join('/');
 
+function installPlaybackFonts(sources) {
+  const root = path.join(ROOT, 'site/playback-fonts');
+  for (const entry of fs.readdirSync(root, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile()) continue;
+    const file = path.join(entry.parentPath, entry.name);
+    const filename = 'demos/' + repoPath(root, file);
+    if (entry.name !== 'fonts.css' && (!/\.(ttf|woff2)$/i.test(filename) || !Object.hasOwn(sources.assets, filename))) continue;
+    fs.copyFileSync(file, path.join(output, filename));
+    delete sources.assets[filename];
+  }
+}
+
 export function prepareStatic(assetsMode = 'local', commit) {
   if (assetsMode !== 'local' && assetsMode !== 'github') {
     throw new Error('Usage: node scripts/build-static.mjs --assets=local|github [--commit <40-digit hex>]');
@@ -41,6 +53,7 @@ export function prepareStatic(assetsMode = 'local', commit) {
     });
   }
   fs.copyFileSync(path.join(ROOT, 'asset-cache-worker.js'), path.join(output, 'asset-cache-worker.js'));
+  if (site) installPlaybackFonts(sources);
 
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const scriptOrStyle = /\.(?:m?js|css)$/i;

@@ -254,7 +254,7 @@
     },
     {
       "path": "demos/materials/hyperframes-registry/demo/examples/kinetic-type/index.html",
-      "bytes": 3324,
+      "bytes": 3183,
       "role": "source"
     },
     {
@@ -264,7 +264,7 @@
     },
     {
       "path": "demos/materials/hyperframes-registry/demo/examples/nyt-graph/compositions/nyt-chart.html",
-      "bytes": 13499,
+      "bytes": 13358,
       "role": "source"
     },
     {
@@ -474,7 +474,7 @@
     },
     {
       "path": "demos/materials/hyperframes-registry/demo/modules/beat-freeze-cut/beat-freeze-cut.html",
-      "bytes": 27483,
+      "bytes": 27342,
       "role": "source"
     },
     {
@@ -539,7 +539,7 @@
     },
     {
       "path": "demos/materials/hyperframes-registry/demo/modules/canopy-part-title/canopy-part-title.html",
-      "bytes": 58388,
+      "bytes": 58244,
       "role": "source"
     },
     {
@@ -554,7 +554,7 @@
     },
     {
       "path": "demos/materials/hyperframes-registry/demo/modules/caption-kinetic-slam/demo.html",
-      "bytes": 6336,
+      "bytes": 6195,
       "role": "source"
     },
     {
@@ -574,7 +574,7 @@
     },
     {
       "path": "demos/materials/hyperframes-registry/demo/modules/caption-pill-karaoke/demo.html",
-      "bytes": 13035,
+      "bytes": 12894,
       "role": "source"
     },
     {
@@ -969,7 +969,7 @@
     },
     {
       "path": "demos/materials/hyperframes-registry/demo/modules/data-chart/data-chart.html",
-      "bytes": 13851,
+      "bytes": 13710,
       "role": "source"
     },
     {
@@ -999,7 +999,7 @@
     },
     {
       "path": "demos/materials/hyperframes-registry/demo/modules/flowchart/flowchart.html",
-      "bytes": 13873,
+      "bytes": 13732,
       "role": "source"
     },
     {
@@ -1184,7 +1184,7 @@
     },
     {
       "path": "demos/materials/hyperframes-registry/demo/modules/instagram-follow/instagram-follow.html",
-      "bytes": 7104,
+      "bytes": 6963,
       "role": "source"
     },
     {
@@ -1259,7 +1259,7 @@
     },
     {
       "path": "demos/materials/hyperframes-registry/demo/modules/logo-outro/logo-outro.html",
-      "bytes": 6879,
+      "bytes": 6738,
       "role": "source"
     },
     {
@@ -1599,7 +1599,7 @@
     },
     {
       "path": "demos/materials/hyperframes-registry/demo/modules/world-map/world-map.html",
-      "bytes": 12855,
+      "bytes": 12714,
       "role": "source"
     },
     {
@@ -1609,7 +1609,7 @@
     },
     {
       "path": "demos/materials/hyperframes-registry/demo/modules/x-post/x-post.html",
-      "bytes": 13266,
+      "bytes": 13125,
       "role": "source"
     },
     {
@@ -1624,7 +1624,7 @@
     },
     {
       "path": "demos/materials/hyperframes-registry/source/USAGE.md",
-      "bytes": 1590,
+      "bytes": 1646,
       "role": "process"
     },
     {
@@ -1659,7 +1659,7 @@
     },
     {
       "path": "demos/materials/hyperframes-registry/source/rebuild-demo.mjs",
-      "bytes": 5486,
+      "bytes": 5611,
       "role": "process"
     },
     {

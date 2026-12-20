@@ -4348,7 +4348,7 @@
     },
     {
       "path": "demos/cases/archive-os/index.html",
-      "bytes": 714,
+      "bytes": 734,
       "role": "source"
     },
     {
@@ -4903,7 +4903,7 @@
     },
     {
       "path": "demos/cases/map-pilgrimage/LICENSES.md",
-      "bytes": 1021,
+      "bytes": 1124,
       "role": "license"
     },
     {
@@ -4913,7 +4913,7 @@
     },
     {
       "path": "demos/cases/map-pilgrimage/film/config.js",
-      "bytes": 17491,
+      "bytes": 17474,
       "role": "source"
     },
     {
@@ -4928,7 +4928,7 @@
     },
     {
       "path": "demos/cases/map-pilgrimage/film/script.js",
-      "bytes": 155747,
+      "bytes": 155768,
       "role": "source"
     },
     {
@@ -4938,8 +4938,23 @@
     },
     {
       "path": "demos/cases/map-pilgrimage/index.html",
-      "bytes": 7742,
+      "bytes": 8119,
       "role": "source"
+    },
+    {
+      "path": "demos/cases/map-pilgrimage/vendor/maplibre-gl@5.6.0/LICENSE.txt",
+      "bytes": 5984,
+      "role": "license"
+    },
+    {
+      "path": "demos/cases/map-pilgrimage/vendor/maplibre-gl@5.6.0/dist/maplibre-gl.css",
+      "bytes": 69422,
+      "role": "vendor"
+    },
+    {
+      "path": "demos/cases/map-pilgrimage/vendor/maplibre-gl@5.6.0/dist/maplibre-gl.js",
+      "bytes": 939269,
+      "role": "vendor"
     },
     {
       "path": "demos/patterns/seekable-timeline/assets/plates/landscape-13-map.webp",
@@ -4953,7 +4968,7 @@
     },
     {
       "path": "demos/patterns/seekable-timeline/index.html",
-      "bytes": 7892,
+      "bytes": 7740,
       "role": "source"
     },
     {
@@ -4993,7 +5008,7 @@
     },
     {
       "path": "entries/cases/map-pilgrimage.json",
-      "bytes": 20565,
+      "bytes": 20617,
       "role": "entry"
     },
     {
@@ -5003,7 +5018,7 @@
     },
     {
       "path": "kit/motion-kit.js",
-      "bytes": 172040,
+      "bytes": 172562,
       "role": "source"
     },
     {

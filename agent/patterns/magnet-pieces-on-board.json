@@ -36,9 +36,9 @@
       }
     ],
     "sourceFiles": [
-      "demos\\cases\\lemo-briefing-board\\film\\scenes\\film.json",
-      "demos\\cases\\lemo-briefing-board\\film\\kit\\board.js",
-      "demos\\cases\\lemo-briefing-board\\source\\scenes\\_gen_film.py",
+      "demos/cases/lemo-briefing-board/film/scenes/film.json",
+      "demos/cases/lemo-briefing-board/film/kit/board.js",
+      "demos/cases/lemo-briefing-board/source/scenes/_gen_film.py",
       "demos/cases/lemo-whiteboard/film/film.js",
       "demos/cases/lemo-whiteboard/film/engine/wb.js"
     ],
@@ -683,21 +683,6 @@
       "role": "source"
     },
     {
-      "path": "demos\\cases\\lemo-briefing-board\\film\\kit\\board.js",
-      "bytes": 48158,
-      "role": "source"
-    },
-    {
-      "path": "demos\\cases\\lemo-briefing-board\\film\\scenes\\film.json",
-      "bytes": 54692,
-      "role": "asset"
-    },
-    {
-      "path": "demos\\cases\\lemo-briefing-board\\source\\scenes\\_gen_film.py",
-      "bytes": 29816,
-      "role": "asset"
-    },
-    {
       "path": "entries/cases/lemo-briefing-board.json",
       "bytes": 13466,
       "role": "entry"
@@ -709,12 +694,12 @@
     },
     {
       "path": "entries/patterns/magnet-pieces-on-board.json",
-      "bytes": 3292,
+      "bytes": 3277,
       "role": "entry"
     },
     {
       "path": "kit/motion-kit.js",
-      "bytes": 172040,
+      "bytes": 172562,
       "role": "source"
     },
     {

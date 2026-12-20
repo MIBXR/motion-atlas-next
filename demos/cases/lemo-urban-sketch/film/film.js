@@ -141,21 +141,30 @@ const extras = [
 ];
 
 // ---------------- Colour arrival field ----------------
+const GW = 640, GH = 360;
+// Each source samples the same cell centres against the fixed skyline.
+const buildings = new Int8Array(GW * GH);
+function insideBuilding(x, y) {
+  const i = Math.floor(y * GH / H) * GW + Math.floor(x * GW / W);
+  if (!buildings[i]) buildings[i] = world.insideBuilding(x, y) ? 1 : -1;
+  return buildings[i] > 0;
+}
+const skyMask = (x, y) => y < 1480 && !insideBuilding(x, y);
+const groundMask = (x, y) => y > 1480 || !insideBuilding(x, y);
 const src = [];
 src.push({ x: 2960, y: 2330, t: 6.0, v: 520, R: 430, sy: 1.4 });
 for (let t = 6.0; t <= 24.0; t += .04) {
   const [x, y] = hatPath(t);
   const R = t < 12 ? 360 : t < 15.6 ? 520 : t < 21.6 ? 760 : 400;
   const sky = t >= 15.3 && t < 21.7;
-  src.push({ x, y: y + (t < 12 ? 120 : 0), t: t + .12, v: 900, R, mask: sky ? (px, py) => py < 1480 && !world.insideBuilding(px, py) : (px, py) => py > 1480 || !world.insideBuilding(px, py) });
+  src.push({ x, y: y + (t < 12 ? 120 : 0), t: t + .12, v: 900, R, mask: sky ? skyMask : groundMask });
 }
 [12.0, 13.2, 14.4].forEach((tb, k) => { const c = CROWNS['beat' + k]; src.push({ x: c.x, y: c.y, t: tb, v: 1500, R: c.r }); });
 src.push({ x: LAMP.x, y: 1800, t: 10.85, v: 1300, R: 460, sy: .5 });
 src.push(...world.bSources.map(b => ({ ...b, hard: 1, noise: .3 })));
-src.push({ x: 2650, y: 700, t: 16.0, v: 1100, R: 2300, mask: (px, py) => py < 1480 && !world.insideBuilding(px, py) });
+src.push({ x: 2650, y: 700, t: 16.0, v: 1100, R: 2300, mask: skyMask });
 src.push({ x: catchPt[0], y: 2640, t: 24.02, v: 650, R: 800, sy: 2 });
 src.push({ x: catchPt[0], y: 2560, t: 24.3, v: 1300, R: 1e5 });
-const GW = 640, GH = 360;
 const arr = q.get('full') ? new Float32Array(GW * GH).fill(0) : arrivalField(W, H, GW, GH, src, { amp: 240 });
 const T = (x, y) => sampleField(arr, W, H, GW, GH, x, y);
 window.__ARR = arr;

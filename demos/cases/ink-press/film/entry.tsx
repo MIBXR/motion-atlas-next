@@ -2,11 +2,13 @@ import { Thumbnail } from '@remotion/player';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { ThemedFilm } from './src/themes/ThemedFilm';
-import { AIFL_TOTAL } from './src/aifl/Main';
+import { AIFL_TOTAL, SFX } from './src/aifl/Main';
 
 const liveTextures: HTMLImageElement[] = [];
 
 export function mountInk(el: HTMLElement) {
+  // MotionKit plays the finished mix, including the frame-synced sound effects.
+  SFX.length = 0;
   window.remotion_staticBase = new URL('../assets', import.meta.url).pathname.replace(/\/$/, '');
   window.MotionKit.preload([async () => {
     await Promise.all([

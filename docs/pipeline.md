@@ -272,14 +272,14 @@ const sched = MK.audio.attach(tl, SCORE);   // 一个时间轴挂一份乐谱；
 | `load.font(family, url, descriptors)` | 下载并加载 FontFace |
 | `load.stylesheet(url, { document, fontText, fonts, before })` | 按声明位置保留样式顺序，加载样式及其资源；fontText 选择所需 Unicode 字体分片；fonts:false 只应用布局样式 |
 | `load.module(url)` / `load.moduleURL(url)` | 加载模块 / 返回模块依赖已准备的 Blob URL |
-| `load.script(url, { document })` | 下载并执行普通脚本 |
+| `load.script(url, { document })` | 下载并执行普通脚本。脚本可用 `document.currentScript.src \|\| document.currentScript.dataset.motionSrc` 取得原始地址，解析相对资源路径 |
 | `load.loader(run, window)` | 将第三方 URL loader 的 fetch 接入计数，并保持其原始加载流程 |
 | `load.audio(url)` / `load.decode(run)` | 已解码音轨 / 独立解码阶段 |
 | `load.source(id, state)` / `load.state` | 合并来源进度 / 当前状态 |
 
 字节总量优先使用固定素材映射的 bytes，其次使用未压缩响应的 Content-Length；未知总量以已下载字节计并标记 unknownTotal。速度使用最近三秒的下载字节变化。下载百分比单调不减，就绪前最高为 99%，100% 与 ready 同步发布；解码和首帧准备使用独立阶段。
 
-`MotionKit.preload(tasks, { onProgress, timeout = 3600000 })` 登记必需准备任务。tasks 接受 Promise、返回 Promise 的函数或 `{ run, weight, label }`。失败或超时会拒绝 ready；计数请求收到响应头后，响应体连续 60 秒没有数据时失败。
+`MotionKit.preload(tasks, { onProgress, timeout = 3600000 })` 登记必需准备任务。tasks 接受 Promise、返回 Promise 的函数或 `{ run, weight, label }`。失败或超时会拒绝 ready。计数请求等待响应头或下一块数据超过 90 秒时超时。请求进行中可由调用方或会话销毁取消，读完后只清理计时器和取消监听，已有响应副本仍可继续读取。
 
 公共 expose 层在 ready 前禁用 play、toggle、seek、快捷键与宿主播放／定位消息。控制条、站点播放、重播、刻度条和节拍点同时禁用。URL 的 t 和默认初始时刻在就绪时提交一次；render 模式的 API seek 等待 ready 后执行。
 
@@ -439,10 +439,19 @@ ffmpeg -y -framerate 30 -i renders/map-pilgrimage/frame-%05d.png -i renders/map-
 
 完整本地包（`npm run build:local`）包含全部运行文件和素材。线上发布包（`npm run build:site -- --commit <提交号>`）遵循最小发布面契约：不复制已被 Vite 内联的 `data/atlas.json`、`entries/` 与 `scripts/templates/`（`dist/data/` 仅保留 `asset-sources.js`），并彻底剔除所有 `demos/*/*/source/` 目录与纯快照素材归档目录。发布包的 `dist/data/asset-sources.js` 记录源提交、GitHub 基础地址及各素材路径对应的字节数，进入 `dist/` 的图像、音视频、字体、三维模型与二进制数据等媒体按大小分发：
 
-- 各目录中的媒体至少 32 KiB（32,768 字节）时从固定源提交的 GitHub 地址加载，较小文件随站点部署。
+- 各目录中的媒体默认在至少 32 KiB（32,768 字节）时从固定源提交的 GitHub 地址加载，较小文件随站点部署。
+- **播放字体**：`site/playback-fonts/<类型>/<条目>/fonts/` 中的字集与播放用 `fonts.css` 只用于线上构建。构建将字集放在发布目录中对应的 Demo 原路径，并从远端媒体映射中移除该路径。校对页独立引用的完整字体仍按原路径取用。开发、本地包和 CLI 导出使用 `demos/` 下的原件。
 - **未提交媒体保护**：在存在未提交改动的工作区执行 `build:site` 时，新增或修改的本地媒体保留在 `dist/` 本地，不映射为尚未推送的远端 SHA URL。
 
 JS、CSS、HTML、JSON 等非媒体运行文件随站点部署。
+
+### 播放字体的维护
+
+仅为文字范围固定、许可允许制作衍生字体的条目提供字集。字体原件、许可和制作资料随条目保存。字体试用、任意输入与图标检索使用完整字库。已有按 Unicode 区间分片的字体可通过 `MotionKit.load.prepare({ fontText, ... })` 指定实际文本，仍须等待画面所需字形就绪。
+
+修改条目文字、关联巧思或字体后，在安装了 `fonttools==4.69.1`、`Brotli==1.2.1` 和 `uharfbuzz==0.57.0` 的 Python 环境中运行 `python scripts/build-playback-fonts.py`。该命令按播放目录中的同名 TTF、WOFF2 重建字集，常规站点构建直接使用入库的文件。新增字集时先在对应目录放置原字体副本，再运行命令。核对动态文案、标点、连字、字号与可变轴，按相同时刻对照画面。无法确认覆盖时移除播放目录中的相应字集。播放用 `fonts.css` 仅列出正片需要的字体，随正片用字同步维护。
+
+### 加载与缓存
 
 `site/runtime/asset-runtime.js` 提供 `MotionAtlasAssets.resolve(url)` 并同步拦截 `fetch`、`Image`、`HTMLMediaElement`、`FontFace`、`Element.setAttribute`、`innerHTML`、`a[href]` 以及行内 `style`／`CSSStyleDeclaration`（通过同源根窗口共享的双向 `WeakMap` 透明 `Proxy` 兼容 WebIDL 原型借用与跨 iframe 写入，并按接收元素所属文档 `baseURI` 解析相对路径），同时为映射到 GitHub Raw 的图片自动补齐 `crossOrigin="anonymous"`，保障 Canvas/WebGL 像素读取与 `LICENSES.md` / 详情文件清单中的音频与二进制链接在线可达；MotionKit 提供预加载、缓存、进度与就绪通知。地图瓦片及清单外请求使用其配置地址，发布模式需要访问对应网络来源。
 

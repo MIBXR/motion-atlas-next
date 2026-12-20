@@ -8,6 +8,7 @@
  *  - 版式坐标是舞台像素（横屏 1920×1080 / 竖屏 1080×1920），几何（步进器、印章、规尺刻度）由 script.js 的同一组函数计算。
  *  - 照片卡片的画面由 scenes.js 程序生成；有真实照片时在 cards[].media 填图片路径即可。
  */
+const mapLibreDir = new URL('../vendor/maplibre-gl@5.6.0/dist/', document.currentScript.src || document.currentScript.dataset.motionSrc);
 window.CONFIG = {
   meta: {
     titleCJK: '関西周遊',
@@ -20,11 +21,10 @@ window.CONFIG = {
     bpm: 120,
   },
 
-  // 底图：OpenFreeMap（无需密钥）+ AWS Terrain Tiles 山体阴影；离线或加载失败时自动退回纸面网格
   map: {
     style: 'https://tiles.openfreemap.org/styles/positron',
-    lib: 'https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js',
-    css: 'https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css',
+    lib: new URL('maplibre-gl.js', mapLibreDir).href,
+    css: new URL('maplibre-gl.css', mapLibreDir).href,
     dem: 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',
     demMaxZoom: 10,
     attribution: '© OpenStreetMap contributors · OpenFreeMap · OpenMapTiles · Terrain Tiles',

@@ -32651,6 +32651,7 @@ var ThemedFilm = ({ theme, colors }) => {
 var import_jsx_runtime71 = __toESM(require_jsx_runtime(), 1);
 var liveTextures = [];
 function mountInk(el) {
+  SFX.length = 0;
   window.remotion_staticBase = new URL("../assets", import.meta.url).pathname.replace(/\/$/, "");
   window.MotionKit.preload([async () => {
     await Promise.all([

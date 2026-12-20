@@ -12,11 +12,19 @@ const ROOT_DOCUMENT = /^(?:README|CONTRIBUTING|AGENTS)\.[mM][dD]$/;
 const SOURCE_PATH = /^demos\/(?:cases|patterns|materials)\/[^/]+\/source(?:\/|$)/;
 const REPO_SOURCE_PATH = /^(?:site\/(?:app|core|ui|lib|tools|registry|vite)|scripts)(?:\/|$)|^entries\/labels\.json$/;
 let pureSnapshotPrefixes: string[] = [];
+let snapshotGalleries: { prefix: string; images: Map<string, string> }[] = [];
 
 export function configurePublishedArchives(materials: readonly Entry[]) {
   pureSnapshotPrefixes = materials
     .filter(material => typeof material.snapshotPath === "string" && material.snapshotPath && !material.demo)
     .map(material => material.snapshotPath as string);
+  snapshotGalleries = materials.filter(m => m.snapshotPath && m.gallery?.length).map(material => {
+    const images = new Map<string, string>();
+    for (const { sourceUrl, path } of material.gallery) {
+      if (sourceUrl) images.set(sourceUrl, path);
+    }
+    return { prefix: material.snapshotPath, images };
+  });
 }
 
 function isPublishedArchivePath(path: string) {
@@ -87,6 +95,10 @@ function allowedUrl(target: string, base: string) {
 export function resolveLocal(target: string, fromDoc: string, image = false): { kind: "doc" | "entry" | "route" | "file" | "external"; url: string } | null {
   const u = allowedUrl(target, BASE + fromDoc);
   if (!u) return null;
+  if (image) {
+    const path = snapshotGalleries.find(g => fromDoc.startsWith(g.prefix))?.images.get(u.href);
+    if (path) return { kind: "file", url: "./" + path };
+  }
   if (!image && u.origin === SITE_ORIGIN && u.hash.startsWith("#/")) return { kind: "route", url: u.hash };
   if (u.origin + "/" !== BASE) return { kind: "external", url: u.href };
   const p = safeDecode(u.pathname.slice(1));
@@ -111,8 +123,10 @@ export function renderMarkdown(md: string, docPath: string): { html: string; toc
   const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(text);
   const body = frontmatter ? text.slice(frontmatter[0].length) : text;
   const raw = marked.parse(body, { async: false, gfm: true }) as string;
-  const doc = new DOMParser().parseFromString(`<div>${raw}</div>`, "text/html");
-  const root = doc.body.firstElementChild!;
+  // 在惰性模板里解析并替换图片地址，挂载到页面时才加载资源。
+  const template = document.createElement("template");
+  template.innerHTML = raw;
+  const root = template.content;
   root.querySelectorAll("script, iframe, object, embed, form, input, textarea, button, select, style, link, meta, base, template, noscript, svg foreignObject, svg animate, svg set, svg animateTransform, svg animateMotion").forEach(el => el.remove());
   for (const el of root.querySelectorAll("*")) {
     for (const attr of [...el.attributes]) {
@@ -148,7 +162,7 @@ export function renderMarkdown(md: string, docPath: string): { html: string; toc
     img.setAttribute("loading", "lazy");
   });
   root.querySelectorAll("table").forEach(t => {
-    const wrap = doc.createElement("div");
+    const wrap = root.ownerDocument.createElement("div");
     wrap.className = "md-table";
     t.replaceWith(wrap);
     wrap.appendChild(t);
@@ -156,7 +170,7 @@ export function renderMarkdown(md: string, docPath: string): { html: string; toc
   const meta = frontmatter?.[1] ?? "";
   const title = root.querySelector("h1")?.textContent?.trim()
     || (/^title:\s*(.+)$/m.exec(meta) ?? /^name:\s*(.+)$/m.exec(meta))?.[1]?.trim().replace(/^["']|["']$/g, "");
-  return { html: root.innerHTML, toc, title };
+  return { html: template.innerHTML, toc, title };
 }
 
 export function kindLabel(kind: Kind) { return KIND_NAME[kind]; }

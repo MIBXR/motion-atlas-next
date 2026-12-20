@@ -4248,7 +4248,7 @@
     },
     {
       "path": "demos/cases/archive-os/index.html",
-      "bytes": 714,
+      "bytes": 734,
       "role": "source"
     },
     {
@@ -4818,7 +4818,7 @@
     },
     {
       "path": "demos/patterns/idle-breathing/mechanism/style.css",
-      "bytes": 1631,
+      "bytes": 2147,
       "role": "source"
     },
     {
@@ -4838,7 +4838,7 @@
     },
     {
       "path": "kit/motion-kit.js",
-      "bytes": 172040,
+      "bytes": 172562,
       "role": "source"
     },
     {
