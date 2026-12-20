@@ -2,13 +2,47 @@ import { ease } from "./petMarks";
 
 export type Feather = {
   x: number; y: number; cover: number; tone: number; luster: number;
+  r: number; g: number; b: number;
   accent: number; sky: boolean; cool: number; pale: boolean; fine: boolean; mask: number;
   px: number; py: number; opacity: number;
 };
 
+type Pigment = (r: number, g: number, b: number, p: Feather, iridescence: number) => [number, number];
+export const pigment: Record<keyof typeof plumage, Pigment> = {
+  walnut(r, g, b, { x }) {
+    const cheek = ease((r - g - 19) / 52) * ease((r - 106) / 81);
+    const yellow = ease((g - b - 8) / 44) * (1 - cheek);
+    return [yellow * (1 - .68 * ease((x - 96) / 22)), cheek];
+  },
+  preen(r, g, b) {
+    return [ease((r - g - 12) / 79) * ease((r - 125) / 92), ease((b - r - 10) / 58) * ease((g - r + 14) / 70)];
+  },
+  duet(r, g, b) {
+    const cheek = ease((r - g - 11) / 75) * ease((r - 110) / 104);
+    const wing = b > r ? ease((b - r - 8) / 45) * ease((b - g + 15) / 50) * .75
+      : ease((g - b - 15) / 68) * ease((r - b) / 22) * (1 - cheek) * .43;
+    return [cheek, wing];
+  },
+  landing(r, g, b) {
+    const yellow = ease((r - b - 20) / 83) * ease((r - 70) / 61);
+    const orange = ease((r - g - 24) / 105) * yellow;
+    return [yellow - orange, orange];
+  },
+  meet(r, g, b, { y }) {
+    const bill = ease((r - g - 42) / 60) * ease((r - 125) / 54) * ease((74 - y) / 5);
+    const cheek = ease((r - g - 10) / 56) * ease((r - b - 13) / 28) * (1 - bill);
+    return [cheek * (y > 77 ? .5 : 1), bill];
+  },
+  nectar(r, g, b, _p, iridescence) {
+    const copper = ease((r - g - 15) / 57) * ease((r - 47) / 109);
+    const green = Math.max(iridescence, ease((g - r + 14) / 43) * ease((g - b - 3) / 35));
+    return [green * (1 - .48 * copper), copper * (1 - .46 * green)];
+  },
+};
+
 type Field = (Feather | undefined)[];
 type Shading = (p: Feather, tone: number, luster: number, back: number, belly: number) =>
-  { base: number; light: number; density: number };
+  { base: number; light: number; density: number; iridescence?: number };
 
 function patch(x: number, y: number) {
   return ease(1 - .65 * (x * x + y * y));
@@ -61,7 +95,7 @@ function cockatiel(feathers: Field): Shading | undefined {
       + .49 * flight * vane + .64 * tip;
     const light = ease((glint + 1.27 * (luster - .68) + .2 * back - .25) / .6);
     const gaps = .36 * collar + .97 * seam + .32 * down + .87 * flight * (1 - vane) ** 2;
-    const base = .13 + .68 * tone + .073 * head + .06 * p.accent + flight * (.165 * vane - .075)
+    const base = .1 + .65 * tone + .12 * head + .14 * p.accent + flight * (.19 * vane - .034)
       + .076 * tip - .097 * belly - .142 * collar - .115 * seam - .117 * down - .16 * throat;
     return { light, base, density: ease((1.1 - gaps) / .94) };
   };
@@ -82,11 +116,11 @@ function preening(field: Field): Shading | undefined {
     const brow = patch((x + 7) / 13, (y + 17) / 9);
     const shoulder = patch((u - 8) / 14, (v + 21) / 16);
     const gaps = .7 * seam + .55 * neck + .26 * belly + plume * (.095 + .64 * ribs);
-    const light = ease((luster + .27 * brow + .105 * bib + .62 * shoulder * (1 - ribs) + .117 * back - .749) / .31)
+    const light = ease((luster + .26 * brow + .04 * bib + .63 * shoulder * (1 - ribs) + .105 * back - .758) / .31)
       * (.73 + .27 * Math.cos(.39 * x - .18 * y));
     const breast = patch((p.x - 77) / 14, (p.y - 78) / 19);
-    const base = .14 + .68 * tone + .18 * plume * (1 - ribs) + .043 * bib + .135 * breast - .12 * belly - .18 * gaps;
-    return { base, light, density: density(gaps) };
+    const base = .16 + .6 * tone + .19 * plume * (1 - ribs) + .08 * shoulder + .17 * breast - .12 * belly - .16 * gaps;
+    return { base, light: light * (1 - .49 * bib), density: density(gaps) };
   };
 }
 
@@ -109,18 +143,21 @@ function lovebirds(field: Field): Shading | undefined {
     const tips = ease((p.y - 70) / 20);
     const vane = .5 + .5 * Math.cos(.57 * side - .1 * y);
     const gaps = .68 * drape + .5 * nape + .28 * tips + .19 * belly + .45 * vane * ease((-side - 7) / 9);
-    const light = ease((.86 * luster + .33 * brow + .127 * cheek + .416 * shoulder + .162 * back - .692) / .28)
+    const light = ease((.79 * luster + .24 * brow + .09 * cheek + .49 * shoulder + .15 * back - .67) / .28)
       * (.74 + .26 * vane);
-    const base = .147 + .666 * tone + .097 * (bib + cheek) - .12 * belly - .21 * gaps
+    const base = .158 + .6 * tone + .098 * (bib + cheek) + .135 * shoulder - .12 * belly - .185 * gaps
       + .035 * Math.cos(.45 * y + .023 * x * x);
     return { base, light, density: density(gaps) };
   };
 }
 
 function hummingbird(field: Field): Shading | undefined {
-  const neck = center(field, p => p.y < 45 ? p.luster ** 6 : 0);
+  const upperLight = (p: Feather) => p.y < 45 ? p.luster ** 6 : 0;
+  const upper = center(field, upperLight);
   const lower = center(field, p => p.y > 50 ? p.luster ** 3 : 0);
-  if (!neck || !lower) return;
+  if (!upper || !lower) return;
+  // 排除快速掠过的翼尖反光，避免喉斑跟着扇翼左右跳动。
+  const neck = center(field, p => upperLight(p) * ease((30 - Math.abs(p.x - upper.x)) / 17)) ?? upper;
   // 喉斑和腹侧亮羽之间的轴随悬停、俯身转动。
   const ax = lower.x - neck.x, ay = lower.y - neck.y;
   const length = Math.hypot(ax, ay);
@@ -136,11 +173,20 @@ function hummingbird(field: Field): Shading | undefined {
     const flank = patch(dx / 15, (dy + 2) / 7);
     const wrist = patch((x - 14) / 10, (y - 6) / 8);
     const gaps = flight * (.056 + .645 * rays) + .47 * wrist + .31 * belly + .53 * collar;
-    const light = ease((luster + .123 * throat + .073 * flank + .235 * back - .719 - .27 * collar) / .31)
-      * (.84 + .16 * Math.cos(.5 * x - .29 * y));
-    const base = .178 + .71 * tone + .07 * throat + .105 * flight * (1 - rays)
+    const head = patch((x + 4) / 16, (y + 2) / 12);
+    const mantle = patch((along - .87) / .7, (cross - 11) / 9);
+    const iridescence = Math.max(.88 * head, throat, mantle);
+    // 喉斑与肩背分开取光，翼面掠过头部时由原片明暗控制反光。
+    const gorget = patch((x - 2) / 8, (y - 2 + .44 * x) / 4.5);
+    const shoulder = patch((along - .48) / .28, (cross - 11) / 6.5);
+    const fleck = .5 + .5 * Math.cos(.46 * cross - 8 * along);
+    const light = ease((luster + .08 * throat + .09 * flank + .22 * back - .73 - .29 * collar) / .29)
+      * (.61 + .39 * fleck);
+    const reflection = Math.max(gorget, shoulder, mantle * back) * ease((luster - .29) / .28);
+    const wing = flight * ease((cross - 10) / 13) * ease((luster - .31) / .225) * (.6 + .4 * back) * (1 - .55 * rays);
+    const base = .16 + .62 * tone + .087 * mantle + .15 * flight * (1 - rays)
       - .096 * belly - .17 * gaps - .123 * collar;
-    return { base, light, density: density(gaps) };
+    return { base, light: Math.max(light, reflection, wing), density: density(gaps), iridescence };
   };
 }
 
@@ -158,8 +204,9 @@ function conure(field: Field): Shading | undefined {
     const gaps = .72 * fan * arms + .63 * fold + .31 * ease((y - 3) / 12);
     const light = ease((.92 * luster + .145 * mantle + .195 * wrist + .176 * back - .686) / .27)
       * (.76 + .24 * Math.cos(.46 * x + .32 * y));
-    const base = .16 + .69 * tone + .103 * keel + .159 * fan * (1 - arms) - .18 * gaps - .10 * belly;
-    return { base, light, density: density(gaps) };
+    const flight = patch((x - 40) / 17, (y + 16) / 14) * fan;
+    const base = .17 + .63 * tone + .127 * keel + .18 * fan * (1 - arms) - .17 * gaps - .09 * belly;
+    return { base, light: Math.max(light, flight * ease((luster - .41) / .39)), density: density(gaps) };
   };
 }
 
@@ -178,7 +225,8 @@ function finches(field: Field): Shading | undefined {
     const gaps = .76 * fold + .33 * belly + .42 * nape;
     const light = ease((luster + .26 * crown + .21 * shoulder + .18 * back - (white ? .85 : .73)) / .26)
       * (.8 + .2 * Math.cos(.52 * x - .28 * y)) * (1 - .87 * nape);
-    const base = .16 + .66 * tone + .045 * back - .12 * belly - .171 * gaps;
+    const bill = ease((p.r - p.g - 44) / 57) * ease((p.r - 120) / 55);
+    const base = .16 + .66 * tone + .045 * back - .1 * belly - .155 * gaps + .073 * shoulder + .15 * bill;
     return { base, light, density: density(gaps) };
   };
 }
