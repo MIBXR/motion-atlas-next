@@ -171,23 +171,40 @@ function paint(ctx: CanvasRenderingContext2D, pet: Pet, film: Scene, frame: numb
     }
   }
 
-  // 只在栖枝上下都有尾羽的列中补出细枝两侧露出的羽毛。
+  // 栖枝遮住的尾羽用两端可见的羽点衔接，落枝时沿纵向，玄凤沿斜向。
+  function joinTail(start: number, end: number) {
+    const a = feathers[start], b = feathers[end];
+    if (!a || !b) return;
+    const dx = b.px - a.px, dy = b.py - a.py;
+    const steps = round(max(abs(dx), abs(dy)) / spacing);
+    const x0 = start % stride, y0 = floor(start / stride);
+    for (let j = 1; j < steps; j++) {
+      const t = j / steps;
+      const col = round(x0 + (end % stride - x0) * t);
+      const row = round(y0 + (floor(end / stride) - y0) * t);
+      feathers[row * stride + col] ??= {
+        ...b, px: a.px + dx * t, py: a.py + dy * t, opacity: min(a.opacity, b.opacity), fine: true,
+      };
+    }
+  }
   if (film === landing) {
     const top = Math.ceil(perchTop * rows - .5) - 1;
     const bottom = Math.ceil(perchBottom * rows - .5);
-    for (let col = 1; col <= cols; col++) {
-      const a = feathers[top * stride + col], b = feathers[bottom * stride + col];
-      if (!a || !b) continue;
-      const steps = round((b.py - a.py) / spacing);
-      for (let j = 1; j < steps; j++) {
-        const t = j / steps;
-        feathers[(top + j) * stride + col] = {
-          ...b, px: a.px + (b.px - a.px) * t, py: a.py + (b.py - a.py) * t,
-          opacity: min(a.opacity, b.opacity), fine: true,
-        };
+    for (let col = 1; col <= cols; col++) joinTail(top * stride + col, bottom * stride + col);
+  } else if (film === walnut) {
+    let last = -1;
+    for (let col = Math.ceil(cols * .61); col <= cols; col++) {
+      for (let row = rows - 1; row >= rows * .71; row--) {
+        const k = row * stride + col;
+        const p = feathers[k];
+        if (!p || p.cover < .14) continue;
+        if (last !== -1 && row > floor(last / stride)) joinTail(last, k);
+        last = k;
+        break;
       }
     }
   }
+
   const shade = plumage[film.id](feathers);
   for (let k = 0; k < feathers.length; k++) {
     const p = feathers[k];
