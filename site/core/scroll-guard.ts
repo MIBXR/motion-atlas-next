@@ -81,7 +81,7 @@ export function installScrollGuard() {
       allowScroll();
       return;
     }
-    if (!document.querySelector("iframe")?.contentDocument) {
+    if (!document.querySelector<HTMLIFrameElement>("main iframe")?.contentDocument) {
       guardedY = current;
       return;
     }

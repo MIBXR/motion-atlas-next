@@ -156,9 +156,11 @@ html[data-theme-transition="split"]::view-transition-new(root) { animation: them
 .sidebar-art .art-surface[data-camera] { cursor: grab; }
 .sidebar-art .art-surface[data-camera]:active { cursor: grabbing; }
 .art-stars { position: absolute; inset: 0; overflow: hidden; }
+.art-stars[inert] { opacity: 0; }
 .art-stars iframe { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 110%; height: auto; aspect-ratio: 9 / 16; border: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .art-stars iframe { animation: star-drift 14s ease-in-out infinite alternate; }
+  .art-stars[inert] iframe { animation-play-state: paused; }
 }
 @keyframes star-drift {
   from { translate: -2px 1px; }

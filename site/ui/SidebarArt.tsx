@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { Button } from "@/registry/components/button/button";
 import { animateMiniature, observeMiniature } from "./miniature";
 import { flow } from "./paintings";
@@ -18,11 +18,12 @@ const starMap = `<!doctype html><script src="${piece}"></script><script>
   let timer, visible = false;
   function sync() {
     clearTimeout(timer);
-    lab.pause(!visible);
-    if (!visible) return;
-    if (reduce.matches) timer = setTimeout(() => lab.pause(true), 950);
+    const playing = visible && !document.hidden;
+    lab.pause(!playing);
+    if (playing && reduce.matches) timer = setTimeout(() => lab.pause(true), 950);
   }
   reduce.addEventListener("change", sync);
+  document.addEventListener("visibilitychange", sync);
   addEventListener("pointerup", sync);
   addEventListener("keydown", event => {
     if (event.key === "Enter" || event.key === " ") {
@@ -30,11 +31,16 @@ const starMap = `<!doctype html><script src="${piece}"></script><script>
       sync();
     }
   });
-  sync();
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
+  addEventListener("message", event => {
+    if (event.source !== parent || typeof event.data?.playStars !== "boolean") return;
+    visible = event.data.playStars;
     sync();
-  }).observe(document.documentElement);
+  });
+  // Vigil 在第二个动画帧绘制首屏，暂停后保留画面供切换时直接显示。
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    sync();
+    parent.postMessage("stars-ready", "*");
+  }));
 </script>`;
 
 function position(event: MouseEvent) {
@@ -124,16 +130,57 @@ function CanvasArt({ terrain, select }: { terrain: boolean; select: (index: numb
 }
 
 export function SidebarArt() {
-  const [index, setIndex] = useState(0);
+  const [canvasIndex, setCanvasIndex] = useState(0);
+  const [starsSelected, setStarsSelected] = useState(false);
+  const [stage, setStage] = useState<"idle" | "loading" | "ready">("idle");
+  const [visible, setVisible] = useState(false);
+  const gallery = useRef<HTMLDivElement>(null);
+  const stars = useRef<HTMLIFrameElement>(null);
+  const showStars = starsSelected && stage === "ready";
+  const playStars = visible && showStars;
+
+  useEffect(() => {
+    const view = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    view.observe(gallery.current!);
+    return () => view.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!visible || stage !== "idle" || !window.requestIdleCallback) return;
+    const idle = requestIdleCallback(() => setStage("loading"));
+    return () => cancelIdleCallback(idle);
+  }, [visible, stage]);
+
+  useLayoutEffect(() => {
+    function sync() {
+      stars.current?.contentWindow?.postMessage({ playStars }, "*");
+    }
+    function ready(event: MessageEvent) {
+      if (event.source !== stars.current?.contentWindow || event.data !== "stars-ready") return;
+      setStage("ready");
+      if (playStars) sync();
+    }
+    sync();
+    window.addEventListener("message", ready);
+    return () => window.removeEventListener("message", ready);
+  }, [playStars]);
+
+  function select(i: number) {
+    setStarsSelected(i === 1);
+    if (i !== 1) setCanvasIndex(i);
+    else if (stage === "idle") setStage("loading");
+  }
+
   return (
-    <div className="sidebar-art" role="group" aria-label="侧栏画廊">
-      {index === 1 ? <div className="art-stars">
-        <iframe sandbox="allow-scripts" title="星图，点击生成星球" srcDoc={starMap} />
-      </div> : <CanvasArt key={index} select={setIndex} terrain={index === 0} />}
+    <div ref={gallery} className="sidebar-art" role="group" aria-label="侧栏画廊">
+      {stage !== "idle" && <div className="art-stars" inert={!playStars}>
+        <iframe ref={stars} sandbox="allow-scripts" title="星图，点击生成星球" srcDoc={starMap} />
+      </div>}
+      {!showStars && <CanvasArt key={canvasIndex} select={setCanvasIndex} terrain={canvasIndex === 0} />}
       <div className="art-switch">
         {works.map((title, i) => (
           <Button variant="ghost" size="sm" key={title} aria-label={title} title={title}
-            aria-pressed={index === i} onClick={() => setIndex(i)} />
+            aria-pressed={(starsSelected ? 1 : canvasIndex) === i} onClick={() => select(i)} />
         ))}
       </div>
     </div>
