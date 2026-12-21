@@ -4,7 +4,7 @@
   "id": "lemo-paper-lantern",
   "entry": {
     "id": "lemo-paper-lantern",
-    "order": 33,
+    "order": 32,
     "renderLoad": {
       "heavy": true,
       "preview": true

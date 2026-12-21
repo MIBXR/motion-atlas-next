@@ -3904,7 +3904,7 @@
       },
       {
         "id": "mg-collage",
-        "order": 12,
+        "order": 11,
         "title": "拼贴剪贴 · NOGGIN Quarterly",
         "subtitle": "NOGGIN 脑洞季刊",
         "carriers": [
@@ -4170,7 +4170,7 @@
       },
       {
         "id": "mg-aurora-glass",
-        "order": 13,
+        "order": 12,
         "title": "极光与玻璃拟态 · Aurora — Think in Light",
         "subtitle": "Aurora「思考，自有光」",
         "carriers": [
@@ -4455,7 +4455,7 @@
       },
       {
         "id": "mg-bauhaus",
-        "order": 14,
+        "order": 13,
         "title": "几何包豪斯 · KONSTRUKTION · 20 Beats",
         "subtitle": "二十拍构成：120px 网格上的动态海报",
         "carriers": [
@@ -4829,7 +4829,7 @@
       },
       {
         "id": "mg-synthwave",
-        "order": 15,
+        "order": 14,
         "title": "80 年代合成波 · NEON DRIVE — Midnight 1986",
         "subtitle": "NEON DRIVE「霓虹夜驰 1986」",
         "carriers": [
@@ -5093,7 +5093,7 @@
       },
       {
         "id": "mg-pixel",
-        "order": 16,
+        "order": 15,
         "title": "像素艺术 · PIXEL QUEST",
         "subtitle": "像素冒险",
         "carriers": [
@@ -5602,7 +5602,7 @@
       },
       {
         "id": "mg-liquid",
-        "order": 17,
+        "order": 16,
         "renderLoad": {
           "heavy": true,
           "preview": true
@@ -5880,7 +5880,7 @@
       },
       {
         "id": "mg-hanazi",
-        "order": 18,
+        "order": 17,
         "title": "综艺花字 · 喵呜日记 EP.07",
         "subtitle": "喵呜日记 EP.07",
         "carriers": [
@@ -6168,7 +6168,7 @@
       },
       {
         "id": "ink-press",
-        "order": 19,
+        "order": 18,
         "title": "Ink Press 纸墨宣传片",
         "subtitle": "纸墨琥珀、真实页面与 2.5D 产品镜头",
         "carriers": [
@@ -6517,7 +6517,7 @@
       },
       {
         "id": "lemo-watercolor",
-        "order": 20,
+        "order": 19,
         "title": "跟着雨走 · 水彩笔刷",
         "subtitle": "Follow the Rain",
         "carriers": [
@@ -6852,7 +6852,7 @@
       },
       {
         "id": "lemo-swiss-motion",
-        "order": 21,
+        "order": 20,
         "title": "海报五则 · 瑞士动态排版",
         "subtitle": "Five Rules for a Poster",
         "carriers": [
@@ -7212,7 +7212,7 @@
       },
       {
         "id": "lemo-lidar-survey",
-        "order": 22,
+        "order": 21,
         "title": "林下的田 · 点云测绘",
         "subtitle": "The Fields Under the Forest",
         "carriers": [
@@ -7554,7 +7554,7 @@
       },
       {
         "id": "lemo-memphis-diorama",
-        "order": 23,
+        "order": 22,
         "title": "柚子城的四季 · 孟菲斯微缩景",
         "subtitle": "Four Seasons in Pomelo Town",
         "carriers": [
@@ -7934,7 +7934,7 @@
           "scale-reveal-ink-figure"
         ],
         "id": "lemo-ink-wash",
-        "order": 24,
+        "order": 23,
         "subtitle": "The Swordsman and the River",
         "carriers": [
           "video"
@@ -8248,7 +8248,7 @@
           "mirrored-block-pull-print"
         ],
         "id": "lemo-woodcut",
-        "order": 25,
+        "order": 24,
         "subtitle": "The Bell Founder",
         "carriers": [
           "video"
@@ -8599,7 +8599,7 @@
           "diagonal-strip-shatter-title"
         ],
         "id": "lemo-spy-titles",
-        "order": 26,
+        "order": 25,
         "subtitle": "The Velvet Cipher",
         "carriers": [
           "video"
@@ -8951,7 +8951,7 @@
           "flip-tile-cascade"
         ],
         "id": "lemo-paper-popup",
-        "order": 27,
+        "order": 26,
         "subtitle": "Pip's Paper Adventure",
         "carriers": [
           "video"
@@ -9299,7 +9299,7 @@
       },
       {
         "id": "lemo-ukiyoe",
-        "order": 28,
+        "order": 27,
         "title": "走向远山 · 浮世绘",
         "subtitle": "Toward the Mountain",
         "carriers": [
@@ -9607,7 +9607,7 @@
       },
       {
         "id": "lemo-shadow-puppet",
-        "order": 29,
+        "order": 28,
         "title": "后羿射日 · 皮影戏",
         "subtitle": "Hou Yi Shoots the Suns",
         "carriers": [
@@ -9928,7 +9928,7 @@
       },
       {
         "id": "lemo-papercut-red",
-        "order": 30,
+        "order": 29,
         "title": "年兽进城 · 红色窗花剪纸",
         "subtitle": "Nian Comes to Town",
         "carriers": [
@@ -10234,7 +10234,7 @@
       },
       {
         "id": "lemo-impasto",
-        "order": 31,
+        "order": 30,
         "title": "雨的颜色 · 油画厚涂",
         "subtitle": "The Colour of Rain",
         "carriers": [
@@ -10508,7 +10508,7 @@
       },
       {
         "id": "lemo-crayon-book",
-        "order": 32,
+        "order": 31,
         "title": "月亮睡不着 · 蜡笔儿童绘本",
         "subtitle": "The Moon Can't Sleep",
         "carriers": [
@@ -10782,7 +10782,7 @@
       },
       {
         "id": "lemo-paper-lantern",
-        "order": 33,
+        "order": 32,
         "renderLoad": {
           "heavy": true,
           "preview": true
@@ -11050,7 +11050,7 @@
       },
       {
         "id": "lemo-whiteboard",
-        "order": 34,
+        "order": 33,
         "title": "口袋里的爱因斯坦 · 白板讲解",
         "subtitle": "Einstein in Your Pocket",
         "carriers": [
@@ -11382,7 +11382,7 @@
       },
       {
         "id": "lemo-urban-sketch",
-        "order": 35,
+        "order": 34,
         "title": "风去了哪里 · 钢笔淡彩",
         "subtitle": "Where the Wind Went",
         "carriers": [
@@ -11691,7 +11691,7 @@
       },
       {
         "id": "lemo-chalkboard",
-        "order": 36,
+        "order": 35,
         "title": "汉字的故事 · 黑板粉笔",
         "subtitle": "The Story of Chinese Characters",
         "carriers": [
@@ -12021,7 +12021,7 @@
       },
       {
         "id": "lemo-risograph",
-        "order": 37,
+        "order": 36,
         "title": "周日骑行 · Risograph 孔版印刷",
         "subtitle": "Sunday Ride",
         "carriers": [
@@ -12328,7 +12328,7 @@
       },
       {
         "id": "lemo-halftone-dossier",
-        "order": 38,
+        "order": 37,
         "title": "胖橘案卷 · 复古半调案卷",
         "subtitle": "Case File: Chubby",
         "carriers": [
@@ -12622,7 +12622,7 @@
       },
       {
         "id": "lemo-engraving",
-        "order": 39,
+        "order": 38,
         "title": "蜜蜂，第七号图版 · 铜版画",
         "subtitle": "The Honeybee, Plate VII",
         "carriers": [
@@ -12909,7 +12909,7 @@
       },
       {
         "id": "lemo-silkscreen-poster",
-        "order": 40,
+        "order": 39,
         "title": "绕远路回家 · 丝印旅行海报",
         "subtitle": "The Long Way Home",
         "carriers": [
@@ -13200,7 +13200,7 @@
       },
       {
         "id": "lemo-printed-long-take",
-        "order": 41,
+        "order": 40,
         "title": "三十三只 · 印刷长镜头",
         "subtitle": "Thirty-Three Cranes",
         "carriers": [
@@ -13549,7 +13549,7 @@
       },
       {
         "id": "lemo-art-deco",
-        "order": 42,
+        "order": 41,
         "title": "星光饭店的午夜 · 装饰艺术",
         "subtitle": "Midnight at the Starlight Hotel",
         "carriers": [
@@ -13867,7 +13867,7 @@
       },
       {
         "id": "lemo-blueprint",
-        "order": 43,
+        "order": 42,
         "title": "专利申请中：接云机器 · 蓝图 / 工程制图",
         "subtitle": "Patent Pending: The Cloud Catcher",
         "carriers": [
@@ -14160,7 +14160,7 @@
       },
       {
         "id": "lemo-stained-glass",
-        "order": 44,
+        "order": 43,
         "title": "东窗之龙 · 彩色玻璃窗",
         "subtitle": "The Dragon of the East Window",
         "carriers": [
@@ -14498,7 +14498,7 @@
       },
       {
         "id": "lemo-pictogram-motion",
-        "order": 45,
+        "order": 44,
         "title": "被落下的伞 · 象形运动图形",
         "subtitle": "Left Behind",
         "carriers": [
@@ -14821,7 +14821,7 @@
       },
       {
         "id": "lemo-ascii-crt",
-        "order": 46,
+        "order": 45,
         "title": "静海日志 · ASCII / CRT 终端",
         "subtitle": "Tranquility.log",
         "carriers": [
@@ -15095,7 +15095,7 @@
       },
       {
         "id": "lemo-dark-keynote",
-        "order": 47,
+        "order": 46,
         "title": "思考的空间 · 暗色科技发布",
         "subtitle": "Room to Think",
         "carriers": [
@@ -15385,7 +15385,7 @@
       },
       {
         "id": "lemo-living-screencast",
-        "order": 48,
+        "order": 47,
         "title": "Clawd 搬进来 · 活体实机录屏",
         "subtitle": "Clawd Moves In",
         "carriers": [
@@ -15713,7 +15713,7 @@
       },
       {
         "id": "lemo-circuit-board",
-        "order": 49,
+        "order": 48,
         "title": "七毫秒 · 电路板",
         "subtitle": "Seven Milliseconds",
         "carriers": [
@@ -16042,7 +16042,7 @@
       },
       {
         "id": "lemo-midcentury-toon",
-        "order": 53,
+        "order": 49,
         "title": "认识皮普 · 50s 扁平卡通",
         "subtitle": "Meet Pip",
         "carriers": [
@@ -16296,7 +16296,7 @@
       },
       {
         "id": "lemo-hd-2d",
-        "order": 54,
+        "order": 50,
         "renderLoad": {
           "heavy": true,
           "preview": true
@@ -16589,7 +16589,7 @@
       },
       {
         "id": "lemo-brick-toy",
-        "order": 56,
+        "order": 51,
         "renderLoad": {
           "heavy": true,
           "preview": true
@@ -16902,7 +16902,7 @@
       },
       {
         "id": "lemo-lowpoly-island",
-        "order": 59,
+        "order": 52,
         "renderLoad": {
           "heavy": true,
           "preview": true
@@ -17171,7 +17171,7 @@
       },
       {
         "id": "lemo-backrooms",
-        "order": 60,
+        "order": 53,
         "title": "夜班入职指引 · 后室 / 新怪谈",
         "subtitle": "Night Shift Orientation",
         "carriers": [
@@ -17448,7 +17448,7 @@
       },
       {
         "id": "lemo-satellite-briefing",
-        "order": 62,
+        "order": 54,
         "title": "地图上还写着海 · 卫星简报",
         "subtitle": "The Map Still Says Sea",
         "carriers": [
@@ -17760,7 +17760,7 @@
       },
       {
         "id": "lemo-briefing-board",
-        "order": 63,
+        "order": 55,
         "title": "船说了算 · 工程简报板",
         "subtitle": "The Ship Decides",
         "carriers": [
@@ -18130,7 +18130,7 @@
       },
       {
         "id": "lemo-white-model",
-        "order": 64,
+        "order": 56,
         "renderLoad": {
           "heavy": true
         },
@@ -18429,7 +18429,7 @@
       },
       {
         "id": "lemo-microscope",
-        "order": 66,
+        "order": 57,
         "title": "量出来的蓝 · 显微叙事",
         "subtitle": "Measured Blue",
         "carriers": [
@@ -18738,7 +18738,7 @@
       },
       {
         "id": "lemo-archive-lighttable",
-        "order": 67,
+        "order": 58,
         "title": "差两秒 · 档案灯台",
         "subtitle": "Two Seconds Short",
         "carriers": [
@@ -19096,7 +19096,7 @@
       },
       {
         "id": "lemo-caption-news",
-        "order": 68,
+        "order": 59,
         "title": "蜜蜂账本 · 字幕新闻",
         "subtitle": "The Bee Ledger",
         "carriers": [
@@ -19485,7 +19485,7 @@
       },
       {
         "id": "lemo-visual-investigation",
-        "order": 70,
+        "order": 60,
         "title": "兴登堡号：四分钟与三十二秒 · 视觉调查",
         "subtitle": "The Hindenburg: Four Minutes, 32 Seconds",
         "carriers": [
@@ -19781,7 +19781,7 @@
       },
       {
         "id": "lemo-news-package",
-        "order": 71,
+        "order": 61,
         "title": "本周 AI 四件事 · 电视新闻包装",
         "subtitle": "The Week in AI",
         "carriers": [
@@ -20069,7 +20069,7 @@
       },
       {
         "id": "lemo-telestrator",
-        "order": 72,
+        "order": 62,
         "title": "定格 · 体育战术板",
         "subtitle": "Freeze Frame",
         "carriers": [
@@ -20416,7 +20416,7 @@
       },
       {
         "id": "lemo-countdown",
-        "order": 73,
+        "order": 63,
         "title": "自己倒数 · 实时倒计时分屏",
         "subtitle": "Counting Itself Down",
         "carriers": [
@@ -20766,7 +20766,7 @@
       },
       {
         "id": "lemo-kino-montage",
-        "order": 78,
+        "order": 64,
         "title": "410 天 · 构成主义蒙太奇",
         "subtitle": "410 Days",
         "carriers": [
@@ -21083,7 +21083,7 @@
       },
       {
         "id": "lemo-hologram-hud",
-        "order": 79,
+        "order": 65,
         "title": "伏特·规格扫描 · 科幻全息界面",
         "subtitle": "Volt · Spec Scan",
         "carriers": [
@@ -21329,7 +21329,7 @@
       },
       {
         "id": "lemo-teardown",
-        "order": 80,
+        "order": 66,
         "renderLoad": {
           "heavy": true
         },
@@ -21624,7 +21624,7 @@
       },
       {
         "id": "lemo-dataviz",
-        "order": 81,
+        "order": 67,
         "title": "一百个夏天 · 数据叙事",
         "subtitle": "A Hundred Summers",
         "carriers": [
@@ -21906,7 +21906,7 @@
       },
       {
         "id": "lemo-transit-map",
-        "order": 82,
+        "order": 68,
         "title": "6 公里 · 地铁线路图",
         "subtitle": "6 Kilometres",
         "carriers": [
@@ -22191,7 +22191,7 @@
       },
       {
         "id": "pdoom-video",
-        "order": 83,
+        "order": 69,
         "title": "I'm Upping My P(doom) · 手绘卡通音乐录像",
         "en": "I'm Upping My P(doom)",
         "subtitle": "Clawd 从显示器里的涂鸦长到行星大小的九章舞台剧 MV",
@@ -22559,7 +22559,7 @@
       },
       {
         "id": "butterfly-garden-score",
-        "order": 84,
+        "order": 70,
         "title": "蝶の舞う庭 · 曲式赏析滚动总谱",
         "subtitle": "The Garden Where Butterflies Dance",
         "carriers": [

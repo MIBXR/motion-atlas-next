@@ -4,7 +4,7 @@
   "id": "lemo-brick-toy",
   "entry": {
     "id": "lemo-brick-toy",
-    "order": 56,
+    "order": 51,
     "renderLoad": {
       "heavy": true,
       "preview": true
