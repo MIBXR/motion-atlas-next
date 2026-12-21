@@ -1,6 +1,6 @@
 {
   "id": "lemo-brick-toy",
-  "order": 56,
+  "order": 51,
   "renderLoad": { "heavy": true, "preview": true },
   "title": "用零件造火箭 · 积木玩具",
   "subtitle": "Rocket from Spare Parts",

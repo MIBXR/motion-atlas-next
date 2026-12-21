@@ -4,7 +4,7 @@
   "id": "lemo-white-model",
   "entry": {
     "id": "lemo-white-model",
-    "order": 64,
+    "order": 56,
     "renderLoad": {
       "heavy": true
     },
