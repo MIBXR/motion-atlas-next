@@ -1,7 +1,8 @@
+import { createPortal } from "react-dom";
 import { SidebarArt } from "./SidebarArt";
 import { SiteSearch } from "./SiteSearch";
 import { Button } from "@/registry/components/button/button";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { BookOpen, Boxes, GitCompareArrows, House, Lightbulb, Menu, Monitor, PanelLeftClose, PanelLeftOpen, Star, Swatch } from "./icons";
 import { Drawer, DrawerContent } from "@/registry/components/drawer/drawer";
 import { ScrollArea } from "@/registry/components/scroll-area/scroll-area";
@@ -78,6 +79,18 @@ function Brand() {
 
 export function Shell({ children }: { children: ReactNode }) {
   const main = useRef<HTMLElement>(null);
+  const [gallery] = useState(() => document.createElement("div"));
+  const mountGallery = useCallback((slot: HTMLDivElement | null) => {
+    if (!slot) return;
+    const home = gallery.parentElement;
+    // moveBefore 保留星图 iframe 的文档和运行状态。
+    function move(target: HTMLElement) {
+      if (target.moveBefore && gallery.isConnected && target.isConnected) target.moveBefore(gallery, null);
+      else target.append(gallery);
+    }
+    move(slot);
+    return () => { if (home) move(home); };
+  }, [gallery]);
   const [open, setOpen] = useState(false);
   const collapsed = useSidebarCollapsed();
   const route = useRoute();
@@ -94,7 +107,8 @@ export function Shell({ children }: { children: ReactNode }) {
         <ScrollArea className="sidebar-scroll" orientation="vertical" label="主导航">
           <Nav collapsed={collapsed} />
         </ScrollArea>
-        {!collapsed && <SidebarArt />}
+        <div className="art-slot" ref={mountGallery} />
+        {createPortal(<SidebarArt />, gallery)}
         <div className="sidebar-foot">
           <ThemeControl compact={collapsed} />
           {collapsed ? <Tooltip side="right" content="展开侧栏">{toggle}</Tooltip> : toggle}
@@ -110,7 +124,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <ScrollArea className="sidebar-scroll" orientation="vertical" label="主导航">
             <Nav collapsed={false} />
           </ScrollArea>
-          <SidebarArt />
+          <div className="art-slot" ref={mountGallery} />
           <div className="sidebar-foot"><ThemeControl compact={false} /></div>
         </DrawerContent>
       </Drawer>

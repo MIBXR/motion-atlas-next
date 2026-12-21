@@ -146,6 +146,9 @@ html[data-theme-transition="split"]::view-transition-new(root) { animation: them
 .nav-drawer[data-side="left"] { --drawer-size: min(17.5rem, 78vw); padding-bottom: max(var(--space-4), env(safe-area-inset-bottom)); }
 .nav-drawer > :has(> .sidebar-scroll) { display: flex; flex-direction: column; flex: 1; gap: var(--space-4); padding-inline: var(--space-5); padding-bottom: 0; --art-bleed: var(--space-5); }
 .nav-drawer .sidebar-foot { justify-content: flex-start; }
+.art-slot, .art-slot > div { display: contents; }
+.shell[data-collapsed] .sidebar .sidebar-art { display: none; }
+.sidebar .sidebar-art { width: calc(var(--sidebar) - 1px); }
 .sidebar-art { position: relative; flex: none; align-self: center; width: calc(100% + 2 * var(--art-bleed, var(--space-3))); height: clamp(68px, 100dvh - 604px, 112px); margin-bottom: var(--space-4); }
 .sidebar-art canvas, .sidebar-art .art-surface { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sidebar-art canvas { object-fit: cover; object-position: center 34%; }

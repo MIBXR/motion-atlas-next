@@ -15,10 +15,11 @@ const starMap = `<!doctype html><script src="${piece}"></script><script>
   const H = lab.scene.H;
   lab.dropStone(.18 + Math.random() * .22, H / 2 - Math.random() * .1);
   lab.dropStone(.59 + Math.random() * .22, H / 2 + Math.random() * .1);
-  let timer;
+  let timer, visible = false;
   function sync() {
     clearTimeout(timer);
-    lab.pause(false);
+    lab.pause(!visible);
+    if (!visible) return;
     if (reduce.matches) timer = setTimeout(() => lab.pause(true), 950);
   }
   reduce.addEventListener("change", sync);
@@ -30,6 +31,10 @@ const starMap = `<!doctype html><script src="${piece}"></script><script>
     }
   });
   sync();
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    sync();
+  }).observe(document.documentElement);
 </script>`;
 
 function position(event: MouseEvent) {
