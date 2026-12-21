@@ -5603,6 +5603,10 @@
       {
         "id": "mg-liquid",
         "order": 17,
+        "renderLoad": {
+          "heavy": true,
+          "preview": true
+        },
         "title": "液态动效 · drop. — It All Starts with a Drop",
         "subtitle": "drop.「万物始于一滴」",
         "carriers": [
@@ -10779,6 +10783,10 @@
       {
         "id": "lemo-paper-lantern",
         "order": 33,
+        "renderLoad": {
+          "heavy": true,
+          "preview": true
+        },
         "title": "末班夜车 · 纸雕灯影",
         "subtitle": "The Last Night Train",
         "carriers": [
@@ -16289,6 +16297,10 @@
       {
         "id": "lemo-hd-2d",
         "order": 54,
+        "renderLoad": {
+          "heavy": true,
+          "preview": true
+        },
         "title": "提灯人 · HD-2D",
         "subtitle": "The Lampbearer",
         "carriers": [
@@ -16578,6 +16590,10 @@
       {
         "id": "lemo-brick-toy",
         "order": 56,
+        "renderLoad": {
+          "heavy": true,
+          "preview": true
+        },
         "title": "用零件造火箭 · 积木玩具",
         "subtitle": "Rocket from Spare Parts",
         "carriers": [
@@ -16887,6 +16903,10 @@
       {
         "id": "lemo-lowpoly-island",
         "order": 59,
+        "renderLoad": {
+          "heavy": true,
+          "preview": true
+        },
         "title": "长出来的小岛 · 低多边形等距",
         "subtitle": "The Island That Grew",
         "carriers": [
@@ -18111,6 +18131,9 @@
       {
         "id": "lemo-white-model",
         "order": 64,
+        "renderLoad": {
+          "heavy": true
+        },
         "title": "被炸平的城市怎样长回来 · 白模投影",
         "subtitle": "How a Flattened City Grew Back",
         "carriers": [
@@ -21307,6 +21330,9 @@
       {
         "id": "lemo-teardown",
         "order": 80,
+        "renderLoad": {
+          "heavy": true
+        },
         "title": "二十一键 · 产品拆解",
         "subtitle": "21 Keys, Opened",
         "carriers": [
@@ -25564,6 +25590,10 @@
       {
         "id": "squash-stretch-bounce",
         "order": 18,
+        "renderLoad": {
+          "heavy": true,
+          "preview": true
+        },
         "title": "预备、拉伸与压扁回弹",
         "types": [
           "rhythm"
@@ -30577,6 +30607,10 @@
       {
         "id": "specular-sweep-glint",
         "order": 61,
+        "renderLoad": {
+          "heavy": true,
+          "preview": true
+        },
         "title": "斜向扫光与星芒",
         "types": [
           "texture",
@@ -30775,6 +30809,10 @@
       {
         "id": "liquid-neck-leap",
         "order": 63,
+        "renderLoad": {
+          "heavy": true,
+          "preview": true
+        },
         "title": "液团拉丝跃起",
         "types": [
           "transition",
@@ -30863,6 +30901,10 @@
       {
         "id": "phase-offset-liquid-flood",
         "order": 64,
+        "renderLoad": {
+          "heavy": true,
+          "preview": true
+        },
         "title": "三层液浪漫屏",
         "types": [
           "transition",
@@ -30947,6 +30989,10 @@
       {
         "id": "liquid-bar-split-wordmark",
         "order": 65,
+        "renderLoad": {
+          "heavy": true,
+          "preview": true
+        },
         "title": "液条断颈成字",
         "types": [
           "type-motion",
@@ -31032,6 +31078,10 @@
       {
         "id": "drip-ripple-glyph-reveal",
         "order": 66,
+        "renderLoad": {
+          "heavy": true,
+          "preview": true
+        },
         "title": "末滴涟漪显字",
         "types": [
           "type-motion",
@@ -35208,6 +35258,10 @@
       {
         "id": "windows-light-car-by-car",
         "order": 110,
+        "renderLoad": {
+          "heavy": true,
+          "preview": true
+        },
         "title": "车窗逐节亮灭",
         "types": [
           "rhythm",
@@ -35300,6 +35354,10 @@
       {
         "id": "tunnel-blink-black",
         "order": 111,
+        "renderLoad": {
+          "heavy": true,
+          "preview": true
+        },
         "title": "隧道黑场换景",
         "types": [
           "transition",
@@ -37391,6 +37449,10 @@
       {
         "id": "tile-by-tile-island-growth",
         "order": 139,
+        "renderLoad": {
+          "heavy": true,
+          "preview": true
+        },
         "title": "逐块长岛配音符",
         "types": [
           "composition",
@@ -37548,6 +37610,10 @@
       {
         "id": "carried-light-meter",
         "order": 141,
+        "renderLoad": {
+          "heavy": true,
+          "preview": true
+        },
         "title": "随身灯即情绪",
         "types": [
           "composition",
@@ -37706,6 +37772,10 @@
       {
         "id": "snap-build-collapse-rebuild",
         "order": 143,
+        "renderLoad": {
+          "heavy": true,
+          "preview": true
+        },
         "title": "拼搭、崩塌、用零件重建",
         "types": [
           "composition",
@@ -38085,6 +38155,10 @@
       {
         "id": "tilt-shift-focus-band",
         "order": 148,
+        "renderLoad": {
+          "heavy": true,
+          "preview": true
+        },
         "title": "移轴焦带",
         "types": [
           "camera",
@@ -38153,6 +38227,9 @@
       {
         "id": "projection-layers-by-time",
         "order": 149,
+        "renderLoad": {
+          "heavy": true
+        },
         "title": "投影按年代逐层刷上白模",
         "types": [
           "composition",
@@ -38234,6 +38311,9 @@
       {
         "id": "sun-clock-shadow-trace",
         "order": 150,
+        "renderLoad": {
+          "heavy": true
+        },
         "title": "日晷与投影阴影轨迹",
         "types": [
           "hud",
@@ -39425,6 +39505,9 @@
       {
         "id": "orbit-explode-3d",
         "order": 165,
+        "renderLoad": {
+          "heavy": true
+        },
         "title": "环绕中逐层爆炸再合拢",
         "types": [
           "camera",
@@ -39499,6 +39582,9 @@
       {
         "id": "dimensions-drawn-on-object",
         "order": 166,
+        "renderLoad": {
+          "heavy": true
+        },
         "title": "实物上画尺寸",
         "types": [
           "hud"

@@ -2,11 +2,13 @@
 
 复刻范围为完整51秒代码影片，原作固定在`bebbbe1aa92a3cb4bb6f83500e61b23a17d1aa00`，来源见[条目JSON](../../../entries/cases/lemo-paper-lantern.json)。
 
+原画质使用 2 倍空间超采样。轻量预览使用 1 倍，保留时间线、构图及后处理。
+
 ## 相对原作的删改
 
 | 文件 | 删改内容 | 原因 |
 | --- | --- | --- |
-| `index.html` | 从case-native模板创建同源iframe，预载字体、运行模块、时间表和音轨，等待load与READY后按原帧率调用render(t)。 | 接入MotionKit舞台、时间线和声音。 |
+| `index.html` | 从case-native模板创建同源iframe，预载字体、运行模块、时间表和音轨，等待 `filmBoot` 就绪后按原帧率调用render(t)。 | 接入MotionKit舞台、时间线和声音。 |
 | `film/index.html`、`fonts/fonts.css` | 两条字体声明移到fonts/fonts.css，字体路径指向本案例fonts/；原字号、字重和排版保留。 | 本库字体路径接入。 |
 | `film/index.html` | import map将Three.js与addons指向本案例vendor/three@0.170.0/。 | 固定版本运行库接入。 |
 | `audio/film.m4a` | 从Release成片以`-vn -c:a copy`流复制。 | 沿用正式旁白、配乐、拟音和混音。 |
@@ -18,7 +20,7 @@
 
 ## 适配层
 
-`MotionKit.load.prepare`预载后创建同源iframe，等待load和`window.READY === true`，以`MotionKit.mountFilm`接入1920×1080、30fps、51秒横屏舞台。`renderAt(t)`执行并等待`upstream.render(Math.round(t*30)/30)`。原作使用SSAA2，逐帧渲染直接取自上游render(t)。
+`MotionKit.load.prepare`预载后创建同源iframe，等待 `filmBoot` 就绪，以`MotionKit.mountFilm`接入1920×1080、30fps、51秒横屏舞台。`renderAt(t)`执行并等待`upstream.render(Math.round(t*30)/30)`。原作使用SSAA2，逐帧渲染直接取自上游render(t)。
 
 `?embed`隐藏控制条，`?render`暂停自动播放与声音，`?t=秒`定位；减少动态时暂停在9.6秒。六个镜头标记取DEMO.md的Shots与timeline.json，音轨默认关闭。
 

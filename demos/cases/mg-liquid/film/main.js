@@ -12,7 +12,8 @@ async function init() {
   await document.fonts.load('600 20px "Inter"');
   await document.fonts.ready;
   const cues = await (await MotionKit.load.fetch('./film/cues.json')).json();
-  const eng = createEngine(document.getElementById('c'), W, H);
+  const preview = new URLSearchParams(location.search).get('atlasQuality') === 'light';
+  const eng = createEngine(document.getElementById('c'), W, H, preview ? 3 : 1);
   // wordmark SDF
   const sdf = buildLetterSDF({ word: 'drop', family: '"Fraunces Liquid"', weight: 900, size: 400, tracking: 10, pad: 170, sigma: 10 });
   eng.setSDF(sdf);
@@ -43,7 +44,7 @@ async function init() {
     [4.9, 5.7, 20], [6.18, 6.8, 24], [8.5, 9.0, 20]];
   const samplesAt = (t) => { for (const [a, b, n] of FAST) if (t >= a && t <= b) return n; return 10; };
   window.renderAt = async (t) => {
-    const N = Math.max(1, samplesAt(t));
+    const N = preview ? 2 : Math.max(1, samplesAt(t));
     const Ss = [];
     for (let s = 0; s < N; s++) {
 

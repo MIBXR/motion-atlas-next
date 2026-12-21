@@ -5,6 +5,9 @@
   "pattern": {
     "id": "sun-clock-shadow-trace",
     "order": 150,
+    "renderLoad": {
+      "heavy": true
+    },
     "title": "日晷与投影阴影轨迹",
     "types": [
       "hud",
@@ -142,7 +145,7 @@
     },
     {
       "path": "demos/cases/lemo-white-model/fidelity.md",
-      "bytes": 3511,
+      "bytes": 3515,
       "role": "doc"
     },
     {
@@ -167,7 +170,7 @@
     },
     {
       "path": "demos/cases/lemo-white-model/film/index.html",
-      "bytes": 700,
+      "bytes": 807,
       "role": "source"
     },
     {
@@ -237,7 +240,7 @@
     },
     {
       "path": "demos/cases/lemo-white-model/index.html",
-      "bytes": 3485,
+      "bytes": 3459,
       "role": "source"
     },
     {
@@ -427,17 +430,17 @@
     },
     {
       "path": "entries/cases/lemo-white-model.json",
-      "bytes": 9984,
+      "bytes": 10019,
       "role": "entry"
     },
     {
       "path": "entries/patterns/sun-clock-shadow-trace.json",
-      "bytes": 3175,
+      "bytes": 3210,
       "role": "entry"
     },
     {
       "path": "kit/motion-kit.js",
-      "bytes": 172562,
+      "bytes": 172962,
       "role": "source"
     },
     {

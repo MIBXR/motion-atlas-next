@@ -2,11 +2,13 @@
 
 复刻范围为完整代码影片，来源与固定版本见[条目JSON](../../../entries/cases/lemo-lowpoly-island.json)。
 
+原画质使用 2 倍空间超采样。轻量预览使用 1 倍，保留时间线、构图及后处理。
+
 ## 相对原作的删改
 
 | 文件 | 删改内容 | 原因 |
 | --- | --- | --- |
-| `index.html` | 预载资源，同源iframe等待load与READY后按原fps调用render(t)。 | 接入MotionKit舞台、时间线与声音。 |
+| `index.html` | 预载资源，同源iframe等待 `filmBoot` 就绪后按原fps调用render(t)。 | 接入MotionKit舞台、时间线与声音。 |
 | `film/index.html` | 字体URL指向本体fonts；Three.js以固定0.170.0本地import map加载。 | 本地目录接入。 |
 | `film/core/`、`film/index.html` | 共享运行代码原样复制，import map将/core路径映射到film/core。 | 保留原模块实现与本地路径。 |
 | `audio/film.m4a` | 从Release以-c:a copy流复制。 | 保留正式混音和时刻。 |

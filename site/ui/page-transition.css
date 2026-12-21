@@ -28,6 +28,10 @@
   transform-origin: 0 0; z-index: 8;
 }
 
+.render-choice { overflow: auto; align-content: safe center; }
+.render-choice .stage-load-panel { gap: var(--space-2); }
+.render-choice p { color: var(--text-muted); font-size: var(--ui-xs); }
+
 .stage-camera { position: absolute; inset: 0; }
 .page-overlay .stage-cover {
   position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%;

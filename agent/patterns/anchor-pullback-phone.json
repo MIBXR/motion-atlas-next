@@ -256,7 +256,7 @@
     },
     {
       "path": "demos/cases/lemo-brick-toy/fidelity.md",
-      "bytes": 3887,
+      "bytes": 3986,
       "role": "doc"
     },
     {
@@ -286,12 +286,12 @@
     },
     {
       "path": "demos/cases/lemo-brick-toy/film/index.html",
-      "bytes": 653,
+      "bytes": 760,
       "role": "source"
     },
     {
       "path": "demos/cases/lemo-brick-toy/film/main.js",
-      "bytes": 21361,
+      "bytes": 21440,
       "role": "source"
     },
     {
@@ -341,7 +341,7 @@
     },
     {
       "path": "demos/cases/lemo-brick-toy/index.html",
-      "bytes": 3149,
+      "bytes": 3227,
       "role": "source"
     },
     {
@@ -1341,7 +1341,7 @@
     },
     {
       "path": "entries/cases/lemo-brick-toy.json",
-      "bytes": 9486,
+      "bytes": 9538,
       "role": "entry"
     },
     {
@@ -1371,7 +1371,7 @@
     },
     {
       "path": "kit/motion-kit.js",
-      "bytes": 172562,
+      "bytes": 172962,
       "role": "source"
     },
     {

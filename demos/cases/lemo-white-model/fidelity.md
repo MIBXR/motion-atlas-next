@@ -6,7 +6,7 @@
 
 | 文件 | 删改内容 | 原因 |
 | --- | --- | --- |
-| index.html | 按原fps调用原作render(t)，等待iframe load与READY；预载运行资源并挂接成片音轨。 | 接入MotionKit的时间线、定位、播放与减少动态。 |
+| index.html | 按原fps调用原作render(t)，等待 `filmBoot` 就绪；预载运行资源并挂接成片音轨。 | 接入MotionKit的时间线、定位、播放与减少动态。 |
 | film/index.html | 字体与import map定位到本案例fonts/、film/core/与固定three.js子集。 | 接入本地路径。 |
 | audio/film.m4a | 由Release公开成片以-c:a copy提取。 | 保留原成片混音。 |
 | source/ | 保存上游不参与成品运行的制作文件与原始来源、许可证据；stills留在上游。 | 保留重建所需资料。 |
@@ -14,7 +14,7 @@
 
 ## 适配层
 
-`MotionKit.load.prepare`预载资源，等待原作`READY`；`MotionKit.mountFilm`使用1920×1080、24fps、40.000000秒，`renderAt(t)`调用并等待`render(round(t×fps)/fps)`。镜头标记取DEMO.md的Shots。
+`MotionKit.load.prepare`预载资源，等待 `filmBoot` 就绪；`MotionKit.mountFilm`使用1920×1080、24fps、40.000000秒，`renderAt(t)`调用并等待`render(round(t×fps)/fps)`。镜头标记取DEMO.md的Shots。
 
 `?embed`隐藏工具栏，`?render`暂停播放与声音，`?t=秒`定位；减少动态时停在30.4秒。音轨为公开成片流复制，默认关闭。画面由原作render(t)直接生成。
 

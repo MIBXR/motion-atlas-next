@@ -1,6 +1,7 @@
 {
   "id": "dimensions-drawn-on-object",
   "order": 166,
+  "renderLoad": { "heavy": true },
   "title": "实物上画尺寸",
   "types": [
     "hud"

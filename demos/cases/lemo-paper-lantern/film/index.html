@@ -13,5 +13,9 @@ html, body { margin: 0; background: #000; overflow: hidden; }
 </style>
 <script type="importmap">{ "imports": { "three": "../vendor/three@0.170.0/build/three.module.js", "three/addons/": "../vendor/three@0.170.0/examples/jsm/" } }</script>
 </head><body><canvas id="c"></canvas><div id="card"></div><div id="sub"><div class="band"><div class="zh"></div><div class="en"></div></div></div>
-<script type="module" src="src/main.js"></script>
+<script src="../../../../kit/motion-kit.js" data-film-boot></script>
+<script type="module">
+  import './src/main.js';
+  window.filmBoot.resolve();
+</script>
 </body></html>

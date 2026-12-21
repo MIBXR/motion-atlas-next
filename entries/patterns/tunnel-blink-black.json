@@ -1,6 +1,7 @@
 {
   "id": "tunnel-blink-black",
   "order": 111,
+  "renderLoad": { "heavy": true, "preview": true },
   "title": "隧道黑场换景",
   "types": [
     "transition",

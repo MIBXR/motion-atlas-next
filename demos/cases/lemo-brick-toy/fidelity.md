@@ -2,11 +2,13 @@
 
 完整代码影片的来源与固定版本见[条目JSON](../../../entries/cases/lemo-brick-toy.json)。
 
+原画质使用 2 倍空间超采样。轻量预览使用 1 倍，保留时间线、构图及后处理。
+
 ## 相对原作的删改
 
 | 文件 | 删改内容 | 原因 |
 | --- | --- | --- |
-| `index.html` | 预载运行文件、字体与音轨，等待iframe的load和READY，再按原fps调用并等待render(t)。 | 接入MotionKit舞台、时间线与声音。 |
+| `index.html` | 预载运行文件、字体与音轨，等待 `filmBoot` 就绪，再按原fps调用并等待render(t)。 | 接入MotionKit舞台、时间线与声音。 |
 | `film/index.html` | 字体入口指向../fonts/；import map把/core/lib.js映射至./core/lib.js。 | 相对路径接入。 |
 | `film/core/lib.js` | 复制固定提交的共享运行代码，文本使用LF。 | 本地运行依赖。 |
 | `audio/film.m4a` | 从Release以-c:a copy流复制。 | 沿用正式混音。 |
@@ -21,7 +23,7 @@
 
 ## 适配层
 
-`index.html`通过`MotionKit.load.prepare`预载，以同源iframe加载`film/index.html`，等待`window.READY === true`后调用`MotionKit.mountFilm`。舞台1920×1080、24fps、54.000000秒；`renderAt(t)`等待`upstream.render(Math.round(t*24)/24)`。音轨来自Release正式混音，默认关闭。
+`index.html`通过`MotionKit.load.prepare`预载，以同源iframe加载`film/index.html`，等待 `filmBoot` 就绪后调用`MotionKit.mountFilm`。舞台1920×1080、24fps、54.000000秒；`renderAt(t)`等待`upstream.render(Math.round(t*24)/24)`。音轨来自Release正式混音，默认关闭。
 
 `?embed`隐藏控制条，`?render`暂停自动播放与声音，`?t=秒`定位；减少动态时暂停在条目的previewAt。镜头标记取DEMO.md的Shots和源码时间表。
 

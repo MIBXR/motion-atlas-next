@@ -57,12 +57,11 @@
     const frame = document.createElement('iframe');
     frame.id = 'film';
     frame.title = "21 Keys, Opened";
-    const loaded = new Promise(resolve => frame.addEventListener('load', resolve, { once: true }));
+    const boot = MotionKit.waitForFrame(frame, 'film');
     frame.src = 'film/index.html';
     document.querySelector('#stage').append(frame);
-    await loaded;
-    const upstream = frame.contentWindow;
-    while (upstream.READY !== true) await new Promise(requestAnimationFrame);
+    const upstream = await boot;
+    upstream.addEventListener('webglcontextlost', () => MotionKit.load.fail(new Error('图形上下文已丢失')), true);
     MotionKit.mountFilm({
       film: { duration: 38.75, width: 1920, height: 1080, fps: 24,
         async renderAt(t) { await upstream.render(Math.round(t * 24) / 24); },

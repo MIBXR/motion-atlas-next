@@ -206,7 +206,7 @@
     },
     {
       "path": "demos/cases/lemo-lowpoly-island/fidelity.md",
-      "bytes": 4327,
+      "bytes": 4440,
       "role": "doc"
     },
     {
@@ -221,7 +221,7 @@
     },
     {
       "path": "demos/cases/lemo-lowpoly-island/film/index.html",
-      "bytes": 605,
+      "bytes": 712,
       "role": "source"
     },
     {
@@ -281,7 +281,7 @@
     },
     {
       "path": "demos/cases/lemo-lowpoly-island/index.html",
-      "bytes": 3114,
+      "bytes": 3192,
       "role": "source"
     },
     {
@@ -501,7 +501,7 @@
     },
     {
       "path": "entries/cases/lemo-lowpoly-island.json",
-      "bytes": 10104,
+      "bytes": 10156,
       "role": "entry"
     },
     {
@@ -516,7 +516,7 @@
     },
     {
       "path": "kit/motion-kit.js",
-      "bytes": 172562,
+      "bytes": 172962,
       "role": "source"
     },
     {

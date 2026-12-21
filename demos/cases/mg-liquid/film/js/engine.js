@@ -33,7 +33,8 @@ function tex(gl, w, h, ifmt, fmt, type, filter, data = null, mips = false) {
 }
 function fbo(gl, t) { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return f; }
 
-export function createEngine(canvas, W, H) {
+export function createEngine(canvas, W, H, pixelSize = 1) {
+  const sw = W / pixelSize, sh = H / pixelSize;
   const gl = canvas.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false, alpha: false, premultipliedAlpha: false });
   if (!gl) throw new Error('no webgl2');
   if (!gl.getExtension('EXT_color_buffer_float')) throw new Error('no EXT_color_buffer_float');
@@ -43,15 +44,20 @@ export function createEngine(canvas, W, H) {
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
   const P = { scene: prog(gl, FS_SCENE), bright: prog(gl, FS_BRIGHT), post: prog(gl, FS_POST) };
-  const hdrT = tex(gl, W, H, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, gl.LINEAR), hdrF = fbo(gl, hdrT);
-  const bw = W / 2, bh = H / 2;
+  const hdrT = tex(gl, sw, sh, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, gl.LINEAR), hdrF = fbo(gl, hdrT);
+  const bw = sw / 2, bh = sh / 2;
   const brT = tex(gl, bw, bh, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, gl.LINEAR, null, true), brF = fbo(gl, brT);
   gl.bindTexture(gl.TEXTURE_2D, brT); gl.generateMipmap(gl.TEXTURE_2D);
   const typeT = tex(gl, W, H, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR);
   const backT = tex(gl, 4, 4, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR);
   let sdfT = null, sdfSize = [1, 1];
 
-  const bufB = new Float32Array(NB * 4), bufBX = new Float32Array(NB * 4);
+  const balls = new Float32Array(2 * NB * 4);
+  const bufB = balls.subarray(0, NB * 4), bufBX = balls.subarray(NB * 4);
+  const ballBuffer = gl.createBuffer();
+  gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, ballBuffer);
+  gl.bufferData(gl.UNIFORM_BUFFER, balls.byteLength, gl.DYNAMIC_DRAW);
+  gl.uniformBlockBinding(P.scene.p, gl.getUniformBlockIndex(P.scene.p, 'Balls'), 0);
   const bufS = new Float32Array(NS * 4), bufSX = new Float32Array(NS * 4);
 
   function setSDF(sdf) {
@@ -66,7 +72,7 @@ export function createEngine(canvas, W, H) {
   function render(Ss, typeCanvas) {
     if (!Array.isArray(Ss)) Ss = [Ss];
     const S = Ss[Math.floor(Ss.length / 2)];
-    gl.bindFramebuffer(gl.FRAMEBUFFER, hdrF); gl.viewport(0, 0, W, H);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, hdrF); gl.viewport(0, 0, sw, sh);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND); gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.CONSTANT_COLOR, gl.ONE);
     const w = 1 / Ss.length; gl.blendColor(w, w, w, w);
@@ -77,6 +83,7 @@ export function createEngine(canvas, W, H) {
   function drawScene(S) {
     // ---------- scene ----------
     const { p, u } = P.scene; gl.useProgram(p);
+    gl.uniform1f(u.uPixelSize, pixelSize);
     gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uT, S.t);
     gl.uniform4f(u.uCam, S.cam.zoom, S.cam.px, S.cam.py, 0); gl.uniform2f(u.uCam2, S.cam.ox, S.cam.oy);
     gl.uniform1f(u.uK, S.k); gl.uniform2f(u.uSpot, S.spot ?? 1, S.halo || 0);
@@ -91,7 +98,9 @@ export function createEngine(canvas, W, H) {
       const s = S.segs[i];
       bufS.set([s.ax, s.ay, s.bx, s.by], i * 4); bufSX.set([s.ra, s.rb, s.u, 0], i * 4);
     }
-    gl.uniform1i(u.uNB, nb); gl.uniform4fv(u.uB, bufB); gl.uniform4fv(u.uBX, bufBX);
+    gl.uniform1i(u.uNB, nb);
+    gl.bindBuffer(gl.UNIFORM_BUFFER, ballBuffer);
+    gl.bufferSubData(gl.UNIFORM_BUFFER, 0, balls);
     gl.uniform1i(u.uNS, ns); gl.uniform4fv(u.uS, bufS); gl.uniform4fv(u.uSX, bufSX);
     const L = new Float32Array(16), LX = new Float32Array(16), LP = new Float32Array(16), LM = new Float32Array(16);
     for (let i = 0; i < 4; i++) {
@@ -129,7 +138,7 @@ export function createEngine(canvas, W, H) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, brF); gl.viewport(0, 0, bw, bh);
     gl.useProgram(P.bright.p);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, hdrT); gl.uniform1i(P.bright.u.uSrc, 0);
-    gl.uniform2f(P.bright.u.uTexel, 1 / W, 1 / H);
+    gl.uniform2f(P.bright.u.uTexel, 1 / sw, 1 / sh);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindTexture(gl.TEXTURE_2D, brT); gl.generateMipmap(gl.TEXTURE_2D);
     // ---------- post ----------

@@ -111,7 +111,7 @@ export interface MaterialDemoController {
   demoSync: DemoSyncBridge;
   selectDemo: (demo?: MaterialDemoEntry) => void;
   replay: () => void;
-  openInNewTab: () => void;
+  openInNewTab: (url: (src: string) => string) => void;
 }
 
 interface DisplayedState {
@@ -535,9 +535,9 @@ export function useMaterialDemoController(
     setReloadKey(n => n + 1);
   }, [coldLoad, demos, resolveLiveHref]);
 
-  const openInNewTab = useCallback(() => {
+  const openInNewTab = useCallback((url: (src: string) => string) => {
     const targetHref = resolveLiveHref();
-    if (targetHref) window.open(targetHref, "_blank", "noopener");
+    if (targetHref) window.open(url(targetHref), "_blank", "noopener");
   }, [resolveLiveHref]);
 
   const visibleDemoId = pendingDemoId ?? displayed.demoId;

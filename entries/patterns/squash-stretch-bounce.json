@@ -1,6 +1,7 @@
 {
   "id": "squash-stretch-bounce",
   "order": 18,
+  "renderLoad": { "heavy": true, "preview": true },
   "title": "预备、拉伸与压扁回弹",
   "types": [
     "rhythm"

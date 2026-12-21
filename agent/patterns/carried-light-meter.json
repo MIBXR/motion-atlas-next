@@ -5,6 +5,10 @@
   "pattern": {
     "id": "carried-light-meter",
     "order": 141,
+    "renderLoad": {
+      "heavy": true,
+      "preview": true
+    },
     "title": "随身灯即情绪",
     "types": [
       "composition",
@@ -121,7 +125,7 @@
     },
     {
       "path": "demos/cases/lemo-hd-2d/fidelity.md",
-      "bytes": 3637,
+      "bytes": 3736,
       "role": "doc"
     },
     {
@@ -166,7 +170,7 @@
     },
     {
       "path": "demos/cases/lemo-hd-2d/film/index.html",
-      "bytes": 599,
+      "bytes": 706,
       "role": "source"
     },
     {
@@ -246,7 +250,7 @@
     },
     {
       "path": "demos/cases/lemo-hd-2d/index.html",
-      "bytes": 2410,
+      "bytes": 2493,
       "role": "source"
     },
     {
@@ -396,17 +400,17 @@
     },
     {
       "path": "entries/cases/lemo-hd-2d.json",
-      "bytes": 8951,
+      "bytes": 9003,
       "role": "entry"
     },
     {
       "path": "entries/patterns/carried-light-meter.json",
-      "bytes": 3225,
+      "bytes": 3277,
       "role": "entry"
     },
     {
       "path": "kit/motion-kit.js",
-      "bytes": 172562,
+      "bytes": 172962,
       "role": "source"
     },
     {

@@ -1,3 +1,4 @@
+import { RenderSession, watchRenderErrors } from "@/ui/RenderGate";
 import { DetailPhase, StageCover } from "@/ui/StageCover";
 import { StageToolbar } from "@/ui/StageToolbar";
 import { LinkButton } from "@/ui/LinkButton";
@@ -115,6 +116,7 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
   demoSync?: DemoSyncBridge;
   mountKey?: string;
 } = {}) {
+  const { fail } = useContext(RenderSession);
   const [state, setState] = useState(initialLoad);
   const theme = useEffectiveTheme();
   const themePreference = useTheme();
@@ -136,6 +138,7 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
 
   useLayoutEffect(() => {
     const iframe = frame.current!;
+    const stopWatching = watchRenderErrors(iframe, fail);
     const url = new URL(src, document.baseURI);
     const { origin } = url;
     const session = ++nextSession;
@@ -264,6 +267,7 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
         if (demoSyncEnabled && currentDoc && lastReportedDoc === null) lastReportedDoc = currentDoc;
       }
       clearLoadingTimers();
+      if (phase === "error") fail?.(loading.phase === "ready" ? "播放已中断" : "作品加载失败");
       update({ phase, visible: phase === "ready" ? loading.visible : true,
         interrupted: phase === "error" && loading.phase === "ready" });
     };
@@ -536,6 +540,7 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
     start();
     iframe.src = url.href;
     return () => {
+      stopWatching?.();
       active = false;
       sender.current = null;
       pushThemeRef.current = null;
@@ -549,7 +554,7 @@ function useStageLoad(frame: RefObject<HTMLIFrameElement | null>, src: string, r
       unsubscribe?.();
       (motion ?? childWindow()?.__motion)?.dispose?.();
     };
-  }, [frame, src, reload, mode, demoSyncEnabled, mountKey]);
+  }, [frame, src, reload, mode, demoSyncEnabled, mountKey, fail]);
 
   useEffect(() => {
     pushThemeRef.current?.(theme, themePreference);
@@ -634,7 +639,8 @@ function normBeats(list: Beat[] | undefined, duration: number): Beat[] {
   return (list ?? []).filter(b => Number.isFinite(b.t) && b.t >= 0 && (!duration || b.t <= duration + 0.001)).sort((a, b) => a.t - b.t);
 }
 
-export function MotionPlayer({ demo, title, beats: entryBeats, fallbackBeats, energy, orients: entryOrients }: PlayerProps) {
+export function MotionPlayer({ demo: entrypoint, title, beats: entryBeats, fallbackBeats, energy, orients: entryOrients }: PlayerProps) {
+  const demo = useContext(RenderSession).url(entrypoint);
   const route = useRoute();
   const routeRef = useRef(route);
   routeRef.current = route;
@@ -1049,7 +1055,7 @@ export function MaterialFrame({ src, mountNonce = 0, reloadKey = 0, title, tools
   banner?: ReactNode;
   demoSync?: DemoSyncBridge;
   onReplay?: () => void;
-  onOpenInNewTab?: () => void;
+  onOpenInNewTab?: (url: (src: string) => string) => void;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [attempt, setAttempt] = useState(0);
@@ -1061,7 +1067,8 @@ export function MaterialFrame({ src, mountNonce = 0, reloadKey = 0, title, tools
     mutedOnExit.current = closing;
     frame.current?.contentWindow?.postMessage({ type: "motion:sound", on: !closing }, location.origin);
   }, [phase]);
-  const cleanSrc = standaloneMaterialUrl(src);
+  const render = useContext(RenderSession);
+  const cleanSrc = standaloneMaterialUrl(render.url(src));
   const mountKey = `${cleanSrc}\0${mountNonce}\0${reloadKey}\0${attempt}`;
   const { state: load } = useStageLoad(frame, cleanSrc, reloadKey + attempt, "material", { demoSync, mountKey });
   const retry = useCallback(() => {
@@ -1069,9 +1076,9 @@ export function MaterialFrame({ src, mountNonce = 0, reloadKey = 0, title, tools
     else setAttempt(n => n + 1);
   }, [onReplay]);
   const open = useCallback(() => {
-    if (onOpenInNewTab) onOpenInNewTab();
+    if (onOpenInNewTab) onOpenInNewTab(render.url);
     else window.open(cleanSrc, "_blank", "noopener");
-  }, [cleanSrc, onOpenInNewTab]);
+  }, [cleanSrc, onOpenInNewTab, render]);
   const ready = load.phase === "ready";
   return (
     <div className="stage">

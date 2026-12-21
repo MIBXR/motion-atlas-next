@@ -1,6 +1,7 @@
 {
   "id": "carried-light-meter",
   "order": 141,
+  "renderLoad": { "heavy": true, "preview": true },
   "title": "随身灯即情绪",
   "types": [
     "composition",

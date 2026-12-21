@@ -1,6 +1,7 @@
 {
   "id": "tile-by-tile-island-growth",
   "order": 139,
+  "renderLoad": { "heavy": true, "preview": true },
   "title": "逐块长岛配音符",
   "types": [
     "composition",

@@ -1,6 +1,7 @@
 {
   "id": "lemo-white-model",
   "order": 64,
+  "renderLoad": { "heavy": true },
   "title": "被炸平的城市怎样长回来 · 白模投影",
   "subtitle": "How a Flattened City Grew Back",
   "carriers": [

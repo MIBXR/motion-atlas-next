@@ -1,6 +1,7 @@
 {
   "id": "orbit-explode-3d",
   "order": 165,
+  "renderLoad": { "heavy": true },
   "title": "环绕中逐层爆炸再合拢",
   "types": [
     "camera",
