@@ -10,13 +10,14 @@ import { makeRockets } from './rockets.js';
 
 const W = 1920, H = 1080;
 const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
-renderer.setPixelRatio(2); renderer.setSize(W, H);
+const ssaa = new URLSearchParams(location.search).get('ssaa') === '1' ? 1 : 2;
+renderer.setPixelRatio(ssaa); renderer.setSize(W, H);
 renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.getElementById('stage').appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(32, W / H, .5, 3000);
-const post = makePost(renderer, scene, camera, W, H, { ssaa: 2, ao: true, aoRadius: 3.5, aoThickness: 3, aoAmt: .9 });
+const post = makePost(renderer, scene, camera, W, H, { ssaa, ao: true, aoRadius: 3.5, aoThickness: 3, aoAmt: .9 });
 post.bloom.strength = .14; post.bloom.threshold = 1.3;
 post.vig.uniforms.amt.value = .36; post.vig.uniforms.warm.value = -.35; post.vig.uniforms.contrast.value = .26; post.vig.uniforms.sat.value = 1.1;
 

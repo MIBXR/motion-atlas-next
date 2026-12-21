@@ -1,6 +1,7 @@
 {
   "id": "snap-build-collapse-rebuild",
   "order": 143,
+  "renderLoad": { "heavy": true, "preview": true },
   "title": "拼搭、崩塌、用零件重建",
   "types": [
     "composition",

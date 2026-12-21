@@ -5,6 +5,10 @@
   "pattern": {
     "id": "phase-offset-liquid-flood",
     "order": 64,
+    "renderLoad": {
+      "heavy": true,
+      "preview": true
+    },
     "title": "三层液浪漫屏",
     "types": [
       "transition",
@@ -105,7 +109,7 @@
     },
     {
       "path": "demos/cases/mg-liquid/fidelity.md",
-      "bytes": 5964,
+      "bytes": 6192,
       "role": "doc"
     },
     {
@@ -120,7 +124,7 @@
     },
     {
       "path": "demos/cases/mg-liquid/film/js/engine.js",
-      "bytes": 9243,
+      "bytes": 9698,
       "role": "source"
     },
     {
@@ -130,7 +134,7 @@
     },
     {
       "path": "demos/cases/mg-liquid/film/js/shaders.js",
-      "bytes": 28643,
+      "bytes": 28694,
       "role": "source"
     },
     {
@@ -150,7 +154,7 @@
     },
     {
       "path": "demos/cases/mg-liquid/film/main.js",
-      "bytes": 3456,
+      "bytes": 3575,
       "role": "source"
     },
     {
@@ -255,17 +259,17 @@
     },
     {
       "path": "entries/cases/mg-liquid.json",
-      "bytes": 16286,
+      "bytes": 16338,
       "role": "entry"
     },
     {
       "path": "entries/patterns/phase-offset-liquid-flood.json",
-      "bytes": 3214,
+      "bytes": 3266,
       "role": "entry"
     },
     {
       "path": "kit/motion-kit.js",
-      "bytes": 172562,
+      "bytes": 172962,
       "role": "source"
     },
     {

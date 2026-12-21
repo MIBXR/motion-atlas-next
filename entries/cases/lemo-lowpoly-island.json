@@ -1,6 +1,7 @@
 {
   "id": "lemo-lowpoly-island",
   "order": 59,
+  "renderLoad": { "heavy": true, "preview": true },
   "title": "长出来的小岛 · 低多边形等距",
   "subtitle": "The Island That Grew",
   "carriers": [

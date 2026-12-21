@@ -12,6 +12,7 @@ import { href, useRoute } from "../core/router";
 import { toggleCompare, toggleFavorite, useCompare, useFavorites } from "../core/store";
 import { KIND_NAME, type Entry, type Kind } from "../core/types";
 import { DetailPhase, DetailReady, StageEntry, useDetailReady } from "./StageCover";
+import { RenderGate } from "./RenderGate";
 import { SectionNav } from "./blocks";
 import { byId, useAtlas } from "./context";
 import { useScrollFade } from "./use-scroll-fade";
@@ -236,7 +237,11 @@ export function DetailLayout({ kind, e, subtitle, meta, actions, stage, children
       {phase === "active" && ready && query && <SearchPosition root={root} field={field} content={e} />}
       <div className="detail-body">
         {stage && <div className="detail-stage">
-          <StageEntry value={e}><DetailReady value={ready}>{stage}</DetailReady></StageEntry>
+          <StageEntry value={e}><DetailReady value={ready}>{
+            e.renderLoad?.heavy
+              ? <RenderGate key={kind + "/" + e.id} kind={kind} load={e.renderLoad}>{stage}</RenderGate>
+              : stage
+          }</DetailReady></StageEntry>
         </div>}
         <div className="detail-content">
           <SectionNav sections={sections} active={active} />

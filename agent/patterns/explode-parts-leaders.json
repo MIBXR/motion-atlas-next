@@ -387,7 +387,7 @@
     },
     {
       "path": "demos/cases/lemo-teardown/fidelity.md",
-      "bytes": 3739,
+      "bytes": 3746,
       "role": "doc"
     },
     {
@@ -422,7 +422,7 @@
     },
     {
       "path": "demos/cases/lemo-teardown/film/index.html",
-      "bytes": 1331,
+      "bytes": 1438,
       "role": "source"
     },
     {
@@ -497,7 +497,7 @@
     },
     {
       "path": "demos/cases/lemo-teardown/index.html",
-      "bytes": 4037,
+      "bytes": 4011,
       "role": "source"
     },
     {
@@ -917,7 +917,7 @@
     },
     {
       "path": "entries/cases/lemo-teardown.json",
-      "bytes": 9675,
+      "bytes": 9710,
       "role": "entry"
     },
     {
@@ -932,7 +932,7 @@
     },
     {
       "path": "kit/motion-kit.js",
-      "bytes": 172562,
+      "bytes": 172962,
       "role": "source"
     },
     {

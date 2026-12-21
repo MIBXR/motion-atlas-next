@@ -3104,6 +3104,7 @@
       }
       url.searchParams.set('embed', '1');
       url.searchParams.set('render', '1');
+      if (channel.has('atlasQuality')) url.searchParams.set('atlasQuality', channel.get('atlasQuality'));
       if (!segment.nativeAudio) url.searchParams.set('noaudio', '1');
       if (!records.has(url.href)) {
         const frame = document.createElement('iframe');
@@ -3141,6 +3142,7 @@
       const record = [...records.values()].find(item => item.frame?.contentWindow === event.source);
       if (!record || !trustedOrigin(event, location.origin)) return;
       if (event.data?.type === 'motion:loading') load.source(record.frame.src, event.data);
+      if (channel.has('atlasQuality') && event.data?.type === 'motion:error') failLoading(new Error('来源作品渲染失败'));
     });
 
     const sourceTimeAt = (segment, time) => segment.from + clamp(time - segment.start, 0, segment.end - segment.start);
@@ -3573,6 +3575,9 @@
       if (!KIT.readyState && (e.target === global || e.target?.tagName === 'SCRIPT')) failLoading(e.error || e.message || e.target.src);
     }, { capture: true });
     listen(global, 'unhandledrejection', e => { if (!KIT.readyState) failLoading(e.reason); });
+    if (channel.has('atlasQuality')) {
+      listen(global, 'webglcontextlost', () => failLoading(new Error('图形上下文已丢失')), { capture: true });
+    }
     listen(document, 'DOMContentLoaded', () => { if (!KIT.readyState) reportLoading(); }, { once: true });
     const ready = Promise.race([exposed, loadingFailed]).then(tl => tl.ready);
     ready.catch(() => {});

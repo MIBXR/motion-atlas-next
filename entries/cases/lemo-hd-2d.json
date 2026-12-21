@@ -1,6 +1,7 @@
 {
   "id": "lemo-hd-2d",
   "order": 54,
+  "renderLoad": { "heavy": true, "preview": true },
   "title": "提灯人 · HD-2D",
   "subtitle": "The Lampbearer",
   "carriers": [

@@ -1,6 +1,7 @@
 {
   "id": "tilt-shift-focus-band",
   "order": 148,
+  "renderLoad": { "heavy": true, "preview": true },
   "title": "移轴焦带",
   "types": [
     "camera",

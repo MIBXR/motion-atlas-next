@@ -1,6 +1,7 @@
 {
   "id": "specular-sweep-glint",
   "order": 61,
+  "renderLoad": { "heavy": true, "preview": true },
   "title": "斜向扫光与星芒",
   "types": [
     "texture",

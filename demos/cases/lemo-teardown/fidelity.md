@@ -6,7 +6,7 @@
 
 | 文件 | 删改内容 | 原因 |
 | --- | --- | --- |
-| `index.html` | MotionKit.load.prepare预载，iframe等待READY，以24fps执行并等待原作render(t)。 | 接入舞台、定位、播放与默认静音。 |
+| `index.html` | MotionKit.load.prepare预载，等待 `filmBoot` 就绪，以24fps执行并等待原作render(t)。 | 接入舞台、定位、播放与默认静音。 |
 | `film/index.html` | 字体改为../fonts/；依赖指向本条目的固定路径。 | 本库目录接入。 |
 | `audio/film.m4a` | 从Release成片以-c:a copy流复制。 | 原作声音同步。 |
 | `source/` | 保存原作制作文件、原始数据与依赖说明。 | 可编辑制作资料。 |

@@ -1,6 +1,7 @@
 {
   "id": "windows-light-car-by-car",
   "order": 110,
+  "renderLoad": { "heavy": true, "preview": true },
   "title": "车窗逐节亮灭",
   "types": [
     "rhythm",

@@ -5,6 +5,9 @@
   "pattern": {
     "id": "projection-layers-by-time",
     "order": 149,
+    "renderLoad": {
+      "heavy": true
+    },
     "title": "投影按年代逐层刷上白模",
     "types": [
       "composition",
@@ -142,7 +145,7 @@
     },
     {
       "path": "demos/cases/lemo-white-model/fidelity.md",
-      "bytes": 3511,
+      "bytes": 3515,
       "role": "doc"
     },
     {
@@ -167,7 +170,7 @@
     },
     {
       "path": "demos/cases/lemo-white-model/film/index.html",
-      "bytes": 700,
+      "bytes": 807,
       "role": "source"
     },
     {
@@ -237,7 +240,7 @@
     },
     {
       "path": "demos/cases/lemo-white-model/index.html",
-      "bytes": 3485,
+      "bytes": 3459,
       "role": "source"
     },
     {
@@ -427,17 +430,17 @@
     },
     {
       "path": "entries/cases/lemo-white-model.json",
-      "bytes": 9984,
+      "bytes": 10019,
       "role": "entry"
     },
     {
       "path": "entries/patterns/projection-layers-by-time.json",
-      "bytes": 3274,
+      "bytes": 3309,
       "role": "entry"
     },
     {
       "path": "kit/motion-kit.js",
-      "bytes": 172562,
+      "bytes": 172962,
       "role": "source"
     },
     {

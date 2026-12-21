@@ -1,6 +1,7 @@
 {
   "id": "sun-clock-shadow-trace",
   "order": 150,
+  "renderLoad": { "heavy": true },
   "title": "日晷与投影阴影轨迹",
   "types": [
     "hud",

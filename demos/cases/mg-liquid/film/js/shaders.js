@@ -28,13 +28,15 @@ precision highp float;
 in vec2 vUv; out vec4 oCol;
 ${COMMON}
 uniform vec2 uRes;
+uniform float uPixelSize;
 uniform float uT;
 uniform vec4 uCam;          // zoom, pivot x, pivot y, 0  (+ offset in uCam2)
 uniform vec2 uCam2;         // offset x,y
 uniform float uK;           // smooth-union sharpness (1/px)
 #define NB 72
 #define NS 20
-uniform int uNB; uniform vec4 uB[NB]; uniform vec4 uBX[NB];   // ball: cx cy r u | stretch angle 0 0
+uniform int uNB;
+layout(std140) uniform Balls { vec4 uB[NB]; vec4 uBX[NB]; };   // ball: cx cy r u | stretch angle 0 0
 uniform int uNS; uniform vec4 uS[NS]; uniform vec4 uSX[NS];   // seg: ax ay bx by | ra rb u 0
 uniform sampler2D uTex; uniform vec2 uTexSize;                // letter SDFs, one per channel (tex px units)
 uniform vec4 uL[4];         // letter: screen pivot x,y, grow(px), u
@@ -388,7 +390,8 @@ vec4 bubbleLayer(vec2 p, float u){
   return vec4(bc, ba);
 }
 void main(){
-  vec2 sp = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);          // screen px, y down
+  vec2 sp = gl_FragCoord.xy * uPixelSize;
+  sp.y = uRes.y - sp.y;          // screen px, y down
   vec2 p = (sp - 0.5*uRes)/uCam.x + uCam.yz + uCam2;                // world px (camera: zoom, centre)
   vec4 F = field(p);
   vec3 col;

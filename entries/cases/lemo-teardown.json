@@ -1,6 +1,7 @@
 {
   "id": "lemo-teardown",
   "order": 80,
+  "renderLoad": { "heavy": true },
   "title": "二十一键 · 产品拆解",
   "subtitle": "21 Keys, Opened",
   "carriers": [

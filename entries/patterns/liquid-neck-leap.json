@@ -1,6 +1,7 @@
 {
   "id": "liquid-neck-leap",
   "order": 63,
+  "renderLoad": { "heavy": true, "preview": true },
   "title": "液团拉丝跃起",
   "types": [
     "transition",

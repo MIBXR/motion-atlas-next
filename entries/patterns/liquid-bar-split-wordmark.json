@@ -1,6 +1,7 @@
 {
   "id": "liquid-bar-split-wordmark",
   "order": 65,
+  "renderLoad": { "heavy": true, "preview": true },
   "title": "液条断颈成字",
   "types": [
     "type-motion",

@@ -1,6 +1,7 @@
 {
   "id": "projection-layers-by-time",
   "order": 149,
+  "renderLoad": { "heavy": true },
   "title": "投影按年代逐层刷上白模",
   "types": [
     "composition",

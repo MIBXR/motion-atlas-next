@@ -99,6 +99,14 @@ Motion Atlas 的运行时由两条互补的通信轨道组成：案例与巧思�
 
 ---
 
+### 4.1 重负载 Demo 的启动与恢复
+
+条目通过 `renderLoad.heavy` 声明持续高开销，`renderLoad.preview` 表示 Demo 提供可选的轻量实现。判断与验收见[收录规范](../CONTRIBUTING.md#demo-渲染负载)。`DetailLayout` 仅为声明重负载的舞台挂载 `site/ui/RenderGate.tsx`。卡片过渡使用原有 `StageCover` 和 `DetailPhase`，进入活动态才显示选项。未选择时不挂载 Demo iframe。
+
+画质只属于本次详情会话。壳体将 `atlasQuality=original` 或 `atlasQuality=light` 写入 Demo 地址，保留已有查询和锚点。独立入口缺省使用原画质。时间线和素材沿用 `useStageLoad`。实时巧思由 `MotionKit.replay` 向来源透传选择，成片回放仍用视频。嵌套影片用 `MotionKit.waitForFrame(frame, 'film')` 等待子页 `filmBoot`，启动或渲染失败经 `MotionKit.load.fail`、`motion:error` 报告。
+
+加载失败、未捕获的运行错误或图形上下文丢失时，舞台卸载失败的实例，显示失败提示并提供同档重试、可用的另一档和返回。返回优先恢复来源列表，直达详情则回到所属库。普通条目沿用各自的加载和重试流程。
+
 ## 5. 离线逐帧出片与两级媒体缓存管线
 
 Motion Atlas 的后端零依赖并不意味着放弃视频产出与大媒体性能——仓库通过**离线 CDP 渲染管线**与**浏览器两级缓存**分别解决出片质量与在线访问速度问题：

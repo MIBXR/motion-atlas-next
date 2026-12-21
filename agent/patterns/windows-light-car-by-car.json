@@ -5,6 +5,10 @@
   "pattern": {
     "id": "windows-light-car-by-car",
     "order": 110,
+    "renderLoad": {
+      "heavy": true,
+      "preview": true
+    },
     "title": "车窗逐节亮灭",
     "types": [
       "rhythm",
@@ -427,7 +431,7 @@
     },
     {
       "path": "demos/cases/lemo-paper-lantern/fidelity.md",
-      "bytes": 4432,
+      "bytes": 4533,
       "role": "doc"
     },
     {
@@ -437,7 +441,7 @@
     },
     {
       "path": "demos/cases/lemo-paper-lantern/film/index.html",
-      "bytes": 1578,
+      "bytes": 1685,
       "role": "source"
     },
     {
@@ -507,7 +511,7 @@
     },
     {
       "path": "demos/cases/lemo-paper-lantern/index.html",
-      "bytes": 2461,
+      "bytes": 2539,
       "role": "source"
     },
     {
@@ -612,17 +616,17 @@
     },
     {
       "path": "entries/cases/lemo-paper-lantern.json",
-      "bytes": 10128,
+      "bytes": 10180,
       "role": "entry"
     },
     {
       "path": "entries/patterns/windows-light-car-by-car.json",
-      "bytes": 3751,
+      "bytes": 3803,
       "role": "entry"
     },
     {
       "path": "kit/motion-kit.js",
-      "bytes": 172562,
+      "bytes": 172962,
       "role": "source"
     },
     {

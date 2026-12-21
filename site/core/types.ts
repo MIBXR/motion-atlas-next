@@ -19,7 +19,9 @@ export interface Derived {
 }
 
 /** 条目保持原 JSON 结构，派生字段放在 $。详情组件按条目字段读取。 */
-export type Entry = { id: string; order: number; title: string; $: Derived } & Record<string, any>;
+export interface RenderLoad { heavy: boolean; preview?: boolean }
+
+export type Entry = { id: string; order: number; title: string; $: Derived; renderLoad?: RenderLoad } & Record<string, any>;
 
 export interface DocInfo { path: string; title: string; group: string }
 

@@ -1,6 +1,7 @@
 {
   "id": "phase-offset-liquid-flood",
   "order": 64,
+  "renderLoad": { "heavy": true, "preview": true },
   "title": "三层液浪漫屏",
   "types": [
     "transition",

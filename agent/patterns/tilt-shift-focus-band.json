@@ -5,6 +5,10 @@
   "pattern": {
     "id": "tilt-shift-focus-band",
     "order": 148,
+    "renderLoad": {
+      "heavy": true,
+      "preview": true
+    },
     "title": "移轴焦带",
     "types": [
       "camera",
@@ -109,7 +113,7 @@
     },
     {
       "path": "demos/cases/lemo-hd-2d/fidelity.md",
-      "bytes": 3637,
+      "bytes": 3736,
       "role": "doc"
     },
     {
@@ -154,7 +158,7 @@
     },
     {
       "path": "demos/cases/lemo-hd-2d/film/index.html",
-      "bytes": 599,
+      "bytes": 706,
       "role": "source"
     },
     {
@@ -234,7 +238,7 @@
     },
     {
       "path": "demos/cases/lemo-hd-2d/index.html",
-      "bytes": 2410,
+      "bytes": 2493,
       "role": "source"
     },
     {
@@ -384,17 +388,17 @@
     },
     {
       "path": "entries/cases/lemo-hd-2d.json",
-      "bytes": 8951,
+      "bytes": 9003,
       "role": "entry"
     },
     {
       "path": "entries/patterns/tilt-shift-focus-band.json",
-      "bytes": 2590,
+      "bytes": 2642,
       "role": "entry"
     },
     {
       "path": "kit/motion-kit.js",
-      "bytes": 172562,
+      "bytes": 172962,
       "role": "source"
     },
     {

@@ -4,4 +4,8 @@
 <style>html,body{margin:0;background:#000;overflow:hidden}#stage,#ov{position:absolute;left:0;top:0}canvas{display:block}</style>
 <script type="importmap">{"imports":{"three":"../vendor/three@0.170.0/build/three.module.js","three/addons/":"../vendor/three@0.170.0/examples/jsm/","/core/lib.js":"./core/lib.js","/core/three/post.js":"./core/three/post.js"}}</script>
 </head><body><div id="stage"></div><canvas id="ov" width="1920" height="1080"></canvas>
-<script type="module" src="main.js"></script></body></html>
+<script src="../../../../kit/motion-kit.js" data-film-boot></script>
+<script type="module">
+  import './main.js';
+  window.filmBoot.resolve();
+</script></body></html>
