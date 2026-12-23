@@ -41,12 +41,30 @@
     if (!baseMirror || location.protocol === 'file:' || typeof url !== 'string' || !url.startsWith(baseMirror)) return false;
     try { return new URL(url).origin !== location.origin; } catch { return false; }
   };
+  // Drop only our own CORS setting when a player switches away from the mirror.
+  const mirroredMedia = new WeakSet();
   const ensureMirrorCors = (el, target, isSrcset = false) => {
-    if (!el || el.localName !== 'img' || el.namespaceURI !== 'http://www.w3.org/1999/xhtml' || el.hasAttribute?.('crossorigin')) return;
+    if (el?.localName === 'source') {
+      const parent = el.parentElement;
+      if (isSrcset) el = parent?.localName === 'picture' && parent.querySelector('img');
+      else {
+        if (!parent?.matches('video:not([src]),audio:not([src])') || !isMirrorUrl(target)) return;
+        el = parent;
+      }
+    }
+    if (!el || el.namespaceURI !== 'http://www.w3.org/1999/xhtml') return;
+    const media = el.localName === 'video' || el.localName === 'audio';
+    if (!media && el.localName !== 'img') return;
     const needsCors = isSrcset
       ? typeof target === 'string' && !target.includes('data:') && target.split(',').some(part => isMirrorUrl(part.trim().split(/\s+/)[0]))
       : isMirrorUrl(target);
-    if (needsCors) el.crossOrigin = 'anonymous';
+    if (media && !needsCors && mirroredMedia.delete(el)) {
+      if (el.getAttribute('crossorigin') === 'anonymous') el.removeAttribute('crossorigin');
+    }
+    if (!needsCors || el.hasAttribute('crossorigin')) return;
+    el.crossOrigin = 'anonymous';
+    if (media) mirroredMedia.add(el);
+    return true;
   };
   const css = (value, base = document.baseURI) => {
     if (typeof value !== 'string' || !/url\s*\(/i.test(value)) return value;
@@ -259,8 +277,8 @@
                 const raw = el.getAttribute(attr);
                 if (!raw) continue;
                 const next = attr === 'srcset' ? sourceSet(raw, base) : resolve(raw, base);
+                if (attr !== 'poster' && ensureMirrorCors(el, next, attr === 'srcset')) changed = true;
                 if (next !== raw) {
-                  if (attr === 'src' || attr === 'srcset') ensureMirrorCors(el, next, attr === 'srcset');
                   nativeSetAttribute.call(el, attr, next);
                   changed = true;
                 }

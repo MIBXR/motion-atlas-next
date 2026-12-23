@@ -68,19 +68,27 @@ export function rewriteSrcset(text, filename, sources) {
 }
 
 export function rewriteHTML(text, filename, sources) {
-  const rewritten = text.replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script\s*>|<style\b[^>]*>[\s\S]*?<\/style\s*>|<(?:[^>"']|"[^"]*"|'[^']*')+>/gi, token => {
+  const rewritten = text.replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script\s*>|<style\b[^>]*>[\s\S]*?<\/style\s*>|<(?:[^>"']|"[^"]*"|'[^']*')+>/gi, (token, offset) => {
     if (token.startsWith('<!--') || /^<script\b/i.test(token)) return token;
     if (/^<style\b/i.test(token)) return rewriteCSS(token, filename, sources);
-    const isImg = /^<img\b/i.test(token);
-    let mirroredImg = false;
+    const isMedia = /^<(?:img|video|audio)\b/i.test(token);
+    let mirroredMedia = false;
     let out = token.replace(/(\b(?:srcset|src|poster|href|style)\s*=\s*)(["'])(.*?)\2/gi, (all, prefix, quote, value) => {
       const attr = prefix.trim().split(/\s*=/)[0].toLowerCase();
       const url = attr === 'style' ? rewriteCSS(value, filename, sources) : attr === 'srcset' ? rewriteSrcset(value, filename, sources) : rewriteURL(value, filename, sources);
+      if (isMedia && sources.baseUrl && (
+        attr === 'src' && url.startsWith(sources.baseUrl) ||
+        attr === 'srcset' && url.split(',').some(part => part.trimStart().startsWith(sources.baseUrl))
+      )) mirroredMedia = true;
       if (url === value) return all;
-      if (isImg && (attr === 'src' || attr === 'srcset') && sources.baseUrl && url.includes(sources.baseUrl)) mirroredImg = true;
       return prefix + quote + url.replaceAll('&', '&amp;') + quote;
     });
-    if (mirroredImg && !/\bcrossorigin\b/i.test(out)) {
+    if (/^<(?:video|audio)\b/i.test(token) && !/\ssrc\s*=/i.test(token)) {
+      const children = text.slice(offset + token.length).match(/^(?:\s*<source\b[^>]*>)+/i)?.[0] ?? '';
+      mirroredMedia = [...children.matchAll(/\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)]
+        .some(([, double, single, bare]) => sources.baseUrl && rewriteURL(double ?? single ?? bare, filename, sources).startsWith(sources.baseUrl));
+    }
+    if (mirroredMedia && !/\bcrossorigin\b/i.test(out)) {
       out = out.replace(/\s*\/?>$/, end => ' crossorigin="anonymous"' + end);
     }
     return out;
