@@ -11,6 +11,7 @@ import Badge from "@/registry/components/badge/badge";
 import { Tooltip } from "@/registry/components/tooltip/tooltip";
 import { ExternalLink, GitCompareArrows, Star } from "./icons";
 import { href } from "../core/router";
+import { publishedSourceUrls } from "../core/markdown";
 import { openText, TEXT_FILE } from "../core/open-text";
 import { toggleCompare, toggleFavorite, useCompare, useFavorites } from "../core/store";
 import { relatedEntries } from "../core/relations";
@@ -84,7 +85,12 @@ export function renderValue(v: unknown): ReactNode {
   if (isValidElement(v)) return v;
   if (typeof v === "string" && COLOR.test(v.trim())) return <ColorValue value={v.trim()} />;
   if (typeof v === "string" && /^https?:\/\/\S+$/.test(v)) return <a href={v} target="_blank" rel="noopener" className="break" onClick={new URL(v).origin === location.origin && TEXT_FILE.test(new URL(v).pathname) ? openText : undefined}>{v}</a>;
-  if (typeof v === "string" && /^(demos|docs|prompts|previews|agent)\/\S+\.\w+$/.test(v)) return <a href={v.endsWith(".md") ? href("/docs", { path: v }) : v} target={v.endsWith(".md") ? undefined : "_blank"} className="break" onClick={!v.endsWith(".md") && TEXT_FILE.test(v) ? openText : undefined}>{v}</a>;
+  if (typeof v === "string" && /^(demos|docs|prompts|previews|agent)\/\S+\.\w+$/.test(v)) {
+    if (v.endsWith(".md")) return <a href={href("/docs", { path: v })} className="break">{v}</a>;
+    const source = publishedSourceUrls(v);
+    const repository = v.endsWith(".json") ? undefined : source?.repository;
+    return <a href={repository ?? source?.raw ?? v} target="_blank" rel="noopener" className="break" onClick={!repository && TEXT_FILE.test(v) ? openText : undefined}>{v}</a>;
+  }
   if (typeof v === "string" || typeof v === "number") return String(v);
   if (typeof v === "boolean") return v ? "是" : "否";
   if (Array.isArray(v)) return v.every(x => typeof x === "string") ? v.join("、") : <ul>{v.map((x, i) => <li key={i}><ObjectLine value={x} /></li>)}</ul>;

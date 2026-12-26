@@ -3,7 +3,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { loadEntries } from './catalog.mjs';
 
-export const ASSET_THRESHOLD = 32768;
+export const ASSET_THRESHOLD = 4096;
 const extensions = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif', '.gif', '.svg', '.mp4', '.webm', '.mp3', '.wav', '.ogg', '.m4a', '.aac', '.flac', '.woff', '.woff2', '.otf', '.ttf', '.glb', '.gltf', '.bin', '.blend', '.hdr', '.ply', '.kicad_pcb', '.step']);
 export const demoSourcePath = /^demos\/(?:cases|patterns|materials)\/[^/]+\/source(?:\/|$)/;
 
@@ -13,6 +13,13 @@ export function pureSnapshotPrefixes() {
 
 export function isSourceArchivePath(filename, snapshots) {
   return demoSourcePath.test(filename) || snapshots.some(prefix => filename === prefix.slice(0, -1) || filename.startsWith(prefix));
+}
+
+export function isPublishedArchive(filename, snapshots) {
+  return isSourceArchivePath(filename, snapshots)
+    || (filename.startsWith('agent/') && filename !== 'agent/catalog.json')
+    || /^demos\/(?:cases|patterns|materials)\/[^/]+\/(?:assets-manifest\.json|vendor\/.+\/dependencies\.md)$/.test(filename)
+    || /^demos\/.+\.(?:d\.[cm]?ts|cjs)$/i.test(filename);
 }
 
 function git(root, args) {
@@ -32,7 +39,7 @@ export function assetSources(root, folders, commit) {
   }
   const assets = {};
   for (const filename of git(root, ['ls-files', '-z']).split('\0').filter(Boolean)) {
-    if (dirty.has(filename) || isSourceArchivePath(filename, snapshots)) continue;
+    if (dirty.has(filename) || isPublishedArchive(filename, snapshots)) continue;
     if (!folders.some(folder => filename.startsWith(folder + '/')) || !extensions.has(path.posix.extname(filename).toLowerCase())) continue;
     const bytes = fs.statSync(path.join(root, filename)).size;
     if (bytes < ASSET_THRESHOLD) continue;
@@ -42,11 +49,24 @@ export function assetSources(root, folders, commit) {
 }
 
 const origin = 'https://motion-atlas.invalid';
+export function localReference(value, filename) {
+  const raw = value.trim();
+  if (!raw || /^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(raw)) return;
+  const url = URL.parse(raw.replaceAll('&amp;', '&'), `${origin}/${filename}`);
+  if (url?.origin !== origin) return;
+  try {
+    return { key: decodeURIComponent(url.pathname.slice(1)), suffix: url.search + url.hash };
+  } catch (error) {
+    if (!(error instanceof URIError)) throw error;
+  }
+}
+
 export function rewriteURL(value, filename, sources) {
-  if (!value || /^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(value)) return value;
-  const url = new URL(value.replaceAll('&amp;', '&'), `${origin}/${filename}`);
-  const key = decodeURIComponent(url.pathname.slice(1));
-  return Object.hasOwn(sources.assets, key) ? sources.baseUrl + key.split('/').map(encodeURIComponent).join('/') + url.search + url.hash : value;
+  const ref = localReference(value, filename);
+  if (!ref || !sources.baseUrl) return value;
+  const { key, suffix } = ref;
+  if (!Object.hasOwn(sources.assets, key) && !sources.archived?.(key)) return value;
+  return sources.baseUrl + key.split('/').map(encodeURIComponent).join('/') + suffix;
 }
 
 export function rewriteCSS(text, filename, sources) {
@@ -56,15 +76,27 @@ export function rewriteCSS(text, filename, sources) {
   });
 }
 
+export function mapSrcset(text, mapURL) {
+  // A data URL can contain commas. Only split at a trailing comma or after the descriptor.
+  let next = 0, last = 0, result = '';
+  while (next < text.length) {
+    while (next < text.length && /[\s,]/.test(text[next])) next++;
+    const start = next;
+    while (next < text.length && !/\s/.test(text[next])) next++;
+    let end = next;
+    while (end > start && text[end - 1] === ',') end--;
+    if (end === start) break;
+    result += text.slice(last, start) + mapURL(text.slice(start, end));
+    last = end;
+    if (end === next) {
+      while (next < text.length && text[next] !== ',') next++;
+    }
+  }
+  return result + text.slice(last);
+}
+
 export function rewriteSrcset(text, filename, sources) {
-  if (!text || text.includes('data:')) return text;
-  return text.split(',').map(part => {
-    const trimmed = part.trim();
-    if (!trimmed) return part;
-    const [url, ...rest] = trimmed.split(/\s+/);
-    const rewritten = rewriteURL(url, filename, sources);
-    return rewritten === url ? part : part.replace(url, rewritten);
-  }).join(',');
+  return mapSrcset(text, url => rewriteURL(url, filename, sources));
 }
 
 export function rewriteHTML(text, filename, sources) {
@@ -73,7 +105,9 @@ export function rewriteHTML(text, filename, sources) {
     if (/^<style\b/i.test(token)) return rewriteCSS(token, filename, sources);
     const isMedia = /^<(?:img|video|audio)\b/i.test(token);
     let mirroredMedia = false;
-    let out = token.replace(/(\b(?:srcset|src|poster|href|style)\s*=\s*)(["'])(.*?)\2/gi, (all, prefix, quote, value) => {
+    let out = token.replace(/(\b(?:srcset|src|poster|href|style)\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s"'`=<>]+))/gi, (all, prefix, double, single, bare) => {
+      const value = double ?? single ?? bare;
+      const quote = single !== undefined ? "'" : '"';
       const attr = prefix.trim().split(/\s*=/)[0].toLowerCase();
       const url = attr === 'style' ? rewriteCSS(value, filename, sources) : attr === 'srcset' ? rewriteSrcset(value, filename, sources) : rewriteURL(value, filename, sources);
       if (isMedia && sources.baseUrl && (
@@ -81,7 +115,8 @@ export function rewriteHTML(text, filename, sources) {
         attr === 'srcset' && url.split(',').some(part => part.trimStart().startsWith(sources.baseUrl))
       )) mirroredMedia = true;
       if (url === value) return all;
-      return prefix + quote + url.replaceAll('&', '&amp;') + quote;
+      const escaped = url.replaceAll('&', '&amp;').replaceAll(quote, quote === '"' ? '&quot;' : '&#39;');
+      return prefix + quote + escaped + quote;
     });
     if (/^<(?:video|audio)\b/i.test(token) && !/\ssrc\s*=/i.test(token)) {
       const children = text.slice(offset + token.length).match(/^(?:\s*<source\b[^>]*>)+/i)?.[0] ?? '';

@@ -9,6 +9,8 @@ import { EmptyState } from "@/registry/components/empty-state/empty-state";
 import { Breadcrumb } from "@/registry/components/breadcrumb/breadcrumb";
 import { ChevronLeft, ChevronRight, Download, Ellipsis, GitCompareArrows, Star } from "./icons";
 import { href, useRoute } from "../core/router";
+import { publishedSourceUrls } from "../core/markdown";
+import { downloadText } from "../core/open-text";
 import { toggleCompare, toggleFavorite, useCompare, useFavorites } from "../core/store";
 import { KIND_NAME, type Entry, type Kind } from "../core/types";
 import { DetailPhase, DetailReady, StageEntry, useDetailReady } from "./StageCover";
@@ -63,6 +65,8 @@ function DetailActions({ kind, e, actions, inTopbar }: { kind: Kind; e: Entry; a
   const compactRef = useRef(compact);
   compactRef.current = compact;
 
+  const bundle = e.$.agent;
+  const remote = bundle && publishedSourceUrls(bundle)?.raw;
   const items = useMemo<ButtonGroupItem[]>(() => [
     {
       id: "fav",
@@ -80,14 +84,15 @@ function DetailActions({ kind, e, actions, inTopbar }: { kind: Kind; e: Entry; a
       pressed: compareOn,
       onSelect: () => toggleCompare(e.id),
     }] : []),
-    ...(e.$.agent ? [{
+    ...(bundle ? [{
       id: "agent",
       label: "Agent 资料包",
       icon: <Download aria-hidden="true" />,
-      href: e.$.agent,
-      download: `${e.id}.json`,
+      ...(remote
+        ? { onSelect: () => { void downloadText(remote, `${e.id}.json`); } }
+        : { href: bundle, download: `${e.id}.json` }),
     }] : []),
-  ], [kind, e.id, e.$.agent, favOn, compareOn]);
+  ], [kind, e.id, bundle, remote, favOn, compareOn]);
 
   const menuItems = useMemo<ButtonGroupMenuItem[]>(() => items.map(item => ({
     id: item.id,

@@ -29,11 +29,15 @@ export function configurePublishedArchives(materials: readonly Entry[]) {
 
 function isPublishedArchivePath(path: string) {
   if (SOURCE_PATH.test(path)) return true;
+  if (path.startsWith("agent/") && path !== "agent/catalog.json") return true;
+  if (/^demos\/(?:cases|patterns|materials)\/[^/]+\/(?:assets-manifest\.json|vendor\/.+\/dependencies\.md)$/.test(path)) return true;
+  if (/^demos\/.+\.(?:d\.[cm]?ts|cjs)$/i.test(path)) return true;
   return pureSnapshotPrefixes.some(prefix => path === prefix.slice(0, -1) || path.startsWith(prefix));
 }
 
 function isDirectoryPath(path: string) {
   if (path.endsWith("/") || path.endsWith("/source")) return true;
+  if (/^agent\/(?:cases|patterns|materials)$/.test(path)) return true;
   if (pureSnapshotPrefixes.some(prefix => path === prefix.slice(0, -1))) return true;
   if (REPO_SOURCE_PATH.test(path)) {
     const base = path.split("/").pop() ?? "";

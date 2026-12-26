@@ -121,7 +121,8 @@ Motion Atlas 的后端零依赖并不意味着放弃视频产出与大媒体性�
 
 ### 5.2 静态剥离与浏览器两级媒体缓存
 
-- **构建期剥离与发布契约（[`scripts/build-static.mjs`](../scripts/build-static.mjs)）**：本地打包（`--assets=local`）保留全部内容（约 2.7 GB）；线上发布（`--assets=github --commit <40位SHA>`）遵循最小发布面契约：彻底剔除 `demos/*/*/source/`、纯快照素材目录以及已内联的 `data/atlas.json`、`entries/` 与 `scripts/templates/`（`dist/data/` 仅保留 `asset-sources.js`），将各目录中至少 32 KiB 的媒体（工作区未提交/改动媒体自动保留本地防 404）剥离并改写 HTML/CSS 至固定 Commit 的 `raw.githubusercontent.com` 地址，向 `dist/agent/catalog.json` 注入一致的 `source.commit` / `source.baseUrl`，在 HTML 头部注入同步拦截 `fetch` / `Image` / `HTMLMediaElement` / `FontFace` / `Element.setAttribute` / `innerHTML` / `a[href]` 与行内 `style`（基于同源根窗口共享双向 `WeakMap` 透明 `Proxy` 与接收元素 `ownerDocument.baseURI` 解析）并自动补齐 `crossOrigin="anonymous"` 的 `site/runtime/asset-runtime.js`，在文档阅读器中将 `source/`、纯快照与 `site/`/`scripts/` 仓库源码链接路由至固定提交 GitHub，收尾执行 `dist-publish-contract` 硬断言（核验全部卸载资产均真实存在于目标 Git 提交树且边界零残留）。
+- **发布构建**由 [build-static.mjs](../scripts/build-static.mjs) 输出完整本地包或精简线上包。线上包保留 `agent/catalog.json` 与 `data/asset-sources.js`，两者指向同一提交。分类型索引、资料包、制作资料与纯快照从该提交读取，至少 4 KiB 的已提交媒体按映射加载。构建按引用合并共享依赖，改写资源链接，压缩适用的 JS/CSS，最后核验发布目录、分流映射和产物引用。具体规则见[发布素材地址](pipeline.md#十三发布素材地址)。
+- **浏览器资源解析**由 `site/runtime/asset-runtime.js` 处理动态请求、媒体属性、字体与样式中的地址。跨 iframe 写入按目标文档的 `baseURI` 解析。分流图片和音视频使用匿名 CORS，支持画布读取。
 - **L1 · 跨 iframe 共享内存 LRU 缓存**：`MotionKit.load._store` 挂载在父窗口上，预算 **128 MiB**。案例与巧思重放子 iframe 直接共享父窗口缓存的原始字节，并在各自文档内按需创建有效的 Blob URL（避免某子 iframe 卸载后释放旧 Blob URL 引发跨页“死亡 Blob”死锁）。
 - **L2 · Service Worker 持久化缓存（[`asset-cache-worker.js`](../asset-cache-worker.js)）**：按 40 位 Commit 哈希建立独立缓存桶（`motion-atlas-media-v3-<SHA>`），发版激活时自动清理旧版本桶；总上限 **256 MiB**、单文件上限 **16 MiB**，校验完整响应体字节数与 `assets[path]` 一致后，仅缓存固定提交的非视频静态媒体（图片、字体、音频等），而 MP4 视频主动排除在外，交由浏览器原生 HTTP Range 流式缓冲与拖动。
 
