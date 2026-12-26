@@ -263,7 +263,8 @@
    * on(fn)：每次渲染回调 fn(t, playing)；on('play'|'pause'|'seek'|'rate'|'loop'|'end', fn)：状态事件
    *   （seek 回调参数为 (to, from)，声音调度器据此决定是否打断已排程的声音）。
    */
-  function timeline({ duration, render, loop = false, markers = [], fps = 60, clock }) {
+  function timeline({ duration, render, loop = false, markers = [], fps = 60, clock, serializeRender = false }) {
+    if (serializeRender) render = frameRenderer(render, fps, params().render);
     let t = 0, playing = false, anchorT = 0, anchorNow = 0, raf = 0, rate = 1;
     const listeners = new Set();
     const bus = emitter();
@@ -971,7 +972,10 @@
       })));
       faces.forEach(face => doc.fonts.add(face));
       style.textContent = text.replace(/@font-face\s*\{[^}]*\}/gi, '');
-      cleanups.add(() => { style.remove(); faces.forEach(face => doc.fonts.delete(face)); });
+      const release = () => { style.remove(); faces.forEach(face => doc.fonts.delete(face)); };
+      cleanups.add(release);
+      // Navigating a child frame ends its document's lifetime before the parent player is disposed.
+      if (doc !== document) doc.defaultView?.addEventListener('pagehide', () => cleanups.delete(release), { once: true });
     }).catch(error => {
       cache.delete(key);
       style.remove();
@@ -2216,7 +2220,7 @@
       }
     }
     function resume(user) {
-      if (ctx?.state === 'running') return true;
+      if (ctx?.state === 'running') { changed(user); return true; }
       if (!ctx) return false;
       if (resumeJob && !global.navigator?.userActivation?.isActive) return resumeJob;
       const current = ++revision;
@@ -2324,7 +2328,8 @@
             anchor.lastTime = T;
             let drift = T - (anchor.tl + (now - anchor.ctx) * anchor.rate);
             if (tl.loop && D > 0) drift = ((((drift + D / 2) % D) + D) % D) - D / 2;
-            if (Math.abs(drift) > tol || anchor.rate !== rate) { stopWhere((r) => r.owner === s, 0, true); anchor = null; }
+            // The audio clock may still be starting. Re-anchor sustained voices if their start was cancelled.
+            if (Math.abs(drift) > tol || anchor.rate !== rate) s.resync(now < anchor.ctx);
           }
           if (!anchor) {
             anchor = { tl: T, ctx: now + 0.01, rate, lastTime: T };
@@ -2474,11 +2479,11 @@
       _resyncAll(hard) { for (const s of schedulers) s.resync(hard); stopWhere((r) => r.owner === 'oneshot', 0.012); },
       /** 内部工具（自定义音色可用）：osc / noise / gain / filter / perc / drive / panner / fm */
       dsp: { osc, noise: noiseSrc, gain, filter: bq, perc, drive, panner, fm: fmNote, noteHz, semis, rng,
-        sample(ctx, out, when, buffer, { offset = 0, gain: level = 1 } = {}) {
+        sample(ctx, out, when, buffer, { offset = 0, duration = Infinity, gain: level = 1 } = {}) {
           const source = ctx.createBufferSource();
           source.buffer = buffer;
           source.connect(gain(ctx, level)).connect(out);
-          return track(source, when, when + Math.max(0, buffer.duration - offset), offset);
+          return track(source, when, when + Math.max(0, Math.min(duration, buffer.duration - offset)), offset);
         },
       },
     };
@@ -2950,8 +2955,8 @@
           while (rendering === job && pendingFrame) {
             const next = pendingFrame;
             pendingFrame = null;
-            if (next.key === renderedFrame) continue;
-            if (await renderAt(next.time) !== false) renderedFrame = next.key;
+            if (next.key === renderedFrame && !next.reason) continue;
+            if (await renderAt(next.time, next.reason) !== false) renderedFrame = next.key;
           }
         } finally {
           if (rendering === job) rendering = null;
@@ -2969,11 +2974,11 @@
         return enqueue({ key, time }, reason);
       }
       if (rendering) {
-        pendingFrame = { key, time };
+        pendingFrame = { key, time, reason };
         if (reason === 'seek') return rendering;
-      } else if (key !== renderedFrame) {
+      } else if (key !== renderedFrame || reason === 'seek') {
         pendingFrame = null;
-        return enqueue({ key, time });
+        return enqueue({ key, time }, reason);
       }
     };
   }
@@ -2985,7 +2990,6 @@
   function mountFilm(config) {
     loadingStarted = true;
     const film = config.film;
-    const { render: offline } = params();
     const fps = film.fps || 60;
     stage({
       root: config.root,
@@ -2996,7 +3000,8 @@
     const tl = timeline({
       duration: film.duration, fps,
       markers: [...(config.markers || [])].sort((a, b) => a.t - b.t),
-      render: frameRenderer(t => film.renderAt(t), fps, offline),
+      serializeRender: true,
+      render: t => film.renderAt(t),
     });
     const track = config.audio && channel.get('noaudio') !== '1' ? loadMediaTrack(config.audio) : null;
     const snd = AudioController(tl, (enabled, event, time, report) => {

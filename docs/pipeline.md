@@ -123,7 +123,9 @@ CSS 写法（横竖两套构图）：
 
 ## 三、时间轴与 `window.__motion`
 
-`MotionKit.timeline({ duration, render, loop, markers, fps })` 返回控制器；`duration` 可在运行时修改（例如改 BPM 后重算），`loop` 可读写，`setRate(r)` 改变速率。
+`MotionKit.timeline({ duration, render, loop, markers, fps, serializeRender })` 返回控制器。`duration` 可在运行时修改，`loop` 可读写，`setRate(r)` 改变速率。
+
+异步绘制需要独占舞台时，设置 `serializeRender: true` 并让 `render(t, reason)` 返回覆盖整个绘制过程的 Promise。播放中若上一帧尚未完成，时间轴只保留最新待绘制时刻。显式定位的 `reason` 为 `'seek'`，`?render` 模式按调用顺序逐帧等待。`mountFilm` 自动启用串行绘制，自建时间轴默认直接调用 `render`。
 
 | 事件 | 回调参数 | 说明 |
 | --- | --- | --- |
@@ -169,6 +171,8 @@ CSS 写法（横竖两套构图）：
 
 - 默认静音，初始意图由 `?sound=1|0` 指定。`audio.enable()` / `disable()` / `toggle()` 修改意图，`enabled` 为意图，`state` 为实际状态。播放器快照用 `soundIntent` 记录意图，用 `audioRuntimeState` 记录实际状态。
 - `audio.on('change', (enabled, state) => …)`；状态变化同时向父页面发 `motion:sound`。
+- 静音时停止正在发声和已排程的声部。重新开启时，播放中的乐谱按当前时间接续持续音，自定义持续声部使用 `resume: true` 和 `dur` 声明有效区间。暂停中的乐谱等到播放时再发声。
+- 自定义声部可用 `audio.dsp.sample(ctx, out, when, buffer, { offset, duration, gain })` 播放已解码音频，声部停止时一并取消采样。`offset` 和 `duration` 以秒计，默认从头播放到缓冲末尾，`gain` 默认为 1。
 - 浏览器拦截有声播放时，音轨与时间轴停驻在当前帧。声音按钮和 `M` 仅切换声音意图；由用户显式播放，或通过舞台引导选择开启声音播放／静音播放。无音轨或静音播放被拦截时用 `playbackBlocked` 上报，声音运行状态为 `inactive`。
 - 宿主保存工作台声音偏好，并通过 URL 初值和显式命令传给嵌入页。就绪、媒体音量、页面可见性和焦点变化均不写回用户偏好。
 - `audio.meter()` → `{ peak, rms, peakDb, rmsDb }`：输出电平（最近约 43ms），可做电平表；`audio.active`：仍在发声或已排程的声部数。
