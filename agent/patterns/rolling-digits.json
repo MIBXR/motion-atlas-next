@@ -5005,12 +5005,12 @@
     },
     {
       "path": "demos/patterns/rolling-digits/mechanism/frame.html",
-      "bytes": 2254,
+      "bytes": 2352,
       "role": "source"
     },
     {
       "path": "demos/patterns/rolling-digits/mechanism/frame.js",
-      "bytes": 3045,
+      "bytes": 3018,
       "role": "source"
     },
     {
@@ -5030,7 +5030,7 @@
     },
     {
       "path": "demos/patterns/rolling-digits/mechanism/script.js",
-      "bytes": 2112,
+      "bytes": 2338,
       "role": "source"
     },
     {
@@ -5060,7 +5060,7 @@
     },
     {
       "path": "kit/motion-kit.js",
-      "bytes": 172962,
+      "bytes": 173483,
       "role": "source"
     },
     {
