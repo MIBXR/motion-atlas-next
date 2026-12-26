@@ -8,11 +8,11 @@ import { syncBuiltinESMExports } from 'node:module';
 import { buildDocs, ROOT } from '../lib/catalog.mjs';
 import { assetSources } from '../lib/site-assets.mjs';
 
-test('the media map includes clean files starting at 32 KiB and stores numeric byte counts', t => {
+test('the media map includes clean files starting at 4 KiB and stores numeric byte counts', t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-assets-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'previews'));
-  const paths = [32767, 32768, 32769].map(bytes => {
+  const paths = [4095, 4096, 4097].map(bytes => {
     const file = 'previews/' + bytes + '.png';
     fs.writeFileSync(path.join(root, file), Buffer.alloc(bytes));
     return file;
@@ -28,7 +28,7 @@ test('the media map includes clean files starting at 32 KiB and stores numeric b
   const commit = 'a'.repeat(40);
   assert.deepEqual(assetSources(root, ['previews'], commit), {
     commit, baseUrl: 'https://raw.githubusercontent.com/MIBXR/motion-atlas-next/' + commit + '/',
-    assets: { 'previews/32768.png': 32768, 'previews/32769.png': 32769 },
+    assets: { 'previews/4096.png': 4096, 'previews/4097.png': 4097 },
   });
 });
 

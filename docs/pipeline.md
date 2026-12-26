@@ -437,12 +437,12 @@ ffmpeg -y -framerate 30 -i renders/map-pilgrimage/frame-%05d.png -i renders/map-
 
 ## 十三、发布素材地址
 
-完整本地包（`npm run build:local`）包含全部运行文件和素材。线上发布包（`npm run build:site -- --commit <提交号>`）遵循最小发布面契约：不复制已被 Vite 内联的 `data/atlas.json`、`entries/` 与 `scripts/templates/`（`dist/data/` 仅保留 `asset-sources.js`），并彻底剔除所有 `demos/*/*/source/` 目录与纯快照素材归档目录。发布包的 `dist/data/asset-sources.js` 记录源提交、GitHub 基础地址及各素材路径对应的字节数，进入 `dist/` 的图像、音视频、字体、三维模型与二进制数据等媒体按大小分发：
+`npm run build:local` 输出完整本地包。`npm run build:site -- --commit <提交号>` 输出线上包，提交号为已推送到 `MIBXR/motion-atlas-next` 的 40 位完整 Git 提交号。`data/atlas.json` 已内联到站点，`entries/` 与 `scripts/` 留在仓库。`dist/data/asset-sources.js` 记录 `{ commit, baseUrl, assets: { [path]: bytes } }`，路径相对仓库根目录，大小以字节计。
 
-- 各目录中的媒体默认在至少 32 KiB（32,768 字节）时从固定源提交的 GitHub 地址加载，较小文件随站点部署。
-- **未提交媒体保护**：在存在未提交改动的工作区执行 `build:site` 时，新增或修改的本地媒体保留在 `dist/` 本地，不映射为尚未推送的远端 SHA URL。
-
-JS、CSS、HTML、JSON 等非媒体运行文件随站点部署。
+- **媒体分流**适用于图像、音视频、字体、模型与二进制数据等。至少 4 KiB（4,096 字节）的已提交媒体从固定提交的 GitHub Raw 读取，较小文件随站点部署。
+- **未提交媒体保护**使工作区新增或修改的媒体留在 `dist/`，避免生成远端无法提供的地址。
+- **线上归档**包括条目顶层 `source/`、纯快照、条目根目录的 `assets-manifest.json`、第三方库的 `dependencies.md`、类型声明与 CommonJS 文件。`dist/agent/` 仅保留 `catalog.json`。分类型索引和完整资料包按[取材说明](agent.md)获取，静态资源链接在构建时改写，运行数据 JSON 随站点部署。
+- **脚本和样式**在共享依赖与链接处理完成后压缩，仅限 `demos/` 与 `site/vendor-shared/` 下的 JS、MJS 和 CSS。MotionKit 从源码识别模块依赖，再构造 Blob 地址。含导入依赖、压缩后可能误识别导入、压缩失败或体积未减少的文件保留未压缩版本。
 
 ### 播放字体的维护
 
@@ -460,4 +460,4 @@ JS、CSS、HTML、JSON 等非媒体运行文件随站点部署。
 
 纯快照素材由条目的 `snapshotPath` 确定，完整保存在 Git 源码、本地包与 Agent 导出包内，原始素材与目录结构保持原样，不进入线上 `dist/`（作者效果图画廊保存在 `previews/materials/<id>/`）。在线阅读器（`site/core/markdown.ts`）自动将 `demos/*/*/source/`、纯快照归档及 `site/`/`scripts/` 仓库源码链接路由至固定提交的 GitHub Raw / Blob / Tree 地址，文档页“原文”按钮同样直链对应远端文件。构建收尾会向 `dist/agent/catalog.json` 注入与 `dist/data/asset-sources.js` 一致的 `source.commit` / `source.baseUrl`，并执行 `dist-publish-contract` 硬断言。
 
-使用 `npm run build:site -- --commit <提交号>` 生成发布包；提交号为 `MIBXR/motion-atlas-next` 中已推送的 40 位十六进制 Git 提交号。
+发布构建在最终文件上检查 HTML 链接、导入映射、CSS 资源、静态导入与再导出、字面量动态导入和 `new URL(..., import.meta.url)`。模块依赖必须保留在包内，媒体基于映射解析，模块使用的目录基址按目录核对。

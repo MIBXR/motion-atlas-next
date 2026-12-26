@@ -3,8 +3,12 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { minifySync } from 'rolldown/experimental';
+import { transform as minifyCSS } from 'lightningcss';
+import ts from 'typescript';
 import { ROOT } from './lib/catalog.mjs';
-import { ASSET_THRESHOLD, assetSources, isSourceArchivePath, pureSnapshotPrefixes, rewriteCSS, rewriteHTML } from './lib/site-assets.mjs';
+import { ASSET_THRESHOLD, assetSources, isPublishedArchive, pureSnapshotPrefixes, rewriteCSS, rewriteHTML } from './lib/site-assets.mjs';
+import { checkDistReferences } from './lib/dist-references.mjs';
 
 const catalogSource = sha => ({
   repository: 'MIBXR/motion-atlas-next',
@@ -14,6 +18,27 @@ const catalogSource = sha => ({
 const directories = ['agent', 'demos', 'docs', 'kit', 'previews', 'prompts', 'site/runtime', 'site/icons'];
 const output = path.join(ROOT, 'dist');
 const repoPath = (root, file) => path.relative(root, file).split(path.sep).join('/');
+
+function minifyPublished(text, filename) {
+  let code;
+  try {
+    if (/\.css$/i.test(filename)) {
+      code = minifyCSS({ filename, code: Buffer.from(text), minify: true }).code.toString('utf8');
+    } else {
+      // MotionKit resolves imports from source text before loading modules through Blob URLs.
+      if (ts.preProcessFile(text, true, true).importedFiles.length) return text;
+      const result = minifySync(filename, text, { compress: true, mangle: true });
+      if (result.errors?.length || !result.code) return text;
+      code = result.code;
+      // Multiline strings can expose import examples to the loader after minification.
+      if (/\bimport\b/.test(code)) return text;
+    }
+  } catch (error) {
+    console.warn(`Keeping ${filename} unminified: ${error.message}`);
+    return text;
+  }
+  return code && Buffer.byteLength(code) < Buffer.byteLength(text) ? code : text;
+}
 
 export function prepareStatic(assetsMode = 'local', commit) {
   if (assetsMode !== 'local' && assetsMode !== 'github') {
@@ -28,6 +53,8 @@ export function prepareStatic(assetsMode = 'local', commit) {
   }
   const sources = site ? assetSources(ROOT, directories, commit) : { assets: {} };
   const pureSnapshots = site ? pureSnapshotPrefixes() : [];
+  const archived = filename => isPublishedArchive(filename, pureSnapshots);
+  const links = { ...sources, archived };
   const moved = new Map();
 
   for (const directory of directories) {
@@ -35,7 +62,7 @@ export function prepareStatic(assetsMode = 'local', commit) {
       recursive: true,
       filter(file) {
         const filename = repoPath(ROOT, file);
-        if (sources.assets[filename] || (site && isSourceArchivePath(filename, pureSnapshots))) return false;
+        if (sources.assets[filename] || (site && archived(filename))) return false;
         return true;
       },
     });
@@ -214,27 +241,27 @@ if (site) {
   filenames.add('data/asset-sources.js');
 }
 
-const coreRoles = new Set(['source', 'doc', 'entry', 'license']);
-let bytes = 0, count = 0;
+let bytes = 0, count = 0, minifiedBytes = 0;
 for (const filename of filenames) {
   const file = path.join(output, filename);
   const script = /\.m?js$/i.test(filename);
-  if (script || site && /\.(?:html|css)$/i.test(filename)) {
+  if (script || site && /\.(?:html?|css)$/i.test(filename)) {
     const text = fs.readFileSync(file, 'utf8');
     let rewritten = site && demoRuntime.test(filename) ? rewriteMoved(text, filename) : text;
     if (script) rewritten = stripMissingSourceMap(rewritten, filename);
-    else if (filename.endsWith('.html')) rewritten = rewriteHTML(rewritten, filename, sources);
-    else if (filename.endsWith('.css')) rewritten = rewriteCSS(rewritten, filename, sources);
+    else if (/\.html?$/i.test(filename)) rewritten = rewriteHTML(rewritten, filename, links);
+    else rewritten = rewriteCSS(rewritten, filename, links);
+    if (site && scriptOrStyle.test(filename) && (filename.startsWith('demos/') || filename.startsWith('site/vendor-shared/'))) {
+      const compact = minifyPublished(rewritten, filename);
+      minifiedBytes += Buffer.byteLength(rewritten) - Buffer.byteLength(compact);
+      rewritten = compact;
+    }
     if (rewritten !== text) fs.writeFileSync(file, rewritten);
   } else if (site && /\.json$/i.test(filename)) {
     const text = fs.readFileSync(file, 'utf8');
     let data;
     try { data = JSON.parse(text); } catch { data = undefined; }
     if (data !== undefined) {
-      if (/^agent\/patterns\/(?!index\.json$)[^/]+\.json$/.test(filename)) {
-        const caseDirs = data.sourceCases.map(({ caseId }) => `demos/cases/${caseId}/`);
-        data.files = data.files.filter(({ path, role }) => coreRoles.has(role) || !caseDirs.some(dir => path.startsWith(dir)));
-      }
       if (filename === 'agent/catalog.json') data.source = catalogSource(sources.commit);
       fs.writeFileSync(file, JSON.stringify(data));
     }
@@ -250,6 +277,7 @@ if (!site && commit) {
 }
 if (site) {
   assertDistPublishContract(output, pureSnapshots, commit, bytes);
+  console.log(`Minified demo JS/CSS · ${minifiedBytes} bytes saved`);
 }
   const omittedBytes = Object.values(sources.assets).reduce((sum, bytes) => sum + bytes, 0);
   console.log(`static site ready · dist/ · ${assetsMode} · ${count} files · ${bytes} bytes (${(bytes / 1024 / 1024).toFixed(2)} MiB)`);
@@ -278,7 +306,7 @@ export function assertDistPublishContract(distDir, snapshots, expectedCommit, to
       for (const item of fs.readdirSync(directory, { withFileTypes: true })) {
         const target = path.join(directory, item.name);
         const rel = repoPath(distDir, target);
-        if (isSourceArchivePath(rel, snapshots)) {
+        if (isPublishedArchive(rel, snapshots)) {
           violations.push(`dist/demos contains forbidden archive: ${rel}`);
         } else if (item.isDirectory()) {
           checkDemos(target);
@@ -295,10 +323,15 @@ export function assertDistPublishContract(distDir, snapshots, expectedCommit, to
     violations.push(`dist/data/ must contain only ["asset-sources.js"], found ${JSON.stringify(dataEntries)}`);
   }
   const catalogPath = path.join(distDir, 'agent/catalog.json');
+  const agentDir = path.dirname(catalogPath);
+  if (fs.existsSync(agentDir) && fs.readdirSync(agentDir).some(name => name !== 'catalog.json')) {
+    violations.push('dist/agent/ must contain only catalog.json');
+  }
   const assetSourcesPath = path.join(distDir, 'data/asset-sources.js');
   if (!fs.existsSync(catalogPath)) violations.push('dist/agent/catalog.json is missing');
   if (!fs.existsSync(assetSourcesPath)) violations.push('dist/data/asset-sources.js is missing');
   let verifiedAssetCount = 0;
+  let assetMap = {};
   if (fs.existsSync(catalogPath) && fs.existsSync(assetSourcesPath)) {
     const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
     const assetMatch = fs.readFileSync(assetSourcesPath, 'utf8').match(/(?:globalThis|window|self)\.MotionAtlasAssetSources\s*=\s*(\{[\s\S]*\})\s*;\s*$/);
@@ -320,7 +353,9 @@ export function assertDistPublishContract(distDir, snapshots, expectedCommit, to
     if (!assetData?.assets || typeof assetData.assets !== 'object' || Array.isArray(assetData.assets)) {
       violations.push('Missing or invalid assets map');
     } else if (Object.values(assetData.assets).some(bytes => !Number.isSafeInteger(bytes) || bytes < ASSET_THRESHOLD)) {
-      violations.push('Mapped media sizes must be integers at least 32 KiB');
+      violations.push(`Mapped media sizes must be integers at least ${ASSET_THRESHOLD / 1024} KiB`);
+    } else {
+      assetMap = assetData.assets;
     }
     if (expectedCommit && /^[0-9a-f]{40}$/i.test(expectedCommit)) {
       let commitExists = false;
@@ -347,9 +382,10 @@ export function assertDistPublishContract(distDir, snapshots, expectedCommit, to
       }
     }
   }
+  const checkedFiles = checkDistReferences(distDir, sourceRoot, assetMap, violations);
   if (violations.length) {
     throw new Error(`dist-publish-contract FAILED (${violations.length} violations):\n- ${violations.join('\n- ')}`);
   }
   if (totalBytes > 200000000) console.warn(`Warning: dist exceeds 200 MB: ${totalBytes} bytes.`);
-  console.log(`dist-publish-contract PASS (0 source/, 0 pure-snapshot, minimal dist/data, commit ${expectedCommit}, ${verifiedAssetCount} assets verified in Git tree).`);
+  console.log(`dist-publish-contract PASS (no archives, minimal dist/data & dist/agent, ${checkedFiles} HTML/CSS/JS files checked, commit ${expectedCommit}, ${verifiedAssetCount} assets verified in Git tree).`);
 }
