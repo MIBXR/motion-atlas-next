@@ -1,3 +1,5 @@
+html { -webkit-tap-highlight-color: transparent; }
+
 @layer atlas-demo-scrollbars {
   html:not([data-demo-scrollbars="original"]) {
     scrollbar-width: thin;

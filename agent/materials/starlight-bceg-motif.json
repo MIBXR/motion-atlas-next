@@ -667,7 +667,7 @@
     },
     {
       "path": "kit/motion-kit.js",
-      "bytes": 173483,
+      "bytes": 173695,
       "role": "source"
     },
     {
@@ -677,7 +677,7 @@
     },
     {
       "path": "site/runtime/demo-scrollbars.css",
-      "bytes": 539,
+      "bytes": 591,
       "role": "source"
     },
     {

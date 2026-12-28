@@ -10,6 +10,7 @@
 
   const VERSION = '2.0.0';
   const hasDOM = typeof document !== 'undefined';
+  if (hasDOM) document.documentElement.style.setProperty('-webkit-tap-highlight-color', 'transparent');
   if (hasDOM && document.currentScript?.hasAttribute('data-film-boot')) {
     global.filmBoot = filmBoot();
     return;
@@ -3330,7 +3331,8 @@
       .mk-controls button{all:unset;cursor:pointer;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;flex:none}
       .mk-controls button[hidden]{display:none}
       .mk-controls button:focus-visible{outline:2px solid ${accent};outline-offset:1px}
-      .mk-controls button:hover{background:rgba(255,255,255,.12)}
+      .mk-controls button:active{background:rgba(255,255,255,.12)}
+      @media (hover:hover) and (pointer:fine){.mk-controls button:hover{background:rgba(255,255,255,.12)}}
       .mk-controls .mk-i{display:grid;place-items:center;pointer-events:none}
       .mk-controls svg{width:18px;height:18px;pointer-events:none}
       .mk-controls .mk-i-pause,.mk-controls[data-playing] .mk-i-play{display:none}
