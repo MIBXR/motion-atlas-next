@@ -10,7 +10,7 @@ const works = ["日落金沙", "星图", "渐变流"];
 const starMap = `<!doctype html><script src="${piece}"></script><script>
   window.__vigilParams = { embed: 1, pad: 0, res: 360, fps: 24, speed: 2.4, shape: "rings", palette: "rose" };
   document.write(window.PIECE_HTML);
-</script><script>
+</script><style>html { -webkit-tap-highlight-color: transparent; }</style><script>
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const lab = window.__lab;
   const H = lab.scene.H;
